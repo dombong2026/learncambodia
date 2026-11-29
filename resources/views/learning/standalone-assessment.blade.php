@@ -12,8 +12,8 @@
     $label = $isQuiz ? 'quiz' : 'exam';
     $price = match($quote['model']) {
         'paid' => \App\Support\CoursePricing::formatAmount($quote['amount_minor'], $quote['currency']),
-        'membership' => $quote['plan'].' membership',
-        default => 'Free',
+        'membership' => __('detail.membership_plan', ['plan' => $quote['plan']]),
+        default => __('detail.free'),
     };
     $canStart = $quote['model'] === 'free' || ($access?->status === 'approved' && $access->matches($quote));
     $active = $history?->first(fn ($attempt) => !$attempt->submitted_at && $attempt->expires_at->isFuture());
@@ -35,8 +35,8 @@
             @if(\App\Support\GuestAssessment::allowed($exam))
                 <form method="post" action="{{ route('guest-assessments.start', $exam) }}" class="mt-5">
                     @csrf
-                    <button class="w-full rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">Start as guest</button>
-                    <p class="mt-2 text-xs">No account required. Keep this browser session to resume or view results. Attempt limits apply to this session.</p>
+                    <button class="w-full rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">{{ __('detail.start_as_guest') }}</button>
+                    <p class="mt-2 text-xs">{{ __('detail.guest_session_note') }}</p>
                 </form>
                 @if($identity = \App\Support\GuestAssessment::identity(request()))
                     @foreach(\App\Models\ExamAttempt::where('course_exam_id', $exam->id)->whereNull('student_id')->whereNull('course_enrollment_id')->where('guest_identity_hash', $identity)->latest('id')->limit(10)->get() as $past)
@@ -44,14 +44,14 @@
                     @endforeach
                 @endif
             @endif
-            <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">Sign in as a learner to take this {{ $label }}</a>
+            <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __($isQuiz ? 'detail.sign_in_quiz' : 'detail.sign_in_exam') }}</a>
         @elseif(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
             @if($active)
-                <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ route($active->resultRoute(), $active) }}">Continue {{ $label }}</a>
+                <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ route($active->resultRoute(), $active) }}">{{ __($isQuiz ? 'detail.continue_quiz' : 'detail.continue_exam') }}</a>
             @elseif($canStart && $history->count() < $exam->attempt_limit)
                 <form method="post" action="{{ route('account.assessment-attempts.start', $exam) }}" class="mt-5">
                     @csrf
-                    <button class="w-full rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">Start {{ $label }}</button>
+                    <button class="w-full rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">{{ __($isQuiz ? 'detail.start_quiz' : 'detail.start_exam') }}</button>
                 </form>
             @elseif($canStart)
                 <p class="mt-4 text-sm leading-6 text-[#d1e0ef]">All available attempts have been used.</p>

@@ -6,21 +6,24 @@
     @section('og_image', route('editor-media.show', $article->featuredMedia))
 @endif
 @section('content')
-@php $a=\App\Support\Appearance::approved('single_blog'); @endphp
-<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $a['reading_heading'], 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+@php
+    $a = \App\Support\Appearance::approved('single_blog');
+    $readingHeading = $a['reading_heading'] === 'Read and explore' ? __('detail.read_and_explore') : $a['reading_heading'];
+@endphp
+<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $readingHeading, 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
     <x-slot:meta>
         @if($author)<li><a class="underline" href="{{ route('authors.show', $author) }}">{{ $author->display_name }}</a></li>@endif
     </x-slot:meta>
     <x-slot:rail>
         <h2 class="text-xl font-black">{{ __('detail.start_reading') }}</h2>
-        <a href="#article-body" class="mt-4 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">{{ $a['reading_heading'] }}</a>
+        <a href="#article-body" class="mt-4 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">{{ $readingHeading }}</a>
         <a href="{{ route('articles.index') }}" class="mt-3 block rounded-xl border border-[#d9b464] px-5 py-3 text-center text-xs font-bold text-white hover:bg-white/10">{{ __('detail.browse_articles') }}</a>
         <x-detail-share :url="$article->publicUrl()" :title="$article->title" :instructors="$author ? [$author] : []" />
     </x-slot:rail>
 
     <div class="min-w-0 space-y-5">
         <article id="article-body" data-public-document="post" class="min-w-0 scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-[#152e50]">
-            <h2 class="mb-5 text-xl font-black text-[#12355e] dark:text-white">{{ $a['reading_heading'] }}</h2>
+            <h2 class="mb-5 text-xl font-black text-[#12355e] dark:text-white">{{ $readingHeading }}</h2>
             @if($article->body_html)
                 <div class="rich-public-content break-words text-base leading-8 text-slate-700 dark:text-slate-200">{!! \App\Support\EditorHtml::clean($article->body_html) !!}</div>
             @else

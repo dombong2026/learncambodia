@@ -1,4 +1,4 @@
-@props(['course', 'quote' => null])
+@props(['course', 'quote' => null, 'localized' => false])
 @php($quote ??= \App\Support\CoursePricing::quote($course->pricing))
 <span {{ $attributes }}>
     @if($quote['model'] === 'paid')
@@ -8,8 +8,8 @@
         @endif
         <strong>{{ \App\Support\CoursePricing::formatAmount($quote['amount_minor'], $quote['currency']) }}</strong>
     @elseif($quote['model'] === 'membership')
-        <strong>{{ $quote['plan'] }}</strong> membership
+        @if($localized){{ __('detail.membership_plan', ['plan' => $quote['plan']]) }}@else<strong>{{ $quote['plan'] }}</strong> membership@endif
     @else
-        <strong>Free</strong>
+        <strong>{{ $localized ? __('detail.free') : 'Free' }}</strong>
     @endif
 </span>

@@ -1,7 +1,7 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => []])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=6">
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=7">
         <script src="{{ asset('js/public-detail-layout.js') }}?v=1" defer></script>
     @endpush
 @endonce
@@ -30,6 +30,7 @@
             @isset($meta)
                 <ul class="detail-meta lc-detail-meta mt-4 flex flex-wrap gap-x-3 gap-y-2 text-xs font-semibold">{{ $meta }}</ul>
             @endisset
+            <a class="lc-detail-mobile-jump" href="#detail-actions">{{ __('detail.view_page_actions') }}</a>
         </div>
         <aside class="lc-detail-rail min-w-0" aria-label="{{ $label }}">
             @php
@@ -52,7 +53,7 @@
             @endif
 
 
-            <div class="lc-detail-action rounded-2xl bg-[#0d305f] p-5 text-white sm:p-6">
+            <div id="detail-actions" tabindex="-1" class="lc-detail-action rounded-2xl bg-[#0d305f] p-5 text-white sm:p-6">
                 {{ $rail }}
             </div>
         </aside>
