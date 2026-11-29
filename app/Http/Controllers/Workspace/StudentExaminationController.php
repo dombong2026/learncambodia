@@ -62,7 +62,8 @@ final class StudentExaminationController extends Controller
             ->latest('id')->get();
         $active = $history->first(fn (ExamAttempt $item) => !$item->submitted_at && $item->expires_at->isFuture());
 
-        return view('learning.specialized-exam', compact('exam', 'history', 'active'));
+        $relatedAssessments = str_starts_with($exam->starter_key ?? '', 'placement-') ? collect() : \App\Support\AssessmentCatalog::related($exam);
+        return view('learning.specialized-exam', compact('exam', 'history', 'active', 'relatedAssessments'));
     }
 
     public function startSpecialized(Request $request, CourseExam $exam): RedirectResponse

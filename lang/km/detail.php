@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'expand_all' => 'ពង្រីកទាំងអស់',
+    'collapse_all' => 'បង្រួមទាំងអស់',
+    'course_assessments' => 'ការវាយតម្លៃវគ្គសិក្សា',
+    'course_exams' => 'ការប្រឡងក្នុងវគ្គសិក្សា',
+    'related_assessments' => 'ការវាយតម្លៃពាក់ព័ន្ធ',
+    'preview_question' => 'តើខ្ញុំអាចមើលវគ្គសិក្សាមុនចុះឈ្មោះបានទេ?',
+    'paid_enrollment_faq' => 'ចូលគណនីសិស្ស និងស្នើសុំចុះឈ្មោះ។ សាលាផ្ទៀងផ្ទាត់ការទូទាត់ ឬសមាជិកភាព មុនអនុម័តការចូលរៀន។',
     'breadcrumb' => 'ទីតាំងទំព័រ',
     'section_navigation' => 'ផ្នែកនៃទំព័រ',
     'question_count' => ':count សំណួរ',

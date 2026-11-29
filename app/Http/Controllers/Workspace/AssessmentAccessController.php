@@ -87,7 +87,8 @@ final class AssessmentAccessController extends Controller
         }
         $quote = CoursePricing::quote($exam->pricing);
 
-        $data = compact('exam', 'quote', 'access', 'history');
+        $relatedAssessments = AssessmentCatalog::related($exam);
+        $data = compact('exam', 'quote', 'access', 'history', 'relatedAssessments');
         if (\App\Support\GuestAssessment::allowed($exam)) {
             return response()->view('learning.standalone-assessment', $data)->header('Cache-Control', 'private, no-store');
         }

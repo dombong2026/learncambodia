@@ -65,3 +65,27 @@
     .lc-detail-shell { gap: 1rem; padding-block: 1rem 2rem; }
     .lc-detail-nav { gap: .2rem .6rem; }
 }
+
+/* Progressive enhancement: long rails remain fully accessible without nested scroll. */
+.lc-detail-control { min-height: 44px; padding: .35rem .85rem; border: 1px solid var(--lc-detail-border); border-radius: .55rem; font-weight: 650; color: var(--lc-detail-ink); background: var(--lc-detail-surface); }
+.lc-detail-control:hover { text-decoration: underline; }
+.lc-detail-faq { border-top: 1px solid var(--lc-detail-border); margin-top: .85rem; padding-top: .85rem; }
+.lc-detail-faq summary { cursor: pointer; font-weight: 650; min-height: 44px; }
+.lc-detail-faq p { color: var(--lc-detail-muted); margin: .25rem 0 .75rem; line-height: 1.7; }
+.lc-detail-body .course-outline-module summary > span:last-child { flex-shrink: 1; flex-wrap: wrap; justify-content: flex-end; text-align: end; }
+.lc-detail-body > section > div { max-width: 100%; }
+.lc-detail-body > section[class*="py-16"] { padding: 1.25rem 0; border-radius: 1rem; }
+.lc-detail-body > section[class*="py-16"] > div { padding-inline: 1rem; }
+.lc-detail-body > section .grid { min-width: 0; }
+.lc-detail-body > section .grid > * { min-width: 0; }
+.specialized-exam--detail .specialized-exam-shell { width: 100%; max-width: none; padding: 0; }
+.specialized-exam--detail .lc-detail-intro h1 { margin-bottom: 0; }
+.specialized-exam--detail .lc-detail-action .specialized-exam-action { width: 100%; margin-top: 1rem; border-color: #efbe62; background: #efbe62; color: #0b2f5c; }
+.specialized-exam--detail .lc-detail-action p { color: #d1e0ef; }
+.specialized-exam--detail .lc-detail-nav a, .specialized-exam--detail .lc-detail-breadcrumb a { color: var(--lc-detail-ink); }
+.lc-detail-rail .lc-detail-action[data-rail-too-tall] { position: static; }
+.lc-detail-nav[data-nav-too-tall] { position: static; }
+.lc-detail-body [id] { scroll-margin-top: calc(var(--lc-detail-sticky-top) + var(--lc-detail-nav-height, 4rem) + .75rem); }
+@media (max-width: 1023px) {
+    .lc-detail-body [id] { scroll-margin-top: calc(var(--lc-detail-sticky-top) + .75rem); }
+}

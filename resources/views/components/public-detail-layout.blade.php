@@ -1,7 +1,8 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => []])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=1">
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=2">
+        <script src="{{ asset('js/public-detail-layout.js') }}?v=1" defer></script>
     @endpush
 @endonce
 <section class="lc-detail-page" data-public-detail-layout>

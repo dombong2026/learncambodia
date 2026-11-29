@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'expand_all' => 'Expand all',
+    'collapse_all' => 'Collapse all',
+    'course_assessments' => 'Course assessments',
+    'course_exams' => 'Course exams',
+    'related_assessments' => 'Related assessments',
+    'preview_question' => 'Can I see the course before enrolling?',
+    'paid_enrollment_faq' => 'Sign in as a student and request enrollment. The school verifies payment or membership before approving access.',
     'breadcrumb' => 'Breadcrumb',
     'section_navigation' => 'Page sections',
     'question_count' => ':count question|:count questions',

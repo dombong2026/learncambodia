@@ -26,6 +26,14 @@ final class AssessmentCatalog
         return CourseExam::query()->whereNull('course_id')->where('kind', $kind)->where('published', true);
     }
 
+    public static function related(CourseExam $exam): \Illuminate\Database\Eloquent\Collection
+    {
+        return self::published($exam->kind)->whereKeyNot($exam->id)
+            ->when($exam->exam_type_id, fn (Builder $query, $type) => $query->where('exam_type_id', $type))
+            ->with(['type', 'featuredMedia'])->orderBy('title')->orderBy('id')->limit(4)
+            ->get(['id', 'public_id', 'course_id', 'kind', 'exam_type_id', 'title', 'time_limit', 'pricing', 'featured_kind', 'featured_media_id', 'featured_alt', 'featured_value']);
+    }
+
     public static function level(Builder $items, string $level): Builder
     {
         return $items->where(fn (Builder $match) => $match

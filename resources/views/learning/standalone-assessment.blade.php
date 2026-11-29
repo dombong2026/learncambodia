@@ -100,4 +100,5 @@
         </section>
     </div>
 </x-public-detail-layout>
+<x-related-assessment-grid :items="$relatedAssessments" :is-quiz="$isQuiz" />
 @endsection
