@@ -92,3 +92,10 @@
 
 [data-curriculum-controls][hidden] { display: none !important; }
 [data-public-frame] #main-content .specialized-exam--detail .specialized-exam-shell { width: 100%; max-width: none; padding-inline: 0; }
+
+/* Prevent long localized breadcrumb/title strings and metadata from forcing grid tracks wider. */
+.lc-detail-breadcrumb > *, .lc-detail-meta li { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.lc-detail-meta li svg { flex-shrink: 0; }
+.lc-detail-nav a { min-inline-size: 0; max-inline-size: 100%; }
+.lc-detail-shell .detail-title { line-height: 1.5; }
+.lc-detail-action :is(a, button) { white-space: normal; overflow-wrap: anywhere; }

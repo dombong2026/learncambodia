@@ -59,7 +59,11 @@ final class StarterCourseMediaTest extends TestCase
             ->assertSeeInOrder(['data-detail-heading', $course->title, '<div class="detail-cover mt-4">', $image], false)
             ->assertSeeInOrder(['3 lessons', 'Online', 'Published after academic review', 'Start learning'])
             ->assertSeeInOrder(['Course instructors', 'Getting started', 'Continue exploring', 'Study readiness'])
-            ->assertDontSee('aria-label="Breadcrumb"', false);
+            // The redesigned public shell intentionally restores an accessible breadcrumb.
+            ->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('data-public-detail-layout', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('data-curriculum-controls', false);
         $this->get($image)->assertOk()->assertHeader('Content-Type', 'image/webp');
     }
 }
