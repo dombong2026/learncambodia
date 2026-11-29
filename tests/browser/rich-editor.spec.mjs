@@ -617,11 +617,30 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
 
   test('media video preview uses transparent speed and hides controls when inactive', async ({ page }, info) => {
     // Upload, search, preview, playback settings and the real idle period share this budget.
-    test.setTimeout(60_000);
-    await page.goto('/dashboard/media-library?lang=en');
+    test.setTimeout(90_000);
+    const scriptFailures = [];
+    page.on('requestfailed', request => {
+      if (request.resourceType() === 'script') scriptFailures.push(request.url());
+    });
+    const ready = page.locator('[data-library][data-library-ready="true"]');
+    const response = await page.goto('/dashboard/media-library?lang=en');
+    expect(response?.status()).toBe(200);
+    try {
+      await expect(ready).toBeVisible({ timeout: 10000 });
+    } catch (error) {
+      // WebKit trace showed the workspace module request failed. Retry only
+      // this read-only navigation, before creating a fixture or clicking.
+      if (info.project.name !== 'desktop-webkit' || !scriptFailures.length) throw error;
+      await info.attach('initial-script-transport-failure', { body: JSON.stringify(scriptFailures), contentType: 'application/json' });
+      const reloaded = await page.reload();
+      expect(reloaded?.status()).toBe(200);
+      await expect(ready).toBeVisible({ timeout: 10000 });
+    }
     const file = 'compact-player-' + info.project.name + '-' + Date.now() + '.webm';
     await page.getByRole('button', { name: 'Upload media' }).click();
     const upload = page.getByRole('dialog', { name: 'Upload media' });
+    await expect(upload).toBeVisible();
+    await expect(upload).toHaveAttribute('open', '');
     await upload.getByLabel('Image or video').setInputFiles({
       name: file,
       mimeType: 'video/webm',

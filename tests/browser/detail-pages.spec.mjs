@@ -18,7 +18,8 @@ test('public detail fits the viewport and preserves readable titles, media and n
       await page.emulateMedia({ reducedMotion });
       await expect(title.locator('span')).toHaveCSS('animation-name', 'none');
       await expect(title).toHaveCSS('white-space', 'normal');
-      expect(await page.locator('html').evaluate(html => html.scrollWidth - html.clientWidth)).toBeLessThanOrEqual(2);
+      await page.evaluate(() => document.fonts.ready);
+      await expect.poll(() => page.locator('html').evaluate(html => html.scrollWidth - html.clientWidth)).toBeLessThanOrEqual(2);
     }
   }
   await hero.locator('.lc-detail-action').getByRole('link', { name: 'Read and explore' }).click();

@@ -107,3 +107,25 @@
 html[lang="km"] .lc-detail-page, html[lang="km"] .lc-detail-page :is(h1,h2,h3,a,button,summary,li) { letter-spacing: normal; }
 html[lang="km"] .lc-detail-page :is(h1,h2,h3) { line-height: 1.65; }
 html[lang="zh"] .lc-detail-page :is(h1,h2,h3,a,button,summary,li) { letter-spacing: normal; }
+
+/* Fit intrinsic grid/flex content rather than hiding overflow at the viewport. */
+.lc-detail-page, .lc-detail-shell, .lc-detail-shell > *, .lc-detail-body > * { min-inline-size: 0; max-inline-size: 100%; }
+.lc-detail-page [data-detail-wrap] { display: block; min-width: 0; width: 100%; }
+.lc-detail-page [data-detail-wrap] .detail-title { display: block; width: 100%; max-width: 100%; min-width: 0; text-overflow: unset; overflow-wrap: anywhere; }
+.lc-detail-page [data-detail-wrap] .detail-title > span { max-width: 100%; }
+.lc-detail-body :is(.grid, .flex) > * { min-inline-size: 0; }
+.lc-detail-body :is(p, li, a, h2, h3, summary) { overflow-wrap: anywhere; }
+.lc-detail-body :is(pre, table) { max-inline-size: 100%; }
+.lc-detail-body pre { overflow-x: auto; }
+@media (max-width: 639px) {
+    .lc-detail-page [data-detail-wrap] .detail-title { font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.35; }
+    body:has([data-public-detail-layout]) .public-header-brand { flex: 1 1 0; min-width: 0; max-width: 100%; }
+    body:has([data-public-detail-layout]) .public-header-brand > span { min-width: 0; max-width: 100%; }
+    body:has([data-public-detail-layout]) .public-header-brand img { min-width: 0; max-width: min(100%, 164px); height: auto; max-height: 2rem; }
+    body:has([data-public-detail-layout]) .public-header-actions { flex: 0 0 auto; gap: .25rem; }
+    body:has([data-public-detail-layout]) .public-header-actions > * { min-width: 0; }
+    body:has([data-public-detail-layout]) > .sticky.top-0 > header { gap: .5rem; }
+    body:has([data-public-detail-layout]) > footer [data-footer-columns] > * { min-width: 0; overflow-wrap: anywhere; }
+    body:has([data-public-detail-layout]) #main-content > section .grid > * { min-width: 0; overflow-wrap: anywhere; }
+}
+html[lang="km"] .lc-detail-page [data-detail-wrap] .detail-title { line-height: 1.6; }
