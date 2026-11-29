@@ -24,7 +24,7 @@ final class CoursePricingAndYoungLearnersTest extends TestCase
         $membership = ['model' => 'membership', 'plan' => 'QA Gold'];
         $paid = ['model' => 'paid', 'offer' => 'QA offer', 'currency' => 'USD',
             'base_minor' => 1525, 'amount_minor' => 1250];
-        $render = static fn (array $quote, bool $localized) => (string) \\Illuminate\\Support\\Facades\\Blade::render(
+        $render = static fn (array $quote, bool $localized) => (string) \Illuminate\Support\Facades\Blade::render(
             '<x-course-price :course="$course" :quote="$quote" :localized="$localized" />',
             ['course' => new Course, 'quote' => $quote, 'localized' => $localized]
         );
