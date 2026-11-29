@@ -6,7 +6,7 @@
     @section('og_image', route('editor-media.show', $course->featuredMedia))
 @endif
 @section('content')
-<x-detail-hero :title="$course->title" :entry="$course" :label="__('detail.course')">
+<x-public-detail-layout :catalog-url="route('courses.index')" :summary="$course->summary" :links="['course-overview' => __('pages.what_you_learn'), 'course-curriculum' => __('frontend.course_outline'), 'course-instructors' => __('pages.your_instructors'), 'course-requirements' => __('pages.course_requirements')]" :title="$course->title" :entry="$course" :label="__('detail.course')">
     <x-slot:meta>
         <li><x-workspace-icon name="book-open" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ number_format($course->lessons_count) }} {{ __('frontend.lessons') }}</li>
         <li><x-workspace-icon name="school" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.mode_'.$course->delivery_mode) }}</li>
@@ -67,11 +67,9 @@
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
         <x-detail-share public-menu :url="route('courses.show', $course->getRouteKey())" :title="$course->title" :instructors="$educators" />
     </x-slot:rail>
-</x-detail-hero>
 
-<div class="detail-grid mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
     <div class="min-w-0 space-y-6">
-        <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
             <p class="text-xs font-black uppercase tracking-[.12em] text-[#805718] dark:text-[#efbe62]">{{ __('pages.learning_objectives') }}</p>
             <h2 class="mt-2 text-xl font-black text-[#0c315c] dark:text-white">{{ __('pages.what_you_learn') }}</h2>
             <div class="rich-public-content course-learning-checklist mt-4 break-words text-sm leading-7 text-slate-700 dark:text-slate-200">
@@ -120,9 +118,9 @@
         </section>
     </div>
 
-    <aside class="min-w-0 space-y-5">
+    <div class="space-y-5 lc-detail-secondary">
         @include('promo-player.placement', ['placement' => 'sidebar'])
-        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="course-instructors" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('pages.your_instructors') }}</h2>
             <p class="mt-2 text-xs leading-7 text-slate-500 dark:text-slate-300">{{ __('pages.approved_teacher_note') }}</p>
             <div class="mt-5 space-y-3">
@@ -150,13 +148,13 @@
             <h2 class="text-lg font-black">{{ __('pages.explore_related') }}</h2>
             <a href="{{ route('courses.index') }}" class="mt-4 block rounded-xl bg-[#eebd61] px-5 py-3 text-center text-xs font-black text-[#0c315f]">{{ __('frontend.courses_title') }}</a>
         </section>
-        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="course-requirements" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#0d315c] dark:text-white">{{ __('pages.course_requirements') }}</h2>
             <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('pages.course_requirements_desc') }}</p>
             <a href="{{ route('cefr.index') }}" class="mt-4 inline-flex rounded-xl border border-[#e5b86a] px-5 py-3 text-xs font-black text-[#a06d26] dark:text-[#efbe62]">{{ __('pages.read_cefr') }}</a>
         </section>
-    </aside>
-</div>
+    </div>
+</x-public-detail-layout>
 @if($relatedCourses->isNotEmpty())
 <section class="border-t border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-[#112a4a]">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
