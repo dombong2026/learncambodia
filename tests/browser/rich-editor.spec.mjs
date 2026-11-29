@@ -665,13 +665,21 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     // Keep normal Playwright hit-testing: no force click or synthetic click.
     const clickActiveControl = async button => {
       await button.scrollIntoViewIfNeeded();
-      const bounds = await button.boundingBox();
-      expect(bounds).not.toBeNull();
-      const x = bounds.x + bounds.width / 2;
-      const y = bounds.y + bounds.height / 2;
-      await page.mouse.move(x - 2, y);
-      await page.mouse.move(x, y);
-      await button.click();
+      // Start inside the video surface, not at a potentially hidden button.
+      // Check real pointer hit-testing in a bounded window before clicking.
+      await expect.poll(async () => {
+        const surface = await player.boundingBox();
+        const bounds = await button.boundingBox();
+        if (!surface || !bounds) return false;
+        await page.mouse.move(surface.x + surface.width / 2, surface.y + surface.height / 2);
+        await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        return await button.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return !!hit && el.contains(hit);
+        });
+      }, { timeout: 5000, message: 'Real pointer must reveal an unobstructed video control' }).toBe(true);
+      await button.click({ timeout: 1200 });
     };
     await clickActiveControl(speed);
     await dialog.getByRole('button', { name: '1.5×', exact: true }).click();
