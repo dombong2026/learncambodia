@@ -8,6 +8,9 @@
 @section('content')
 <x-public-detail-layout :catalog-url="route('courses.index')" :summary="$course->summary" :links="['course-overview' => __('pages.what_you_learn'), 'course-curriculum' => __('frontend.course_outline'), 'course-instructors' => __('pages.your_instructors'), 'course-requirements' => __('pages.course_requirements')]" :title="$course->title" :entry="$course" :label="__('detail.course')">
     <x-slot:meta>
+        @foreach($educators as $educator)
+            <li><a href="{{ route('instructors.show', $educator) }}" class="underline">{{ $educator->display_name }}</a></li>
+        @endforeach
         <li><x-workspace-icon name="book-open" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ number_format($course->lessons_count) }} {{ __('frontend.lessons') }}</li>
         <li><x-workspace-icon name="school" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.mode_'.$course->delivery_mode) }}</li>
         <li><x-workspace-icon name="shield-check" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.academically_reviewed') }}</li>
@@ -83,7 +86,7 @@
                     <p class="text-xs font-black uppercase tracking-[.12em] text-[#805718] dark:text-[#efbe62]">{{ __('pages.module_overview') }}</p>
                     <h2 class="mt-2 text-2xl font-black text-[#0c315c] dark:text-white">{{ __('frontend.course_outline') }}</h2>
                 </div>
-                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }}</span>
+                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
             </div>
             <div class="mt-5 space-y-3">
                 @forelse($course->modules as $module)

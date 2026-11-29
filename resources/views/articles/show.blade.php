@@ -7,7 +7,10 @@
 @endif
 @section('content')
 @php $a=\App\Support\Appearance::approved('single_blog'); @endphp
-<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $a['reading_heading'], 'article-contributor' => __('detail.article')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $a['reading_heading'], 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+    <x-slot:meta>
+        @if($author)<li><a class="underline" href="{{ route('authors.show', $author) }}">{{ $author->display_name }}</a></li>@endif
+    </x-slot:meta>
     <x-slot:rail>
         <h2 class="text-xl font-black">{{ __('detail.start_reading') }}</h2>
         <a href="#article-body" class="mt-4 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">{{ $a['reading_heading'] }}</a>
@@ -47,7 +50,7 @@
             </div>
         @endif
         <div class="rounded-3xl border border-slate-200 bg-[#f8fafc] p-6 dark:border-slate-700 dark:bg-[#19395a]">
-            <h2 id="article-contributor" class="text-lg font-black">Contributor information</h2>
+            <h2 id="article-contributor" class="text-lg font-black">{{ __('detail.contributor') }}</h2>
             @if($author)
                 <p class="mt-3 text-base font-bold">{{ $author->display_name }}</p>
                 <p class="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-300">{{ $author->headline }}</p>

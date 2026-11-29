@@ -7,7 +7,7 @@
 <section class="lc-detail-page" data-public-detail-layout>
     <div class="lc-detail-shell">
         <div class="lc-detail-intro min-w-0">
-            <nav aria-label="{{ __('ui.skip_content') }}" class="lc-detail-breadcrumb">
+            <nav aria-label="{{ __('detail.breadcrumb') }}" class="lc-detail-breadcrumb">
                 <a href="{{ $catalogUrl }}">{{ $label }}</a>
                 <span aria-hidden="true"> / </span>
                 <span aria-current="page">{{ $title }}</span>
@@ -57,7 +57,7 @@
         </aside>
         <div class="lc-detail-body min-w-0 space-y-6">
             @if(count($links))
-                <nav class="lc-detail-nav" aria-label="{{ $label }}">
+                <nav class="lc-detail-nav" aria-label="{{ __('detail.section_navigation') }}">
                     @foreach($links as $anchor => $caption)
                         <a href="#{{ $anchor }}">{{ $caption }}</a>
                     @endforeach

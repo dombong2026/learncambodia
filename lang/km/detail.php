@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'breadcrumb' => 'ទីតាំងទំព័រ',
+    'section_navigation' => 'ផ្នែកនៃទំព័រ',
+    'question_count' => ':count សំណួរ',
+    'contributor' => 'ព័ត៌មានអ្នកនិពន្ធ',
     'pause_title' => 'ផ្អាកការរំកិលចំណងជើង',
     'play_title' => 'បន្តរំកិលចំណងជើង',
     'course' => 'វគ្គសិក្សា',

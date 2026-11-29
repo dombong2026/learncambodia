@@ -24,7 +24,7 @@
         @if($exam->type)<li>{{ $exam->type->name }}</li>@endif
         <li>{{ trans_choice('detail.minutes', $exam->time_limit) }}</li>
         <li>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>
-        <li>{{ number_format(count($exam->questions ?? [])) }} {{ __('frontend.questions') }}</li>
+        <li>{{ trans_choice('detail.question_count', count($exam->questions ?? [])) }}</li>
     </x-slot:meta>
     <x-slot:rail>
         <h2 class="text-xl font-black">{{ __('frontend.start_learning') }}</h2>

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'breadcrumb' => '面包屑导航',
+    'section_navigation' => '页面章节',
+    'question_count' => ':count 道题',
+    'contributor' => '作者信息',
     'pause_title' => '暂停标题滚动',
     'play_title' => '继续滚动标题',
     'course' => '课程',

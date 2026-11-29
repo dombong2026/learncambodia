@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'breadcrumb' => 'Breadcrumb',
+    'section_navigation' => 'Page sections',
+    'question_count' => ':count question|:count questions',
+    'contributor' => 'Contributor information',
     'pause_title' => 'Pause title scrolling',
     'play_title' => 'Resume title scrolling',
     'course' => 'Course',
