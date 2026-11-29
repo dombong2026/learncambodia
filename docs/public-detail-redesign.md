@@ -7,3 +7,5 @@ Follow-up: specialized and course-linked exam templates, verified FAQ/preview/sa
 
 ## UI.2–UI.3 candidate
 Specialized public landing only; active, submitted and expired attempt branches unchanged. Course-linked public assessment hub adopts shared layout and retains existing access routes. Published related assessment cards exclude current item and omit question payloads. Native course bookmark forms reuse existing routes and authorization. Curriculum expand/collapse, first module open, module duration, localized FAQ and measured sticky offsets. No new public preview endpoint; outlines only. Browser acceptance and production release remain pending.
+
+Browser spec `tests/browser/public-detail-layout.spec.mjs` discovers published public catalog fixtures, tests read-only guest navigation, anchor integrity, curriculum controls and viewport overflow. It does not start or submit attempts or mutate enrollment/bookmarks. Dedicated specialized, authenticated and theme coverage still needs isolated fixtures and execution.

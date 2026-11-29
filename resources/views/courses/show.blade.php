@@ -69,10 +69,10 @@
             : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
         @if($student)
-            <form method="post" action="{{ route($isBookmarked ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}" class="mt-4">
+            <form method="post" action="{{ route(($isBookmarked ?? false) ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}" class="mt-4">
                 @csrf
-                @if($isBookmarked) @method('DELETE') @endif
-                <button type="submit" class="{{ $secondary }} w-full">{{ __($isBookmarked ? 'saved_courses.remove' : 'saved_courses.save') }}</button>
+                @if($isBookmarked ?? false) @method('DELETE') @endif
+                <button type="submit" class="{{ $secondary }} w-full">{{ __(($isBookmarked ?? false) ? 'saved_courses.remove' : 'saved_courses.save') }}</button>
             </form>
         @elseif(auth()->guest())
             <a class="{{ $secondary }}" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __('saved_courses.save') }}</a>

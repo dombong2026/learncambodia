@@ -89,3 +89,6 @@
 @media (max-width: 1023px) {
     .lc-detail-body [id] { scroll-margin-top: calc(var(--lc-detail-sticky-top) + .75rem); }
 }
+
+[data-curriculum-controls][hidden] { display: none !important; }
+[data-public-frame] #main-content .specialized-exam--detail .specialized-exam-shell { width: 100%; max-width: none; padding-inline: 0; }

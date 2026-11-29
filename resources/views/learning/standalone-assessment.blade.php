@@ -100,5 +100,5 @@
         </section>
     </div>
 </x-public-detail-layout>
-<x-related-assessment-grid :items="$relatedAssessments" :is-quiz="$isQuiz" />
+<x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />
 @endsection

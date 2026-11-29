@@ -81,7 +81,7 @@ final class LearningHubController extends Controller
     public function exam(Course $course,Request $request): View
     {
         abort_unless(Course::discoverable()->whereKey($course->id)->exists(),404);
-        $course->load('category')->loadCount('lessons');
+        $course->load(['category', 'featuredMedia'])->loadCount('lessons');
         $quizzes=$course->quizzes()->has('questions')->withCount('questions')
             ->orderBy('position')->get();
         $exams = $course->exams()->where('published', true)->with('type')->get(['id', 'course_id', 'exam_type_id', 'title', 'time_limit']);

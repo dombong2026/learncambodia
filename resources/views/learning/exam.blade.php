@@ -12,11 +12,11 @@
 @endphp
 <x-public-detail-layout :title="$course->title" :summary="$course->summary" :entry="$course" :label="__('detail.course_assessments')" :catalog-url="route('learning.exams')" :links="$detailLinks">
     <x-slot:meta>
-        <li>{{ trans_choice('detail.question_count', $quizzes->sum('questions_count')) }}</li>
+        @if($quizzes->isNotEmpty())<li>{{ trans_choice('detail.question_count', $quizzes->sum('questions_count')) }}</li>@endif
         @if($course->cefr_level)<li>CEFR {{ $course->cefr_level }}</li>@endif
     </x-slot:meta>
     <x-slot:rail>
-            <h3 class="text-xl font-black">Secure assessment access</h3>
+            <h2 class="text-xl font-black">Secure assessment access</h2>
             <p class="mt-4 text-sm leading-8 text-[#d4e3ef]">Questions and answer keys remain protected by approved enrollment. Practice feedback is not an official exam result.</p>
             @if($enrollment)
                 <a href="{{ route('account.enrollments.show',$enrollment) }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Open approved course</a>
@@ -31,7 +31,7 @@
     </x-slot:rail>
 
 @if($exams->isNotEmpty())
-    <x-learning-section id="course-exams" title="Course exams" tone="white">
+    <x-learning-section id="course-exams" :title="__('detail.course_exams')" tone="white">
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach($exams as $exam)
                 <x-learning-card :href="$enrollment ? route('account.enrollments.show',$enrollment) : route('courses.show',$course->getRouteKey())"
