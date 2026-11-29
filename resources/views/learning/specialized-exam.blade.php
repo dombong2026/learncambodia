@@ -2,8 +2,12 @@
 @unless(isset($attempt))
     @include('partials.assessment-social-image')
 @endunless
-@php($isPlacement = str_starts_with($exam->starter_key ?? '', 'placement-'))
-    @php($isQuiz = ($attempt->snapshot['kind'] ?? $exam->kind) === 'quiz')
+@php
+    $isPlacement = str_starts_with($exam->starter_key ?? '', 'placement-');
+@endphp
+    @php
+        $isQuiz = ($attempt->snapshot['kind'] ?? $exam->kind) === 'quiz';
+    @endphp
 @section('title', $attempt->snapshot['title'] ?? $exam->title)
 @section('public_robots', 'noindex,nofollow')
 @section('study_catalog', $isQuiz ? 'assessments.quizzes' : 'assessments.exams')
@@ -39,7 +43,9 @@
         @endif
 
         @if(!isset($attempt))
-            @php($showsPracticeDetails = in_array($exam->starter_key, ['asean-100-khmer-civil-service-practice-2026', 'asean-100-en-civil-service-practice-2026', 'asean-100-zh-civil-service-practice-2026', 'cambodian-constitution-practice-100-km-2026', 'cambodian-constitution-practice-100-en-2026', 'cambodian-constitution-practice-100-zh-2026'], true))
+            @php
+                $showsPracticeDetails = in_array($exam->starter_key, ['asean-100-khmer-civil-service-practice-2026', 'asean-100-en-civil-service-practice-2026', 'asean-100-zh-civil-service-practice-2026', 'cambodian-constitution-practice-100-km-2026', 'cambodian-constitution-practice-100-en-2026', 'cambodian-constitution-practice-100-zh-2026'], true);
+            @endphp
             @php
                 $detailLinks = ['specialized-overview' => __('detail.assessment_details')];
                 if ($showsPracticeDetails && $exam->instructions_html) $detailLinks['specialized-exam-resource-title'] = __('specialized_exam.instructions');
@@ -124,7 +130,9 @@
                 @elseif($owned)
                     <p class="specialized-exam-status">{{ __('specialized_exam.account_saved') }}</p>
                 @else
-                    @php($next = route($attempt->resultRoute(), ['attempt' => $attempt, 'lang' => app()->getLocale()], absolute: false))
+                    @php
+                        $next = route($attempt->resultRoute(), ['attempt' => $attempt, 'lang' => app()->getLocale()], absolute: false);
+                    @endphp
                     <section class="specialized-exam-card">
                         <h3 class="assessment-result-heading">{{ __('specialized_exam.save_heading') }}</h3>
                         <p>{{ __('specialized_exam.saved_browser') }}</p>
@@ -171,7 +179,9 @@
                     <x-lesson-content :lesson="(object) ['content_html' => $attempt->snapshot['instructions_html'], 'content' => '']" />
                 </section>
             @endif
-            @php($aiListeningMedia = \App\Support\AssessmentQuestions::aiListeningMedia($attempt->snapshot['questions']))
+            @php
+                $aiListeningMedia = \App\Support\AssessmentQuestions::aiListeningMedia($attempt->snapshot['questions']);
+            @endphp
             @if($aiListeningMedia !== [] && !str_contains(strtolower(strip_tags($attempt->snapshot['instructions_html'] ?? '')), 'synthesized audio'))
                 <p class="mb-3 text-sm text-slate-600 dark:text-slate-300">Some listening recordings use synthetic narration.</p>
             @endif

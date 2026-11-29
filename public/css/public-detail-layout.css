@@ -99,3 +99,11 @@
 .lc-detail-nav a { min-inline-size: 0; max-inline-size: 100%; }
 .lc-detail-shell .detail-title { line-height: 1.5; }
 .lc-detail-action :is(a, button) { white-space: normal; overflow-wrap: anywhere; }
+
+/* The redesigned detail title is wrapped, never marquee-scrolled. */
+.lc-detail-page [data-detail-wrap] .detail-title { overflow: visible; white-space: normal; }
+.lc-detail-page [data-detail-wrap] .detail-title span { display: inline; animation: none !important; white-space: normal; }
+.lc-detail-page [data-detail-wrap] [data-detail-title-toggle] { display: none !important; }
+html[lang="km"] .lc-detail-page, html[lang="km"] .lc-detail-page :is(h1,h2,h3,a,button,summary,li) { letter-spacing: normal; }
+html[lang="km"] .lc-detail-page :is(h1,h2,h3) { line-height: 1.65; }
+html[lang="zh"] .lc-detail-page :is(h1,h2,h3,a,button,summary,li) { letter-spacing: normal; }

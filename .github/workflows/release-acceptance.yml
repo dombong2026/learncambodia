@@ -260,8 +260,17 @@ jobs:
 
           echo "WEBKIT_ASSESSMENT_EXIT=$webkit_rc"
 
+          # Run read-only public detail navigation in the guarded assessment QA database.
+          detail_rc=0
+          if npx playwright test --config=tests/browser/public-detail-acceptance.config.mjs --output=test-results/public-detail-acceptance; then
+            detail_rc=0
+          else
+            detail_rc=$?
+          fi
+          echo "PUBLIC_DETAIL_ACCEPTANCE_EXIT=$detail_rc"
           test "$chromium_rc" = 0
           test "$webkit_rc" = 0
+          test "$detail_rc" = 0
       - if: always()
         uses: actions/upload-artifact@v4
         with:

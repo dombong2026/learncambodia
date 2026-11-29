@@ -1,7 +1,7 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => []])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=4">
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=5">
         <script src="{{ asset('js/public-detail-layout.js') }}?v=1" defer></script>
     @endpush
 @endonce
@@ -13,7 +13,7 @@
                 <span aria-hidden="true"> / </span>
                 <span aria-current="page">{{ $title }}</span>
             </nav>
-            <div class="flex items-center gap-2" data-detail-heading>
+            <div class="flex items-center gap-2" data-detail-heading data-detail-wrap>
                 <h1 dir="auto" class="detail-title min-w-0 flex-1 text-2xl font-black leading-tight text-[#0c2e5b] sm:text-3xl lg:text-4xl dark:text-white" title="{{ $title }}"><span>{{ $title }}</span></h1>
                 <button type="button" class="detail-title-toggle shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold dark:border-slate-500"
                     data-detail-title-toggle data-pause-label="{{ __('detail.pause_title') }}" data-play-label="{{ __('detail.play_title') }}"
