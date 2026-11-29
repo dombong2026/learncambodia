@@ -73,6 +73,8 @@ class PublicCourseController extends Controller
             ? $course->enrollments()->where('student_id', $student->id)
                 ->withExists(['lessonProgress', 'attempts', 'examAttempts', 'homeworkSubmissions'])->first()
             : null;
+        $isBookmarked = $student?->role === User::ROLE_STUDENT && \App\Models\CourseBookmark::query()
+            ->where('student_id', $student->id)->where('course_id', $course->id)->exists();
         $hasStarted = $existingEnrollment?->status === 'approved' && (
             $existingEnrollment->started_at !== null || $existingEnrollment->lesson_progress_exists
             || $existingEnrollment->attempts_exists || $existingEnrollment->exam_attempts_exists
@@ -89,7 +91,7 @@ class PublicCourseController extends Controller
             ->orderBy('title')->limit(4)->get();
 
         return view('courses.show',compact(
-            'course','existingEnrollment','hasStarted','educators','relatedCourses'
+            'course','existingEnrollment','hasStarted','educators','relatedCourses','isBookmarked'
         ));
     }
 }

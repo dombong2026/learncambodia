@@ -5,36 +5,18 @@
 @section('learning-reading', 'enabled')
 @section('content')
 @php $a=\App\Support\Appearance::approved('single_course_exam'); @endphp
-<x-learning-hero :title="$course->title" :subtitle="$course->summary" eyebrow="Course assessments" icon="clipboard-check" :action-url="$exams->isNotEmpty() ? '#course-exams' : '#practice-quiz-list'" action-label="View assessments"
-    :stats="[
-        ['value'=>number_format($quizzes->count()),'label'=>'Reviewed practice quizzes','icon'=>'list-check'],
-        ['value'=>number_format($quizzes->sum('questions_count')),'label'=>'Practice questions','icon'=>'clipboard-check'],
-    ]"/>
-@if($exams->isNotEmpty())
-    <x-learning-section id="course-exams" title="Course exams" tone="white">
-        <div class="grid gap-4 sm:grid-cols-2">
-            @foreach($exams as $exam)
-                <x-learning-card :href="$enrollment ? route('account.enrollments.show',$enrollment) : route('courses.show',$course->getRouteKey())"
-                    :title="$exam->title" :description="$exam->type->name.' · '.$exam->time_limit.' minutes'"
-                    icon="clipboard-check" :action="$enrollment ? 'Open enrolled course' : 'View course'" />
-            @endforeach
-        </div>
-    </x-learning-section>
-@endif
-<x-learning-section :title="$a['intro_heading']" eyebrow="About this course" tone="white" subtitle="The preparation area uses the existing reviewed quiz engine. Course content remains protected until your enrollment is approved.">
-    <div class="grid gap-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,.6fr)]">
-        <div class="rounded-3xl border border-slate-200 bg-[#f8fafc] p-8 dark:border-slate-700 dark:bg-[#183657]">
-            <p class="text-xs font-black uppercase tracking-wider text-[#b07d28]">{{ $course->category?->name }}</p>
-            <h3 class="mt-4 text-2xl font-black">{{ $course->title }}</h3>
-            <x-course-description :course="$course" class="mt-4 text-sm leading-9 text-slate-600 dark:text-slate-300" />
-            <div class="mt-6 flex flex-wrap gap-3 text-xs font-bold text-slate-500 dark:text-slate-300">
-                @if($course->cefr_level)<span class="rounded-full border border-[#d9b778] px-4 py-2">CEFR {{ $course->cefr_level }}</span>@endif
-                <span class="rounded-full border border-slate-200 px-4 py-2 dark:border-slate-700">{{ $course->lessons_count }} lessons</span>
-                <span class="rounded-full border border-slate-200 px-4 py-2 dark:border-slate-700">{{ ucfirst($course->delivery_mode) }} delivery</span>
-            </div>
-        </div>
-        <aside class="rounded-3xl bg-[#10345d] p-8 text-white">
-            <h3 class="text-xl font-black">Secure assessment access</h3>
+@php
+    $detailLinks = ['course-assessment-about' => $a['intro_heading']];
+    if ($exams->isNotEmpty()) $detailLinks['course-exams'] = __('detail.course_exams');
+    if ($quizzes->isNotEmpty()) $detailLinks['practice-quiz-list'] = $a['quiz_heading'];
+@endphp
+<x-public-detail-layout :title="$course->title" :summary="$course->summary" :entry="$course" :label="__('detail.course_assessments')" :catalog-url="route('learning.exams')" :links="$detailLinks">
+    <x-slot:meta>
+        @if($quizzes->isNotEmpty())<li>{{ trans_choice('detail.question_count', $quizzes->sum('questions_count')) }}</li>@endif
+        @if($course->cefr_level)<li>CEFR {{ $course->cefr_level }}</li>@endif
+    </x-slot:meta>
+    <x-slot:rail>
+            <h2 class="text-xl font-black">Secure assessment access</h2>
             <p class="mt-4 text-sm leading-8 text-[#d4e3ef]">Questions and answer keys remain protected by approved enrollment. Practice feedback is not an official exam result.</p>
             @if($enrollment)
                 <a href="{{ route('account.enrollments.show',$enrollment) }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Open approved course</a>
@@ -45,7 +27,32 @@
             @else
                 <a href="{{ route(auth()->user()->homeRouteName()) }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Open your workspace</a>
             @endif
-        </aside>
+
+    </x-slot:rail>
+
+@if($exams->isNotEmpty())
+    <x-learning-section id="course-exams" :title="__('detail.course_exams')" tone="white">
+        <div class="grid gap-4 sm:grid-cols-2">
+            @foreach($exams as $exam)
+                <x-learning-card :href="$enrollment ? route('account.enrollments.show',$enrollment) : route('courses.show',$course->getRouteKey())"
+                    :title="$exam->title" :description="($exam->type?->name ? $exam->type->name.' · ' : '').trans_choice('detail.minutes', $exam->time_limit)"
+                    icon="clipboard-check" :action="$enrollment ? 'Open enrolled course' : 'View course'" />
+            @endforeach
+        </div>
+    </x-learning-section>
+@endif
+<x-learning-section id="course-assessment-about" :title="$a['intro_heading']" eyebrow="About this course" tone="white" subtitle="The preparation area uses the existing reviewed quiz engine. Course content remains protected until your enrollment is approved.">
+    <div class="min-w-0">
+        <div class="rounded-3xl border border-slate-200 bg-[#f8fafc] p-8 dark:border-slate-700 dark:bg-[#183657]">
+            <p class="text-xs font-black uppercase tracking-wider text-[#b07d28]">{{ $course->category?->name }}</p>
+            <h3 class="mt-4 text-2xl font-black">{{ $course->title }}</h3>
+            <x-course-description :course="$course" class="mt-4 text-sm leading-9 text-slate-600 dark:text-slate-300" />
+            <div class="mt-6 flex flex-wrap gap-3 text-xs font-bold text-slate-500 dark:text-slate-300">
+                @if($course->cefr_level)<span class="rounded-full border border-[#d9b778] px-4 py-2">CEFR {{ $course->cefr_level }}</span>@endif
+                <span class="rounded-full border border-slate-200 px-4 py-2 dark:border-slate-700">{{ $course->lessons_count }} lessons</span>
+                <span class="rounded-full border border-slate-200 px-4 py-2 dark:border-slate-700">{{ ucfirst($course->delivery_mode) }} delivery</span>
+            </div>
+        </div>
     </div>
 </x-learning-section>
 <x-learning-section id="practice-quiz-list" :title="$a['quiz_heading']" eyebrow="In-platform learning checks" tone="mist" subtitle="Titles and number of questions are safe to discover. All assessment answers remain private until authorized submission.">
@@ -72,6 +79,7 @@
         <x-learning-card :href="$enrollment?route('account.practice.index'):route('login')" title="Complete your own practice" description="Submit answers securely and review results within your account." icon="clipboard-check"/>
     </div>
 </x-learning-section>
+</x-public-detail-layout>
 <x-learning-section :title="$a['related_heading']" eyebrow="More approved study" tone="white" :action-url="route('learning.exams')" action-label="Exam catalog">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @forelse($related as $entry)

@@ -6,8 +6,11 @@
     @section('og_image', route('editor-media.show', $course->featuredMedia))
 @endif
 @section('content')
-<x-detail-hero :title="$course->title" :entry="$course" :label="__('detail.course')">
+<x-public-detail-layout :catalog-url="route('courses.index')" :summary="$course->summary" :links="['course-overview' => __('pages.what_you_learn'), 'course-curriculum' => __('frontend.course_outline'), 'course-instructors' => __('pages.your_instructors'), 'course-requirements' => __('pages.course_requirements'), 'course-faq' => __('pages.faq')]" :title="$course->title" :entry="$course" :label="__('detail.course')">
     <x-slot:meta>
+        @foreach($educators as $educator)
+            <li><a href="{{ route('instructors.show', $educator) }}" class="underline">{{ $educator->display_name }}</a></li>
+        @endforeach
         <li><x-workspace-icon name="book-open" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ number_format($course->lessons_count) }} {{ __('frontend.lessons') }}</li>
         <li><x-workspace-icon name="school" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.mode_'.$course->delivery_mode) }}</li>
         <li><x-workspace-icon name="shield-check" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.academically_reviewed') }}</li>
@@ -65,13 +68,20 @@
             ? route('account.enrollments.show', [$existingEnrollment, 'view' => 'curriculum', 'lang' => app()->getLocale()])
             : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
+        @if($student)
+            <form method="post" action="{{ route(($isBookmarked ?? false) ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}" class="mt-4">
+                @csrf
+                @if($isBookmarked ?? false) @method('DELETE') @endif
+                <button type="submit" class="{{ $secondary }} w-full">{{ __(($isBookmarked ?? false) ? 'saved_courses.remove' : 'saved_courses.save') }}</button>
+            </form>
+        @elseif(auth()->guest())
+            <a class="{{ $secondary }}" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __('saved_courses.save') }}</a>
+        @endif
         <x-detail-share public-menu :url="route('courses.show', $course->getRouteKey())" :title="$course->title" :instructors="$educators" />
     </x-slot:rail>
-</x-detail-hero>
 
-<div class="detail-grid mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
     <div class="min-w-0 space-y-6">
-        <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
             <p class="text-xs font-black uppercase tracking-[.12em] text-[#805718] dark:text-[#efbe62]">{{ __('pages.learning_objectives') }}</p>
             <h2 class="mt-2 text-xl font-black text-[#0c315c] dark:text-white">{{ __('pages.what_you_learn') }}</h2>
             <div class="rich-public-content course-learning-checklist mt-4 break-words text-sm leading-7 text-slate-700 dark:text-slate-200">
@@ -85,17 +95,23 @@
                     <p class="text-xs font-black uppercase tracking-[.12em] text-[#805718] dark:text-[#efbe62]">{{ __('pages.module_overview') }}</p>
                     <h2 class="mt-2 text-2xl font-black text-[#0c315c] dark:text-white">{{ __('frontend.course_outline') }}</h2>
                 </div>
-                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }}</span>
+                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
             </div>
-            <div class="mt-5 space-y-3">
+            @if($course->modules->isNotEmpty())
+                <div class="mt-4 flex flex-wrap gap-2" data-curriculum-controls hidden>
+                    <button type="button" data-curriculum-expand class="lc-detail-control">{{ __('detail.expand_all') }}</button>
+                    <button type="button" data-curriculum-collapse class="lc-detail-control">{{ __('detail.collapse_all') }}</button>
+                </div>
+            @endif
+            <div class="mt-5 space-y-3" data-curriculum-modules>
                 @forelse($course->modules as $module)
-                    <details class="course-outline-module group rounded-xl border border-slate-200 bg-slate-50 text-[#12355c] dark:border-[#355475] dark:bg-[#17395f] dark:text-slate-100">
+                    <details @if($loop->first) open @endif class="course-outline-module group rounded-xl border border-slate-200 bg-slate-50 text-[#12355c] dark:border-[#355475] dark:bg-[#17395f] dark:text-slate-100">
                         <summary class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-3 text-sm font-bold sm:gap-4 sm:px-4">
                             <span class="flex min-w-0 items-center gap-2 sm:gap-3">
                                 <span class="inline-grid min-h-7 min-w-7 shrink-0 place-items-center rounded-lg bg-[#e4eefc] px-1.5 text-xs tabular-nums text-[#234c7a] dark:bg-[#273f61] dark:text-[#f5c76e]" data-module-number>{{ $loop->iteration }}</span>
                                 <span class="min-w-0 break-words">{{ $module->title }}</span>
                             </span>
-                            <span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">{{ trans_choice('detail.lesson_count', $module->lessons->count()) }} <x-workspace-icon name="chevron-down" class="h-4 w-4 transition group-open:rotate-180"/></span>
+                            <span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">{{ trans_choice('detail.lesson_count', $module->lessons->count()) }} · {{ trans_choice('detail.minutes', $module->lessons->sum('duration_minutes')) }} <x-workspace-icon name="chevron-down" class="h-4 w-4 transition group-open:rotate-180"/></span>
                         </summary>
                         @if($module->lessons->isEmpty())
                             <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-[#355475] dark:text-slate-300">{{ __('detail.no_module_lessons') }}</p>
@@ -120,9 +136,9 @@
         </section>
     </div>
 
-    <aside class="min-w-0 space-y-5">
+    <div class="space-y-5 lc-detail-secondary">
         @include('promo-player.placement', ['placement' => 'sidebar'])
-        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="course-instructors" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('pages.your_instructors') }}</h2>
             <p class="mt-2 text-xs leading-7 text-slate-500 dark:text-slate-300">{{ __('pages.approved_teacher_note') }}</p>
             <div class="mt-5 space-y-3">
@@ -150,13 +166,28 @@
             <h2 class="text-lg font-black">{{ __('pages.explore_related') }}</h2>
             <a href="{{ route('courses.index') }}" class="mt-4 block rounded-xl bg-[#eebd61] px-5 py-3 text-center text-xs font-black text-[#0c315f]">{{ __('frontend.courses_title') }}</a>
         </section>
-        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="course-requirements" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#0d315c] dark:text-white">{{ __('pages.course_requirements') }}</h2>
             <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('pages.course_requirements_desc') }}</p>
             <a href="{{ route('cefr.index') }}" class="mt-4 inline-flex rounded-xl border border-[#e5b86a] px-5 py-3 text-xs font-black text-[#a06d26] dark:text-[#efbe62]">{{ __('pages.read_cefr') }}</a>
         </section>
-    </aside>
-</div>
+        <section id="course-faq" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#152e50]">
+            <h2 class="text-xl font-bold">{{ __('pages.faq') }}</h2>
+            <details class="lc-detail-faq">
+                <summary>{{ __('pages.faq_one') }}</summary>
+                <p>{{ __($free ? 'detail.free_enroll_note' : 'detail.paid_enrollment_faq') }}</p>
+            </details>
+            <details class="lc-detail-faq">
+                <summary>{{ __('pages.faq_two') }}</summary>
+                <p>{{ __('pages.faq_two_answer') }}</p>
+            </details>
+            <details class="lc-detail-faq">
+                <summary>{{ __('detail.preview_question') }}</summary>
+                <p>{{ __('pages.lesson_preview_note') }}</p>
+            </details>
+        </section>
+    </div>
+</x-public-detail-layout>
 @if($relatedCourses->isNotEmpty())
 <section class="border-t border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-[#112a4a]">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

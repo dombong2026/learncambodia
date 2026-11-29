@@ -7,16 +7,17 @@
 @endif
 @section('content')
 @php $a=\App\Support\Appearance::approved('single_blog'); @endphp
-<x-detail-hero :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $a['reading_heading'], 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+    <x-slot:meta>
+        @if($author)<li><a class="underline" href="{{ route('authors.show', $author) }}">{{ $author->display_name }}</a></li>@endif
+    </x-slot:meta>
     <x-slot:rail>
         <h2 class="text-xl font-black">{{ __('detail.start_reading') }}</h2>
         <a href="#article-body" class="mt-4 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]">{{ $a['reading_heading'] }}</a>
         <a href="{{ route('articles.index') }}" class="mt-3 block rounded-xl border border-[#d9b464] px-5 py-3 text-center text-xs font-bold text-white hover:bg-white/10">{{ __('detail.browse_articles') }}</a>
         <x-detail-share :url="$article->publicUrl()" :title="$article->title" :instructors="$author ? [$author] : []" />
     </x-slot:rail>
-</x-detail-hero>
 
-<div class="detail-grid mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
     <div class="min-w-0 space-y-5">
         <article id="article-body" data-public-document="post" class="min-w-0 scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="mb-5 text-xl font-black text-[#12355e] dark:text-white">{{ $a['reading_heading'] }}</h2>
@@ -35,7 +36,7 @@
         </article>
         <x-learning-detail-metadata :record="$article" kind="article" />
     </div>
-    <aside class="min-w-0 space-y-5">
+    <div class="space-y-5 lc-detail-secondary">
         @include('promo-player.placement', ['placement' => 'sidebar'])
         @if(!$article->body_html && count($paragraphs) > 1)
             <div class="rounded-3xl border border-slate-200 bg-[#f5f7fa] p-6 dark:border-slate-700 dark:bg-[#19395a]">
@@ -49,7 +50,7 @@
             </div>
         @endif
         <div class="rounded-3xl border border-slate-200 bg-[#f8fafc] p-6 dark:border-slate-700 dark:bg-[#19395a]">
-            <h2 class="text-lg font-black">Contributor information</h2>
+            <h2 id="article-contributor" class="text-lg font-black">{{ __('detail.contributor') }}</h2>
             @if($author)
                 <p class="mt-3 text-base font-bold">{{ $author->display_name }}</p>
                 <p class="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-300">{{ $author->headline }}</p>
@@ -59,8 +60,8 @@
             @endif
         </div>
         <a href="{{ route('information.show','contact') }}" class="block rounded-2xl bg-[#113862] px-6 py-4 text-center text-xs font-bold text-white">Question about this article? Contact support</a>
-    </aside>
-</div>
+    </div>
+</x-public-detail-layout>
 <x-learning-section :title="$a['related_heading']" eyebrow="Continue reading" subtitle="Only other genuinely published articles appear below." tone="mist">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @forelse($related as $entry)

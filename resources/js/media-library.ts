@@ -12,12 +12,12 @@ if (library) {
     let trigger: HTMLElement | undefined;
     let resizeTimer: ReturnType<typeof setTimeout>;
 
-    function fitGrid(): void {
+    function fitGrid(): boolean {
         const field = search.elements.namedItem('columns') as HTMLInputElement;
         const previous = Number(field.value);
         const width = content.clientWidth;
         const columns = width >= 1050 ? 4 : width >= 760 ? 3 : width >= 460 ? 2 : 1;
-        if (columns === previous) return;
+        if (columns === previous) return true;
 
         const url = new URL(location.href);
         const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
@@ -27,20 +27,23 @@ if (library) {
             if (grid) grid.dataset.libraryColumns = String(columns);
             url.searchParams.set('columns', String(columns));
             history.replaceState(history.state, '', url);
-            return;
+            return true;
         }
 
         url.searchParams.set('columns', String(columns));
         url.searchParams.set('page', String(newPage));
+        delete content.dataset.libraryReady;
         location.replace(url);
+        return false;
     }
 
     new ResizeObserver(() => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(fitGrid, 180);
+        resizeTimer = setTimeout(() => {
+            if (content.querySelector('dialog[open]')) return;
+            if (fitGrid()) content.dataset.libraryReady = 'true';
+        }, 180);
     }).observe(content);
-    fitGrid();
-
     function resetPreview(): void {
         player.hidden = true;
         delete player.dataset.controlsActive;
@@ -138,4 +141,6 @@ if (library) {
             button.textContent = 'Working…';
         });
     });
+    // Readiness only after dialog handlers and initial grid reconciliation are installed.
+    if (fitGrid()) content.dataset.libraryReady = 'true';
 }

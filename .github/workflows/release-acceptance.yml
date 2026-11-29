@@ -159,6 +159,12 @@ jobs:
                 }
             }
           PHP
+      - name: Browser JavaScript syntax preflight
+        run: |
+          set -Eeuo pipefail
+          find tests/browser -type f -name '*.mjs' -print0 | sort -z | xargs -0 -r -n 1 node --check
+          node --check public/js/public-detail-layout.js
+          echo "BROWSER_SYNTAX_PREFLIGHT=PASS"
       - name: Install browser engines
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.55.0
@@ -260,8 +266,17 @@ jobs:
 
           echo "WEBKIT_ASSESSMENT_EXIT=$webkit_rc"
 
+          # Run read-only public detail navigation in the guarded assessment QA database.
+          detail_rc=0
+          if npx playwright test --config=tests/browser/public-detail-acceptance.config.mjs --output=test-results/public-detail-acceptance; then
+            detail_rc=0
+          else
+            detail_rc=$?
+          fi
+          echo "PUBLIC_DETAIL_ACCEPTANCE_EXIT=$detail_rc"
           test "$chromium_rc" = 0
           test "$webkit_rc" = 0
+          test "$detail_rc" = 0
       - if: always()
         uses: actions/upload-artifact@v4
         with:

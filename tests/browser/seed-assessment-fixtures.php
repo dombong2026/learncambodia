@@ -155,3 +155,33 @@ file_put_contents(
 echo "SPECIALIZED_BROWSER_FIXTURE=READY\n";
 echo "NATIVE_GUEST_BROWSER_FIXTURE=READY\n";
 echo "PROTECTED_AUDIO_FIXTURE=READY\n";
+
+// The public detail suite uses this same dedicated, guarded, disposable database.
+app(\Database\Seeders\StarterCourseSeeder::class)->run($admin->id);
+app(\Database\Seeders\LearningCategoryArticleSeeder::class)->run($admin->id);
+$course = \App\Models\Course::where('slug', 'english-for-hotel-reception-and-guest-service')->firstOrFail();
+$course->update(['status' => 'published', 'published_at' => now()]);
+requireQa(\App\Models\Course::discoverable()->whereKey($course->id)->exists(), 'public_course_fixture');
+$examType = ExamType::firstOrCreate(['kind' => 'exam', 'name' => 'Browser Detail QA Exam']);
+$examDefaults = array_replace($defaults, [
+    'kind' => 'exam',
+    'exam_type_id' => $examType->id,
+    'viewer_mode' => 'default',
+    'guest_enabled' => false,
+    'questions' => [[
+        'format' => 'choice', 'prompt' => 'PRIVATE_DETAIL_QA_QUESTION',
+        'a' => 'Correct QA response', 'b' => 'Incorrect QA response', 'correct' => 'a', 'points' => 1,
+    ]],
+]);
+$exam = CourseExam::create(['title' => 'Browser Detail QA Published Exam'] + $examDefaults);
+CourseExam::create(['title' => 'Browser Detail QA Course Exam'] + array_replace($examDefaults, ['course_id' => $course->id]));
+$article = \App\Models\ContentEntry::where('type', 'post')->where('slug', 'efl-keep-a-weekly-english-journal')->firstOrFail();
+file_put_contents(__DIR__.'/.qa-public-detail-fixtures.json', json_encode([
+    'course' => route('courses.show', $course->getRouteKey(), false),
+    'course assessments' => route('learning.exam.show', $course->getRouteKey(), false),
+    'quiz' => route('public.quizzes.show', $guest, false),
+    'exam' => route('public.exams.show', $exam, false),
+    'article' => route('articles.show', $article->getRouteKey(), false),
+    'specialized' => route('public.quizzes.show', $specialized, false),
+], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+echo "PUBLIC_DETAIL_BROWSER_FIXTURES=READY\n";

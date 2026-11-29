@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'expand_all' => '全部展开',
+    'collapse_all' => '全部折叠',
+    'course_assessments' => '课程测评',
+    'course_exams' => '课程考试',
+    'related_assessments' => '相关测评',
+    'preview_question' => '报名之前可以查看课程吗？',
+    'paid_enrollment_faq' => '请以学生身份登录并申请报名。学校核实付款或会员资格后批准访问权限。',
+    'breadcrumb' => '面包屑导航',
+    'section_navigation' => '页面章节',
+    'question_count' => ':count 道题',
+    'contributor' => '作者信息',
     'pause_title' => '暂停标题滚动',
     'play_title' => '继续滚动标题',
     'course' => '课程',

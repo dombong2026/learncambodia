@@ -2,8 +2,12 @@
 @unless(isset($attempt))
     @include('partials.assessment-social-image')
 @endunless
-@php($isPlacement = str_starts_with($exam->starter_key ?? '', 'placement-'))
-    @php($isQuiz = ($attempt->snapshot['kind'] ?? $exam->kind) === 'quiz')
+@php
+    $isPlacement = str_starts_with($exam->starter_key ?? '', 'placement-');
+@endphp
+    @php
+        $isQuiz = ($attempt->snapshot['kind'] ?? $exam->kind) === 'quiz';
+    @endphp
 @section('title', $attempt->snapshot['title'] ?? $exam->title)
 @section('public_robots', 'noindex,nofollow')
 @section('study_catalog', $isQuiz ? 'assessments.quizzes' : 'assessments.exams')
@@ -24,11 +28,11 @@
 @endif
 
 @section('content')
-<div class="specialized-exam">
+<div class="specialized-exam{{ !isset($attempt) ? ' specialized-exam--detail' : '' }}">
     <div data-learning-reader class="specialized-exam-shell{{ isset($attempt) && $attempt->submitted_at ? ' specialized-exam-shell--result' : '' }}">
 @include('partials.learning-reader-toolbar')
 
-        <h1>{{ $attempt->snapshot['title'] ?? $exam->title }}</h1>
+        @if(isset($attempt))<h1>{{ $attempt->snapshot['title'] ?? $exam->title }}</h1>@endif
     @if(session('status'))
             <p class="specialized-exam-status" role="status">{{ session('status') }}</p>
         @endif
@@ -39,27 +43,23 @@
         @endif
 
         @if(!isset($attempt))
-            @php($showsPracticeDetails = in_array($exam->starter_key, ['asean-100-khmer-civil-service-practice-2026', 'asean-100-en-civil-service-practice-2026', 'asean-100-zh-civil-service-practice-2026', 'cambodian-constitution-practice-100-km-2026', 'cambodian-constitution-practice-100-en-2026', 'cambodian-constitution-practice-100-zh-2026'], true))
-            <div class="specialized-exam-entry">
-                <section class="specialized-exam-card specialized-exam-overview">
-                    @if($exam->featured_kind === 'image' && $exam->featuredMedia)
-                        <img src="{{ route('editor-media.show', $exam->featuredMedia) }}" alt="{{ $exam->featured_alt }}"
-                            width="1920" height="1080" decoding="async"
-                            class="specialized-exam-cover">
-                    @endif
-                    <p>
-                        {{ __('specialized_exam.questions', ['count' => count($exam->questions ?? [])]) }} ·
-                        {{ trans_choice('detail.minutes', $exam->time_limit) }} ·
-                        @if($isQuiz || $showsPracticeDetails){{ trans_choice('detail.attempts', $exam->attempt_limit) }} · @endif
-                        @if($isPlacement)LearnCambodia diagnostic @else{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}@endif
-                    </p>
-                    @if($isPlacement)
-                    <p>Answer 18 screening questions, then write a response for instructor review. Set aside about 30 minutes for writing within the overall timer.</p>
-                @elseif($showsPracticeDetails)
-                    <p>{{ $exam->public_requirement }}</p>
-                @else
-                    <p>{{ __($isQuiz ? 'specialized_exam.quiz_intro' : 'specialized_exam.intro') }}</p>
-                @endif
+            @php
+                $showsPracticeDetails = in_array($exam->starter_key, ['asean-100-khmer-civil-service-practice-2026', 'asean-100-en-civil-service-practice-2026', 'asean-100-zh-civil-service-practice-2026', 'cambodian-constitution-practice-100-km-2026', 'cambodian-constitution-practice-100-en-2026', 'cambodian-constitution-practice-100-zh-2026'], true);
+            @endphp
+            @php
+                $detailLinks = ['specialized-overview' => __('detail.assessment_details')];
+                if ($showsPracticeDetails && $exam->instructions_html) $detailLinks['specialized-exam-resource-title'] = __('specialized_exam.instructions');
+                if ($history->isNotEmpty()) $detailLinks['specialized-history'] = __('specialized_exam.history');
+            @endphp
+            <x-public-detail-layout :title="$exam->title" :entry="$exam" :icon="null" :label="__($isQuiz ? 'detail.quiz' : 'detail.exam')" :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="$detailLinks">
+                <x-slot:meta>
+                    <li>{{ __('specialized_exam.questions', ['count' => count($exam->questions ?? [])]) }}</li>
+                    <li>{{ trans_choice('detail.minutes', $exam->time_limit) }}</li>
+                    @if($isQuiz || $showsPracticeDetails)<li>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>@endif
+                    @if(!$isPlacement)<li>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>@endif
+                </x-slot:meta>
+                <x-slot:rail>
+                    <h2 class="text-xl font-bold text-white">{{ __('frontend.start_learning') }}</h2>
                     @if($active)
                         <a class="specialized-exam-action" href="{{ route($active->resultRoute(), $active) }}">{{ __($isQuiz ? 'specialized_exam.quiz_resume' : 'specialized_exam.resume') }}</a>
                     @elseif($history->count() < $exam->attempt_limit)
@@ -70,6 +70,18 @@
                     @else
                         <p>{{ __('specialized_exam.limit') }}</p>
                     @endif
+
+                </x-slot:rail>
+                <section id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
+                    <h2>{{ __('detail.assessment_details') }}</h2>
+                    @if($isPlacement)
+                    <p>Answer 18 screening questions, then write a response for instructor review. Set aside about 30 minutes for writing within the overall timer.</p>
+                @elseif($showsPracticeDetails)
+                    <p>{{ $exam->public_requirement }}</p>
+                @else
+                    <p>{{ __($isQuiz ? 'specialized_exam.quiz_intro' : 'specialized_exam.intro') }}</p>
+                @endif
+
                 </section>
                 @if($showsPracticeDetails && $exam->instructions_html)
                     <aside class="specialized-exam-card specialized-exam-resources" aria-labelledby="specialized-exam-resource-title">
@@ -81,9 +93,9 @@
                         </details>
                     </aside>
                 @endif
-            </div>
+
             @if($history->isNotEmpty())
-                <section class="specialized-exam-card">
+                <section id="specialized-history" class="specialized-exam-card">
                     <h2>{{ __('specialized_exam.history') }}</h2>
                     <ul>
                         @foreach($history as $previous)
@@ -92,6 +104,11 @@
                         @endforeach
                     </ul>
                 </section>
+            @endif
+
+            </x-public-detail-layout>
+            @if(!$isPlacement)
+                <x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />
             @endif
         @elseif($attempt->submitted_at)
             <x-assessment-result-layout :attempt="$attempt">
@@ -113,7 +130,9 @@
                 @elseif($owned)
                     <p class="specialized-exam-status">{{ __('specialized_exam.account_saved') }}</p>
                 @else
-                    @php($next = route($attempt->resultRoute(), ['attempt' => $attempt, 'lang' => app()->getLocale()], absolute: false))
+                    @php
+                        $next = route($attempt->resultRoute(), ['attempt' => $attempt, 'lang' => app()->getLocale()], absolute: false);
+                    @endphp
                     <section class="specialized-exam-card">
                         <h3 class="assessment-result-heading">{{ __('specialized_exam.save_heading') }}</h3>
                         <p>{{ __('specialized_exam.saved_browser') }}</p>
@@ -160,7 +179,9 @@
                     <x-lesson-content :lesson="(object) ['content_html' => $attempt->snapshot['instructions_html'], 'content' => '']" />
                 </section>
             @endif
-            @php($aiListeningMedia = \App\Support\AssessmentQuestions::aiListeningMedia($attempt->snapshot['questions']))
+            @php
+                $aiListeningMedia = \App\Support\AssessmentQuestions::aiListeningMedia($attempt->snapshot['questions']);
+            @endphp
             @if($aiListeningMedia !== [] && !str_contains(strtolower(strip_tags($attempt->snapshot['instructions_html'] ?? '')), 'synthesized audio'))
                 <p class="mb-3 text-sm text-slate-600 dark:text-slate-300">Some listening recordings use synthetic narration.</p>
             @endif

@@ -19,11 +19,12 @@
     $active = $history?->first(fn ($attempt) => !$attempt->submitted_at && $attempt->expires_at->isFuture());
 @endphp
 @section('study_catalog', $isQuiz ? 'assessments.quizzes' : 'assessments.exams')
-<x-detail-hero :title="$exam->title" :entry="$exam" :icon="null" :label="__('detail.'.$label)">
+<x-public-detail-layout :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="['assessment-overview' => __('detail.assessment_details')]" :title="$exam->title" :entry="$exam" :icon="null" :label="__('detail.'.$label)">
     <x-slot:meta>
         @if($exam->type)<li>{{ $exam->type->name }}</li>@endif
         <li>{{ trans_choice('detail.minutes', $exam->time_limit) }}</li>
         <li>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>
+        <li>{{ trans_choice('detail.question_count', count($exam->questions ?? [])) }}</li>
     </x-slot:meta>
     <x-slot:rail>
         <h2 class="text-xl font-black">{{ __('frontend.start_learning') }}</h2>
@@ -73,11 +74,9 @@
             <p class="mt-2 text-sm leading-6 text-[#d1e0ef]">{{ __('detail.assessment_getting_started') }}</p>
         </section>
     </x-slot:rail>
-</x-detail-hero>
 
-<div class="detail-grid mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
     <div class="min-w-0 space-y-5">
-        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+        <section id="assessment-overview" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('detail.assessment_details') }}</h2>
             <p class="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</p>
         </section>
@@ -94,11 +93,12 @@
             </section>
         @endif
     </div>
-    <aside class="min-w-0 space-y-5">
+    <div class="space-y-5 lc-detail-secondary">
         <section class="rounded-3xl bg-[#0c305e] p-6 text-white">
             <h2 class="text-lg font-black">{{ __('pages.explore_related') }}</h2>
             <a class="mt-4 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ route($isQuiz ? 'assessments.quizzes' : 'assessments.exams') }}">{{ __($isQuiz ? 'detail.browse_quizzes' : 'detail.browse_exams') }}</a>
         </section>
-    </aside>
-</div>
+    </div>
+</x-public-detail-layout>
+<x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />
 @endsection
