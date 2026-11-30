@@ -351,3 +351,36 @@ test('learning detail uses all website skin palettes in both modes', async ({pag
         }
     }
 });
+
+
+test('global header: one row, category dropdown and all destinations', async ({page}) => {
+    for (const lang of ['en','km','zh']) {
+        await page.goto('/courses?lang='+lang);
+        const shell=page.locator('.public-site-header');
+        const row=shell.locator(':scope > header');
+        await expect(row).toHaveCount(1);
+        await expect(shell.locator(':scope > nav, [data-tray-scroll]')).toHaveCount(0);
+        const trigger=row.locator('[data-header-category-trigger]');
+        await expect(trigger).toBeVisible();
+        const wide=await page.evaluate(()=>matchMedia('(min-width:1280px)').matches);
+        if (wide) {
+            await expect(row.locator('[data-header-primary-links]')).toBeVisible();
+            expect(await row.evaluate(el=>{
+                const rect=s=>el.querySelector(s).getBoundingClientRect();
+                const cat=rect('[data-header-category-trigger]'),search=rect('.public-desktop-search'),nav=rect('[data-header-primary-links]'),actions=rect('.public-header-actions'),brand=rect('.public-header-brand');
+                return brand.right<=cat.left && cat.right<=search.left && search.right<=nav.left && nav.right<=actions.left;
+            })).toBe(true);
+        }
+        await trigger.click();
+        await expect(trigger).toHaveAttribute('aria-expanded','true');
+        const panel=shell.locator('#header-category-menu');
+        await expect(panel).toBeVisible();
+        await expect(panel.locator('[data-category-directory]')).toBeVisible();
+        const nav=wide?row.locator('[data-header-primary-links]'):panel.locator('[data-header-compact-links]');
+        for (const route of ['courses.index','articles.index','assessments.exams','assessments.quizzes']) await expect(nav.locator('[data-header-destination="'+route+'"]')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+    }
+});
