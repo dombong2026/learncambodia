@@ -114,7 +114,13 @@ test('locale remains in the URL while switching pages, not redirected to home', 
   await page.locator('#locale-menu button[name="locale"][value="km"]').click();
   await expect(page).toHaveURL(/\/courses\?lang=km/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'km');
-  await page.locator('a[href*="/articles"]').first().click();
+  const primary = page.locator('[data-header-primary-links]');
+  const menu = page.locator('#header-category-menu');
+  const wide = await primary.isVisible();
+  if (!wide) await page.locator('[data-header-category-trigger]').click();
+  const articles = (wide ? primary : menu).locator('[data-header-destination="articles.index"]');
+  await expect(articles).toBeVisible();
+  await articles.click();
   await expect(page).toHaveURL(/\/articles\?lang=km/);
 });
 
@@ -685,7 +691,13 @@ test('compact public category nav retains full tooltip and accessible names on a
     await page.goto('/?lang=en');
 
     const tray = page.locator('[data-category-tray]');
+    const trigger = page.locator('[data-header-category-trigger]');
+    const panel = page.locator('#header-category-menu');
+    await expect(panel).toBeHidden();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(tray).toBeVisible();
+    await expect(page.locator('.public-site-header > nav, [data-tray-scroll]')).toHaveCount(0);
     for (const [code, full] of [
       ['ESL', 'English as a Second Language'],
       ['GE', 'General English'],
@@ -704,37 +716,35 @@ test('compact public category nav retains full tooltip and accessible names on a
     await expect(tray.locator('[data-category-short]')).toHaveCount(6);
     await expect(tray.locator('[data-category-short="EFL"]')).toHaveCount(0);
     await expect(tray.locator('[data-category-short="BE"]')).toHaveCount(0);
-    const trayCourses = tray.locator('a.public-category-courses');
     const mobileNav = page.locator('nav.public-mobile-nav');
-
-    await expect(trayCourses).toHaveCount(1);
-
+    const primary = page.locator('[data-header-primary-links]');
+    const compact = panel.locator('[data-header-compact-links]');
     const mobile = width < 768;
+    const wide = width >= 1280;
 
-    if (mobile) {
-      await expect(trayCourses).toBeHidden();
-      await expect(mobileNav).toBeVisible();
-    } else {
-      await expect(trayCourses).toBeVisible();
-      await expect(mobileNav).toBeHidden();
+    if (mobile) await expect(mobileNav).toBeVisible();
+    else await expect(mobileNav).toBeHidden();
+
+    const headerNav = wide ? primary : compact;
+    await expect(headerNav).toBeVisible();
+    for (const route of ['courses.index', 'articles.index', 'assessments.exams', 'assessments.quizzes']) {
+      await expect(headerNav.locator('[data-header-destination="' + route + '"]')).toBeVisible();
     }
-
-    const courses = mobile
-      ? mobileNav.getByRole('link', { name: 'Courses', exact: true })
-      : trayCourses;
-
+    const headerCourses = headerNav.locator('[data-header-destination="courses.index"]');
+    const courses = mobile ? mobileNav.getByRole('link', { name: 'Courses', exact: true }) : headerCourses;
     await expect(courses).toBeVisible();
-
-    const destination = new URL(
-      await courses.getAttribute('href'),
-      page.url()
-    );
-
+    const destination = new URL(await courses.getAttribute('href'), page.url());
     expect(destination.pathname).toBe('/courses');
 
-    const next = page.locator('[data-tray-scroll="1"]');
-    await next.click();
+    // The dropdown replaces the old horizontal category tray scroll buttons.
     await expect(tray).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    if (!wide && !mobile) {
+      await trigger.click();
+      await expect(headerCourses).toBeVisible();
+    }
 
     await courses.click();
     await expect(page).toHaveURL(/\/courses(?:\?|$)/);
@@ -742,6 +752,7 @@ test('compact public category nav retains full tooltip and accessible names on a
   }
 
   await page.goto('/?lang=en');
+  await page.locator('[data-header-category-trigger]').click();
   const esl = page.locator('[data-category-tray] [data-category-short="ESL"]');
   await esl.click();
   await expect(page).toHaveURL(/\/categories\/esl-english-as-a-second-language/);
@@ -763,12 +774,15 @@ test('an open public tab refreshes category links and keeps fixed navigation int
   const firstRefresh = page.waitForResponse('**/api/navigation/categories');
   await page.goto('/?lang=km');
   await firstRefresh;
+  await page.locator('[data-header-category-trigger]').click();
+  await expect(page.locator('#header-category-menu')).toBeVisible();
 
   const tray = page.locator('[data-category-tray]');
   const category = tray.locator('[data-category-short="ESL"]');
   const directory = tray.locator('[data-category-directory]');
   await expect(category).toHaveCount(1);
   await category.focus();
+  await expect(category).toBeFocused();
 
   categoryIsActive = false;
   await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', {
@@ -784,6 +798,10 @@ test('an open public tab refreshes category links and keeps fixed navigation int
   await expect(tray.locator('[data-category-short]')).toHaveCount(6);
   await expect(category).toHaveAttribute('href', /lang=km/);
   await expect(category).toHaveAttribute('title', 'English as a Second Language');
+  await expect(page.locator('#header-category-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#header-category-menu')).toBeHidden();
+  await expect(page.locator('[data-header-category-trigger]')).toBeFocused();
 });
 
 test('short category navigation does not shorten catalog cards or full search terms', async ({ page }) => {
