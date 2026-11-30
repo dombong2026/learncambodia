@@ -122,11 +122,12 @@
                 @endif
             </div>
             <div class="mt-5 space-y-3" data-curriculum-modules>
+                @php($lessonNumber = 0)
                 @forelse($course->modules as $module)
                     <details @if($loop->first) open @endif class="course-outline-module group rounded-xl border border-slate-200 bg-slate-50 text-[#12355c] dark:border-[#355475] dark:bg-[#17395f] dark:text-slate-100">
                         <summary class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-3 text-sm font-bold sm:gap-4 sm:px-4">
                             <span class="flex min-w-0 items-center gap-2 sm:gap-3">
-                                <span class="inline-grid min-h-7 min-w-7 shrink-0 place-items-center rounded-lg bg-[#e4eefc] px-1.5 text-xs tabular-nums text-[#234c7a] dark:bg-[#273f61] dark:text-[#f5c76e]" data-module-number>{{ $loop->iteration }}</span>
+                                <span class="lc-sequence-number" data-module-number>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                                 <span class="min-w-0 break-words">{{ $module->title }}</span>
                             </span>
                             <span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">{{ trans_choice('detail.lesson_count', $module->lessons->count()) }} · {{ \App\Support\LearningDuration::format($module->lessons->sum('duration_minutes')) }} <x-workspace-icon name="chevron-down" class="h-4 w-4 transition group-open:rotate-180"/></span>
@@ -138,7 +139,7 @@
                                 @foreach($module->lessons as $lesson)
                                     <li class="flex items-start justify-between gap-3 px-3 py-3 text-sm sm:px-4">
                                         <span class="flex min-w-0 items-start gap-2 break-words">
-                                            <x-workspace-icon name="book-open" class="mt-0.5 h-4 w-4 shrink-0 text-[#527295] dark:text-[#9bb6d3]" />
+                                            <span class="lc-sequence-number" data-lesson-number>{{ str_pad((string) ++$lessonNumber, 2, '0', STR_PAD_LEFT) }}</span>
                                             <span class="min-w-0">{{ $lesson->title }}</span>
                                         </span>
                                         <span class="shrink-0 tabular-nums text-slate-600 dark:text-slate-300">{{ \App\Support\LearningDuration::format($lesson->duration_minutes) }}</span>

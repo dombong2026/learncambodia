@@ -235,8 +235,8 @@ final class SevenPublicPagesTest extends TestCase
             ->assertSee('data-curriculum-toolbar', false)
             ->assertSee('Language not specified.')
             ->assertSeeInOrder([
-                'data-module-number>1', 'Public Module Title', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
-                '25 min', 'data-module-number>2', 'Second Module',
+                'data-module-number>01', 'Public Module Title', 'data-lesson-number>01', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
+                '25 min', 'data-module-number>02', 'Second Module',
             ], false)
             ->assertDontSee('Module names are public.')
             ->assertSee('Consenting Course Instructor')

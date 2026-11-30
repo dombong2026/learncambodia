@@ -618,7 +618,7 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 #main-content .lc-detail-page--learning .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) + .lc-detail-action { border-radius:0 0 var(--lc-detail-radius) var(--lc-detail-radius); }
 @media (min-width:1024px) and (min-height:760px) {
     #main-content .lc-detail-page--learning .lc-detail-card:not([data-rail-too-tall]) {
-        position:sticky !important; top:calc(var(--lc-detail-sticky-top) - var(--lc-media-half,0px)); height:auto;
+        position:sticky !important; top:calc(var(--lc-detail-sticky-top) - var(--lc-media-height,0px)); height:auto;
     }
 }
 #main-content .lc-detail-page--learning .lc-store-utility-row { gap:.25rem; }
@@ -654,5 +654,27 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 .lc-auth-fallback { text-align:center; font-size:.8125rem; }
 @media(max-width:420px) { .lc-auth-inner { padding:1rem; } .lc-auth-social { grid-template-columns:minmax(0,1fr); } }
 
-/* Keep the media and actions visually connected in the partially visible sticky state. */
-#main-content .lc-detail-page--learning[data-lc-scrolled] .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) + .lc-detail-action:not([data-rail-too-tall]) { border-radius:0 0 var(--lc-detail-radius) var(--lc-detail-radius); }
+/* UI.10.7: full media collapse without altering the sticky card height. */
+#main-content .lc-detail-page--learning[data-lc-media-collapsed] .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) {
+    visibility:hidden; pointer-events:none;
+}
+#main-content .lc-detail-page--learning[data-lc-media-collapsed] .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) + .lc-detail-action {
+    border-radius:var(--lc-detail-radius);
+}
+#main-content .lc-detail-page--learning:not([data-lc-media-collapsed]) .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) + .lc-detail-action {
+    border-radius:0 0 var(--lc-detail-radius) var(--lc-detail-radius);
+}
+/* Same plain, skin-aware numbering for modules, lessons and FAQ questions. */
+#main-content .lc-detail-page--learning .lc-learning-main :is([data-module-number],[data-lesson-number],[data-faq-number]) {
+    display:inline-grid; place-items:center; flex-shrink:0;
+    min-width:2rem; min-height:1.5rem; padding:0; margin:0;
+    background:transparent; border:0; border-radius:0; box-shadow:none;
+    color:var(--lc-detail-muted); font-family:inherit; font-size:1rem;
+    font-weight:700; font-variant-numeric:tabular-nums; line-height:1.5;
+}
+#main-content .lc-detail-page--learning .lc-learning-main .lc-detail-faq p {
+    margin-inline-start:2.8rem;
+}
+@media(max-width:639px) {
+    #main-content .lc-detail-page--learning .lc-learning-main .lc-detail-faq p { margin-inline-start:0; }
+}

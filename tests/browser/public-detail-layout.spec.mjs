@@ -164,6 +164,14 @@ test('published course detail: layout and native curriculum controls', async ({ 
     await expect(modules.first()).toHaveAttribute('open', '');
     await page.locator('[data-curriculum-expand]').click();
     expect(await modules.evaluateAll(items => items.every(item => item.open))).toBe(true);
+    for (const selector of ['[data-module-number]', '[data-lesson-number]']) {
+        const labels = page.locator(selector);
+        const numbers = await labels.allTextContents();
+        expect(numbers.length).toBeGreaterThan(0);
+        expect(numbers).toEqual(numbers.map((_,i) => String(i+1).padStart(2,'0')));
+        await expect(labels.first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+        await expect(labels.first()).toHaveCSS('font-size','16px');
+    }
     await page.locator('[data-curriculum-collapse]').click();
     expect(await modules.evaluateAll(items => items.every(item => !item.open))).toBe(true);
     await expect(page.locator('#course-instructors a[href]').filter({hasText: 'Meet instructors'})).toHaveCount(0);
@@ -171,6 +179,8 @@ test('published course detail: layout and native curriculum controls', async ({ 
         links.every(link => /^\/instructors\/[^/]+\/?$/.test(new URL(link.href).pathname)))).toBe(true);
     await expect(page.locator('#course-faq details')).toHaveCount(3);
     await expect(page.locator('[data-faq-number]')).toHaveText(['01','02','03']);
+    await expect(page.locator('[data-faq-number]').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(page.locator('[data-faq-number]').first()).toHaveCSS('font-size','16px');
     const instructors = page.locator('#course-instructors');
     if (await instructors.count()) {
         expect(await instructors.locator('a[href]').count()).toBeGreaterThan(0);
@@ -198,6 +208,8 @@ for (const [kind] of kinds.filter(row => row[0] !== 'course')) {
             const numbers = await faq.locator('[data-faq-number]').allTextContents();
             expect(numbers.length).toBeGreaterThanOrEqual(2);
             expect(numbers).toEqual(numbers.map((_,i) => String(i + 1).padStart(2,'0')));
+            await expect(faq.locator('[data-faq-number]').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+            await expect(faq.locator('[data-faq-number]').first()).toHaveCSS('font-size','16px');
             await faq.locator('summary').first().click();
             await expect(faq.locator('details').first()).toHaveAttribute('open','');
         }
@@ -248,8 +260,14 @@ test('course detail: sticky card and stable FAQ geometry', async ({page}, info) 
     const card=layout.locator('.lc-detail-card');
     await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
     await expect(card).toHaveCSS('position','sticky');
+    const cover=card.locator(':scope > :is(.detail-cover,.detail-cover-placeholder)');
+    await expect(cover).toBeVisible();
     const faq=layout.locator('#course-faq');
     await faq.scrollIntoViewIfNeeded();
+    await expect(layout).toHaveAttribute('data-lc-media-collapsed','');
+    await expect(cover).toBeHidden();
+    await expect(card.locator('.lc-detail-action')).toBeVisible();
+    await expect.poll(() => card.locator('.lc-detail-action').evaluate(el => el.getBoundingClientRect().top - document.querySelector('.public-site-header').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(-2);
     const position=async()=>card.evaluate(el=>el.getBoundingClientRect().top);
     const before=await position();
     const summary=faq.locator('summary').first();
@@ -259,6 +277,8 @@ test('course detail: sticky card and stable FAQ geometry', async ({page}, info) 
     await summary.click();
     await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThanOrEqual(2);
     await page.evaluate(()=>window.scrollTo(0,0));
+    await expect(cover).toBeVisible();
+    await expect(layout).not.toHaveAttribute('data-lc-media-collapsed','');
     await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
 });
 

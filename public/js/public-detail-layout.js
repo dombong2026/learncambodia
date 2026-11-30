@@ -6,6 +6,7 @@
         const learning = page.classList.contains('lc-detail-page--learning');
         const rail = page.querySelector(learning ? '.lc-detail-action' : '.lc-detail-card');
         const card = page.querySelector('.lc-detail-card');
+        const railContainer = page.querySelector('.lc-detail-rail');
         const cover = card?.querySelector(':scope > :is(.detail-cover,.detail-cover-placeholder)');
         const faq = page.querySelector('[data-main-section="faq"]');
         const dialog = page.querySelector('[data-learning-auth-dialog]');
@@ -83,9 +84,15 @@
             page.toggleAttribute('data-lc-scrolled', scrolled);
             const offset = headerHeight + 12;
             if (learning && card) {
-                const half = (cover?.getBoundingClientRect().height || 0) / 2;
-                page.style.setProperty('--lc-media-half', half+'px');
-                card.toggleAttribute('data-rail-too-tall', !desktop.matches || (rail?.getBoundingClientRect().height || 0) + half + offset + 16 > window.innerHeight);
+                // Keep the media in layout for stable sticky geometry, but scroll its
+                // entire height out of view. No height changes when FAQs toggle.
+                const mediaHeight = cover && rail ? Math.max(0, rail.getBoundingClientRect().top - card.getBoundingClientRect().top) : 0;
+                page.style.setProperty('--lc-media-height', mediaHeight+'px');
+                const fits = desktop.matches && (rail?.getBoundingClientRect().height || 0) + offset + 16 <= window.innerHeight;
+                card.toggleAttribute('data-rail-too-tall', !fits);
+                const collapsed = !!(cover && railContainer && fits &&
+                    railContainer.getBoundingClientRect().top + mediaHeight <= offset);
+                page.toggleAttribute('data-lc-media-collapsed', collapsed);
                 reserveFaq();
             }
             page.style.setProperty('--lc-detail-sticky-top', offset + 'px');
