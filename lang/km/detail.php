@@ -75,4 +75,7 @@ return [
     'related_articles' => 'អត្ថបទពាក់ព័ន្ធ',
     'article_category' => 'ប្រភេទអត្ថបទ',
     'no_other_articles' => 'មិនមានអត្ថបទផ្សេងទៀតដែលបានបោះពុម្ពផ្សាយទេ។',
+    'duration_hours' => ':count ម៉ោង',
+    'duration_minutes' => ':count នាទី',
+    'review_assessment_limits' => 'ពិនិត្យពេលកំណត់ និងចំនួនដងដែលអាចធ្វើបាន មុនចាប់ផ្តើម។',
 ];

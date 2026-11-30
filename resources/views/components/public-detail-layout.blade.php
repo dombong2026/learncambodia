@@ -1,8 +1,8 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=10">
-        <script src="{{ asset('js/public-detail-layout.js') }}?v=3" defer></script>
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=11">
+        <script src="{{ asset('js/public-detail-layout.js') }}?v=4" defer></script>
     @endpush
 @endonce
 <section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout>
@@ -71,11 +71,14 @@
 
             <div id="detail-actions" tabindex="-1" class="lc-detail-action rounded-2xl bg-[#0d305f] p-5 text-white sm:p-6">
                 {{ $rail }}
+                @if(!$articleMode && isset($sidebar))
+                    <div class="lc-learning-support" data-learning-support>{{ $sidebar }}</div>
+                @endif
             </div>
             </div>
-            @isset($sidebar)
+            @if($articleMode && isset($sidebar))
                 <div class="lc-detail-sidebar">{{ $sidebar }}</div>
-            @endisset
+            @endif
         </aside>
         <div class="lc-detail-body min-w-0 space-y-6">
             @if($articleMode && $hasCover)

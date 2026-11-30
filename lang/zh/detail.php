@@ -75,4 +75,7 @@ return [
     'related_articles' => '相关文章',
     'article_category' => '文章分类',
     'no_other_articles' => '暂无其他已发布的文章。',
+    'duration_hours' => ':count 小时',
+    'duration_minutes' => ':count 分钟',
+    'review_assessment_limits' => '开始前请确认时限和可作答次数。',
 ];

@@ -15,6 +15,13 @@
             leadingHeading.textContent.trim().toLocaleLowerCase() === outerHeading.textContent.trim().toLocaleLowerCase()) {
             leadingHeading.hidden = true;
         }
+        page.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', () => {
+                const id = link.getAttribute('href').slice(1);
+                const target = document.getElementById(id);
+                if (target?.matches('.lc-support-section')) target.open = true;
+            });
+        });
         const modules = page.querySelector('[data-curriculum-modules]');
         const controls = page.querySelector('[data-curriculum-controls]');
         if (modules && controls) {

@@ -75,4 +75,7 @@ return [
     'related_articles' => 'Related articles',
     'article_category' => 'Article category',
     'no_other_articles' => 'No other published articles are available.',
+    'duration_hours' => ':count hr',
+    'duration_minutes' => ':count min',
+    'review_assessment_limits' => 'Review the time limit and available attempts before starting.',
 ];

@@ -29,13 +29,27 @@
             @endif
 
     </x-slot:rail>
+    <x-slot:sidebar>
+        <details class="lc-support-section" data-support="getting-started">
+            <summary>{{ __('pages.study_process') }}</summary>
+            <a class="lc-support-link" href="{{ route('courses.show',$course->getRouteKey()) }}">{{ __('pages.view_curriculum') }}</a>
+        </details>
+        <details class="lc-support-section" data-support="explore">
+            <summary>{{ __('pages.explore_related') }}</summary>
+            <a class="lc-support-link" href="{{ route('learning.exams') }}">{{ __('detail.browse_exams') }}</a>
+        </details>
+        <details class="lc-support-section" data-support="readiness">
+            <summary>{{ __('pages.course_requirements') }}</summary>
+            <p>{{ __('detail.course_requirement') }}</p>
+        </details>
+    </x-slot:sidebar>
 
 @if($exams->isNotEmpty())
     <x-learning-section id="course-exams" :title="__('detail.course_exams')" tone="white">
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach($exams as $exam)
                 <x-learning-card :href="$enrollment ? route('account.enrollments.show',$enrollment) : route('courses.show',$course->getRouteKey())"
-                    :title="$exam->title" :description="($exam->type?->name ? $exam->type->name.' · ' : '').trans_choice('detail.minutes', $exam->time_limit)"
+                    :title="$exam->title" :description="($exam->type?->name ? $exam->type->name.' · ' : '').\App\Support\LearningDuration::format($exam->time_limit)"
                     icon="clipboard-check" :action="$enrollment ? 'Open enrolled course' : 'View course'" />
             @endforeach
         </div>

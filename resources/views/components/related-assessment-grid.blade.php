@@ -11,7 +11,7 @@
                     <x-learning-card :href="$item->publicUrl()" :title="$item->title" :icon="$isQuiz ? 'list-check' : 'clipboard-check'"
                         :image="$item->featured_kind === 'image' && $item->featuredMedia ? route('editor-media.show', $item->featuredMedia) : null"
                         :image-alt="$item->featured_alt ?? ''" :eyebrow="$item->type?->name"
-                        :meta="trans_choice('detail.minutes', $item->time_limit)" :action="__($isQuiz ? 'detail.quiz' : 'detail.exam')" />
+                        :meta="\App\Support\LearningDuration::format($item->time_limit)" :action="__($isQuiz ? 'detail.quiz' : 'detail.exam')" />
                 @endforeach
             </div>
         </div>

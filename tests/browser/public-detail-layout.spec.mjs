@@ -219,3 +219,14 @@ test('course detail: compact scroll header and preview scrolls away', async ({pa
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(bar).toBeHidden();
 });
+
+test('course detail: support panels and requirement checklist', async ({page}) => {
+    await openPublishedDetail(page, 'course');
+    const rail = page.locator('.lc-detail-rail');
+    for (const kind of ['getting-started','explore','readiness']) {
+        await expect(rail.locator('[data-support="'+kind+'"]')).toHaveCount(1);
+    }
+    await expect(page.locator('[data-requirement-checklist] .lc-shield-check').first()).toBeVisible();
+    await rail.locator('[data-support="getting-started"] summary').click();
+    await expect(rail.locator('[data-support="getting-started"]')).toHaveAttribute('open','');
+});

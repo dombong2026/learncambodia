@@ -22,7 +22,7 @@
 <x-public-detail-layout :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="['assessment-overview' => __('detail.assessment_details')]" :title="$exam->title" :entry="$exam" :icon="null" :label="__('detail.'.$label)">
     <x-slot:meta>
         @if($exam->type)<li>{{ $exam->type->name }}</li>@endif
-        <li>{{ trans_choice('detail.minutes', $exam->time_limit) }}</li>
+        <li>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</li>
         <li>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>
         <li>{{ trans_choice('detail.question_count', count($exam->questions ?? [])) }}</li>
     </x-slot:meta>
@@ -69,11 +69,27 @@
             <p class="mt-4 text-sm leading-6 text-[#d1e0ef]">Students take assessments from their learner accounts.</p>
         @endguest
 
-        <section class="mt-5 border-t border-white/20 pt-4" aria-labelledby="assessment-getting-started">
-            <h3 id="assessment-getting-started" class="text-base font-bold">{{ __('pages.study_process') }}</h3>
-            <p class="mt-2 text-sm leading-6 text-[#d1e0ef]">{{ __('detail.assessment_getting_started') }}</p>
-        </section>
     </x-slot:rail>
+    <x-slot:sidebar>
+        <details class="lc-support-section" data-support="getting-started">
+            <summary>{{ __('pages.study_process') }}</summary>
+            <ul class="lc-premium-checklist">
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ __('detail.review_assessment_limits') }}</span></li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ __('detail.assessment_getting_started') }}</span></li>
+            </ul>
+        </details>
+        <details class="lc-support-section" data-support="explore">
+            <summary>{{ __('pages.explore_related') }}</summary>
+            <a class="lc-support-link" href="{{ route($isQuiz ? 'assessments.quizzes' : 'assessments.exams') }}">{{ __($isQuiz ? 'detail.browse_quizzes' : 'detail.browse_exams') }}</a>
+        </details>
+        <details class="lc-support-section" data-support="readiness">
+            <summary>{{ __('pages.course_requirements') }}</summary>
+            <ul class="lc-premium-checklist">
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</span></li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</span></li>
+            </ul>
+        </details>
+    </x-slot:sidebar>
 
     <div class="min-w-0 space-y-5">
         <section id="assessment-overview" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
@@ -92,12 +108,6 @@
                 </ul>
             </section>
         @endif
-    </div>
-    <div class="space-y-5 lc-detail-secondary">
-        <section class="rounded-3xl bg-[#0c305e] p-6 text-white">
-            <h2 class="text-lg font-black">{{ __('pages.explore_related') }}</h2>
-            <a class="mt-4 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ route($isQuiz ? 'assessments.quizzes' : 'assessments.exams') }}">{{ __($isQuiz ? 'detail.browse_quizzes' : 'detail.browse_exams') }}</a>
-        </section>
     </div>
 </x-public-detail-layout>
 <x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />

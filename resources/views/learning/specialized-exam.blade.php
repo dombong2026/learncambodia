@@ -54,7 +54,7 @@
             <x-public-detail-layout :title="$exam->title" :entry="$exam" :icon="null" :label="__($isQuiz ? 'detail.quiz' : 'detail.exam')" :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="$detailLinks">
                 <x-slot:meta>
                     <li>{{ __('specialized_exam.questions', ['count' => count($exam->questions ?? [])]) }}</li>
-                    <li>{{ trans_choice('detail.minutes', $exam->time_limit) }}</li>
+                    <li>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</li>
                     @if($isQuiz || $showsPracticeDetails)<li>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>@endif
                     @if(!$isPlacement)<li>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>@endif
                 </x-slot:meta>
@@ -72,6 +72,26 @@
                     @endif
 
                 </x-slot:rail>
+    <x-slot:sidebar>
+        <details class="lc-support-section" data-support="getting-started">
+            <summary>{{ __('pages.study_process') }}</summary>
+            <ul class="lc-premium-checklist">
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ __('detail.review_assessment_limits') }}</span></li>
+                
+            </ul>
+        </details>
+        <details class="lc-support-section" data-support="explore">
+            <summary>{{ __('pages.explore_related') }}</summary>
+            <a class="lc-support-link" href="{{ route($isQuiz ? 'assessments.quizzes' : 'assessments.exams') }}">{{ __($isQuiz ? 'detail.browse_quizzes' : 'detail.browse_exams') }}</a>
+        </details>
+        <details class="lc-support-section" data-support="readiness">
+            <summary>{{ __('pages.course_requirements') }}</summary>
+            <ul class="lc-premium-checklist">
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</span></li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</span></li>
+            </ul>
+        </details>
+    </x-slot:sidebar>
                 <section id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
                     <h2>{{ __('detail.assessment_details') }}</h2>
                     @if($isPlacement)
@@ -83,6 +103,9 @@
                 @endif
 
                 </section>
+                @if(!$isPlacement && filled($exam->public_requirement) && !$showsPracticeDetails)
+                    <x-learning-detail-metadata :record="$exam" :kind="$isQuiz ? 'quiz' : 'exam'" />
+                @endif
                 @if($showsPracticeDetails && $exam->instructions_html)
                     <aside class="specialized-exam-card specialized-exam-resources" aria-labelledby="specialized-exam-resource-title">
                         <details open>

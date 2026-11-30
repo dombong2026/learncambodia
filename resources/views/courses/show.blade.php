@@ -13,7 +13,7 @@
         @endforeach
         <li><x-workspace-icon name="book-open" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ number_format($course->lessons_count) }} {{ __('frontend.lessons') }}</li>
         <li><x-workspace-icon name="school" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.mode_'.$course->delivery_mode) }}</li>
-        <li><x-workspace-icon name="shield-check" class="h-4 w-4 text-[#b58128] dark:text-[#efbe62]"/>{{ __('pages.academically_reviewed') }}</li>
+        <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ __('pages.academically_reviewed') }}</li>
         @if($course->cefr_level)<li class="rounded-md bg-blue-100 px-2 py-0.5 text-blue-950 dark:bg-white/10 dark:text-white">CEFR {{ $course->cefr_level }}</li>@endif
     </x-slot:meta>
     <x-slot:rail>
@@ -69,7 +69,7 @@
             : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
         <ul class="lc-store-includes" aria-label="{{ __('frontend.course_outline') }}">
             <li><x-workspace-icon name="book-open" aria-hidden="true"/>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>{{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>{{ \App\Support\LearningDuration::format($course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
             @if(filled($course->content_language))<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>{{ $course->content_language }}</li>@endif
         </ul>
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
@@ -84,6 +84,25 @@
         @endif
         <x-detail-share public-menu :url="route('courses.show', $course->getRouteKey())" :title="$course->title" :instructors="$educators" />
     </x-slot:rail>
+    <x-slot:sidebar>
+        <details class="lc-support-section" data-support="getting-started">
+            <summary>{{ __('pages.study_process') }}</summary>
+            <ul class="lc-premium-checklist">
+                @foreach([__('pages.step_account'), __($free ? 'detail.enroll_free' : 'pages.step_approval'), __('pages.step_study')] as $step)
+                    <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ $step }}</span></li>
+                @endforeach
+            </ul>
+        </details>
+        <details class="lc-support-section" data-support="explore">
+            <summary>{{ __('pages.explore_related') }}</summary>
+            <a class="lc-support-link" href="{{ route('courses.index') }}">{{ __('frontend.courses_title') }}</a>
+        </details>
+        <details id="course-requirements" class="lc-support-section" data-support="readiness">
+            <summary>{{ __('pages.course_requirements') }}</summary>
+            <p>{{ __('pages.course_requirements_desc') }}</p>
+            <a class="lc-support-link" href="{{ route('cefr.index') }}">{{ __('pages.read_cefr') }}</a>
+        </details>
+    </x-slot:sidebar>
 
     <div class="min-w-0 space-y-6">
         <section id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
@@ -97,7 +116,7 @@
                 <div>
                     <h2 class="mt-2 text-2xl font-black text-[#0c315c] dark:text-white">{{ __('frontend.course_outline') }}</h2>
                 </div>
-                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
+                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ \App\Support\LearningDuration::format($course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
             </div>
             @if($course->modules->isNotEmpty())
                 <div class="mt-4 flex flex-wrap gap-2" data-curriculum-controls hidden>
@@ -113,7 +132,7 @@
                                 <span class="inline-grid min-h-7 min-w-7 shrink-0 place-items-center rounded-lg bg-[#e4eefc] px-1.5 text-xs tabular-nums text-[#234c7a] dark:bg-[#273f61] dark:text-[#f5c76e]" data-module-number>{{ $loop->iteration }}</span>
                                 <span class="min-w-0 break-words">{{ $module->title }}</span>
                             </span>
-                            <span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">{{ trans_choice('detail.lesson_count', $module->lessons->count()) }} · {{ trans_choice('detail.minutes', $module->lessons->sum('duration_minutes')) }} <x-workspace-icon name="chevron-down" class="h-4 w-4 transition group-open:rotate-180"/></span>
+                            <span class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">{{ trans_choice('detail.lesson_count', $module->lessons->count()) }} · {{ \App\Support\LearningDuration::format($module->lessons->sum('duration_minutes')) }} <x-workspace-icon name="chevron-down" class="h-4 w-4 transition group-open:rotate-180"/></span>
                         </summary>
                         @if($module->lessons->isEmpty())
                             <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-[#355475] dark:text-slate-300">{{ __('detail.no_module_lessons') }}</p>
@@ -125,7 +144,7 @@
                                             <x-workspace-icon name="book-open" class="mt-0.5 h-4 w-4 shrink-0 text-[#527295] dark:text-[#9bb6d3]" />
                                             <span class="min-w-0">{{ $lesson->title }}</span>
                                         </span>
-                                        <span class="shrink-0 tabular-nums text-slate-600 dark:text-slate-300">{{ trans_choice('detail.minutes', $lesson->duration_minutes) }}</span>
+                                        <span class="shrink-0 tabular-nums text-slate-600 dark:text-slate-300">{{ \App\Support\LearningDuration::format($lesson->duration_minutes) }}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -156,23 +175,6 @@
                 @endforelse
             </div>
             <a href="{{ route('instructors.index') }}" class="mt-4 block rounded-xl bg-[#123662] px-5 py-3 text-center text-xs font-bold text-white">{{ __('pages.meet_instructors') }}</a>
-        </section>
-        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
-            <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('pages.study_process') }}</h2>
-            <div class="mt-5 space-y-4">
-                @foreach([['user-round',__('pages.step_account')],['user-check',__($free ? 'detail.enroll_free' : 'pages.step_approval')],['book-open',__('pages.step_study')]] as [$icon,$title])
-                    <div class="flex items-center gap-3 text-xs"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fff0d2]"><x-workspace-icon :name="$icon" class="h-5 w-5 text-[#ac7929]" /></span><strong class="leading-6">{{ $title }}</strong></div>
-                @endforeach
-            </div>
-        </section>
-        <section class="rounded-3xl bg-[#0c305e] p-6 text-white">
-            <h2 class="text-lg font-black">{{ __('pages.explore_related') }}</h2>
-            <a href="{{ route('courses.index') }}" class="mt-4 block rounded-xl bg-[#eebd61] px-5 py-3 text-center text-xs font-black text-[#0c315f]">{{ __('frontend.courses_title') }}</a>
-        </section>
-        <section id="course-requirements" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
-            <h2 class="text-xl font-black text-[#0d315c] dark:text-white">{{ __('pages.course_requirements') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('pages.course_requirements_desc') }}</p>
-            <a href="{{ route('cefr.index') }}" class="mt-4 inline-flex rounded-xl border border-[#e5b86a] px-5 py-3 text-xs font-black text-[#a06d26] dark:text-[#efbe62]">{{ __('pages.read_cefr') }}</a>
         </section>
         <section id="course-faq" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-bold">{{ __('pages.faq') }}</h2>
