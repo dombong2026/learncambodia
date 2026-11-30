@@ -201,3 +201,130 @@ test('course detail: 320px narrow viewport and short desktop sticky fallback', a
     await verifyLayout(page, info);
     await expect(page.locator('.lc-detail-action')).not.toHaveCSS('position', 'sticky');
 });
+
+
+// Measure rendered text colors in the article's new sidebar and main reading
+// blocks. Convert computed CSS colors (including modern color functions) into
+// sRGB through a canvas, and composite transparent ancestor backgrounds.
+async function editorialContrast(page) {
+    return page.locator('.lc-editorial-detail').evaluate(root => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const rgba = value => {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = '#000000';
+            ctx.fillStyle = value;
+            ctx.fillRect(0, 0, 1, 1);
+            return [...ctx.getImageData(0, 0, 1, 1).data];
+        };
+        const over = (fg, bg) => fg.slice(0, 3).map((v, i) => v * fg[3] / 255 + bg[i] * (1 - fg[3] / 255));
+        const luminance = rgb => rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+            .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const nodes = root.querySelectorAll('[data-article-list] h2, [data-article-list] li a span, [data-article-list] .lc-editorial-category, [data-article-list] .lc-editorial-directory, #article-body h2, #article-body .rich-public-content p, #article-body .rich-public-content h3');
+        return [...nodes].map(el => {
+            let bg = [255, 255, 255];
+            const ancestors = [];
+            for (let node = el; node; node = node.parentElement) ancestors.unshift(node);
+            for (const node of ancestors) bg = over(rgba(getComputedStyle(node).backgroundColor), bg);
+            const style = getComputedStyle(el);
+            const fg = over(rgba(style.color), bg);
+            const l1 = luminance(fg), l2 = luminance(bg);
+            const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.667 && parseInt(style.fontWeight, 10) >= 700);
+            return { text: el.textContent.trim().slice(0, 100), color: style.color, background: bg,
+                ratio: (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05), required: large ? 3 : 4.5 };
+        });
+    });
+}
+
+test('editorial full-page evidence: exact ten plus ten, reading order, contrast and footer', async ({ page }, info) => {
+    test.setTimeout(180_000);
+    const fixture = JSON.parse(readFileSync(new URL('./.qa-editorial-full-page.json', import.meta.url), 'utf8'));
+    await openPublishedDetail(page, 'article');
+    const url = new URL(fixture.path, page.url());
+    const evidence = [];
+    for (const [locale, breadcrumb] of Object.entries(localeLabels)) {
+        url.searchParams.set('lang', locale);
+        for (const theme of ['light', 'dark']) {
+            await page.evaluate(theme => localStorage.setItem('learncambodia.theme.v1', theme), theme);
+            expect((await page.goto(url.href))?.status()).toBe(200);
+            const layout = page.locator('[data-article-detail]');
+            await expect(layout).toHaveCount(1);
+            await expect(page.locator('html')).toHaveAttribute('lang', locale);
+            if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+            else await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+            await expect(layout.locator('.lc-detail-breadcrumb')).toHaveAttribute('aria-label', breadcrumb);
+            await verifyLayout(page, info);
+            const media = layout.locator('.lc-detail-body [data-article-featured-media] img');
+            await expect(media).toHaveCount(1);
+            await expect.poll(() => media.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+            const body = layout.locator('#article-body');
+            await expect(body).toContainText('End of editorial reading fixture.');
+            await expect(body.locator('.rich-public-content h3')).toHaveCount(8);
+            await expect(body.locator('.rich-public-content table')).toHaveCount(1);
+            const category = layout.locator('[data-article-list="category"]');
+            const categoryLink = category.locator('.lc-editorial-category');
+            await expect(categoryLink).toHaveText(fixture.categoryName);
+            expect(new URL(await categoryLink.getAttribute('href'), page.url()).searchParams.get('category')).toBe(fixture.category);
+            const allPaths = [];
+            for (const [kind, expected] of [['related', fixture.related], ['category', fixture.categoryArticles]]) {
+                const panel = layout.locator('[data-article-list="' + kind + '"]');
+                await expect(panel.locator('ol li a')).toHaveCount(10);
+                const actual = await panel.locator('ol li a').evaluateAll(links => links.map(a => ({
+                    path: new URL(a.href).pathname,
+                    locale: new URL(a.href).searchParams.get('lang'),
+                    title: a.querySelector('span:last-child').textContent.trim(),
+                    number: a.querySelector('.lc-editorial-number').textContent.trim(),
+                    height: a.getBoundingClientRect().height,
+                })));
+                expect(actual.map(({path, title}) => ({path, title}))).toEqual(expected);
+                expect(actual.map(e => e.number)).toEqual(['01','02','03','04','05','06','07','08','09','10']);
+                expect(actual.every(e => e.locale === locale && e.height >= 43.5)).toBe(true);
+                allPaths.push(...actual.map(e => e.path));
+            }
+            expect(new Set(allPaths).size).toBe(20);
+            expect(allPaths).not.toContain(url.pathname);
+            for (const title of fixture.excluded) await expect(layout).not.toContainText(title);
+            // Check each exact public destination in one locale per engine/profile.
+            // Other locale URLs are checked by the DOM assertions above.
+            if (locale === 'en' && theme === 'light') {
+                for (const path of allPaths) {
+                    const target = await page.request.get(new URL(path + '?lang=en', url).href, { maxRedirects: 0 });
+                    expect(target.status(), 'published article destination ' + path).toBe(200);
+                    await target.dispose();
+                }
+            }
+            const footer = page.locator('footer');
+            await expect(footer).toHaveCount(1);
+            const bodyBox = await body.boundingBox();
+            const railBox = await layout.locator('.lc-detail-rail').boundingBox();
+            const footerBox = await footer.boundingBox();
+            expect(footerBox.y).toBeGreaterThanOrEqual(Math.max(bodyBox.y + bodyBox.height, railBox.y + railBox.height) - 2);
+            const tableGeometry = await body.locator('table').evaluate(table => {
+                const r = table.getBoundingClientRect(), container = table.closest('#article-body').getBoundingClientRect();
+                return { withinBody: r.left >= container.left - 2 && r.right <= container.right + 2,
+                    scrollWidth: table.scrollWidth, clientWidth: table.clientWidth, overflowX: getComputedStyle(table).overflowX };
+            });
+            expect(tableGeometry.withinBody).toBe(true);
+            if (tableGeometry.scrollWidth > tableGeometry.clientWidth + 2) expect(['auto','scroll']).toContain(tableGeometry.overflowX);
+            const contrast = await editorialContrast(page);
+            expect(contrast.length).toBeGreaterThan(45);
+            const failedContrast = contrast.filter(row => row.ratio < row.required);
+            await info.attach('editorial-contrast-' + locale + '-' + theme, {body: JSON.stringify(contrast, null, 2), contentType: 'application/json'});
+            // Save evidence before the contrast assertion so failures remain inspectable.
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY))).toBeLessThanOrEqual(2);
+            const name = 'editorial-full-' + locale + '-' + theme;
+            await page.screenshot({path: info.outputPath(name + '.png'), fullPage: true, animations: 'disabled'});
+            await layout.locator('[data-article-list="related"]').screenshot({path: info.outputPath(name + '-related.png'), animations: 'disabled'});
+            await category.screenshot({path: info.outputPath(name + '-category.png'), animations: 'disabled'});
+            await footer.scrollIntoViewIfNeeded();
+            await footer.screenshot({path: info.outputPath(name + '-footer.png'), animations: 'disabled'});
+            evidence.push({locale, theme, links: allPaths, tableGeometry, contrastMinimum: Math.min(...contrast.map(row => row.ratio)),
+                contrastChecks: contrast.length, contrastFailures: failedContrast});
+            expect.soft(failedContrast, 'editorial text contrast ' + locale + ' ' + theme).toEqual([]);
+        }
+    }
+    await info.attach('editorial-full-page-report', {body: JSON.stringify(evidence, null, 2), contentType: 'application/json'});
+    expect(evidence).toHaveLength(6);
+});
