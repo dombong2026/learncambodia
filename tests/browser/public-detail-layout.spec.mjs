@@ -165,6 +165,14 @@ test('published course detail: layout and native curriculum controls', async ({ 
     await page.locator('[data-curriculum-expand]').click();
     expect(await modules.evaluateAll(items => items.every(item => item.open))).toBe(true);
     await expect(page.locator('[data-lesson-number]')).toHaveCount(0);
+    const rows = modules.locator('ul > li');
+    expect(await rows.count()).toBeGreaterThan(0);
+    expect(await rows.evaluateAll(items => items.every(row => {
+        const icon = row.querySelector('[data-outline-icon]');
+        const title = row.closest('details').querySelector('summary > span:first-child > span:last-child');
+        return icon && title && icon.getBoundingClientRect().left >= title.getBoundingClientRect().left - 1 &&
+            ['text','video','youtube','audio','pdf','word','spreadsheet','image','code','attachment','button'].includes(icon.dataset.outlineIcon);
+    }))).toBe(true);
     for (const selector of ['[data-module-number]']) {
         const labels = page.locator(selector);
         const numbers = await labels.allTextContents();

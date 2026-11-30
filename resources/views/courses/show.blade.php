@@ -136,9 +136,23 @@
                         @else
                             <ul class="divide-y divide-slate-200 rounded-b-xl border-t border-slate-200 bg-white dark:divide-[#355475] dark:border-[#355475] dark:bg-[#122b48]" aria-label="{{ __('frontend.lessons') }}">
                                 @foreach($module->lessons as $lesson)
-                                    <li class="flex items-start justify-between gap-3 px-3 py-3 text-sm sm:px-4">
+                                    <li class="lc-outline-lesson flex items-start justify-between gap-3 px-3 py-3 text-sm sm:px-4">
                                         <span class="flex min-w-0 items-start gap-2 break-words">
-                                            <x-workspace-icon name="book-open" class="mt-0.5 h-4 w-4 shrink-0 text-[#527295] dark:text-[#9bb6d3]" aria-hidden="true" />
+                                            <svg class="lc-outline-lesson-icon" data-outline-icon="{{ $lesson->outline_icon_type }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                <path d="{{ match ($lesson->outline_icon_type) {
+                                                    'youtube' => 'M3 6q0-2 3-2h12q3 0 3 2v12q0 2-3 2H6q-3 0-3-2z M10 8l6 4-6 4z',
+                                                    'video' => 'M3 5h13v14H3z M16 10l5-4v12l-5-4',
+                                                    'audio' => 'M3 14v-3a9 9 0 0 1 18 0v3 M3 14h4v7H5a2 2 0 0 1-2-2z M21 14h-4v7h2a2 2 0 0 0 2-2z',
+                                                    'pdf' => 'M5 2h9l5 5v15H5z M14 2v5h5 M8 17l3-7 3 7 M9 15h4',
+                                                    'word' => 'M5 2h9l5 5v15H5z M14 2v5h5 M8 10l2 8 2-5 2 5 2-8',
+                                                    'spreadsheet' => 'M4 3h16v18H4z M4 8h16 M4 13h16 M4 17h16 M11 8v13',
+                                                    'image' => 'M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5 M16 8h.01',
+                                                    'code' => 'm8 7-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',
+                                                    'attachment' => 'm8 15 8-8a2 2 0 0 1 3 3l-9 9a4 4 0 0 1-6-6l9-9',
+                                                    'button' => 'M3 6h18v12H3z M9 12h6 M12 9l3 3-3 3',
+                                                    default => 'M5 2h9l5 5v15H5z M14 2v5h5 M8 11h8 M8 15h8 M8 18h6',
+                                                } }}"/>
+                                            </svg>
                                             <span class="min-w-0">{{ $lesson->title }}</span>
                                         </span>
                                         <span class="shrink-0 tabular-nums text-slate-600 dark:text-slate-300">{{ \App\Support\LearningDuration::format($lesson->duration_minutes) }}</span>

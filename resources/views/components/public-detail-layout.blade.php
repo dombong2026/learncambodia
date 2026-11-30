@@ -1,7 +1,7 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=17">
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=18">
         <script src="{{ asset('js/public-detail-layout.js') }}?v=8" defer></script>
     @endpush
 @endonce

@@ -203,6 +203,7 @@ final class SevenPublicPagesTest extends TestCase
         $module->lessons()->create([
             'title' => 'Follow-up Lesson',
             'content' => 'Highly private lesson content and protected assessment',
+            'content_html' => '<figure data-youtube="abcdefghijk"><figcaption>Private video caption</figcaption></figure>',
             'position' => 30, 'duration_minutes' => 25,
         ]);
         $module->lessons()->create([
@@ -223,6 +224,10 @@ final class SevenPublicPagesTest extends TestCase
             ->assertSeeInOrder(['id="course-overview"', 'id="course-curriculum"', 'data-requirement-checklist', 'id="course-instructors"'], false)
             ->assertSeeInOrder(['id="learning-includes-title"', 'data-detail-language', 'Course Language', 'data-support="getting-started"'], false)
             ->assertDontSee('data-lesson-number', false)
+            ->assertSee('data-outline-icon="text"', false)
+            ->assertSee('data-outline-icon="youtube"', false)
+            ->assertDontSee('abcdefghijk')
+            ->assertDontSee('Private video caption')
             ->assertSee('data-faq-number>01', false)
             ->assertSee('data-faq-number>03', false)
             ->assertSee('data-support="getting-started"', false)

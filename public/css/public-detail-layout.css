@@ -678,3 +678,14 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 @media(max-width:639px) {
     #main-content .lc-detail-page--learning .lc-learning-main .lc-detail-faq p { margin-inline-start:0; }
 }
+
+/* UI.10.9: indent only course curriculum lesson rows; match the module title hierarchy. */
+#main-content #course-curriculum .course-outline-module > ul > .lc-outline-lesson {
+    padding-inline-start: 3.5rem;
+}
+#main-content #course-curriculum .lc-outline-lesson-icon {
+    width:1rem; height:1rem; flex-shrink:0; margin-block-start:.25rem; color:var(--lc-detail-muted);
+}
+@media(max-width:639px) {
+    #main-content #course-curriculum .course-outline-module > ul > .lc-outline-lesson { padding-inline-start:3.25rem; }
+}
