@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const fixtures = JSON.parse(readFileSync(new URL('./.qa-public-detail-fixtures.json', import.meta.url), 'utf8'));
 const kinds = [
@@ -315,16 +315,37 @@ test('editorial full-page evidence: exact ten plus ten, reading order, contrast 
             await page.evaluate(() => window.scrollTo(0, 0));
             await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY))).toBeLessThanOrEqual(2);
             const name = 'editorial-full-' + locale + '-' + theme;
-            await page.screenshot({path: info.outputPath(name + '.png'), fullPage: true, animations: 'disabled'});
-            await layout.locator('[data-article-list="related"]').screenshot({path: info.outputPath(name + '-related.png'), animations: 'disabled'});
-            await category.screenshot({path: info.outputPath(name + '-category.png'), animations: 'disabled'});
-            await footer.scrollIntoViewIfNeeded();
-            await footer.screenshot({path: info.outputPath(name + '-footer.png'), animations: 'disabled'});
+            // CSS-pixel output keeps the native mobile WebKit viewport and DPR
+            // while avoiding its 32767 device-pixel screenshot dimension limit.
+            // Capture panel regions from document coordinates at scroll origin,
+            // rather than scrolling a sticky header over their first rows.
+            const dimensions = await page.evaluate(() => ({
+                width: document.documentElement.scrollWidth,
+                height: document.documentElement.scrollHeight,
+                dpr: devicePixelRatio,
+            }));
+            expect(dimensions.width).toBeLessThanOrEqual(32767);
+            expect(dimensions.height).toBeLessThanOrEqual(32767);
+            await page.screenshot({path: info.outputPath(name + '.png'), fullPage: true, scale: 'css', animations: 'disabled'});
+            for (const [part, node] of [['related', layout.locator('[data-article-list="related"]')], ['category', category], ['footer', footer]]) {
+                const clip = await node.evaluate(el => {
+                    const r = el.getBoundingClientRect();
+                    const x = Math.max(0, Math.floor(r.left + scrollX)), y = Math.max(0, Math.floor(r.top + scrollY));
+                    return {x, y, width: Math.ceil(r.right + scrollX) - x, height: Math.ceil(r.bottom + scrollY) - y};
+                });
+                expect(clip.width).toBeGreaterThan(0);
+                expect(clip.height).toBeGreaterThan(0);
+                expect(clip.x + clip.width).toBeLessThanOrEqual(dimensions.width + 1);
+                expect(clip.y + clip.height).toBeLessThanOrEqual(dimensions.height + 1);
+                await page.screenshot({path: info.outputPath(name + '-' + part + '.png'), fullPage: true, clip, scale: 'css', animations: 'disabled'});
+            }
+            writeFileSync(info.outputPath(name + '-contrast.json'), JSON.stringify({locale, theme, dimensions, contrast}, null, 2));
             evidence.push({locale, theme, links: allPaths, tableGeometry, contrastMinimum: Math.min(...contrast.map(row => row.ratio)),
                 contrastChecks: contrast.length, contrastFailures: failedContrast});
             expect.soft(failedContrast, 'editorial text contrast ' + locale + ' ' + theme).toEqual([]);
         }
     }
+    writeFileSync(info.outputPath('editorial-full-page-report.json'), JSON.stringify(evidence, null, 2));
     await info.attach('editorial-full-page-report', {body: JSON.stringify(evidence, null, 2), contentType: 'application/json'});
     expect(evidence).toHaveLength(6);
 });
