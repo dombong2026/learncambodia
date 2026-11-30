@@ -1,8 +1,8 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=9">
-        <script src="{{ asset('js/public-detail-layout.js') }}?v=2" defer></script>
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=19">
+        <script src="{{ asset('js/public-detail-layout.js') }}?v=8" defer></script>
     @endpush
 @endonce
 <section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout>
@@ -15,7 +15,7 @@
         };
     @endphp
     <div class="lc-detail-shell">
-        <div class="lc-detail-intro min-w-0">
+        <div id="detail-introduction" class="lc-detail-intro min-w-0">
             <nav aria-label="{{ __('detail.breadcrumb') }}" class="lc-detail-breadcrumb">
                 <a href="{{ $catalogUrl }}">{{ $label }}</a>
                 <span aria-hidden="true"> / </span>
@@ -58,19 +58,36 @@
 
             <div id="detail-actions" tabindex="-1" class="lc-detail-action rounded-2xl bg-[#0d305f] p-5 text-white sm:p-6">
                 {{ $rail }}
+                @if(!$articleMode && isset($sidebar))
+                    <div class="lc-learning-support" data-learning-support>{{ $sidebar }}</div>
+                @endif
+                @if(!$articleMode)
+                    <div class="lc-store-utilities">
+                        @isset($utilities)
+                            {{ $utilities }}
+                        @else
+                            <div class="lc-store-utility-row">
+                                <x-public-share :url="url()->current()" :title="$title" />
+                                <x-learning-ask />
+                            </div>
+                        @endisset
+                    </div>
+                @elseif(isset($utilities))
+                    <div class="lc-store-utilities">{{ $utilities }}</div>
+                @endif
             </div>
             </div>
-            @isset($sidebar)
+            @if($articleMode && isset($sidebar))
                 <div class="lc-detail-sidebar">{{ $sidebar }}</div>
-            @endisset
+            @endif
         </aside>
-        <div class="lc-detail-body min-w-0 space-y-6">
+        <div class="lc-detail-body min-w-0{{ $articleMode ? ' space-y-6' : ' lc-learning-main' }}" @unless($articleMode)data-learning-main @endunless>
             @if($articleMode && $hasCover)
                 <div class="detail-cover lc-article-featured" data-article-featured>
                     <x-editorial-featured-media :entry="$entry"/>
                 </div>
             @endif
-            @if(count($links))
+            @if($articleMode && count($links))
                 <nav class="lc-detail-nav" aria-label="{{ __('detail.section_navigation') }}">
                     @foreach($links as $anchor => $caption)
                         <a href="#{{ $anchor }}">{{ $caption }}</a>
@@ -80,4 +97,11 @@
             {{ $slot }}
         </div>
     </div>
+    @unless($articleMode)
+        @guest
+            @if(\App\Support\ReadingReturn::onPage(request()))
+                <x-learning-auth-dialog />
+            @endif
+        @endguest
+    @endunless
 </section>

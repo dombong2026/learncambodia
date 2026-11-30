@@ -203,6 +203,7 @@ final class SevenPublicPagesTest extends TestCase
         $module->lessons()->create([
             'title' => 'Follow-up Lesson',
             'content' => 'Highly private lesson content and protected assessment',
+            'content_html' => '<figure data-youtube="abcdefghijk"><figcaption>Private video caption</figcaption></figure>',
             'position' => 30, 'duration_minutes' => 25,
         ]);
         $module->lessons()->create([
@@ -211,6 +212,7 @@ final class SevenPublicPagesTest extends TestCase
             'position' => 10, 'duration_minutes' => 15,
         ]);
         $instructor=$this->approvedPerson('instructor','Consenting Course Instructor');
+        $this->approvedPerson('instructor','Unassigned Public Instructor');
         $admin=User::factory()->create();
         CourseInstructorAssignment::create([
             'course_id'=>$course->id,'instructor_id'=>$instructor->user_id,
@@ -219,19 +221,66 @@ final class SevenPublicPagesTest extends TestCase
 
         $this->get('/courses/'.$course->slug)->assertOk()
             ->assertSee('<ul><li>First &lt;outcome&gt;</li><li>Second outcome</li></ul>', false)
-            ->assertSeeInOrder(['What you will learn', 'Requirement', 'Course Language', 'Course outline'])
+            ->assertSeeInOrder(['id="course-overview"', 'id="course-curriculum"', 'data-requirement-checklist', 'id="course-instructors"'], false)
+            ->assertSeeInOrder(['id="learning-includes-title"', 'data-detail-language', 'Course Language', 'data-support="getting-started"'], false)
+            ->assertDontSee('data-lesson-number', false)
+            ->assertSee('data-outline-icon="text"', false)
+            ->assertSee('data-outline-icon="youtube"', false)
+            ->assertDontSee('abcdefghijk')
+            ->assertDontSee('Private video caption')
+            ->assertSee('data-faq-number>01', false)
+            ->assertSee('data-faq-number>03', false)
+            ->assertSee('data-support="getting-started"', false)
+            ->assertDontSee('data-support="explore"', false)
+            ->assertDontSee('data-support="readiness"', false)
+            ->assertDontSee('lc-detail-scrollbar', false)
+            ->assertSee('data-course-save', false)
+            ->assertSee('data-learning-auth-dialog', false)
+            ->assertSee('data-detail-auth-trigger', false)
+            ->assertSee('https://t.me/samithdesign', false)
+            ->assertSee('data-curriculum-toolbar', false)
             ->assertSee('Language not specified.')
             ->assertSeeInOrder([
-                'data-module-number>1', 'Public Module Title', 'Introductory Lesson', '15 minutes', 'Follow-up Lesson',
-                '25 minutes', 'data-module-number>2', 'Second Module',
+                'data-module-number>01', 'Public Module Title', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
+                '25 min', 'data-module-number>02', 'Second Module',
             ], false)
             ->assertDontSee('Module names are public.')
             ->assertSee('Consenting Course Instructor')
-            ->assertSee('View course outline')
+            ->assertDontSee('Unassigned Public Instructor')
+            ->assertDontSee(__('pages.meet_instructors'))
+            ->assertDontSee('View course outline')
             ->assertDontSee('Highly private lesson content')
             ->assertDontSee('A different private lesson')
             ->assertDontSee('Download Syllabus PDF')
             ->assertDontSee('Scan KHQR');
+    }
+
+    public function test_curriculum_icons_use_content_metadata_without_disclosing_lesson_payloads(): void
+    {
+        $this->seed([CategorySeeder::class, CefrLevelSeeder::class]);
+        $course = $this->course('lesson-icon-types', 'Lesson Icon Types');
+        $module = $course->modules()->create(['title' => 'Media module', 'position' => 1]);
+        $examples = [
+            'text' => '<p>Private text payload</p>',
+            'video' => '<video src="/editor-media/7654321"></video>',
+            'youtube' => '<figure data-youtube="zyxwvutsrqp"></figure>',
+            'audio' => '<audio src="/editor-media/7654322"></audio>',
+            'image' => '<img src="/editor-media/7654323" alt="Private image">',
+            'code' => '<pre><code>Private code payload</code></pre>',
+            'attachment' => '<a href="/editor-media/7654324" data-resource="file">Private attachment</a>',
+            'button' => '<a href="https://example.invalid/private-link" data-resource="button">Private link</a>',
+        ];
+        foreach ($examples as $type => $html) {
+            $module->lessons()->create(['title' => ucfirst($type).' lesson', 'content' => 'Private plain lesson payload', 'content_html' => $html, 'position' => 1, 'duration_minutes' => 10]);
+        }
+
+        $response = $this->get('/courses/'.$course->slug)->assertOk();
+        foreach (array_keys($examples) as $type) {
+            $response->assertSee('data-outline-icon="'.$type.'"', false);
+        }
+        foreach (['Private plain lesson payload', 'Private text payload', '7654321', 'zyxwvutsrqp', '7654322', '7654323', 'Private code payload', '7654324', 'example.invalid/private-link'] as $secret) {
+            $response->assertDontSee($secret);
+        }
     }
 
     public function test_three_languages_render_headings_for_new_pages(): void

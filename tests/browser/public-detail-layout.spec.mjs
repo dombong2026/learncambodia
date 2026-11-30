@@ -42,9 +42,17 @@ async function verifyLayout(page, info) {
     await expect(layout.locator('.lc-detail-action')).toBeVisible();
     await expect(layout.locator('.lc-detail-body')).toBeVisible();
     await expect(layout.locator('.lc-detail-shell')).toHaveCSS('display', 'grid');
+    await expect(page.locator('.lc-detail-related .premium-corner-icon')).toHaveCount(0);
     await expect(layout.locator('.lc-detail-breadcrumb [aria-current="page"]')).toBeVisible();
-    const nav = layout.locator('.lc-detail-nav a');
-    await expect(nav.first()).toBeVisible();
+    const learning = await layout.evaluate(el => el.classList.contains('lc-detail-page--learning'));
+    const nav = layout.locator(learning ? '.lc-detail-scrollbar nav a' : '.lc-detail-nav a');
+    if (learning) {
+        await expect(layout.locator('.lc-detail-body .lc-detail-nav, .lc-detail-scrollbar')).toHaveCount(0);
+        await expect(layout.locator('[data-support="explore"], [data-support="readiness"]')).toHaveCount(0);
+        await expect(layout.locator('.lc-learning-support details')).toHaveCount(0);
+        await expect(layout.locator('.lc-store-includes h3')).toBeVisible();
+        await expect(layout.locator('[data-learning-ask]')).toHaveAttribute('href','https://t.me/samithdesign');
+    } else await expect(nav.first()).toBeVisible();
     expect(await nav.evaluateAll(links => links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.hash))).toEqual([]);
     await page.evaluate(() => document.fonts.ready);
     try {
@@ -117,8 +125,19 @@ async function verifyLayout(page, info) {
         const bounds = await jump.boundingBox();
         const cover = await layout.locator('.lc-detail-rail').boundingBox();
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(cover.y + 2);
-        await expect(jump).toHaveCSS('color', 'rgb(11, 47, 92)');
-        await expect(jump).toHaveCSS('background-color', 'rgb(239, 190, 98)');
+        if (!learning) {
+            await expect(jump).toHaveCSS('color', 'rgb(11, 47, 92)');
+            await expect(jump).toHaveCSS('background-color', 'rgb(239, 190, 98)');
+        } else {
+            expect(await jump.evaluate(el => {
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--lc-store-action)';
+                el.append(probe);
+                const matches = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor;
+                probe.remove();
+                return matches;
+            })).toBe(true);
+        }
     } else await expect(jump).toBeHidden();
     const [intro, rail, body] = await Promise.all(['.lc-detail-intro', '.lc-detail-rail', '.lc-detail-body'].map(sel => layout.locator(sel).boundingBox()));
     expect(intro).not.toBeNull();
@@ -145,9 +164,48 @@ test('published course detail: layout and native curriculum controls', async ({ 
     await expect(modules.first()).toHaveAttribute('open', '');
     await page.locator('[data-curriculum-expand]').click();
     expect(await modules.evaluateAll(items => items.every(item => item.open))).toBe(true);
+    await expect(page.locator('[data-lesson-number]')).toHaveCount(0);
+    const rows = modules.locator('ul > li');
+    expect(await rows.count()).toBeGreaterThan(0);
+    expect(await rows.evaluateAll(items => items.every(row => {
+        const icon = row.querySelector('[data-outline-icon]');
+        const title = row.closest('details').querySelector('summary > span:first-child > span:last-child');
+        const lessonTitle = icon?.nextElementSibling;
+        return icon && title && lessonTitle &&
+            Math.abs(icon.getBoundingClientRect().left - title.getBoundingClientRect().left) <= 2 &&
+            lessonTitle.getBoundingClientRect().left >= icon.getBoundingClientRect().right + 4 &&
+            ['text','video','youtube','audio','pdf','word','spreadsheet','image','code','attachment','button'].includes(icon.dataset.outlineIcon);
+    }))).toBe(true);
+    for (const selector of ['[data-module-number]']) {
+        const labels = page.locator(selector);
+        const numbers = await labels.allTextContents();
+        expect(numbers.length).toBeGreaterThan(0);
+        expect(numbers).toEqual(numbers.map((_,i) => String(i+1).padStart(2,'0')));
+        await expect(labels.first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+        await expect(labels.first()).toHaveCSS('font-size','16px');
+    }
     await page.locator('[data-curriculum-collapse]').click();
     expect(await modules.evaluateAll(items => items.every(item => !item.open))).toBe(true);
+    await expect(page.locator('#course-instructors a[href]').filter({hasText: 'Meet instructors'})).toHaveCount(0);
+    expect(await page.locator('#course-instructors a[href]').evaluateAll(links =>
+        links.every(link => /^\/instructors\/[^/]+\/?$/.test(new URL(link.href).pathname)))).toBe(true);
     await expect(page.locator('#course-faq details')).toHaveCount(3);
+    await expect(page.locator('[data-faq-number]')).toHaveText(['01','02','03']);
+    await expect(page.locator('[data-faq-number]').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(page.locator('[data-faq-number]').first()).toHaveCSS('font-size','16px');
+    const instructors = page.locator('#course-instructors');
+    if (await instructors.count()) {
+        expect(await instructors.locator('a[href]').count()).toBeGreaterThan(0);
+        await expect(instructors.locator('h2')).toHaveCount(0);
+    }
+    await expect(page.locator('[data-learning-main] [data-main-section]')).toHaveCount(4 + await instructors.count());
+    await expect(page.locator('[data-curriculum-toolbar] [data-curriculum-total]')).toBeVisible();
+    await expect(page.locator('[data-curriculum-toolbar] [data-curriculum-expand]')).toBeVisible();
+    await expect(page.locator('[data-course-utilities] [data-course-save]')).toBeVisible();
+    await expect(page.locator('[data-course-utilities] [data-public-share]')).toBeVisible();
+    await expect(page.locator('#course-faq summary').first()).toHaveCSS('font-size', '14px');
+    await expect(page.locator('.lc-detail-rail [data-detail-language]')).toHaveCount(1);
+    await expect(page.locator('[data-learning-main] [data-detail-language]')).toHaveCount(0);
     await page.locator('#course-faq summary').first().click();
     await expect(page.locator('#course-faq details').first()).toHaveAttribute('open', '');
 });
@@ -156,6 +214,17 @@ for (const [kind] of kinds.filter(row => row[0] !== 'course')) {
     test('published ' + kind + ' detail: responsive layout and section targets', async ({ page }, info) => {
         await openPublishedDetail(page, kind);
         await verifyLayout(page, info);
+        if (['quiz','exam','specialized'].includes(kind)) {
+            const faq = page.locator('#assessment-faq');
+            await expect(faq).toBeVisible();
+            const numbers = await faq.locator('[data-faq-number]').allTextContents();
+            expect(numbers.length).toBeGreaterThanOrEqual(2);
+            expect(numbers).toEqual(numbers.map((_,i) => String(i + 1).padStart(2,'0')));
+            await expect(faq.locator('[data-faq-number]').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+            await expect(faq.locator('[data-faq-number]').first()).toHaveCSS('font-size','16px');
+            await faq.locator('summary').first().click();
+            await expect(faq.locator('details').first()).toHaveAttribute('open','');
+        }
     });
 }
 
@@ -193,4 +262,92 @@ test('course detail: 320px narrow viewport and short desktop sticky fallback', a
     await verifyLayout(page, info);
     await expect(page.locator('.lc-detail-action')).not.toHaveCSS('position', 'sticky');
     await expect(page.locator('.lc-detail-card')).not.toHaveCSS('position', 'sticky');
+});
+
+test('course detail: sticky card and stable FAQ geometry', async ({page}, info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated desktop scroll interaction');
+    await page.setViewportSize({width:1440,height:1000});
+    await openPublishedDetail(page,'course');
+    const layout=page.locator('[data-public-detail-layout]');
+    const card=layout.locator('.lc-detail-card');
+    await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
+    await expect(card).toHaveCSS('position','sticky');
+    const cover=card.locator(':scope > :is(.detail-cover,.detail-cover-placeholder)');
+    await expect(cover).toBeVisible();
+    const faq=layout.locator('#course-faq');
+    await faq.scrollIntoViewIfNeeded();
+    await expect(layout).toHaveAttribute('data-lc-media-collapsed','');
+    await expect(cover).toBeHidden();
+    await expect(card.locator('.lc-detail-action')).toBeVisible();
+    await expect.poll(() => card.locator('.lc-detail-action').evaluate(el => el.getBoundingClientRect().top - document.querySelector('.public-site-header').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(-2);
+    const position=async()=>card.evaluate(el=>el.getBoundingClientRect().top);
+    const before=await position();
+    const summary=faq.locator('summary').first();
+    await summary.click();
+    await expect(faq.locator('details').first()).toHaveAttribute('open','');
+    await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThanOrEqual(2);
+    await summary.click();
+    await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThanOrEqual(2);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect(cover).toBeVisible();
+    await expect(layout).not.toHaveAttribute('data-lc-media-collapsed','');
+    await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
+});
+
+test('course detail: guest auth dialog and Telegram action', async ({page}) => {
+    await openPublishedDetail(page,'course');
+    const url=page.url();
+    const dialog=page.locator('[data-learning-auth-dialog]');
+    const save=page.locator('[data-course-save]');
+    await save.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-auth-form="login"]')).toBeVisible();
+    await dialog.locator('[data-auth-mode="register"]').click();
+    await expect(dialog.locator('[data-auth-form="register"]')).toBeVisible();
+    await expect(dialog.locator('[data-auth-form="register"] input[name="terms"]')).toHaveAttribute('required','');
+    await dialog.locator('[data-auth-close]').click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(url);
+    await page.locator('[data-detail-auth-trigger]').first().click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-auth-form="login"]')).toBeVisible();
+    await dialog.locator('[data-auth-close]').click();
+    await expect(page.locator('[data-learning-ask]')).toHaveAttribute('href','https://t.me/samithdesign');
+});
+
+test('course detail: support panels and requirement checklist', async ({page}) => {
+    await openPublishedDetail(page, 'course');
+    const rail = page.locator('.lc-detail-rail');
+    await expect(rail.locator('[data-support="getting-started"]')).toHaveCount(1);
+    await expect(rail.locator('[data-support="explore"], [data-support="readiness"]')).toHaveCount(0);
+    await expect(page.locator('[data-requirement-checklist] .lc-shield-check').first()).toBeVisible();
+    await expect(rail.locator('[data-support="getting-started"] .lc-premium-checklist')).toBeVisible();
+    await expect(rail.locator('.lc-learning-support details')).toHaveCount(0);
+    await expect(rail.locator('.lc-store-includes h3')).toHaveText('This course includes');
+    await expect(rail.locator('.lc-store-includes h3')).toBeVisible();
+});
+
+test('learning detail uses all website skin palettes in both modes', async ({page}, info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated skin palette test');
+    await openPublishedDetail(page, 'course');
+    await page.addStyleTag({url: '/css/website-skins.css'});
+    for (const skin of ['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit']) {
+        for (const dark of [false,true]) {
+            const actual = await page.evaluate(({skin,dark}) => {
+                document.body.dataset.websiteSkin = skin;
+                document.documentElement.classList.toggle('dark',dark);
+                const panel = document.querySelector('[data-learning-main]');
+                const rail = document.querySelector('.lc-detail-action');
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--ws-surface)';
+                panel.append(probe);
+                const expected = getComputedStyle(probe).backgroundColor;
+                const result = {panel:getComputedStyle(panel).backgroundColor,rail:getComputedStyle(rail).backgroundColor,expected};
+                probe.remove();
+                return result;
+            },{skin,dark});
+            expect(actual.panel,skin).toBe(actual.expected);
+            expect(actual.rail,skin).toBe(actual.expected);
+        }
+    }
 });

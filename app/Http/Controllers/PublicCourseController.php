@@ -65,7 +65,23 @@ class PublicCourseController extends Controller
 
         $course->load([
             'category:id,slug,name,code', 'featuredMedia',
-            'modules.lessons:id,course_module_id,title,duration_minutes',
+            'modules.lessons' => fn ($lessons) => $lessons
+                ->select('course_lessons.id', 'course_module_id', 'title', 'duration_minutes')
+                ->selectRaw("
+                    CASE
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'youtube'
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'video'
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'audio'
+                        WHEN EXISTS (SELECT 1 FROM course_lesson_media AS clm JOIN editor_media AS em ON em.id = clm.editor_media_id WHERE clm.course_lesson_id = course_lessons.id AND em.mime = 'application/pdf') THEN 'pdf'
+                        WHEN EXISTS (SELECT 1 FROM course_lesson_media AS clm JOIN editor_media AS em ON em.id = clm.editor_media_id WHERE clm.course_lesson_id = course_lessons.id AND em.mime IN ('application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')) THEN 'word'
+                        WHEN EXISTS (SELECT 1 FROM course_lesson_media AS clm JOIN editor_media AS em ON em.id = clm.editor_media_id WHERE clm.course_lesson_id = course_lessons.id AND em.mime IN ('application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv')) THEN 'spreadsheet'
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'image'
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'code'
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'attachment'
+                        WHEN LOWER(COALESCE(content_html, '')) LIKE ? THEN 'button'
+                        ELSE 'text'
+                    END AS outline_icon_type
+                ", ['%<figure%data-youtube=%', '%<video%', '%<audio%', '%<img%', '%<pre%', '%data-resource="file"%', '%data-resource="button"%']),
         ])->loadCount('lessons');
 
         $student = $request->user();

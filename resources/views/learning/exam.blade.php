@@ -23,19 +23,34 @@
             @elseif(auth()->check() && auth()->user()->role==='student')
                 <a href="{{ route('courses.show',$course->getRouteKey()) }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Request enrollment</a>
             @elseif(auth()->guest())
-                <a href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Sign in to learn</a>
+                <a data-detail-auth-trigger aria-haspopup="dialog" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Sign in to learn</a>
             @else
                 <a href="{{ route(auth()->user()->homeRouteName()) }}" class="mt-6 block rounded-xl bg-[#f1c673] px-5 py-3.5 text-center text-xs font-black text-[#0d3159]">Open your workspace</a>
             @endif
 
+        <section class="lc-store-includes" aria-labelledby="learning-includes-title">
+            <h3 id="learning-includes-title">{{ __('detail.assessments_include') }}</h3>
+            <ul>
+                @if($quizzes->isNotEmpty())<li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.question_count', $quizzes->sum('questions_count')) }}</li>@endif
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
+            </ul>
+        </section>
+        <x-learning-detail-language :record="$course" kind="course" />
     </x-slot:rail>
+    <x-slot:sidebar>
+        <section class="lc-support-section" data-support="getting-started">
+            <h3>{{ __('pages.study_process') }}</h3>
+            <a class="lc-support-link" href="{{ route('courses.show',$course->getRouteKey()) }}">{{ __('pages.view_curriculum') }}</a>
+        </section>
+
+    </x-slot:sidebar>
 
 @if($exams->isNotEmpty())
     <x-learning-section id="course-exams" :title="__('detail.course_exams')" tone="white">
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach($exams as $exam)
                 <x-learning-card :href="$enrollment ? route('account.enrollments.show',$enrollment) : route('courses.show',$course->getRouteKey())"
-                    :title="$exam->title" :description="($exam->type?->name ? $exam->type->name.' · ' : '').trans_choice('detail.minutes', $exam->time_limit)"
+                    :title="$exam->title" :description="($exam->type?->name ? $exam->type->name.' · ' : '').\App\Support\LearningDuration::format($exam->time_limit)"
                     icon="clipboard-check" :action="$enrollment ? 'Open enrolled course' : 'View course'" />
             @endforeach
         </div>
@@ -83,7 +98,7 @@
 <x-learning-section :title="$a['related_heading']" eyebrow="More approved study" tone="white" :action-url="route('learning.exams')" action-label="Exam catalog">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @forelse($related as $entry)
-            <x-public-course-card :course="$entry"/>
+            <x-public-course-card :course="$entry" :show-corner-icon="false"/>
         @empty
             <p class="col-span-full text-sm text-slate-500">No other published courses are currently available in this subject category.</p>
         @endforelse

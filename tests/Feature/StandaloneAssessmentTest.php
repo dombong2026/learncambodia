@@ -55,7 +55,7 @@ final class StandaloneAssessmentTest extends TestCase
         $this->actingAs($student)->get(route('assessments.quizzes'))->assertOk()->assertSee($quiz->title);
         $this->get(route('assessments.exams'))->assertOk()->assertDontSee($quiz->title);
         $this->get($quiz->publicUrl())->assertOk()->assertSee('Start quiz')
-            ->assertSeeInOrder(['Assessment details', 'Requirement', 'Have headphones ready.', 'Quiz Language', 'English and Mandarin'])
+            ->assertSeeInOrder(['Quiz Language', 'English and Mandarin', 'Assessment details', 'Requirement', 'Have headphones ready.'])
             ->assertDontSee('Pick one');
         $this->get($audio->json('url'))->assertForbidden();
         $this->post(route('account.assessment-attempts.start', $quiz))->assertRedirect();
@@ -106,7 +106,7 @@ final class StandaloneAssessmentTest extends TestCase
             $this->assertNull($exam->course_id);
             $start = route('account.assessment-attempts.start', $exam);
             $this->actingAs($student)->get($exam->publicUrl())->assertOk()
-                ->assertSeeInOrder(['Requirement', 'Use a student account to take this exam.', 'Exam Language', 'Language not specified.'])
+                ->assertSeeInOrder(['Exam Language', 'Language not specified.', 'Requirement', 'Use a student account to take this exam.'])
                 ->assertDontSee('Select A');
             if ($pricing['model'] !== 'free') {
                 $this->post($start)->assertForbidden();

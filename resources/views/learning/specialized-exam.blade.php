@@ -50,11 +50,12 @@
                 $detailLinks = ['specialized-overview' => __('detail.assessment_details')];
                 if ($showsPracticeDetails && $exam->instructions_html) $detailLinks['specialized-exam-resource-title'] = __('specialized_exam.instructions');
                 if ($history->isNotEmpty()) $detailLinks['specialized-history'] = __('specialized_exam.history');
+                $detailLinks['assessment-faq'] = __('pages.faq');
             @endphp
             <x-public-detail-layout :title="$exam->title" :entry="$exam" :icon="null" :label="__($isQuiz ? 'detail.quiz' : 'detail.exam')" :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="$detailLinks">
                 <x-slot:meta>
                     <li>{{ __('specialized_exam.questions', ['count' => count($exam->questions ?? [])]) }}</li>
-                    <li>{{ trans_choice('detail.minutes', $exam->time_limit) }}</li>
+                    <li>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</li>
                     @if($isQuiz || $showsPracticeDetails)<li>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>@endif
                     @if(!$isPlacement)<li>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>@endif
                 </x-slot:meta>
@@ -71,8 +72,28 @@
                         <p>{{ __('specialized_exam.limit') }}</p>
                     @endif
 
-                </x-slot:rail>
-                <section id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
+                    <section class="lc-store-includes" aria-labelledby="learning-includes-title">
+            <h3 id="learning-includes-title">{{ __($isQuiz ? 'detail.quiz_includes' : 'detail.exam_includes') }}</h3>
+            <ul>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.question_count', count($exam->questions ?? [])) }}</li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>
+                @unless($isPlacement)<li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>@endunless
+            </ul>
+        </section>
+        <x-learning-detail-language :record="$exam" :kind="$isQuiz ? 'quiz' : 'exam'" />
+    </x-slot:rail>
+    <x-slot:sidebar>
+        <section class="lc-support-section" data-support="getting-started">
+            <h3>{{ __('pages.study_process') }}</h3>
+            <ul class="lc-premium-checklist">
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ __('detail.review_assessment_limits') }}</span></li>
+                
+            </ul>
+        </section>
+
+    </x-slot:sidebar>
+                <section data-main-section="overview" id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
                     <h2>{{ __('detail.assessment_details') }}</h2>
                     @if($isPlacement)
                     <p>Answer 18 screening questions, then write a response for instructor review. Set aside about 30 minutes for writing within the overall timer.</p>
@@ -83,8 +104,11 @@
                 @endif
 
                 </section>
+                @if(!$isPlacement && filled($exam->public_requirement) && !$showsPracticeDetails)
+                    <x-learning-detail-metadata :record="$exam" :kind="$isQuiz ? 'quiz' : 'exam'" />
+                @endif
                 @if($showsPracticeDetails && $exam->instructions_html)
-                    <aside class="specialized-exam-card specialized-exam-resources" aria-labelledby="specialized-exam-resource-title">
+                    <aside data-main-section="instructions" class="specialized-exam-card specialized-exam-resources" aria-labelledby="specialized-exam-resource-title">
                         <details open>
                             <summary id="specialized-exam-resource-title">{{ __('specialized_exam.instructions') }}</summary>
                             <div class="specialized-exam-resource-content">
@@ -95,7 +119,7 @@
                 @endif
 
             @if($history->isNotEmpty())
-                <section id="specialized-history" class="specialized-exam-card">
+                <section data-main-section="history" id="specialized-history" class="specialized-exam-card">
                     <h2>{{ __('specialized_exam.history') }}</h2>
                     <ul>
                         @foreach($history as $previous)
@@ -106,6 +130,7 @@
                 </section>
             @endif
 
+                <x-learning-assessment-faq :exam="$exam" :show-attempts="!$isPlacement" />
             </x-public-detail-layout>
             @if(!$isPlacement)
                 <x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />

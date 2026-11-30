@@ -13,4 +13,6 @@ return [
     'save_course' => 'Save :course to your private list',
     'remove_course' => 'Remove :course from your saved list',
     'all_levels' => 'All levels',
+    'save_short' => 'Save',
+    'saved_short' => 'Saved',
 ];
