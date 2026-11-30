@@ -194,3 +194,22 @@ test('course detail: 320px narrow viewport and short desktop sticky fallback', a
     await expect(page.locator('.lc-detail-action')).not.toHaveCSS('position', 'sticky');
     await expect(page.locator('.lc-detail-card')).not.toHaveCSS('position', 'sticky');
 });
+
+test('course detail: compact scroll header and preview scrolls away', async ({page}, info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated desktop scroll interaction');
+    await page.setViewportSize({width: 1440, height: 1000});
+    await openPublishedDetail(page, 'course');
+    const layout = page.locator('[data-public-detail-layout]');
+    const bar = layout.locator('.lc-detail-scrollbar');
+    await expect(bar).toBeHidden();
+    await page.locator('#course-curriculum').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.querySelector('#course-curriculum').getBoundingClientRect().top + window.scrollY - 100));
+    await expect(bar).toBeVisible();
+    await expect(layout.locator('.lc-detail-action')).toBeVisible();
+    const cover = layout.locator('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
+    if (await cover.count()) {
+        await expect.poll(() => cover.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(100);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(bar).toBeHidden();
+});

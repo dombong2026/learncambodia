@@ -67,6 +67,11 @@
         <a href="{{ $existingEnrollment?->status === 'approved'
             ? route('account.enrollments.show', [$existingEnrollment, 'view' => 'curriculum', 'lang' => app()->getLocale()])
             : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
+        <ul class="lc-store-includes" aria-label="{{ __('frontend.course_outline') }}">
+            <li><x-workspace-icon name="book-open" aria-hidden="true"/>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
+            <li><x-workspace-icon name="clock" aria-hidden="true"/>{{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
+            @if(filled($course->content_language))<li><x-workspace-icon name="globe" aria-hidden="true"/>{{ $course->content_language }}</li>@endif
+        </ul>
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
         @if($student)
             <form method="post" action="{{ route(($isBookmarked ?? false) ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}" class="mt-4">
@@ -82,17 +87,14 @@
 
     <div class="min-w-0 space-y-6">
         <section id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
-            <p class="text-xs font-black uppercase tracking-[.12em] text-[#805718] dark:text-[#efbe62]">{{ __('pages.learning_objectives') }}</p>
             <h2 class="mt-2 text-xl font-black text-[#0c315c] dark:text-white">{{ __('pages.what_you_learn') }}</h2>
             <div class="rich-public-content course-learning-checklist mt-4 break-words text-sm leading-7 text-slate-700 dark:text-slate-200">
                 {!! \App\Support\CourseDescriptionChecklist::render($course->description_html, filled($course->description) ? $course->description : $course->summary) !!}
             </div>
         </section>
-        <x-learning-detail-metadata :record="$course" kind="course" />
         <section id="course-curriculum" class="scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#102d51]">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p class="text-xs font-black uppercase tracking-[.12em] text-[#805718] dark:text-[#efbe62]">{{ __('pages.module_overview') }}</p>
                     <h2 class="mt-2 text-2xl font-black text-[#0c315c] dark:text-white">{{ __('frontend.course_outline') }}</h2>
                 </div>
                 <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
@@ -134,6 +136,7 @@
                 @endforelse
             </div>
         </section>
+        <x-learning-detail-metadata :record="$course" kind="course" />
     </div>
 
     <div class="space-y-5 lc-detail-secondary">
@@ -189,7 +192,7 @@
     </div>
 </x-public-detail-layout>
 @if($relatedCourses->isNotEmpty())
-<section class="border-t border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-[#112a4a]">
+<section class="lc-detail-related border-t border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-[#112a4a]">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl font-black text-[#102f5a] dark:text-white">{{ __('pages.related_courses') }}</h2>
         <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
