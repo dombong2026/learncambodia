@@ -265,9 +265,7 @@ body:has([data-public-detail-layout]) #main-content .learning-reader-actions {
 .lc-store-includes h3 { font-weight: 700; font-size: .875rem; margin-bottom: .6rem; }
 .lc-store-includes li { display: flex; gap: .55rem; align-items: center; font-size: .825rem; color: var(--lc-detail-muted); margin-top: .45rem; }
 .lc-store-includes svg { width: 1rem; height: 1rem; flex-shrink: 0; }
-#main-content .lc-detail-page--learning .lc-detail-body :is(section,aside):is([class*="rounded-"],.specialized-exam-card) { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; color: var(--lc-detail-ink); }
 #main-content .lc-detail-page--learning .lc-detail-body :is(section,aside):is([class*="rounded-"],.specialized-exam-card) > h2 { color: var(--lc-detail-ink); font-size: 1.25rem; font-weight: 750; }
-#main-content .lc-detail-page--learning #course-overview { background: var(--lc-detail-surface); border: 1px solid var(--lc-detail-border); border-radius: .65rem; padding: 1.35rem; }
 #main-content .lc-detail-page--learning #course-overview > h2 { margin-top: 0; }
 #main-content .lc-detail-page--learning .course-learning-checklist { max-inline-size: none; width: 100%; }
 .lc-detail-page--learning .course-learning-checklist ul { columns: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem 1.4rem; padding-inline: 0; }
@@ -486,8 +484,8 @@ body[data-public-frame][data-website-skin]:has(.lc-detail-page--learning) > foot
 #main-content .lc-learning-main .lc-detail-main-group {
     display: flex; flex-direction: column; gap: 0; margin: 0; min-width: 0;
 }
-#main-content .lc-learning-main :is([data-main-section],#course-overview,#course-curriculum),
-#main-content .lc-learning-main > section {
+#main-content .lc-detail-page--learning .lc-learning-main [data-main-section],
+#main-content .lc-detail-page--learning .lc-learning-main > section {
     margin: 0 !important; border: 0; border-radius: 0; box-shadow: none;
     background: transparent; padding: 1.4rem 0; color: var(--lc-detail-ink);
     border-bottom: 1px solid var(--lc-detail-border);
@@ -558,3 +556,20 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
     #main-content .lc-learning-main :is(h2,[data-main-section] > details > summary) { font-size: 1.125rem; }
     #main-content .lc-learning-main .lc-detail-faq p { margin-inline-start: 0; }
 }
+
+/* Shared section rhythm: the containing panel supplies the only outer border. */
+#main-content .lc-detail-page--learning .lc-learning-main > [data-main-section]:first-child,
+#main-content .lc-detail-page--learning .lc-learning-main > .lc-detail-main-group:first-child > [data-main-section]:first-child,
+#main-content .lc-detail-page--learning .lc-learning-main > section:first-child { padding-top: 0; }
+#main-content .lc-detail-page--learning .lc-learning-main > [data-main-section]:last-child,
+#main-content .lc-detail-page--learning .lc-learning-main > section:last-child,
+#main-content .lc-detail-page--learning .lc-learning-main > .lc-detail-main-group:last-child > [data-main-section]:last-child,
+#main-content .lc-detail-page--learning .lc-learning-main > .lc-detail-main-group:last-child > .lc-detail-main-group:last-child > [data-main-section]:last-child { padding-bottom: 0; border-bottom: 0; }
+#main-content .lc-detail-page--learning .lc-learning-main .course-outline-module summary { font-size: .875rem; }
+#main-content .lc-detail-page--learning .lc-learning-main .course-outline-module > ul > li > span:first-child { color: var(--lc-detail-ink); }
+#main-content .lc-detail-page--learning .lc-detail-action .lc-store-includes .lc-shield-check { color: var(--lc-check); }
+#main-content .lc-detail-page--learning .lc-detail-action [data-detail-share] button[data-share-url] { background: var(--lc-store-panel); color: var(--lc-store-accent); border-color: var(--lc-detail-border); }
+#main-content .lc-detail-page--learning .lc-detail-action > p[class*="bg-white/10"] { background: var(--lc-store-panel); }
+#main-content .lc-detail-page--learning .lc-detail-body > section[class*="py-16"] > div { padding-inline: 0; }
+#main-content .lc-detail-page--learning .lc-detail-body > section[class*="py-16"] h2 { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .lc-faq-chevron { transition: none; } }
