@@ -13,4 +13,6 @@ return [
     'save_course' => '收藏 :course 至私人清单',
     'remove_course' => '从收藏中移除 :course',
     'all_levels' => '所有级别',
+    'save_short' => '收藏',
+    'saved_short' => '已收藏',
 ];

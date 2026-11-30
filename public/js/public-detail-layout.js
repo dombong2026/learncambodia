@@ -5,7 +5,6 @@
         const nav = page.querySelector('.lc-detail-nav');
         const learning = page.classList.contains('lc-detail-page--learning');
         const rail = page.querySelector(learning ? '.lc-detail-action' : '.lc-detail-card');
-        const compact = page.querySelector('.lc-detail-scrollbar');
         const desktop = window.matchMedia('(min-width: 1024px) and (min-height: 760px)');
         const overview = page.querySelector('#course-overview');
         const outerHeading = overview?.querySelector(':scope > h2');
@@ -24,13 +23,11 @@
             controls.querySelector('[data-curriculum-collapse]')?.addEventListener('click', () => items.forEach(item => { item.open = false; }));
         }
         const measure = () => {
-            const scrolled = !!(learning && compact && header && desktop.matches &&
-                window.scrollY >= header.getBoundingClientRect().height + 8 &&
-                page.getBoundingClientRect().bottom > 68);
-            if (compact) compact.hidden = !scrolled;
-            if (learning && compact && header) document.body.toggleAttribute('data-lc-compact-detail', scrolled);
+            const headerHeight = header?.getBoundingClientRect().height || 0;
+            const scrolled = !!(learning && desktop.matches &&
+                window.scrollY >= headerHeight + 8);
             page.toggleAttribute('data-lc-scrolled', scrolled);
-            const offset = (scrolled ? compact.getBoundingClientRect().height : (header?.getBoundingClientRect().height || 0)) + 12;
+            const offset = headerHeight + 12;
             page.style.setProperty('--lc-detail-sticky-top', offset + 'px');
             const navHeight = nav?.getBoundingClientRect().height || 0;
             page.style.setProperty('--lc-detail-nav-height', navHeight + 'px');

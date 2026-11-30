@@ -573,3 +573,40 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 #main-content .lc-detail-page--learning .lc-detail-body > section[class*="py-16"] > div { padding-inline: 0; }
 #main-content .lc-detail-page--learning .lc-detail-body > section[class*="py-16"] h2 { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .lc-faq-chevron { transition: none; } }
+
+/* UI.10.5: compact actions, readable FAQ questions and native global navigation. */
+#main-content .lc-detail-page--learning .lc-curriculum-toolbar {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:.5rem 1rem; margin:.65rem 0 .9rem;
+}
+#main-content .lc-detail-page--learning .lc-curriculum-total {
+    color:var(--lc-detail-muted); font-size:.8125rem; line-height:1.5; font-weight:500;
+    min-width:0; overflow-wrap:anywhere;
+}
+#main-content .lc-detail-page--learning #course-curriculum [data-curriculum-controls] { margin:0; }
+#main-content .lc-detail-page--learning .lc-learning-main [data-main-section] > .lc-detail-faq > summary {
+    font-size:.875rem; font-weight:600; line-height:1.5;
+}
+#main-content .lc-detail-page--learning .lc-faq-question { font-size:inherit; font-weight:inherit; }
+#main-content .lc-detail-page--learning .lc-store-utility-row {
+    display:flex; flex-wrap:wrap; gap:.55rem 1rem; align-items:center;
+    border-top:1px solid var(--lc-detail-border); padding-top:.8rem; margin-top:.65rem;
+}
+#main-content .lc-detail-page--learning .lc-store-utility-row form { margin:0; }
+#main-content .lc-detail-page--learning .lc-store-utility-row :is(.lc-store-save,.public-share > summary) {
+    display:inline-flex; align-items:center; gap:.45rem; min-height:44px; padding:.45rem .65rem;
+    border:1px solid transparent; border-radius:.45rem; background:transparent;
+    color:var(--lc-detail-ink); font:inherit; font-size:.875rem; font-weight:600; cursor:pointer;
+}
+#main-content .lc-detail-page--learning .lc-store-utility-row :is(.lc-store-save,.public-share > summary):hover {
+    border-color:var(--lc-detail-border); background:var(--lc-store-panel);
+}
+#main-content .lc-detail-page--learning .lc-store-save svg { width:1.1rem; height:1.1rem; flex-shrink:0; }
+#main-content .lc-detail-page--learning .lc-store-utility-row .public-share__panel {
+    background:var(--lc-detail-surface); border-color:var(--lc-detail-border); color:var(--lc-detail-ink);
+    inset-inline-start:auto; inset-inline-end:0;
+}
+#main-content .lc-detail-page--learning .lc-store-utility-row .public-share__panel :is(a,button):hover { background:var(--lc-store-panel); }
+@media(max-width:639px) {
+    #main-content .lc-detail-page--learning .lc-curriculum-toolbar { align-items:flex-start; }
+}

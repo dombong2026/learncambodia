@@ -91,17 +91,7 @@
                 
             </ul>
         </section>
-        <section class="lc-support-section" data-support="explore">
-            <h3>{{ __('pages.explore_related') }}</h3>
-            <a class="lc-support-link" href="{{ route($isQuiz ? 'assessments.quizzes' : 'assessments.exams') }}">{{ __($isQuiz ? 'detail.browse_quizzes' : 'detail.browse_exams') }}</a>
-        </section>
-        <section class="lc-support-section" data-support="readiness">
-            <h3>{{ __('pages.course_requirements') }}</h3>
-            <ul class="lc-premium-checklist">
-                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</span></li>
-                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</span></li>
-            </ul>
-        </section>
+
     </x-slot:sidebar>
                 <section data-main-section="overview" id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
                     <h2>{{ __('detail.assessment_details') }}</h2>

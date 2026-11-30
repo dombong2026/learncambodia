@@ -6,7 +6,7 @@
     @section('og_image', route('editor-media.show', $course->featuredMedia))
 @endif
 @section('content')
-<x-public-detail-layout :catalog-url="route('courses.index')" :summary="$course->summary" :links="['course-overview' => __('pages.what_you_learn'), 'course-curriculum' => __('frontend.course_outline'), 'course-instructors' => __('pages.your_instructors'), 'course-requirements' => __('pages.course_requirements'), 'course-faq' => __('pages.faq')]" :title="$course->title" :entry="$course" :label="__('detail.course')">
+<x-public-detail-layout :catalog-url="route('courses.index')" :summary="$course->summary" :links="['course-overview' => __('pages.what_you_learn'), 'course-curriculum' => __('frontend.course_outline'), 'course-faq' => __('pages.faq')]" :title="$course->title" :entry="$course" :label="__('detail.course')">
     <x-slot:meta>
         @foreach($educators as $educator)
             <li><a href="{{ route('instructors.show', $educator) }}" class="underline">{{ $educator->display_name }}</a></li>
@@ -30,9 +30,7 @@
             <p class="mt-2 text-xs leading-6 text-[#d1e0ef]">The school verifies payment or membership before granting access.</p>
         @endif
         @guest
-            <p class="mt-3 text-xs leading-6 text-[#d1e0ef]">{{ __($free ? 'detail.free_enroll_note' : 'detail.sign_in_to_enroll') }}</p>
             <a href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="{{ $primary }}">{{ __($free ? 'detail.enroll_free' : 'detail.enroll') }}</a>
-            <a href="{{ \App\Support\ReadingReturn::authUrl(request(), 'register') }}" class="{{ $secondary }}">{{ __('frontend.create_account') }}</a>
         @elseif(!$student)
             <p class="mt-3 text-xs leading-6 text-[#d1e0ef]">{{ __('detail.student_enrollment_only') }}</p>
             <a href="{{ route(auth()->user()->homeRouteName()) }}" class="{{ $secondary }}">{{ __('frontend.open_my_workspace') }}</a>
@@ -64,9 +62,6 @@
             </p>
             <a href="{{ route('account.enrollments.index') }}" class="{{ $secondary }}">{{ __('frontend.view_my_enrollments') }}</a>
         @endguest
-        <a href="{{ $existingEnrollment?->status === 'approved'
-            ? route('account.enrollments.show', [$existingEnrollment, 'view' => 'curriculum', 'lang' => app()->getLocale()])
-            : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
         <section class="lc-store-includes" aria-labelledby="learning-includes-title">
             <h3 id="learning-includes-title">{{ __('detail.course_includes') }}</h3>
             <ul>
@@ -75,7 +70,6 @@
             </ul>
         </section>
         <x-learning-detail-language :record="$course" kind="course" />
-        <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
     </x-slot:rail>
     <x-slot:sidebar>
         <section class="lc-support-section" data-support="getting-started">
@@ -86,31 +80,26 @@
                 @endforeach
             </ul>
         </section>
-        <section class="lc-support-section" data-support="explore">
-            <h3>{{ __('pages.explore_related') }}</h3>
-            <a class="lc-support-link" href="{{ route('courses.index') }}">{{ __('frontend.courses_title') }}</a>
-        </section>
-        <section id="course-requirements" class="lc-support-section" data-support="readiness">
-            <h3>{{ __('pages.course_requirements') }}</h3>
-            <p>{{ __('pages.course_requirements_desc') }}</p>
-            <a class="lc-support-link" href="{{ route('cefr.index') }}">{{ __('pages.read_cefr') }}</a>
-        </section>
+
     </x-slot:sidebar>
     <x-slot:utilities>
-        @php
-            $student = auth()->user()?->role === \App\Models\User::ROLE_STUDENT;
-            $secondary = 'mt-3 block rounded-xl border border-white/35 px-5 py-3 text-center text-xs font-bold text-white hover:bg-white/10';
-        @endphp
-        @if($student)
-            <form method="post" action="{{ route(($isBookmarked ?? false) ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}" class="mt-4">
-                @csrf
-                @if($isBookmarked ?? false) @method('DELETE') @endif
-                <button type="submit" class="{{ $secondary }} w-full">{{ __(($isBookmarked ?? false) ? 'saved_courses.remove' : 'saved_courses.save') }}</button>
-            </form>
-        @elseif(auth()->guest())
-            <a class="{{ $secondary }}" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __('saved_courses.save') }}</a>
-        @endif
-        <x-detail-share public-menu :url="route('courses.show', $course->getRouteKey())" :title="$course->title" :instructors="$educators" />
+        @foreach($educators as $educator)
+            <x-instructor-social-links :profile="$educator" />
+        @endforeach
+        <div class="lc-store-utility-row" data-course-utilities>
+            @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+                <form method="post" action="{{ route(($isBookmarked ?? false) ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}">
+                    @csrf
+                    @if($isBookmarked ?? false) @method('DELETE') @endif
+                    <button type="submit" class="lc-store-save" data-course-save aria-label="{{ __(($isBookmarked ?? false) ? 'saved_courses.remove' : 'saved_courses.save') }}" title="{{ __(($isBookmarked ?? false) ? 'saved_courses.remove' : 'saved_courses.save') }}">
+                        <svg viewBox="0 0 24 24" fill="{{ ($isBookmarked ?? false) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>{{ __(($isBookmarked ?? false) ? 'saved_courses.saved_short' : 'saved_courses.save_short') }}</span>
+                    </button>
+                </form>
+            @elseif(auth()->guest())
+                <a class="lc-store-save" data-course-save aria-label="{{ __('saved_courses.save') }}" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}"><svg viewBox="0 0 24 24" fill="{{ ($isBookmarked ?? false) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>{{ __('saved_courses.save_short') }}</span></a>
+            @endif
+            <x-public-share :url="route('courses.show', $course->getRouteKey())" :title="$course->title" />
+        </div>
     </x-slot:utilities>
 
     <div class="lc-detail-main-group min-w-0">
@@ -121,18 +110,16 @@
             </div>
         </section>
         <section data-main-section="curriculum" id="course-curriculum" class="scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#102d51]">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 class="mt-2 text-2xl font-black text-[#0c315c] dark:text-white">{{ __('frontend.course_outline') }}</h2>
-                </div>
-                <span class="rounded-full bg-[#edf4fe] px-3 py-1.5 text-xs font-bold text-[#28517c] dark:bg-white/10 dark:text-slate-100">{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ \App\Support\LearningDuration::format($course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
+            <h2 class="text-xl font-bold">{{ __('frontend.course_outline') }}</h2>
+            <div class="lc-curriculum-toolbar" data-curriculum-toolbar>
+                <span class="lc-curriculum-total" data-curriculum-total>{{ $course->modules->count() }} {{ __('pages.modules') }} · {{ trans_choice('detail.lesson_count', $course->lessons_count) }} · {{ \App\Support\LearningDuration::format($course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</span>
+                @if($course->modules->isNotEmpty())
+                    <div class="flex flex-wrap gap-2" data-curriculum-controls hidden>
+                        <button type="button" data-curriculum-expand class="lc-detail-control">{{ __('detail.expand_all') }}</button>
+                        <button type="button" data-curriculum-collapse class="lc-detail-control">{{ __('detail.collapse_all') }}</button>
+                    </div>
+                @endif
             </div>
-            @if($course->modules->isNotEmpty())
-                <div class="mt-4 flex flex-wrap gap-2" data-curriculum-controls hidden>
-                    <button type="button" data-curriculum-expand class="lc-detail-control">{{ __('detail.expand_all') }}</button>
-                    <button type="button" data-curriculum-collapse class="lc-detail-control">{{ __('detail.collapse_all') }}</button>
-                </div>
-            @endif
             <div class="mt-5 space-y-3" data-curriculum-modules>
                 @forelse($course->modules as $module)
                     <details @if($loop->first) open @endif class="course-outline-module group rounded-xl border border-slate-200 bg-slate-50 text-[#12355c] dark:border-[#355475] dark:bg-[#17395f] dark:text-slate-100">
@@ -169,21 +156,19 @@
 
     <div class="lc-detail-main-group lc-detail-secondary">
         @include('promo-player.placement', ['placement' => 'sidebar'])
+        @if($educators->isNotEmpty())
         <section data-main-section="instructors" id="course-instructors" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
-            <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('pages.your_instructors') }}</h2>
-            <p class="mt-2 text-xs leading-7 text-slate-500 dark:text-slate-300">{{ __('pages.approved_teacher_note') }}</p>
-            <div class="mt-5 space-y-3">
-                @forelse($educators as $profile)
+            <div class="space-y-3">
+                @foreach($educators as $profile)
                     <a href="{{ route('instructors.show',$profile) }}" class="flex items-center gap-3 rounded-2xl border border-slate-100 p-4 hover:border-[#e6bc70] dark:border-slate-700">
                         <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#153c69] text-xl font-black text-[#e8bd62]">{{ mb_strtoupper(mb_substr($profile->display_name,0,1)) }}</span>
                         <span class="min-w-0 flex-1"><strong class="block text-sm">{{ $profile->display_name }}</strong><small class="mt-1 block text-xs text-slate-500 dark:text-slate-300">{{ $profile->headline }}</small></span>
                         <x-workspace-icon name="arrow-up-right" class="h-4 w-4 text-[#b78a36]"/>
                     </a>
-                @empty
-                    <p class="rounded-2xl border border-dashed border-slate-200 p-5 text-sm leading-7 text-slate-500 dark:border-slate-700 dark:text-slate-300">{{ __('pages.no_public_instructors') }}</p>
-                @endforelse
+                @endforeach
             </div>
         </section>
+        @endif
         <section data-main-section="faq" id="course-faq" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-bold">{{ __('pages.faq') }}</h2>
             @foreach([

@@ -42,14 +42,7 @@
             <h3>{{ __('pages.study_process') }}</h3>
             <a class="lc-support-link" href="{{ route('courses.show',$course->getRouteKey()) }}">{{ __('pages.view_curriculum') }}</a>
         </section>
-        <section class="lc-support-section" data-support="explore">
-            <h3>{{ __('pages.explore_related') }}</h3>
-            <a class="lc-support-link" href="{{ route('learning.exams') }}">{{ __('detail.browse_exams') }}</a>
-        </section>
-        <section class="lc-support-section" data-support="readiness">
-            <h3>{{ __('pages.course_requirements') }}</h3>
-            <p>{{ __('detail.course_requirement') }}</p>
-        </section>
+
     </x-slot:sidebar>
 
 @if($exams->isNotEmpty())

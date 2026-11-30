@@ -1,8 +1,8 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=13">
-        <script src="{{ asset('js/public-detail-layout.js') }}?v=5" defer></script>
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=14">
+        <script src="{{ asset('js/public-detail-layout.js') }}?v=6" defer></script>
     @endpush
 @endonce
 <section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout>
@@ -14,19 +14,6 @@
             default => false,
         };
     @endphp
-    @unless($articleMode)
-        <div class="lc-detail-scrollbar" hidden>
-            <div>
-                <a class="lc-detail-scrollbar-title" href="#detail-introduction" title="{{ $title }}">{{ $title }}</a>
-                <nav aria-label="{{ __('detail.section_navigation') }}">
-                    @foreach($links as $anchor => $caption)
-                        <a href="#{{ $anchor }}">{{ $caption }}</a>
-                    @endforeach
-                    <a href="#detail-actions">{{ __('detail.view_page_actions') }}</a>
-                </nav>
-            </div>
-        </div>
-    @endunless
     <div class="lc-detail-shell">
         <div id="detail-introduction" class="lc-detail-intro min-w-0">
             <nav aria-label="{{ __('detail.breadcrumb') }}" class="lc-detail-breadcrumb">

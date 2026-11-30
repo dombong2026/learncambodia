@@ -225,8 +225,11 @@ final class SevenPublicPagesTest extends TestCase
             ->assertSee('data-faq-number>01', false)
             ->assertSee('data-faq-number>03', false)
             ->assertSee('data-support="getting-started"', false)
-            ->assertSee('data-support="explore"', false)
-            ->assertSee('data-support="readiness"', false)
+            ->assertDontSee('data-support="explore"', false)
+            ->assertDontSee('data-support="readiness"', false)
+            ->assertDontSee('lc-detail-scrollbar', false)
+            ->assertSee('data-course-save', false)
+            ->assertSee('data-curriculum-toolbar', false)
             ->assertSee('Language not specified.')
             ->assertSeeInOrder([
                 'data-module-number>1', 'Public Module Title', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
@@ -236,7 +239,7 @@ final class SevenPublicPagesTest extends TestCase
             ->assertSee('Consenting Course Instructor')
             ->assertDontSee('Unassigned Public Instructor')
             ->assertDontSee(__('pages.meet_instructors'))
-            ->assertSee('View course outline')
+            ->assertDontSee('View course outline')
             ->assertDontSee('Highly private lesson content')
             ->assertDontSee('A different private lesson')
             ->assertDontSee('Download Syllabus PDF')

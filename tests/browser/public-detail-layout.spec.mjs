@@ -47,7 +47,8 @@ async function verifyLayout(page, info) {
     const learning = await layout.evaluate(el => el.classList.contains('lc-detail-page--learning'));
     const nav = layout.locator(learning ? '.lc-detail-scrollbar nav a' : '.lc-detail-nav a');
     if (learning) {
-        await expect(layout.locator('.lc-detail-body .lc-detail-nav')).toHaveCount(0);
+        await expect(layout.locator('.lc-detail-body .lc-detail-nav, .lc-detail-scrollbar')).toHaveCount(0);
+        await expect(layout.locator('[data-support="explore"], [data-support="readiness"]')).toHaveCount(0);
         await expect(layout.locator('.lc-learning-support details')).toHaveCount(0);
         await expect(layout.locator('.lc-store-includes h3')).toBeVisible();
     } else await expect(nav.first()).toBeVisible();
@@ -169,7 +170,17 @@ test('published course detail: layout and native curriculum controls', async ({ 
         links.every(link => /^\/instructors\/[^/]+\/?$/.test(new URL(link.href).pathname)))).toBe(true);
     await expect(page.locator('#course-faq details')).toHaveCount(3);
     await expect(page.locator('[data-faq-number]')).toHaveText(['01','02','03']);
-    await expect(page.locator('[data-learning-main] [data-main-section]')).toHaveCount(5);
+    const instructors = page.locator('#course-instructors');
+    if (await instructors.count()) {
+        expect(await instructors.locator('a[href]').count()).toBeGreaterThan(0);
+        await expect(instructors.locator('h2')).toHaveCount(0);
+    }
+    await expect(page.locator('[data-learning-main] [data-main-section]')).toHaveCount(4 + await instructors.count());
+    await expect(page.locator('[data-curriculum-toolbar] [data-curriculum-total]')).toBeVisible();
+    await expect(page.locator('[data-curriculum-toolbar] [data-curriculum-expand]')).toBeVisible();
+    await expect(page.locator('[data-course-utilities] [data-course-save]')).toBeVisible();
+    await expect(page.locator('[data-course-utilities] [data-public-share]')).toBeVisible();
+    await expect(page.locator('#course-faq summary').first()).toHaveCSS('font-size', '14px');
     await expect(page.locator('.lc-detail-rail [data-detail-language]')).toHaveCount(1);
     await expect(page.locator('[data-learning-main] [data-detail-language]')).toHaveCount(0);
     await page.locator('#course-faq summary').first().click();
@@ -228,20 +239,21 @@ test('course detail: 320px narrow viewport and short desktop sticky fallback', a
     await expect(page.locator('.lc-detail-card')).not.toHaveCSS('position', 'sticky');
 });
 
-test('course detail: compact scroll header and preview scrolls away', async ({page}, info) => {
+test('course detail: global header and preview scrolls away', async ({page}, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'dedicated desktop scroll interaction');
     await page.setViewportSize({width: 1440, height: 1000});
     await openPublishedDetail(page, 'course');
     const layout = page.locator('[data-public-detail-layout]');
     const bar = layout.locator('.lc-detail-scrollbar');
-    await expect(bar).toBeHidden();
+    await expect(bar).toHaveCount(0);
     await page.locator('#course-curriculum').scrollIntoViewIfNeeded();
     await page.evaluate(() => {
         const curriculum = document.querySelector('#course-curriculum');
         const cover = document.querySelector('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
         window.scrollTo(0, window.scrollY + Math.max(curriculum.getBoundingClientRect().top - 100, (cover?.getBoundingClientRect().bottom ?? 0) + 20));
     });
-    await expect(bar).toBeVisible();
+    await expect(bar).toHaveCount(0);
+    await expect(page.locator('body')).not.toHaveAttribute('data-lc-compact-detail', '');
     await expect(layout.locator('.lc-detail-action')).toBeVisible();
     const action = layout.locator('.lc-detail-action');
     if (await action.getAttribute('data-rail-too-tall') !== null) {
@@ -252,18 +264,17 @@ test('course detail: compact scroll header and preview scrolls away', async ({pa
     }
     const cover = layout.locator('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
     if (await cover.count()) {
-        await expect.poll(() => cover.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(100);
+        await expect.poll(() => cover.evaluate(el => el.getBoundingClientRect().bottom - (document.querySelector('.public-site-header')?.getBoundingClientRect().height || 0))).toBeLessThanOrEqual(20);
     }
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(bar).toBeHidden();
+    await expect(bar).toHaveCount(0);
 });
 
 test('course detail: support panels and requirement checklist', async ({page}) => {
     await openPublishedDetail(page, 'course');
     const rail = page.locator('.lc-detail-rail');
-    for (const kind of ['getting-started','explore','readiness']) {
-        await expect(rail.locator('[data-support="'+kind+'"]')).toHaveCount(1);
-    }
+    await expect(rail.locator('[data-support="getting-started"]')).toHaveCount(1);
+    await expect(rail.locator('[data-support="explore"], [data-support="readiness"]')).toHaveCount(0);
     await expect(page.locator('[data-requirement-checklist] .lc-shield-check').first()).toBeVisible();
     await expect(rail.locator('[data-support="getting-started"] .lc-premium-checklist')).toBeVisible();
     await expect(rail.locator('.lc-learning-support details')).toHaveCount(0);
