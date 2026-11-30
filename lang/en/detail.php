@@ -82,4 +82,7 @@ return [
     'quiz_includes' => 'This quiz includes',
     'exam_includes' => 'This exam includes',
     'assessments_include' => 'These assessments include',
+    'faq_question_count' => 'How many questions are included?',
+    'faq_time_limit' => 'What is the time limit?',
+    'faq_attempt_limit' => 'How many attempts are allowed?',
 ];

@@ -82,4 +82,7 @@ return [
     'quiz_includes' => 'កម្រងសំណួរនេះរួមមាន',
     'exam_includes' => 'ការប្រឡងនេះរួមមាន',
     'assessments_include' => 'ការវាយតម្លៃទាំងនេះរួមមាន',
+    'faq_question_count' => 'តើមានសំណួរចំនួនប៉ុន្មាន?',
+    'faq_time_limit' => 'តើមានពេលកំណត់ប៉ុន្មាន?',
+    'faq_attempt_limit' => 'តើអាចធ្វើបានប៉ុន្មានដង?',
 ];

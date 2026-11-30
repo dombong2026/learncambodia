@@ -50,6 +50,7 @@
                 $detailLinks = ['specialized-overview' => __('detail.assessment_details')];
                 if ($showsPracticeDetails && $exam->instructions_html) $detailLinks['specialized-exam-resource-title'] = __('specialized_exam.instructions');
                 if ($history->isNotEmpty()) $detailLinks['specialized-history'] = __('specialized_exam.history');
+                $detailLinks['assessment-faq'] = __('pages.faq');
             @endphp
             <x-public-detail-layout :title="$exam->title" :entry="$exam" :icon="null" :label="__($isQuiz ? 'detail.quiz' : 'detail.exam')" :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="$detailLinks">
                 <x-slot:meta>
@@ -139,6 +140,7 @@
                 </section>
             @endif
 
+                <x-learning-assessment-faq :exam="$exam" :show-attempts="!$isPlacement" />
             </x-public-detail-layout>
             @if(!$isPlacement)
                 <x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />

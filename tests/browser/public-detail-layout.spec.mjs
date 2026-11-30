@@ -176,6 +176,15 @@ for (const [kind] of kinds.filter(row => row[0] !== 'course')) {
     test('published ' + kind + ' detail: responsive layout and section targets', async ({ page }, info) => {
         await openPublishedDetail(page, kind);
         await verifyLayout(page, info);
+        if (['quiz','exam','specialized'].includes(kind)) {
+            const faq = page.locator('#assessment-faq');
+            await expect(faq).toBeVisible();
+            const numbers = await faq.locator('[data-faq-number]').allTextContents();
+            expect(numbers.length).toBeGreaterThanOrEqual(2);
+            expect(numbers).toEqual(numbers.map((_,i) => String(i + 1).padStart(2,'0')));
+            await faq.locator('summary').first().click();
+            await expect(faq.locator('details').first()).toHaveAttribute('open','');
+        }
     });
 }
 

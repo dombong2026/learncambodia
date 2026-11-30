@@ -82,4 +82,7 @@ return [
     'quiz_includes' => '本测验包含',
     'exam_includes' => '本考试包含',
     'assessments_include' => '这些评估包含',
+    'faq_question_count' => '包含多少道题？',
+    'faq_time_limit' => '答题时间限制是多少？',
+    'faq_attempt_limit' => '允许作答多少次？',
 ];

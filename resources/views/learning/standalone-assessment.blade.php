@@ -19,7 +19,7 @@
     $active = $history?->first(fn ($attempt) => !$attempt->submitted_at && $attempt->expires_at->isFuture());
 @endphp
 @section('study_catalog', $isQuiz ? 'assessments.quizzes' : 'assessments.exams')
-<x-public-detail-layout :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="['assessment-overview' => __('detail.assessment_details')]" :title="$exam->title" :entry="$exam" :icon="null" :label="__('detail.'.$label)">
+<x-public-detail-layout :catalog-url="route($isQuiz ? 'assessments.quizzes' : 'assessments.exams')" :links="['assessment-overview' => __('detail.assessment_details'), 'assessment-faq' => __('pages.faq')]" :title="$exam->title" :entry="$exam" :icon="null" :label="__('detail.'.$label)">
     <x-slot:meta>
         @if($exam->type)<li>{{ $exam->type->name }}</li>@endif
         <li>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</li>
@@ -118,6 +118,7 @@
                 </ul>
             </section>
         @endif
+        <x-learning-assessment-faq :exam="$exam" />
     </div>
 </x-public-detail-layout>
 <x-related-assessment-grid :items="$relatedAssessments ?? collect()" :is-quiz="$isQuiz" />
