@@ -7,7 +7,6 @@
         const rail = page.querySelector(learning ? '.lc-detail-action' : '.lc-detail-card');
         const compact = page.querySelector('.lc-detail-scrollbar');
         const desktop = window.matchMedia('(min-width: 1024px) and (min-height: 760px)');
-        if (learning && compact && header) document.body.setAttribute('data-lc-compact-detail', '');
         const overview = page.querySelector('#course-overview');
         const outerHeading = overview?.querySelector(':scope > h2');
         const leadingHeading = overview?.querySelector('.course-learning-checklist')?.firstElementChild;
@@ -26,9 +25,10 @@
         }
         const measure = () => {
             const scrolled = !!(learning && compact && header && desktop.matches &&
-                header.getBoundingClientRect().bottom <= 1 &&
+                window.scrollY >= header.getBoundingClientRect().height + 8 &&
                 page.getBoundingClientRect().bottom > 68);
             if (compact) compact.hidden = !scrolled;
+            if (learning && compact && header) document.body.toggleAttribute('data-lc-compact-detail', scrolled);
             page.toggleAttribute('data-lc-scrolled', scrolled);
             const offset = (scrolled ? compact.getBoundingClientRect().height : (header?.getBoundingClientRect().height || 0)) + 12;
             page.style.setProperty('--lc-detail-sticky-top', offset + 'px');

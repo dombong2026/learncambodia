@@ -323,3 +323,8 @@ body:has([data-public-detail-layout]) #main-content .learning-reader-actions {
 .lc-detail-page--learning .course-learning-checklist [hidden] { display: none !important; }
 .lc-detail-page--learning .lc-detail-nav a { min-height: 44px; }
 .lc-detail-page--learning .lc-detail-action > span[class*="text-[#f6cd7f]"] { display: block; margin-block-start: .45rem; }
+
+/* Keep the detail page background consistent with the surrounding site. */
+.specialized-exam--detail { background: transparent; }
+.lc-detail-page--learning .lc-detail-action [data-detail-share] { margin-top: 1rem; padding-top: .8rem; }
+.lc-detail-page--learning .lc-detail-action [data-detail-share] button[data-share-url] { color: var(--lc-store-accent); border-color: var(--lc-detail-border); }
