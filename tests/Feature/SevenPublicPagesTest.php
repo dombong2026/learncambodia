@@ -222,6 +222,7 @@ final class SevenPublicPagesTest extends TestCase
             ->assertSee('<ul><li>First &lt;outcome&gt;</li><li>Second outcome</li></ul>', false)
             ->assertSeeInOrder(['id="course-overview"', 'id="course-curriculum"', 'data-requirement-checklist', 'id="course-instructors"'], false)
             ->assertSeeInOrder(['id="learning-includes-title"', 'data-detail-language', 'Course Language', 'data-support="getting-started"'], false)
+            ->assertDontSee('data-lesson-number', false)
             ->assertSee('data-faq-number>01', false)
             ->assertSee('data-faq-number>03', false)
             ->assertSee('data-support="getting-started"', false)
@@ -235,7 +236,7 @@ final class SevenPublicPagesTest extends TestCase
             ->assertSee('data-curriculum-toolbar', false)
             ->assertSee('Language not specified.')
             ->assertSeeInOrder([
-                'data-module-number>01', 'Public Module Title', 'data-lesson-number>01', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
+                'data-module-number>01', 'Public Module Title', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
                 '25 min', 'data-module-number>02', 'Second Module',
             ], false)
             ->assertDontSee('Module names are public.')

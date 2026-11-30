@@ -122,7 +122,6 @@
                 @endif
             </div>
             <div class="mt-5 space-y-3" data-curriculum-modules>
-                @php($lessonNumber = 0)
                 @forelse($course->modules as $module)
                     <details @if($loop->first) open @endif class="course-outline-module group rounded-xl border border-slate-200 bg-slate-50 text-[#12355c] dark:border-[#355475] dark:bg-[#17395f] dark:text-slate-100">
                         <summary class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-3 text-sm font-bold sm:gap-4 sm:px-4">
@@ -139,7 +138,7 @@
                                 @foreach($module->lessons as $lesson)
                                     <li class="flex items-start justify-between gap-3 px-3 py-3 text-sm sm:px-4">
                                         <span class="flex min-w-0 items-start gap-2 break-words">
-                                            <span class="lc-sequence-number" data-lesson-number>{{ str_pad((string) ++$lessonNumber, 2, '0', STR_PAD_LEFT) }}</span>
+                                            <x-workspace-icon name="book-open" class="mt-0.5 h-4 w-4 shrink-0 text-[#527295] dark:text-[#9bb6d3]" aria-hidden="true" />
                                             <span class="min-w-0">{{ $lesson->title }}</span>
                                         </span>
                                         <span class="shrink-0 tabular-nums text-slate-600 dark:text-slate-300">{{ \App\Support\LearningDuration::format($lesson->duration_minutes) }}</span>

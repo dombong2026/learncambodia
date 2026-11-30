@@ -164,7 +164,8 @@ test('published course detail: layout and native curriculum controls', async ({ 
     await expect(modules.first()).toHaveAttribute('open', '');
     await page.locator('[data-curriculum-expand]').click();
     expect(await modules.evaluateAll(items => items.every(item => item.open))).toBe(true);
-    for (const selector of ['[data-module-number]', '[data-lesson-number]']) {
+    await expect(page.locator('[data-lesson-number]')).toHaveCount(0);
+    for (const selector of ['[data-module-number]']) {
         const labels = page.locator(selector);
         const numbers = await labels.allTextContents();
         expect(numbers.length).toBeGreaterThan(0);
