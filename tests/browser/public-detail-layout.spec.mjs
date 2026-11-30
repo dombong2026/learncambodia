@@ -354,7 +354,10 @@ test('learning detail uses all website skin palettes in both modes', async ({pag
 
 
 test('global header: one row, category dropdown and all destinations', async ({page}) => {
-    for (const lang of ['en','km','zh']) {
+    test.setTimeout(120_000);
+    for (const width of [390, 820, 1024, 1200, 1440]) {
+      await page.setViewportSize({width, height:900});
+      for (const lang of ['en','km','zh']) {
         await page.goto('/courses?lang='+lang);
         const shell=page.locator('.public-site-header');
         const row=shell.locator(':scope > header');
@@ -362,7 +365,7 @@ test('global header: one row, category dropdown and all destinations', async ({p
         await expect(shell.locator(':scope > nav, [data-tray-scroll]')).toHaveCount(0);
         const trigger=row.locator('[data-header-category-trigger]');
         await expect(trigger).toBeVisible();
-        const wide=await page.evaluate(()=>matchMedia('(min-width:1280px)').matches);
+        const wide=await page.evaluate(()=>matchMedia('(min-width:1024px)').matches);
         if (wide) {
             await expect(row.locator('[data-header-primary-links]')).toBeVisible();
             expect(await row.evaluate(el=>{
@@ -377,10 +380,20 @@ test('global header: one row, category dropdown and all destinations', async ({p
         await expect(panel).toBeVisible();
         await expect(panel.locator('[data-category-directory]')).toBeVisible();
         const nav=wide?row.locator('[data-header-primary-links]'):panel.locator('[data-header-compact-links]');
-        for (const route of ['courses.index','articles.index','assessments.exams','assessments.quizzes']) await expect(nav.locator('[data-header-destination="'+route+'"]')).toBeVisible();
+        const destinations=['courses.index','assessments.exams','assessments.quizzes','articles.index'];
+        await expect(nav.locator('[data-header-destination]')).toHaveCount(4);
+        expect(await nav.locator('[data-header-destination]').evaluateAll(links=>links.map(a=>a.dataset.headerDestination))).toEqual(destinations);
+        for (const route of destinations) {
+            const link=nav.locator('[data-header-destination="'+route+'"]');
+            await expect(link).toBeVisible();
+            await expect(link.locator('svg[aria-hidden="true"]')).toBeVisible();
+        }
+        if (lang==='en') expect(await nav.locator('[data-header-destination] span').allTextContents()).toEqual(['Course','Exam','Quiz','Article']);
+        if (wide) await expect(panel.locator('[data-header-compact-links]')).toBeHidden();
         await page.keyboard.press('Escape');
         await expect(panel).toBeHidden();
         await expect(trigger).toBeFocused();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+      }
     }
 });

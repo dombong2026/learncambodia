@@ -686,7 +686,7 @@ test('guest profile menu has one divider and a compact responsive tray', async (
 
 
 test('compact public category nav retains full tooltip and accessible names on all viewports', async ({ page }) => {
-  for (const width of [390, 820, 1440]) {
+  for (const width of [390, 820, 1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?lang=en');
 
@@ -720,7 +720,7 @@ test('compact public category nav retains full tooltip and accessible names on a
     const primary = page.locator('[data-header-primary-links]');
     const compact = panel.locator('[data-header-compact-links]');
     const mobile = width < 768;
-    const wide = width >= 1280;
+    const wide = width >= 1024;
 
     if (mobile) await expect(mobileNav).toBeVisible();
     else await expect(mobileNav).toBeHidden();
