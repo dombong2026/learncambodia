@@ -1,0 +1,20 @@
+/* Editorial-only variant. Learning detail layout and global chrome remain unchanged. */
+.lc-detail-page--article #article-body { padding: clamp(1rem, 3vw, 2rem); overflow-wrap: anywhere; }
+.lc-detail-page--article #article-body :is(.rich-public-content, section > p) { font-size: 1rem; line-height: 1.85; }
+.lc-detail-page--article #article-body :is(table, pre) { max-inline-size: 100%; }
+.lc-detail-page--article #article-body table { display: block; overflow-x: auto; }
+.lc-detail-page--article .lc-editorial-list { background: var(--lc-detail-surface); border: 1px solid var(--lc-detail-border); border-radius: 1rem; padding: 1rem; min-inline-size: 0; color: var(--lc-detail-ink); overflow-wrap: anywhere; }
+.lc-detail-page--article .lc-editorial-list h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 .65rem; }
+.lc-detail-page--article .lc-editorial-list ol { list-style: none; margin: 0; padding: 0; }
+.lc-detail-page--article .lc-editorial-list li + li { border-top: 1px solid var(--lc-detail-border); }
+.lc-detail-page--article .lc-editorial-list li a { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: start; gap: .65rem; min-height: 44px; padding-block: .7rem; color: var(--lc-detail-ink); font-size: .875rem; font-weight: 650; line-height: 1.6; text-decoration: none; }
+.lc-detail-page--article .lc-editorial-list li a:hover span:last-child { text-decoration: underline; }
+.lc-detail-page--article .lc-editorial-number { display: grid; place-items: center; border-radius: .35rem; background: #16395e; color: #fff; font-variant-numeric: tabular-nums; min-height: 1.75rem; }
+.lc-detail-page--article .lc-editorial-list p { font-size: .875rem; color: var(--lc-detail-muted); }
+.lc-detail-page--article :is(.lc-editorial-category,.lc-editorial-directory) { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--lc-detail-ink); text-decoration: underline; text-underline-offset: .2em; }
+.lc-detail-page--article .lc-detail-secondary { margin-top: 0; }
+html[lang="km"] .lc-detail-page--article #article-body { font-family: Battambang, var(--font-sans, system-ui), sans-serif; }
+html[lang="km"] .lc-detail-page--article .lc-editorial-list h2 { font-family: Siemreap, var(--font-sans, system-ui), sans-serif; }
+@media (min-width: 1024px) {
+    .lc-detail-page--article #article-body :is(.rich-public-content, section > p) { font-size: 1.0625rem; }
+}

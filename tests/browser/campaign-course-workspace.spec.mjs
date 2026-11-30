@@ -351,7 +351,11 @@ test('assessment shows question, rich editor, media, options and explanation; sa
     await expect(question.locator('[data-cs-question-media-preview] img')).toHaveAttribute('src','https://example.org/grammar.png');
     await question.locator('[data-question-field="media_kind"]').selectOption('image');
     await question.locator('[data-question-field="feedback"]').fill('The third-person subject requires -s.');
-    await page.locator('#cs-save-draft-panel').click();
+    const [saved] = await Promise.all([
+        page.waitForResponse(response => new URL(response.url()).pathname === '/mock/course/save' && response.request().method() === 'POST'),
+        page.locator('#cs-save-draft-panel').click(),
+    ]);
+    expect(saved.status()).toBe(200);
     expect(submissions).toHaveLength(1);
     const q=submissions[0].rows[0].questions[0];
     expect(q.prompt).toBe('Complete the sentence.');

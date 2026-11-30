@@ -5,7 +5,12 @@
         <script src="{{ asset('js/public-detail-layout.js') }}?v=2" defer></script>
     @endpush
 @endonce
-<section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout>
+@if($articleMode)
+    @push('public_styles')
+        <link rel="stylesheet" href="{{ asset('css/article-detail-layout.css') }}?v=1">
+    @endpush
+@endif
+<section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout @if($articleMode) data-article-detail @endif>
     @php
         $hasCover = $entry && match ($entry->featured_kind) {
             'image', 'video' => (bool) $entry->featuredMedia,
@@ -66,7 +71,7 @@
         </aside>
         <div class="lc-detail-body min-w-0 space-y-6">
             @if($articleMode && $hasCover)
-                <div class="detail-cover lc-article-featured" data-article-featured>
+                <div class="detail-cover lc-article-featured" data-article-featured data-article-featured-media>
                     <x-editorial-featured-media :entry="$entry"/>
                 </div>
             @endif
