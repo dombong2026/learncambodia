@@ -170,7 +170,10 @@ test('published course detail: layout and native curriculum controls', async ({ 
     expect(await rows.evaluateAll(items => items.every(row => {
         const icon = row.querySelector('[data-outline-icon]');
         const title = row.closest('details').querySelector('summary > span:first-child > span:last-child');
-        return icon && title && icon.getBoundingClientRect().left >= title.getBoundingClientRect().left - 1 &&
+        const lessonTitle = icon?.nextElementSibling;
+        return icon && title && lessonTitle &&
+            Math.abs(icon.getBoundingClientRect().left - title.getBoundingClientRect().left) <= 2 &&
+            lessonTitle.getBoundingClientRect().left >= icon.getBoundingClientRect().right + 4 &&
             ['text','video','youtube','audio','pdf','word','spreadsheet','image','code','attachment','button'].includes(icon.dataset.outlineIcon);
     }))).toBe(true);
     for (const selector of ['[data-module-number]']) {

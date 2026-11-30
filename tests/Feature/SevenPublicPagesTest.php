@@ -271,14 +271,14 @@ final class SevenPublicPagesTest extends TestCase
             'button' => '<a href="https://example.invalid/private-link" data-resource="button">Private link</a>',
         ];
         foreach ($examples as $type => $html) {
-            $module->lessons()->create(['title' => ucfirst($type).' lesson', 'content_html' => $html, 'position' => 1, 'duration_minutes' => 10]);
+            $module->lessons()->create(['title' => ucfirst($type).' lesson', 'content' => 'Private plain lesson payload', 'content_html' => $html, 'position' => 1, 'duration_minutes' => 10]);
         }
 
         $response = $this->get('/courses/'.$course->slug)->assertOk();
         foreach (array_keys($examples) as $type) {
             $response->assertSee('data-outline-icon="'.$type.'"', false);
         }
-        foreach (['Private text payload', '7654321', 'zyxwvutsrqp', '7654322', '7654323', 'Private code payload', '7654324', 'example.invalid/private-link'] as $secret) {
+        foreach (['Private plain lesson payload', 'Private text payload', '7654321', 'zyxwvutsrqp', '7654322', '7654323', 'Private code payload', '7654324', 'example.invalid/private-link'] as $secret) {
             $response->assertDontSee($secret);
         }
     }
