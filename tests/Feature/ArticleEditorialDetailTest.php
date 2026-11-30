@@ -17,8 +17,8 @@ final class ArticleEditorialDetailTest extends TestCase
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create();
-        $category = Category::create(['name' => 'Editorial QA', 'slug' => 'editorial-qa', 'code' => 'EDQA', 'group' => 'english-courses', 'is_published' => true, 'sort_order' => 0]);
-        $hidden = Category::create(['name' => 'Hidden QA', 'slug' => 'hidden-qa', 'code' => 'HDQA', 'group' => 'english-courses', 'is_published' => false, 'sort_order' => 0]);
+        $category = Category::create(['name' => 'Editorial QA', 'description' => 'Published editorial category fixture.', 'slug' => 'editorial-qa', 'code' => 'EDQA', 'group' => 'english-courses', 'is_published' => true, 'sort_order' => 0]);
+        $hidden = Category::create(['name' => 'Hidden QA', 'description' => 'Unpublished editorial category fixture.', 'slug' => 'hidden-qa', 'code' => 'HDQA', 'group' => 'english-courses', 'is_published' => false, 'sort_order' => 0]);
         $make = fn (string $slug, array $overrides = []) => ContentEntry::create(array_replace([
             'type' => 'post', 'slug' => $slug, 'title' => $slug, 'summary' => 'Reading summary',
             'body' => 'Editorial test body.', 'status' => 'published', 'published_at' => now()->subDay(),
@@ -26,7 +26,7 @@ final class ArticleEditorialDetailTest extends TestCase
         ], $overrides));
         $current = $make('editorial-current', ['category_id' => $category->id, 'featured_kind' => 'color', 'featured_value' => '#123456']);
         $tagged = $make('editorial-tagged');
-        $term = PostTerm::create(['kind' => 'tag', 'name' => 'Editorial QA tag', 'slug' => 'editorial-qa-tag']);
+        $term = PostTerm::create(['kind' => 'tag', 'name' => 'Editorial QA tag', 'description' => 'Shared editorial taxonomy fixture.', 'slug' => 'editorial-qa-tag']);
         $current->terms()->attach($term);
         $tagged->terms()->attach($term);
         $same = collect();
