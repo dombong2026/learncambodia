@@ -73,3 +73,10 @@ body[data-public-frame] > footer > :is([data-footer-columns], [data-footer-botto
         object-fit: contain;
     }
 }
+
+/* The detail component owns the shared frame; do not frame its outer reader twice. */
+body[data-public-frame] #main-content .specialized-exam--detail > .specialized-exam-shell {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+}
