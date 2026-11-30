@@ -72,4 +72,7 @@ return [
     'start_quiz' => 'Start quiz',
     'start_exam' => 'Start exam',
     'view_page_actions' => 'View page actions',
+    'related_articles' => 'Related articles',
+    'article_category' => 'Article category',
+    'no_other_articles' => 'No other published articles are available.',
 ];

@@ -10,7 +10,7 @@
     $a = \App\Support\Appearance::approved('single_blog');
     $readingHeading = $a['reading_heading'] === 'Read and explore' ? __('detail.read_and_explore') : $a['reading_heading'];
 @endphp
-<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $readingHeading, 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $readingHeading, 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :article-mode="true" :label="__('detail.article')">
     <x-slot:meta>
         @if($author)<li><a class="underline" href="{{ route('authors.show', $author) }}">{{ $author->display_name }}</a></li>@endif
     </x-slot:meta>
@@ -20,6 +20,26 @@
         <a href="{{ route('articles.index') }}" class="mt-3 block rounded-xl border border-[#d9b464] px-5 py-3 text-center text-xs font-bold text-white hover:bg-white/10">{{ __('detail.browse_articles') }}</a>
         <x-detail-share :url="$article->publicUrl()" :title="$article->title" :instructors="$author ? [$author] : []" />
     </x-slot:rail>
+    <x-slot:sidebar>
+        <section class="lc-article-list" data-article-related>
+            <h2>{{ __('detail.related_articles') }}</h2>
+            <ol>
+                @foreach($related as $entry)
+                    <li><a href="{{ route('articles.show', ['article' => $entry->getRouteKey(), 'lang' => app()->getLocale()]) }}" dir="auto">{{ $entry->title }}</a></li>
+                @endforeach
+            </ol>
+            @if($related->isEmpty())<p>{{ __('detail.no_other_articles') }}</p>@endif
+        </section>
+        <section class="lc-article-list" data-article-category>
+            <h2>{{ __('detail.article_category') }}@if($article->category) · <a href="{{ route('articles.index', ['category' => $article->category->slug, 'lang' => app()->getLocale()]) }}">{{ $article->category->name }}</a>@endif</h2>
+            <ol>
+                @foreach($categoryArticles as $entry)
+                    <li><a href="{{ route('articles.show', ['article' => $entry->getRouteKey(), 'lang' => app()->getLocale()]) }}" dir="auto">{{ $entry->title }}</a></li>
+                @endforeach
+            </ol>
+            @if($categoryArticles->isEmpty())<p>{{ __('detail.no_other_articles') }}</p>@endif
+        </section>
+    </x-slot:sidebar>
 
     <div class="min-w-0 space-y-5">
         <article id="article-body" data-public-document="post" class="min-w-0 scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-[#152e50]">
@@ -65,15 +85,6 @@
         <a href="{{ route('information.show','contact') }}" class="block rounded-2xl bg-[#113862] px-6 py-4 text-center text-xs font-bold text-white">Question about this article? Contact support</a>
     </div>
 </x-public-detail-layout>
-<x-learning-section :title="$a['related_heading']" eyebrow="Continue reading" subtitle="Only other genuinely published articles appear below." tone="mist">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        @forelse($related as $entry)
-            <x-learning-card :href="route('articles.show',$entry->getRouteKey())" :title="$entry->title" :description="$entry->summary" icon="newspaper" eyebrow="Educational article" action="Read article"/>
-        @empty
-            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-9 text-sm text-slate-500">No other published articles yet. <a href="{{ route('articles.index') }}" class="font-bold underline">Browse the article directory</a>.</p>
-        @endforelse
-    </div>
-</x-learning-section>
 <x-learning-section :title="$a['engagement_heading']" eyebrow="Thoughtful learning" tone="white" subtitle="Public comments, invented likes, and external discussion groups are intentionally not enabled. Use verified support and actual learning resources.">
     <div class="grid gap-5 md:grid-cols-3">
         <x-learning-card :href="route('learning.reading')" title="Practice independent reading" description="Explore more reviewed texts and build a sustainable reading habit." icon="book-open"/>

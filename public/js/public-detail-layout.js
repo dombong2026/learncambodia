@@ -3,7 +3,7 @@
     document.querySelectorAll('[data-public-detail-layout]').forEach((page) => {
         const header = document.querySelector('.public-site-header');
         const nav = page.querySelector('.lc-detail-nav');
-        const rail = page.querySelector('.lc-detail-action');
+        const rail = page.querySelector('.lc-detail-card');
         const modules = page.querySelector('[data-curriculum-modules]');
         const controls = page.querySelector('[data-curriculum-controls]');
         if (modules && controls) {
