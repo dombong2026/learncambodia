@@ -185,3 +185,83 @@ file_put_contents(__DIR__.'/.qa-public-detail-fixtures.json', json_encode([
     'specialized' => route('public.quizzes.show', $specialized, false),
 ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 echo "PUBLIC_DETAIL_BROWSER_FIXTURES=READY\n";
+
+
+// Dedicated editorial visual fixture, after all original fixtures. The same
+// production-denying guards above apply to every database write below.
+$editorialCategory = \App\Models\Category::create([
+    'name' => 'Editorial QA — Reading practice', 'slug' => 'ui9a-editorial-qa',
+    'code' => 'UI9AQA', 'group' => 'english-courses', 'description' => 'Synthetic editorial reading category.',
+    'is_published' => true, 'sort_order' => 999,
+]);
+$editorialOther = \App\Models\Category::create([
+    'name' => 'Editorial QA — Related learning', 'slug' => 'ui9a-related-qa',
+    'code' => 'UI9ARB', 'group' => 'english-courses', 'description' => 'Synthetic related reading category.',
+    'is_published' => true, 'sort_order' => 999,
+]);
+$editorialHidden = \App\Models\Category::create([
+    'name' => 'Editorial QA — Hidden', 'slug' => 'ui9a-hidden-qa',
+    'code' => 'UI9AHQ', 'group' => 'english-courses', 'description' => 'Synthetic hidden category.',
+    'is_published' => false, 'sort_order' => 999,
+]);
+$editorialTerm = \App\Models\PostTerm::create([
+    'kind' => 'tag', 'name' => 'UI9A reading practice', 'slug' => 'ui9a-reading-practice',
+    'description' => 'Synthetic shared taxonomy.',
+]);
+$makeEditorial = fn (string $slug, string $title, array $overrides = []) =>
+    \App\Models\ContentEntry::create(array_replace([
+        'type' => 'post', 'slug' => $slug, 'title' => $title, 'summary' => 'Isolated editorial browser evidence.',
+        'body' => 'Synthetic reading practice for browser acceptance.',
+        'status' => 'published', 'published_at' => now()->subDay(),
+        'category_id' => $editorialCategory->id, 'created_by' => $admin->id, 'updated_by' => $admin->id,
+    ], $overrides));
+requireQa($article->featured_kind === 'image' && $article->featuredMedia !== null, 'editorial_cover_exists');
+$paragraph = '<p>Build a consistent reading habit by choosing a useful topic, noting the main idea, and discussing a short passage with a learning partner. '
+    .'ការអានជាប្រចាំជួយពង្រឹងការយល់ដឹង និងជំនាញភាសា។ 坚持阅读可以提高理解能力，并帮助学习者建立良好的学习习惯。</p>';
+$longHtml = '';
+for ($i = 1; $i <= 8; $i++) {
+    $longHtml .= '<h3>Reading practice '.$i.' — ការអាន — 阅读练习</h3>'.str_repeat($paragraph, 2);
+}
+$longHtml .= '<table><thead><tr><th>Learning goal</th><th>Reading activity</th><th>Reflection</th><th>Evidence</th><th>Next step</th><th>Review date</th></tr></thead><tbody>'
+    .'<tr><td>Vocabulary</td><td>Read a new passage</td><td>Summarize the main idea</td><td>Keep a reading journal</td><td>Discuss with a partner</td><td>Next week</td></tr>'
+    .'</tbody></table><p>End of editorial reading fixture.</p>';
+$editorial = $makeEditorial(
+    'ui9a-long-editorial-qa',
+    'A practical guide to building independent reading habits and lifelong learning — ការអាន និងការសិក្សា — 阅读与终身学习',
+    ['body' => strip_tags($longHtml), 'body_html' => $longHtml, 'featured_kind' => 'image',
+        'featured_media_id' => $article->featured_media_id, 'featured_alt' => $article->featured_alt]
+);
+$editorial->terms()->attach($editorialTerm);
+$categoryRows = collect();
+$relatedRows = collect();
+for ($i = 1; $i <= 12; $i++) {
+    $categoryRows->push($makeEditorial('ui9a-category-'.$i, 'Reading practice '.$i.' — ការអាន និងការសិក្សា — 阅读练习与学习方法'));
+    $relatedEntry = $makeEditorial('ui9a-related-'.$i, 'Independent learning '.$i.' — ការសិក្សាដោយខ្លួនឯង — 自主学习方法', ['category_id' => $editorialOther->id]);
+    $relatedEntry->terms()->attach($editorialTerm);
+    $relatedRows->push($relatedEntry);
+}
+$excluded = [];
+$excluded[] = $makeEditorial('ui9a-private-draft', 'PRIVATE_UI9A_DRAFT', ['status' => 'draft']);
+$excluded[] = $makeEditorial('ui9a-private-future', 'PRIVATE_UI9A_FUTURE', ['published_at' => now()->addDay()]);
+$excluded[] = $makeEditorial('ui9a-private-hidden', 'PRIVATE_UI9A_HIDDEN', ['category_id' => $editorialHidden->id]);
+$deletedEditorial = $makeEditorial('ui9a-private-deleted', 'PRIVATE_UI9A_DELETED');
+$deletedEditorial->delete();
+$excluded[] = $deletedEditorial;
+foreach ($excluded as $entry) {
+    $entry->terms()->attach($editorialTerm);
+    requireQa(!\App\Models\ContentEntry::publishedArticles()->whereKey($entry->id)->exists(), 'editorial_exclusion');
+}
+$expectedRows = fn ($rows) => $rows->reverse()->take(10)->values()->map(fn ($entry) => [
+    'path' => route('articles.show', $entry->getRouteKey(), false),
+    'title' => $entry->title,
+])->all();
+requireQa($categoryRows->count() === 12 && $relatedRows->count() === 12, 'editorial_fixture_capacity');
+file_put_contents(__DIR__.'/.qa-editorial-full-page.json', json_encode([
+    'path' => route('articles.show', $editorial->getRouteKey(), false),
+    'category' => $editorialCategory->slug,
+    'categoryName' => $editorialCategory->name,
+    'related' => $expectedRows($relatedRows),
+    'categoryArticles' => $expectedRows($categoryRows),
+    'excluded' => array_map(fn ($entry) => $entry->title, $excluded),
+], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+echo "EDITORIAL_FULL_PAGE_FIXTURE=READY RELATED=12 CATEGORY=12 EXCLUDED=4\n";
