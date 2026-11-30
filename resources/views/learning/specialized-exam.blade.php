@@ -80,6 +80,7 @@
                 @unless($isPlacement)<li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>@endunless
             </ul>
         </section>
+        <x-learning-detail-language :record="$exam" :kind="$isQuiz ? 'quiz' : 'exam'" />
     </x-slot:rail>
     <x-slot:sidebar>
         <section class="lc-support-section" data-support="getting-started">
@@ -101,7 +102,7 @@
             </ul>
         </section>
     </x-slot:sidebar>
-                <section id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
+                <section data-main-section="overview" id="specialized-overview" class="specialized-exam-card specialized-exam-overview">
                     <h2>{{ __('detail.assessment_details') }}</h2>
                     @if($isPlacement)
                     <p>Answer 18 screening questions, then write a response for instructor review. Set aside about 30 minutes for writing within the overall timer.</p>
@@ -116,7 +117,7 @@
                     <x-learning-detail-metadata :record="$exam" :kind="$isQuiz ? 'quiz' : 'exam'" />
                 @endif
                 @if($showsPracticeDetails && $exam->instructions_html)
-                    <aside class="specialized-exam-card specialized-exam-resources" aria-labelledby="specialized-exam-resource-title">
+                    <aside data-main-section="instructions" class="specialized-exam-card specialized-exam-resources" aria-labelledby="specialized-exam-resource-title">
                         <details open>
                             <summary id="specialized-exam-resource-title">{{ __('specialized_exam.instructions') }}</summary>
                             <div class="specialized-exam-resource-content">
@@ -127,7 +128,7 @@
                 @endif
 
             @if($history->isNotEmpty())
-                <section id="specialized-history" class="specialized-exam-card">
+                <section data-main-section="history" id="specialized-history" class="specialized-exam-card">
                     <h2>{{ __('specialized_exam.history') }}</h2>
                     <ul>
                         @foreach($history as $previous)

@@ -72,9 +72,9 @@
             <ul>
             <li><x-workspace-icon name="book-open" aria-hidden="true"/>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>{{ \App\Support\LearningDuration::format($course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
-            @if(filled($course->content_language))<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>{{ $course->content_language }}</li>@endif
             </ul>
         </section>
+        <x-learning-detail-language :record="$course" kind="course" />
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
     </x-slot:rail>
     <x-slot:sidebar>
@@ -113,14 +113,14 @@
         <x-detail-share public-menu :url="route('courses.show', $course->getRouteKey())" :title="$course->title" :instructors="$educators" />
     </x-slot:utilities>
 
-    <div class="min-w-0 space-y-6">
-        <section id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
+    <div class="lc-detail-main-group min-w-0">
+        <section data-main-section="overview" id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="mt-2 text-xl font-black text-[#0c315c] dark:text-white">{{ __('pages.what_you_learn') }}</h2>
             <div class="rich-public-content course-learning-checklist mt-4 break-words text-sm leading-7 text-slate-700 dark:text-slate-200">
                 {!! \App\Support\CourseDescriptionChecklist::render($course->description_html, filled($course->description) ? $course->description : $course->summary) !!}
             </div>
         </section>
-        <section id="course-curriculum" class="scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#102d51]">
+        <section data-main-section="curriculum" id="course-curriculum" class="scroll-mt-40 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#102d51]">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="mt-2 text-2xl font-black text-[#0c315c] dark:text-white">{{ __('frontend.course_outline') }}</h2>
@@ -167,9 +167,9 @@
         <x-learning-detail-metadata :record="$course" kind="course" />
     </div>
 
-    <div class="space-y-5 lc-detail-secondary">
+    <div class="lc-detail-main-group lc-detail-secondary">
         @include('promo-player.placement', ['placement' => 'sidebar'])
-        <section id="course-instructors" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+        <section data-main-section="instructors" id="course-instructors" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('pages.your_instructors') }}</h2>
             <p class="mt-2 text-xs leading-7 text-slate-500 dark:text-slate-300">{{ __('pages.approved_teacher_note') }}</p>
             <div class="mt-5 space-y-3">
@@ -185,20 +185,18 @@
             </div>
             <a href="{{ route('instructors.index') }}" class="mt-4 block rounded-xl bg-[#123662] px-5 py-3 text-center text-xs font-bold text-white">{{ __('pages.meet_instructors') }}</a>
         </section>
-        <section id="course-faq" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#152e50]">
+        <section data-main-section="faq" id="course-faq" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-bold">{{ __('pages.faq') }}</h2>
-            <details class="lc-detail-faq">
-                <summary>{{ __('pages.faq_one') }}</summary>
-                <p>{{ __($free ? 'detail.free_enroll_note' : 'detail.paid_enrollment_faq') }}</p>
-            </details>
-            <details class="lc-detail-faq">
-                <summary>{{ __('pages.faq_two') }}</summary>
-                <p>{{ __('pages.faq_two_answer') }}</p>
-            </details>
-            <details class="lc-detail-faq">
-                <summary>{{ __('detail.preview_question') }}</summary>
-                <p>{{ __('pages.lesson_preview_note') }}</p>
-            </details>
+            @foreach([
+                [__('pages.faq_one'), __($free ? 'detail.free_enroll_note' : 'detail.paid_enrollment_faq')],
+                [__('pages.faq_two'), __('pages.faq_two_answer')],
+                [__('detail.preview_question'), __('pages.lesson_preview_note')],
+            ] as [$question, $answer])
+                <details class="lc-detail-faq">
+                    <summary><span class="lc-faq-number" data-faq-number>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span class="lc-faq-question">{{ $question }}</span><x-workspace-icon name="chevron-down" class="lc-faq-chevron h-4 w-4" aria-hidden="true"/></summary>
+                    <p>{{ $answer }}</p>
+                </details>
+            @endforeach
         </section>
     </div>
 </x-public-detail-layout>

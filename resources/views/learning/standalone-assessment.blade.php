@@ -78,6 +78,7 @@
                 <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>
             </ul>
         </section>
+        <x-learning-detail-language :record="$exam" :kind="$isQuiz ? 'quiz' : 'exam'" />
     </x-slot:rail>
     <x-slot:sidebar>
         <section class="lc-support-section" data-support="getting-started">
@@ -100,14 +101,14 @@
         </section>
     </x-slot:sidebar>
 
-    <div class="min-w-0 space-y-5">
-        <section id="assessment-overview" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+    <div class="lc-detail-main-group min-w-0">
+        <section data-main-section="overview" id="assessment-overview" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-black text-[#12355e] dark:text-white">{{ __('detail.assessment_details') }}</h2>
             <p class="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</p>
         </section>
         <x-learning-detail-metadata :record="$exam" :kind="$label" />
         @if($history?->isNotEmpty())
-            <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
+            <section data-main-section="history" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#152e50]">
                 <h2 class="text-xl font-black text-[#12355e] dark:text-white">Your attempts</h2>
                 <ul class="mt-3 space-y-2 text-sm">
                     @foreach($history as $past)

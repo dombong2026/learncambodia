@@ -35,6 +35,7 @@
                 <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
             </ul>
         </section>
+        <x-learning-detail-language :record="$course" kind="course" />
     </x-slot:rail>
     <x-slot:sidebar>
         <section class="lc-support-section" data-support="getting-started">

@@ -219,7 +219,10 @@ final class SevenPublicPagesTest extends TestCase
 
         $this->get('/courses/'.$course->slug)->assertOk()
             ->assertSee('<ul><li>First &lt;outcome&gt;</li><li>Second outcome</li></ul>', false)
-            ->assertSeeInOrder(['id="course-overview"', 'id="course-curriculum"', 'data-requirement-checklist', 'Course Language', 'id="course-instructors"'], false)
+            ->assertSeeInOrder(['id="course-overview"', 'id="course-curriculum"', 'data-requirement-checklist', 'id="course-instructors"'], false)
+            ->assertSeeInOrder(['id="learning-includes-title"', 'data-detail-language', 'Course Language', 'data-support="getting-started"'], false)
+            ->assertSee('data-faq-number>01', false)
+            ->assertSee('data-faq-number>03', false)
             ->assertSee('data-support="getting-started"', false)
             ->assertSee('data-support="explore"', false)
             ->assertSee('data-support="readiness"', false)

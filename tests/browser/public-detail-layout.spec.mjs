@@ -122,8 +122,19 @@ async function verifyLayout(page, info) {
         const bounds = await jump.boundingBox();
         const cover = await layout.locator('.lc-detail-rail').boundingBox();
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(cover.y + 2);
-        await expect(jump).toHaveCSS('color', 'rgb(11, 47, 92)');
-        await expect(jump).toHaveCSS('background-color', 'rgb(239, 190, 98)');
+        if (!learning) {
+            await expect(jump).toHaveCSS('color', 'rgb(11, 47, 92)');
+            await expect(jump).toHaveCSS('background-color', 'rgb(239, 190, 98)');
+        } else {
+            expect(await jump.evaluate(el => {
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--lc-store-action)';
+                el.append(probe);
+                const matches = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor;
+                probe.remove();
+                return matches;
+            })).toBe(true);
+        }
     } else await expect(jump).toBeHidden();
     const [intro, rail, body] = await Promise.all(['.lc-detail-intro', '.lc-detail-rail', '.lc-detail-body'].map(sel => layout.locator(sel).boundingBox()));
     expect(intro).not.toBeNull();
@@ -153,6 +164,10 @@ test('published course detail: layout and native curriculum controls', async ({ 
     await page.locator('[data-curriculum-collapse]').click();
     expect(await modules.evaluateAll(items => items.every(item => !item.open))).toBe(true);
     await expect(page.locator('#course-faq details')).toHaveCount(3);
+    await expect(page.locator('[data-faq-number]')).toHaveText(['01','02','03']);
+    await expect(page.locator('[data-learning-main] [data-main-section]')).toHaveCount(5);
+    await expect(page.locator('.lc-detail-rail [data-detail-language]')).toHaveCount(1);
+    await expect(page.locator('[data-learning-main] [data-detail-language]')).toHaveCount(0);
     await page.locator('#course-faq summary').first().click();
     await expect(page.locator('#course-faq details').first()).toHaveAttribute('open', '');
 });
@@ -241,4 +256,29 @@ test('course detail: support panels and requirement checklist', async ({page}) =
     await expect(rail.locator('.lc-learning-support details')).toHaveCount(0);
     await expect(rail.locator('.lc-store-includes h3')).toHaveText('This course includes');
     await expect(rail.locator('.lc-store-includes h3')).toBeVisible();
+});
+
+test('learning detail uses all website skin palettes in both modes', async ({page}, info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated skin palette test');
+    await openPublishedDetail(page, 'course');
+    await page.addStyleTag({url: '/css/website-skins.css'});
+    for (const skin of ['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit']) {
+        for (const dark of [false,true]) {
+            const actual = await page.evaluate(({skin,dark}) => {
+                document.body.dataset.websiteSkin = skin;
+                document.documentElement.classList.toggle('dark',dark);
+                const panel = document.querySelector('[data-learning-main]');
+                const rail = document.querySelector('.lc-detail-action');
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--ws-surface)';
+                panel.append(probe);
+                const expected = getComputedStyle(probe).backgroundColor;
+                const result = {panel:getComputedStyle(panel).backgroundColor,rail:getComputedStyle(rail).backgroundColor,expected};
+                probe.remove();
+                return result;
+            },{skin,dark});
+            expect(actual.panel,skin).toBe(actual.expected);
+            expect(actual.rail,skin).toBe(actual.expected);
+        }
+    }
 });

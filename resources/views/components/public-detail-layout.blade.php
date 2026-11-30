@@ -1,7 +1,7 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=12">
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=13">
         <script src="{{ asset('js/public-detail-layout.js') }}?v=5" defer></script>
     @endpush
 @endonce
@@ -83,7 +83,7 @@
                 <div class="lc-detail-sidebar">{{ $sidebar }}</div>
             @endif
         </aside>
-        <div class="lc-detail-body min-w-0 space-y-6">
+        <div class="lc-detail-body min-w-0{{ $articleMode ? ' space-y-6' : ' lc-learning-main' }}" @unless($articleMode)data-learning-main @endunless>
             @if($articleMode && $hasCover)
                 <div class="detail-cover lc-article-featured" data-article-featured>
                     <x-editorial-featured-media :entry="$entry"/>
