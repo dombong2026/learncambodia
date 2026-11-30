@@ -663,17 +663,36 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     // auto-hide timer can expire during the CSS assertions on slower WebKit.
     // Wake controls with genuine pointer input immediately before interaction.
     // Keep normal Playwright hit-testing: no force click or synthetic click.
-    const clickActiveControl = async button => {
+    const clickActiveControl = async (button, verifyDwell = false) => {
       await button.scrollIntoViewIfNeeded();
-      const bounds = await button.boundingBox();
-      expect(bounds).not.toBeNull();
-      const x = bounds.x + bounds.width / 2;
-      const y = bounds.y + bounds.height / 2;
-      await page.mouse.move(x - 2, y);
-      await page.mouse.move(x, y);
-      await button.click();
+      // Start inside the video surface, not at a potentially hidden button.
+      // Check real pointer hit-testing in a bounded window before clicking.
+      await expect.poll(async () => {
+        const surface = await player.boundingBox();
+        const bounds = await button.boundingBox();
+        if (!surface || !bounds) return false;
+        await page.mouse.move(surface.x + surface.width / 2, surface.y + surface.height / 2);
+        await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        return await button.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return !!hit && el.contains(hit);
+        });
+      }, { timeout: 5000, message: 'Real pointer must reveal an unobstructed video control' }).toBe(true);
+      if (verifyDwell) {
+        // Deliberately dwell longer than the 2.2s idle delay while targeting
+        // the control: this is a behavioral check, not a readiness sleep.
+        await page.waitForTimeout(2500);
+        await expect(controls).toHaveCSS('opacity', '1');
+        expect(await button.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return !!hit && el.contains(hit);
+        })).toBe(true);
+      }
+      await button.click({ timeout: 10000 });
     };
-    await clickActiveControl(speed);
+    await clickActiveControl(speed, info.project.name.startsWith('desktop-'));
     await dialog.getByRole('button', { name: '1.5×', exact: true }).click();
     await expect.poll(() => player.locator('video').evaluate(video => video.playbackRate)).toBe(1.5);
 
@@ -713,6 +732,11 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(player.locator('input[type=file], [download]')).toHaveCount(0);
     await expect(player.getByRole('button', { name: /upload|download/i })).toHaveCount(0);
 
+    // Leave the actual control region before checking the unchanged
+    // pointer-leave and idle-hide behavior.
+    const closeBounds = await dialog.getByRole('button', { name: 'Close preview' }).boundingBox();
+    expect(closeBounds).not.toBeNull();
+    await page.mouse.move(closeBounds.x + closeBounds.width / 2, closeBounds.y + closeBounds.height / 2);
     await player.dispatchEvent('pointerleave', { pointerType: 'mouse' });
     await expect(controls).toHaveCSS('opacity', '0', { timeout: 500 });
     await player.dispatchEvent('pointermove', { pointerType: 'mouse' });

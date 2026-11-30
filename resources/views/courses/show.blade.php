@@ -25,7 +25,7 @@
             $primary = 'mt-4 block w-full rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]';
             $secondary = 'mt-3 block rounded-xl border border-white/35 px-5 py-3 text-center text-xs font-bold text-white hover:bg-white/10';
         @endphp
-        <x-course-price :course="$course" :quote="$quote" class="mt-3 text-sm font-bold text-[#f6cd7f]" />
+        <x-course-price :course="$course" :quote="$quote" :localized="true" class="mt-3 text-sm font-bold text-[#f6cd7f]" />
         @if($quote['model'] !== 'free' && $existingEnrollment?->status !== 'approved')
             <p class="mt-2 text-xs leading-6 text-[#d1e0ef]">The school verifies payment or membership before granting access.</p>
         @endif

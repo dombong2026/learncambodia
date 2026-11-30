@@ -34,6 +34,13 @@ final class PublicDetailAssessmentLandingTest extends TestCase
             ->assertDontSee('PRIVATE_LANDING_QA_PROMPT')
             ->assertDontSee('PRIVATE_LANDING_QA_ANSWER')
             ->assertDontSee('Unpublished QA sentinel');
+        foreach (['en', 'km', 'zh'] as $locale) {
+            $this->get($native->publicUrl().'?lang='.$locale)->assertOk()
+                ->assertSee(trans('detail.sign_in_quiz', [], $locale))
+                ->assertSee(trans('detail.free', [], $locale))
+                ->assertDontSee('PRIVATE_LANDING_QA_PROMPT')
+                ->assertDontSee('PRIVATE_LANDING_QA_ANSWER');
+        }
         $this->get($native->publicUrl())->assertOk()
             ->assertSee('data-public-detail-layout', false)
             ->assertSee($specialized->title)

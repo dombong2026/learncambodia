@@ -6,7 +6,7 @@
     --lc-detail-muted: #526579;
     --lc-detail-hero: #edf3fa;
     --lc-detail-sticky-top: 9rem;
-    background: linear-gradient(to bottom, var(--lc-detail-hero) 0, var(--lc-detail-hero) 16rem, transparent 16rem);
+    background: transparent;
 }
 .dark .lc-detail-page {
     --lc-detail-surface: #152e50;
@@ -61,7 +61,6 @@
     .lc-detail-nav { position: sticky; top: var(--lc-detail-sticky-top); z-index: 5; }
 }
 @media (max-width: 639px) {
-    .lc-detail-page { background: linear-gradient(to bottom, var(--lc-detail-hero) 0, var(--lc-detail-hero) 13rem, transparent 13rem); }
     .lc-detail-shell { gap: 1rem; padding-block: 1rem 2rem; }
     .lc-detail-nav { gap: .2rem .6rem; }
 }
@@ -129,3 +128,61 @@ html[lang="zh"] .lc-detail-page :is(h1,h2,h3,a,button,summary,li) { letter-spaci
     body:has([data-public-detail-layout]) #main-content > section .grid > * { min-width: 0; overflow-wrap: anywhere; }
 }
 html[lang="km"] .lc-detail-page [data-detail-wrap] .detail-title { line-height: 1.6; }
+
+/* UI.8: the intro row, not a fixed gradient, determines the band height.
+   The shadow is paint-only, so full bleed does not widen the scrollable grid. */
+.lc-detail-shell { isolation: isolate; --lc-detail-shell-top: 1.5rem; padding-block-start: var(--lc-detail-shell-top); }
+.lc-detail-shell::before {
+    content: "";
+    grid-area: 1 / 1 / 2 / -1;
+    z-index: -1;
+    margin-block-start: calc(-1 * var(--lc-detail-shell-top));
+    background: var(--lc-detail-hero);
+    box-shadow: 0 0 0 100vmax var(--lc-detail-hero);
+    clip-path: inset(0 -100vmax);
+    pointer-events: none;
+}
+.lc-detail-intro { scroll-margin-block-start: var(--lc-detail-sticky-top); }
+.lc-detail-breadcrumb { margin-bottom: .75rem; }
+.lc-detail-intro .lc-detail-meta:empty { display: none; }
+.lc-detail-action { scroll-margin-block-start: var(--lc-detail-sticky-top); scroll-margin-block-end: 5rem; }
+.lc-detail-page [data-detail-wrap] .detail-title,
+[data-learning-reader]:lang(km) .lc-detail-page [data-detail-wrap] h1.detail-title:lang(km) {
+    font-family: Siemreap, var(--font-sans, system-ui), sans-serif;
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+html[lang="km"] .lc-detail-page [data-detail-wrap] .detail-title,
+[data-learning-reader]:lang(km) .lc-detail-page [data-detail-wrap] h1.detail-title:lang(km) { line-height: 1.6; }
+.lc-detail-page .lc-detail-mobile-jump { display: none; }
+body:has([data-public-detail-layout]) #main-content .learning-reader-actions {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--public-frame-width, 1280px);
+    margin-inline: auto;
+    padding-inline: var(--public-frame-gutter, 1rem);
+}
+@media (min-width: 1024px) {
+    .lc-detail-shell { --lc-detail-shell-top: 2rem; }
+    .lc-detail-intro { padding-block-end: 1rem; }
+}
+@media (max-width: 1023px) {
+    .lc-detail-intro { padding-block-end: .75rem; }
+    .lc-detail-page .lc-detail-mobile-jump {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; max-width: 100%; margin-block-start: .75rem;
+        padding: .4rem .8rem; border-radius: .6rem; background: #efbe62;
+        color: #0b2f5c; font-weight: 700; font-size: .875rem; text-align: center;
+        overflow-wrap: anywhere;
+    }
+}
+@media (max-width: 639px) {
+    .lc-detail-shell { --lc-detail-shell-top: 1rem; gap: 1rem; }
+    .lc-detail-summary { margin-top: .65rem; line-height: 1.6; }
+    .lc-detail-page [data-detail-wrap] .detail-title,
+    [data-learning-reader]:lang(km) .lc-detail-page [data-detail-wrap] h1.detail-title:lang(km) {
+        font-size: clamp(1.5rem, 6vw, 2rem);
+    }
+}

@@ -69,6 +69,33 @@ async function verifyLayout(page, info) {
         expect(image.width).toBeGreaterThan(0);
         expect(image.height).toBeGreaterThan(0);
     }
+    // A visible DOM node can still be occluded by sticky navigation. Reset scroll
+    // after loading media and allow WebKit to settle before inspecting geometry.
+    await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY))).toBeLessThanOrEqual(2);
+    await expect.poll(() => page.evaluate(() => {
+        const header = document.querySelector('.public-site-header');
+        const crumb = document.querySelector('.lc-detail-breadcrumb');
+        const title = document.querySelector('.lc-detail-intro h1');
+        if (!header || !crumb || !title) return false;
+        const bottom = header.getBoundingClientRect().bottom;
+        return crumb.getBoundingClientRect().top >= bottom - 2 && title.getBoundingClientRect().top >= bottom - 2;
+    })).toBe(true);
+    await expect.poll(() => page.evaluate(() => {
+        const logo = [...document.querySelectorAll('.public-header-brand img')].find(img => img.getBoundingClientRect().width > 0 && img.getBoundingClientRect().height > 0);
+        return !!logo && logo.complete && logo.naturalWidth > 0;
+    })).toBe(true);
+    const titleSize = await layout.locator('h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(titleSize).toBeGreaterThanOrEqual(24);
+    await expect(layout.locator('.lc-detail-shell')).toHaveCSS('isolation', 'isolate');
+    const jump = layout.locator('.lc-detail-mobile-jump');
+    if (await page.evaluate(() => matchMedia('(max-width: 1023px)').matches)) {
+        await expect(jump).toBeVisible();
+        await expect(jump).toHaveAttribute('href', '#detail-actions');
+        const bounds = await jump.boundingBox();
+        const cover = await layout.locator('.lc-detail-rail').boundingBox();
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(cover.y + 2);
+    } else await expect(jump).toBeHidden();
     const [intro, rail, body] = await Promise.all(['.lc-detail-intro', '.lc-detail-rail', '.lc-detail-body'].map(sel => layout.locator(sel).boundingBox()));
     expect(intro).not.toBeNull();
     expect(rail).not.toBeNull();

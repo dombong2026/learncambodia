@@ -64,7 +64,11 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
         const rateOptions = Array.from(player.querySelectorAll<HTMLButtonElement>('[data-video-rate]'));
         const speedToggle = player.querySelector<HTMLButtonElement>('[aria-controls="preview-speed-panel"]')!;
         const loop = player.querySelector<HTMLInputElement>('[data-video-loop]')!;
+        // Leave a usable touch/keyboard interaction window, and do not hide
+        // controls under a stationary mouse while the user is targeting them.
+        const idleDelayMs = 2200;
         let idleTimer: ReturnType<typeof setTimeout>;
+        let pointerOverControls = false;
         let adjustingVolume = false;
         let openMenu: { toggle: HTMLButtonElement; panel: HTMLElement } | undefined;
 
@@ -89,7 +93,7 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
 
         function hideControls(): void {
             clearTimeout(idleTimer);
-            if (adjustingVolume || openMenu?.panel.matches(':has(:focus-visible)')) return;
+            if (pointerOverControls || adjustingVolume || openMenu?.panel.matches(':has(:focus-visible)')) return;
             closeMenu();
             delete player.dataset.controlsActive;
         }
@@ -98,7 +102,7 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
             if (player.hidden) return;
             clearTimeout(idleTimer);
             player.dataset.controlsActive = 'true';
-            if (!openMenu) idleTimer = setTimeout(hideControls, 1200);
+            if (!openMenu && !pointerOverControls) idleTimer = setTimeout(hideControls, idleDelayMs);
         }
 
         const updateSpeed = () => {
@@ -109,6 +113,7 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
         };
 
         player.addEventListener('previewopen', () => {
+            pointerOverControls = false;
             video.defaultPlaybackRate = 1;
             video.playbackRate = 1;
             updateSpeed();
@@ -165,16 +170,34 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
             closeMenu(true);
             showControls();
         });
-        player.addEventListener('pointermove', showControls);
+        player.addEventListener('pointermove', event => {
+            pointerOverControls = event.pointerType === 'mouse' && controls.contains(event.target as Node);
+            showControls();
+        });
+        controls.addEventListener('pointerenter', event => {
+            if (event.pointerType !== 'mouse') return;
+            pointerOverControls = true;
+            showControls();
+        });
+        controls.addEventListener('pointerleave', event => {
+            if (event.pointerType !== 'mouse') return;
+            pointerOverControls = false;
+            showControls();
+        });
         player.addEventListener('pointerdown', event => {
+            pointerOverControls = event.pointerType === 'mouse' && controls.contains(event.target as Node);
             if (openMenu && !openMenu.toggle.parentElement?.contains(event.target as Node)) closeMenu();
             showControls();
         });
+        const dismissControls = () => {
+            pointerOverControls = false;
+            hideControls();
+        };
         player.addEventListener('pointerleave', event => {
-            if (event.pointerType !== 'touch') hideControls();
+            if (event.pointerType !== 'touch') dismissControls();
         });
-        player.addEventListener('pointercancel', hideControls);
-        window.addEventListener('blur', hideControls);
+        player.addEventListener('pointercancel', dismissControls);
+        window.addEventListener('blur', dismissControls);
         for (const option of rateOptions) {
             option.addEventListener('click', () => {
                 video.playbackRate = Number(option.dataset.videoRate);
