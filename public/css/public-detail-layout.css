@@ -256,7 +256,7 @@ body:has([data-public-detail-layout]) #main-content .learning-reader-actions {
 .lc-detail-page--learning .lc-detail-action { background: var(--lc-detail-surface); color: var(--lc-detail-ink); border: 1px solid var(--lc-detail-border); border-radius: .7rem; padding: 1.25rem; box-shadow: 0 8px 28px #0b172415; }
 .lc-detail-page--learning .lc-detail-action > h2 { color: var(--lc-detail-ink); font-size: 1.125rem; font-weight: 700; }
 .lc-detail-page--learning .lc-detail-action p { color: var(--lc-detail-muted); line-height: 1.55; }
-.lc-detail-page--learning .lc-detail-action > :is(p,div)[class*="text-[#f6cd7f]"] { color: var(--lc-store-accent); font-size: 1.6rem; font-weight: 800; line-height: 1.3; }
+.lc-detail-page--learning .lc-detail-action > :is(p,div,span)[class*="text-[#f6cd7f]"] { color: var(--lc-store-accent); font-size: 1.6rem; font-weight: 800; line-height: 1.3; }
 .lc-detail-page--learning .lc-detail-action :is(a,button)[class*="bg-[#efbe62]"], .lc-detail-page--learning .lc-detail-action .specialized-exam-action { font-size: .9rem; font-weight: 700; border-radius: .45rem; min-height: 44px; color: #0b2f5c; }
 .lc-detail-page--learning .lc-detail-action :is(a,button)[class*="border-white/35"] { border-color: var(--lc-detail-border); color: var(--lc-detail-ink); font-size: .875rem; border-radius: .45rem; min-height: 44px; }
 .lc-detail-page--learning .lc-detail-action a[class*="text-[#f6cd7f]"] { color: var(--lc-store-accent); }
@@ -319,3 +319,7 @@ body:has([data-public-detail-layout]) #main-content .learning-reader-actions {
     .lc-detail-page--learning .lc-detail-intro { padding-block: .25rem .75rem; }
     .lc-detail-page--learning .lc-detail-action { padding: 1rem; }
 }
+
+.lc-detail-page--learning .course-learning-checklist [hidden] { display: none !important; }
+.lc-detail-page--learning .lc-detail-nav a { min-height: 44px; }
+.lc-detail-page--learning .lc-detail-action > span[class*="text-[#f6cd7f]"] { display: block; margin-block-start: .45rem; }

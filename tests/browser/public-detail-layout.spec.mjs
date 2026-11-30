@@ -203,9 +203,15 @@ test('course detail: compact scroll header and preview scrolls away', async ({pa
     const bar = layout.locator('.lc-detail-scrollbar');
     await expect(bar).toBeHidden();
     await page.locator('#course-curriculum').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollTo(0, document.querySelector('#course-curriculum').getBoundingClientRect().top + window.scrollY - 100));
+    await page.evaluate(() => {
+        const curriculum = document.querySelector('#course-curriculum');
+        const cover = document.querySelector('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
+        window.scrollTo(0, window.scrollY + Math.max(curriculum.getBoundingClientRect().top - 100, (cover?.getBoundingClientRect().bottom ?? 0) + 20));
+    });
     await expect(bar).toBeVisible();
     await expect(layout.locator('.lc-detail-action')).toBeVisible();
+    await expect(layout.locator('.lc-detail-action')).toHaveCSS('position', 'sticky');
+    await expect.poll(() => layout.locator('.lc-detail-action').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
     const cover = layout.locator('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
     if (await cover.count()) {
         await expect.poll(() => cover.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(100);

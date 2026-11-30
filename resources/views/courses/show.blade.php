@@ -69,8 +69,8 @@
             : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
         <ul class="lc-store-includes" aria-label="{{ __('frontend.course_outline') }}">
             <li><x-workspace-icon name="book-open" aria-hidden="true"/>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
-            <li><x-workspace-icon name="clock" aria-hidden="true"/>{{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
-            @if(filled($course->content_language))<li><x-workspace-icon name="globe" aria-hidden="true"/>{{ $course->content_language }}</li>@endif
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>{{ trans_choice('detail.minutes', $course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
+            @if(filled($course->content_language))<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>{{ $course->content_language }}</li>@endif
         </ul>
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
         @if($student)
