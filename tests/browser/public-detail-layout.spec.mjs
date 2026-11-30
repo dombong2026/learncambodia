@@ -42,6 +42,7 @@ async function verifyLayout(page, info) {
     await expect(layout.locator('.lc-detail-action')).toBeVisible();
     await expect(layout.locator('.lc-detail-body')).toBeVisible();
     await expect(layout.locator('.lc-detail-shell')).toHaveCSS('display', 'grid');
+    await expect(page.locator('.lc-detail-related .premium-corner-icon')).toHaveCount(0);
     await expect(layout.locator('.lc-detail-breadcrumb [aria-current="page"]')).toBeVisible();
     const learning = await layout.evaluate(el => el.classList.contains('lc-detail-page--learning'));
     const nav = layout.locator(learning ? '.lc-detail-scrollbar nav a' : '.lc-detail-nav a');
@@ -163,6 +164,9 @@ test('published course detail: layout and native curriculum controls', async ({ 
     expect(await modules.evaluateAll(items => items.every(item => item.open))).toBe(true);
     await page.locator('[data-curriculum-collapse]').click();
     expect(await modules.evaluateAll(items => items.every(item => !item.open))).toBe(true);
+    await expect(page.locator('#course-instructors a[href]').filter({hasText: 'Meet instructors'})).toHaveCount(0);
+    expect(await page.locator('#course-instructors a[href]').evaluateAll(links =>
+        links.every(link => /^\/instructors\/[^/]+\/?$/.test(new URL(link.href).pathname)))).toBe(true);
     await expect(page.locator('#course-faq details')).toHaveCount(3);
     await expect(page.locator('[data-faq-number]')).toHaveText(['01','02','03']);
     await expect(page.locator('[data-learning-main] [data-main-section]')).toHaveCount(5);

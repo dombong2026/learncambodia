@@ -1,10 +1,10 @@
-@props(['course', 'showSummary' => true])
+@props(['course', 'showSummary' => true, 'showCornerIcon' => true])
 <article class="premium-card group flex h-full min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-[#e4b456] hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
     @if($course->featured_kind === 'image' && $course->featuredMedia)
         <img class="mb-4 aspect-video w-full rounded-xl object-cover" src="{{ route('editor-media.show', $course->featuredMedia) }}" alt="{{ $course->featured_alt ?? '' }}" loading="lazy" decoding="async">
     @elseif($course->featured_kind === 'color' && preg_match('/^#[a-f0-9]{6}$/D', $course->featured_value ?? ''))
         <div class="mb-4 aspect-video rounded-xl" style="background-color: {{ $course->featured_value }}" aria-hidden="true"></div>
-    @else
+    @elseif($showCornerIcon)
         <span class="premium-corner-icon" aria-hidden="true"><x-workspace-icon name="book-open" /></span>
     @endif
     <div class="premium-card-content flex flex-wrap items-center gap-2 text-xs font-bold">

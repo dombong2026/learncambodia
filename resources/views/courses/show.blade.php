@@ -183,7 +183,6 @@
                     <p class="rounded-2xl border border-dashed border-slate-200 p-5 text-sm leading-7 text-slate-500 dark:border-slate-700 dark:text-slate-300">{{ __('pages.no_public_instructors') }}</p>
                 @endforelse
             </div>
-            <a href="{{ route('instructors.index') }}" class="mt-4 block rounded-xl bg-[#123662] px-5 py-3 text-center text-xs font-bold text-white">{{ __('pages.meet_instructors') }}</a>
         </section>
         <section data-main-section="faq" id="course-faq" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#152e50]">
             <h2 class="text-xl font-bold">{{ __('pages.faq') }}</h2>
@@ -205,7 +204,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl font-black text-[#102f5a] dark:text-white">{{ __('pages.related_courses') }}</h2>
         <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach($relatedCourses as $related)<x-public-course-card :course="$related" />@endforeach
+            @foreach($relatedCourses as $related)<x-public-course-card :course="$related" :show-corner-icon="false" />@endforeach
         </div>
     </div>
 </section>

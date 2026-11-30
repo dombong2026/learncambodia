@@ -105,7 +105,7 @@
 <x-learning-section :title="$a['related_heading']" eyebrow="More approved study" tone="white" :action-url="route('learning.exams')" action-label="Exam catalog">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @forelse($related as $entry)
-            <x-public-course-card :course="$entry"/>
+            <x-public-course-card :course="$entry" :show-corner-icon="false"/>
         @empty
             <p class="col-span-full text-sm text-slate-500">No other published courses are currently available in this subject category.</p>
         @endforelse

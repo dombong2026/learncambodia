@@ -211,6 +211,7 @@ final class SevenPublicPagesTest extends TestCase
             'position' => 10, 'duration_minutes' => 15,
         ]);
         $instructor=$this->approvedPerson('instructor','Consenting Course Instructor');
+        $this->approvedPerson('instructor','Unassigned Public Instructor');
         $admin=User::factory()->create();
         CourseInstructorAssignment::create([
             'course_id'=>$course->id,'instructor_id'=>$instructor->user_id,
@@ -233,6 +234,8 @@ final class SevenPublicPagesTest extends TestCase
             ], false)
             ->assertDontSee('Module names are public.')
             ->assertSee('Consenting Course Instructor')
+            ->assertDontSee('Unassigned Public Instructor')
+            ->assertDontSee(__('pages.meet_instructors'))
             ->assertSee('View course outline')
             ->assertDontSee('Highly private lesson content')
             ->assertDontSee('A different private lesson')
