@@ -255,6 +255,34 @@ final class SevenPublicPagesTest extends TestCase
             ->assertDontSee('Scan KHQR');
     }
 
+    public function test_curriculum_icons_use_content_metadata_without_disclosing_lesson_payloads(): void
+    {
+        $this->seed([CategorySeeder::class, CefrLevelSeeder::class]);
+        $course = $this->course('lesson-icon-types', 'Lesson Icon Types');
+        $module = $course->modules()->create(['title' => 'Media module', 'position' => 1]);
+        $examples = [
+            'text' => '<p>Private text payload</p>',
+            'video' => '<video src="/editor-media/7654321"></video>',
+            'youtube' => '<figure data-youtube="zyxwvutsrqp"></figure>',
+            'audio' => '<audio src="/editor-media/7654322"></audio>',
+            'image' => '<img src="/editor-media/7654323" alt="Private image">',
+            'code' => '<pre><code>Private code payload</code></pre>',
+            'attachment' => '<a href="/editor-media/7654324" data-resource="file">Private attachment</a>',
+            'button' => '<a href="https://example.invalid/private-link" data-resource="button">Private link</a>',
+        ];
+        foreach ($examples as $type => $html) {
+            $module->lessons()->create(['title' => ucfirst($type).' lesson', 'content_html' => $html, 'position' => 1, 'duration_minutes' => 10]);
+        }
+
+        $response = $this->get('/courses/'.$course->slug)->assertOk();
+        foreach (array_keys($examples) as $type) {
+            $response->assertSee('data-outline-icon="'.$type.'"', false);
+        }
+        foreach (['Private text payload', '7654321', 'zyxwvutsrqp', '7654322', '7654323', 'Private code payload', '7654324', 'example.invalid/private-link'] as $secret) {
+            $response->assertDontSee($secret);
+        }
+    }
+
     public function test_three_languages_render_headings_for_new_pages(): void
     {
         $this->seed(CategorySeeder::class);
