@@ -1,8 +1,8 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=11">
-        <script src="{{ asset('js/public-detail-layout.js') }}?v=4" defer></script>
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=12">
+        <script src="{{ asset('js/public-detail-layout.js') }}?v=5" defer></script>
     @endpush
 @endonce
 <section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout>
@@ -74,6 +74,9 @@
                 @if(!$articleMode && isset($sidebar))
                     <div class="lc-learning-support" data-learning-support>{{ $sidebar }}</div>
                 @endif
+                @isset($utilities)
+                    <div class="lc-store-utilities">{{ $utilities }}</div>
+                @endisset
             </div>
             </div>
             @if($articleMode && isset($sidebar))
@@ -86,7 +89,7 @@
                     <x-editorial-featured-media :entry="$entry"/>
                 </div>
             @endif
-            @if(count($links))
+            @if($articleMode && count($links))
                 <nav class="lc-detail-nav" aria-label="{{ __('detail.section_navigation') }}">
                     @foreach($links as $anchor => $caption)
                         <a href="#{{ $anchor }}">{{ $caption }}</a>

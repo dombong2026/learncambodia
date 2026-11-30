@@ -78,4 +78,8 @@ return [
     'duration_hours' => ':count hr',
     'duration_minutes' => ':count min',
     'review_assessment_limits' => 'Review the time limit and available attempts before starting.',
+    'course_includes' => 'This course includes',
+    'quiz_includes' => 'This quiz includes',
+    'exam_includes' => 'This exam includes',
+    'assessments_include' => 'These assessments include',
 ];

@@ -69,26 +69,35 @@
             <p class="mt-4 text-sm leading-6 text-[#d1e0ef]">Students take assessments from their learner accounts.</p>
         @endguest
 
+        <section class="lc-store-includes" aria-labelledby="learning-includes-title">
+            <h3 id="learning-includes-title">{{ __($isQuiz ? 'detail.quiz_includes' : 'detail.exam_includes') }}</h3>
+            <ul>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.question_count', count($exam->questions ?? [])) }}</li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</li>
+                <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>{{ __('detail.passing_score', ['score' => $exam->passing_percent]) }}</li>
+            </ul>
+        </section>
     </x-slot:rail>
     <x-slot:sidebar>
-        <details class="lc-support-section" data-support="getting-started">
-            <summary>{{ __('pages.study_process') }}</summary>
+        <section class="lc-support-section" data-support="getting-started">
+            <h3>{{ __('pages.study_process') }}</h3>
             <ul class="lc-premium-checklist">
                 <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ __('detail.review_assessment_limits') }}</span></li>
                 <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ __('detail.assessment_getting_started') }}</span></li>
             </ul>
-        </details>
-        <details class="lc-support-section" data-support="explore">
-            <summary>{{ __('pages.explore_related') }}</summary>
+        </section>
+        <section class="lc-support-section" data-support="explore">
+            <h3>{{ __('pages.explore_related') }}</h3>
             <a class="lc-support-link" href="{{ route($isQuiz ? 'assessments.quizzes' : 'assessments.exams') }}">{{ __($isQuiz ? 'detail.browse_quizzes' : 'detail.browse_exams') }}</a>
-        </details>
-        <details class="lc-support-section" data-support="readiness">
-            <summary>{{ __('pages.course_requirements') }}</summary>
+        </section>
+        <section class="lc-support-section" data-support="readiness">
+            <h3>{{ __('pages.course_requirements') }}</h3>
             <ul class="lc-premium-checklist">
                 <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ \App\Support\LearningDuration::format($exam->time_limit) }}</span></li>
                 <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ trans_choice('detail.attempts', $exam->attempt_limit) }}</span></li>
             </ul>
-        </details>
+        </section>
     </x-slot:sidebar>
 
     <div class="min-w-0 space-y-5">

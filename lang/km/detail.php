@@ -78,4 +78,8 @@ return [
     'duration_hours' => ':count ម៉ោង',
     'duration_minutes' => ':count នាទី',
     'review_assessment_limits' => 'ពិនិត្យពេលកំណត់ និងចំនួនដងដែលអាចធ្វើបាន មុនចាប់ផ្តើម។',
+    'course_includes' => 'វគ្គសិក្សានេះរួមមាន',
+    'quiz_includes' => 'កម្រងសំណួរនេះរួមមាន',
+    'exam_includes' => 'ការប្រឡងនេះរួមមាន',
+    'assessments_include' => 'ការវាយតម្លៃទាំងនេះរួមមាន',
 ];

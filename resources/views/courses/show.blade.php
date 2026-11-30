@@ -67,12 +67,40 @@
         <a href="{{ $existingEnrollment?->status === 'approved'
             ? route('account.enrollments.show', [$existingEnrollment, 'view' => 'curriculum', 'lang' => app()->getLocale()])
             : '#course-curriculum' }}" class="mt-4 block text-center text-xs font-bold text-[#f6cd7f] hover:underline">{{ __('pages.view_curriculum') }}</a>
-        <ul class="lc-store-includes" aria-label="{{ __('frontend.course_outline') }}">
+        <section class="lc-store-includes" aria-labelledby="learning-includes-title">
+            <h3 id="learning-includes-title">{{ __('detail.course_includes') }}</h3>
+            <ul>
             <li><x-workspace-icon name="book-open" aria-hidden="true"/>{{ trans_choice('detail.lesson_count', $course->lessons_count) }}</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>{{ \App\Support\LearningDuration::format($course->modules->sum(fn ($module) => $module->lessons->sum('duration_minutes'))) }}</li>
             @if(filled($course->content_language))<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>{{ $course->content_language }}</li>@endif
-        </ul>
+            </ul>
+        </section>
         <p class="mt-5 border-t border-white/20 pt-4 text-[11px] leading-6 text-[#c5d7e9]">{{ __('frontend.no_certificate_claim') }}</p>
+    </x-slot:rail>
+    <x-slot:sidebar>
+        <section class="lc-support-section" data-support="getting-started">
+            <h3>{{ __('pages.study_process') }}</h3>
+            <ul class="lc-premium-checklist">
+                @foreach([__('pages.step_account'), __($free ? 'detail.enroll_free' : 'pages.step_approval'), __('pages.step_study')] as $step)
+                    <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ $step }}</span></li>
+                @endforeach
+            </ul>
+        </section>
+        <section class="lc-support-section" data-support="explore">
+            <h3>{{ __('pages.explore_related') }}</h3>
+            <a class="lc-support-link" href="{{ route('courses.index') }}">{{ __('frontend.courses_title') }}</a>
+        </section>
+        <section id="course-requirements" class="lc-support-section" data-support="readiness">
+            <h3>{{ __('pages.course_requirements') }}</h3>
+            <p>{{ __('pages.course_requirements_desc') }}</p>
+            <a class="lc-support-link" href="{{ route('cefr.index') }}">{{ __('pages.read_cefr') }}</a>
+        </section>
+    </x-slot:sidebar>
+    <x-slot:utilities>
+        @php
+            $student = auth()->user()?->role === \App\Models\User::ROLE_STUDENT;
+            $secondary = 'mt-3 block rounded-xl border border-white/35 px-5 py-3 text-center text-xs font-bold text-white hover:bg-white/10';
+        @endphp
         @if($student)
             <form method="post" action="{{ route(($isBookmarked ?? false) ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}" class="mt-4">
                 @csrf
@@ -83,26 +111,7 @@
             <a class="{{ $secondary }}" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __('saved_courses.save') }}</a>
         @endif
         <x-detail-share public-menu :url="route('courses.show', $course->getRouteKey())" :title="$course->title" :instructors="$educators" />
-    </x-slot:rail>
-    <x-slot:sidebar>
-        <details class="lc-support-section" data-support="getting-started">
-            <summary>{{ __('pages.study_process') }}</summary>
-            <ul class="lc-premium-checklist">
-                @foreach([__('pages.step_account'), __($free ? 'detail.enroll_free' : 'pages.step_approval'), __('pages.step_study')] as $step)
-                    <li><svg class="lc-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.5 8.3-8 9.5C7.5 20.3 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>{{ $step }}</span></li>
-                @endforeach
-            </ul>
-        </details>
-        <details class="lc-support-section" data-support="explore">
-            <summary>{{ __('pages.explore_related') }}</summary>
-            <a class="lc-support-link" href="{{ route('courses.index') }}">{{ __('frontend.courses_title') }}</a>
-        </details>
-        <details id="course-requirements" class="lc-support-section" data-support="readiness">
-            <summary>{{ __('pages.course_requirements') }}</summary>
-            <p>{{ __('pages.course_requirements_desc') }}</p>
-            <a class="lc-support-link" href="{{ route('cefr.index') }}">{{ __('pages.read_cefr') }}</a>
-        </details>
-    </x-slot:sidebar>
+    </x-slot:utilities>
 
     <div class="min-w-0 space-y-6">
         <section id="course-overview" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-700 dark:bg-[#152e50]">

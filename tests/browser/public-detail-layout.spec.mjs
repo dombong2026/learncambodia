@@ -43,8 +43,13 @@ async function verifyLayout(page, info) {
     await expect(layout.locator('.lc-detail-body')).toBeVisible();
     await expect(layout.locator('.lc-detail-shell')).toHaveCSS('display', 'grid');
     await expect(layout.locator('.lc-detail-breadcrumb [aria-current="page"]')).toBeVisible();
-    const nav = layout.locator('.lc-detail-nav a');
-    await expect(nav.first()).toBeVisible();
+    const learning = await layout.evaluate(el => el.classList.contains('lc-detail-page--learning'));
+    const nav = layout.locator(learning ? '.lc-detail-scrollbar nav a' : '.lc-detail-nav a');
+    if (learning) {
+        await expect(layout.locator('.lc-detail-body .lc-detail-nav')).toHaveCount(0);
+        await expect(layout.locator('.lc-learning-support details')).toHaveCount(0);
+        await expect(layout.locator('.lc-store-includes h3')).toBeVisible();
+    } else await expect(nav.first()).toBeVisible();
     expect(await nav.evaluateAll(links => links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.hash))).toEqual([]);
     await page.evaluate(() => document.fonts.ready);
     try {
@@ -210,8 +215,13 @@ test('course detail: compact scroll header and preview scrolls away', async ({pa
     });
     await expect(bar).toBeVisible();
     await expect(layout.locator('.lc-detail-action')).toBeVisible();
-    await expect(layout.locator('.lc-detail-action')).toHaveCSS('position', 'sticky');
-    await expect.poll(() => layout.locator('.lc-detail-action').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+    const action = layout.locator('.lc-detail-action');
+    if (await action.getAttribute('data-rail-too-tall') !== null) {
+        await expect(action).not.toHaveCSS('position', 'sticky');
+    } else {
+        await expect(action).toHaveCSS('position', 'sticky');
+        await expect.poll(() => action.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+    }
     const cover = layout.locator('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
     if (await cover.count()) {
         await expect.poll(() => cover.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(100);
@@ -227,6 +237,8 @@ test('course detail: support panels and requirement checklist', async ({page}) =
         await expect(rail.locator('[data-support="'+kind+'"]')).toHaveCount(1);
     }
     await expect(page.locator('[data-requirement-checklist] .lc-shield-check').first()).toBeVisible();
-    await rail.locator('[data-support="getting-started"] summary').click();
-    await expect(rail.locator('[data-support="getting-started"]')).toHaveAttribute('open','');
+    await expect(rail.locator('[data-support="getting-started"] .lc-premium-checklist')).toBeVisible();
+    await expect(rail.locator('.lc-learning-support details')).toHaveCount(0);
+    await expect(rail.locator('.lc-store-includes h3')).toHaveText('This course includes');
+    await expect(rail.locator('.lc-store-includes h3')).toBeVisible();
 });

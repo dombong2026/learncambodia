@@ -78,4 +78,8 @@ return [
     'duration_hours' => ':count 小时',
     'duration_minutes' => ':count 分钟',
     'review_assessment_limits' => '开始前请确认时限和可作答次数。',
+    'course_includes' => '本课程包含',
+    'quiz_includes' => '本测验包含',
+    'exam_includes' => '本考试包含',
+    'assessments_include' => '这些评估包含',
 ];
