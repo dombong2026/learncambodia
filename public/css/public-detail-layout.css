@@ -653,3 +653,6 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 .lc-auth-social > a { margin:0; padding:.55rem; border-color:var(--lc-detail-border); color:var(--lc-detail-ink); font-size:.75rem; min-height:44px; overflow-wrap:anywhere; }
 .lc-auth-fallback { text-align:center; font-size:.8125rem; }
 @media(max-width:420px) { .lc-auth-inner { padding:1rem; } .lc-auth-social { grid-template-columns:minmax(0,1fr); } }
+
+/* Keep the media and actions visually connected in the partially visible sticky state. */
+#main-content .lc-detail-page--learning[data-lc-scrolled] .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) + .lc-detail-action:not([data-rail-too-tall]) { border-radius:0 0 var(--lc-detail-radius) var(--lc-detail-radius); }

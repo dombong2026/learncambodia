@@ -58,7 +58,10 @@ final class StarterCourseMediaTest extends TestCase
         $this->get(route('courses.show', $course->slug))->assertOk()
             ->assertSeeInOrder(['data-detail-heading', $course->title, '<div class="detail-cover mt-4">', $image], false)
             ->assertSeeInOrder(['3 lessons', 'Online', 'Published after academic review', 'Start learning'])
-            ->assertSeeInOrder(['Course instructors', 'Getting started', 'Continue exploring', 'Study readiness'])
+            ->assertSee('Getting started')
+            ->assertDontSee('id="course-instructors"', false)
+            ->assertDontSee('data-support="explore"', false)
+            ->assertDontSee('data-support="readiness"', false)
             // The redesigned public shell intentionally restores an accessible breadcrumb.
             ->assertSee('aria-label="Breadcrumb"', false)
             ->assertSee('data-public-detail-layout', false)

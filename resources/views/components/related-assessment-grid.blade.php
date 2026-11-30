@@ -8,7 +8,7 @@
             </div>
             <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($items as $item)
-                    <x-learning-card :href="$item->publicUrl()" :title="$item->title" :icon="null"
+                    <x-learning-card :href="$item->publicUrl()" :title="$item->title" :show-corner-icon="false"
                         :image="$item->featured_kind === 'image' && $item->featuredMedia ? route('editor-media.show', $item->featuredMedia) : null"
                         :image-alt="$item->featured_alt ?? ''" :eyebrow="$item->type?->name"
                         :meta="\App\Support\LearningDuration::format($item->time_limit)" :action="__($isQuiz ? 'detail.quiz' : 'detail.exam')" />
