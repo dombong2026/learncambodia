@@ -229,6 +229,9 @@ final class SevenPublicPagesTest extends TestCase
             ->assertDontSee('data-support="readiness"', false)
             ->assertDontSee('lc-detail-scrollbar', false)
             ->assertSee('data-course-save', false)
+            ->assertSee('data-learning-auth-dialog', false)
+            ->assertSee('data-detail-auth-trigger', false)
+            ->assertSee('https://t.me/samithdesign', false)
             ->assertSee('data-curriculum-toolbar', false)
             ->assertSee('Language not specified.')
             ->assertSeeInOrder([

@@ -1,8 +1,8 @@
 @props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'articleMode' => false])
 @once
     @push('public_styles')
-        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=14">
-        <script src="{{ asset('js/public-detail-layout.js') }}?v=6" defer></script>
+        <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=15">
+        <script src="{{ asset('js/public-detail-layout.js') }}?v=7" defer></script>
     @endpush
 @endonce
 <section class="lc-detail-page{{ $articleMode ? ' lc-detail-page--article' : ' lc-detail-page--learning' }}" data-public-detail-layout>
@@ -61,9 +61,20 @@
                 @if(!$articleMode && isset($sidebar))
                     <div class="lc-learning-support" data-learning-support>{{ $sidebar }}</div>
                 @endif
-                @isset($utilities)
+                @if(!$articleMode)
+                    <div class="lc-store-utilities">
+                        @isset($utilities)
+                            {{ $utilities }}
+                        @else
+                            <div class="lc-store-utility-row">
+                                <x-public-share :url="url()->current()" :title="$title" />
+                                <x-learning-ask />
+                            </div>
+                        @endisset
+                    </div>
+                @elseif(isset($utilities))
                     <div class="lc-store-utilities">{{ $utilities }}</div>
-                @endisset
+                @endif
             </div>
             </div>
             @if($articleMode && isset($sidebar))
@@ -86,4 +97,11 @@
             {{ $slot }}
         </div>
     </div>
+    @unless($articleMode)
+        @guest
+            @if(\App\Support\ReadingReturn::onPage(request()))
+                <x-learning-auth-dialog />
+            @endif
+        @endguest
+    @endunless
 </section>

@@ -44,7 +44,7 @@
                     @endforeach
                 @endif
             @endif
-            <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __($isQuiz ? 'detail.sign_in_quiz' : 'detail.sign_in_exam') }}</a>
+            <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" data-detail-auth-trigger aria-haspopup="dialog" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}">{{ __($isQuiz ? 'detail.sign_in_quiz' : 'detail.sign_in_exam') }}</a>
         @elseif(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
             @if($active)
                 <a class="mt-5 block rounded-xl bg-[#efbe62] px-5 py-3 text-center text-xs font-black text-[#0b2f5c] hover:bg-[#ffdc91]" href="{{ route($active->resultRoute(), $active) }}">{{ __($isQuiz ? 'detail.continue_quiz' : 'detail.continue_exam') }}</a>

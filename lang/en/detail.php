@@ -85,4 +85,8 @@ return [
     'faq_question_count' => 'How many questions are included?',
     'faq_time_limit' => 'What is the time limit?',
     'faq_attempt_limit' => 'How many attempts are allowed?',
+    'ask' => 'Ask',
+    'auth_close' => 'Close',
+    'auth_full_page' => 'Open full sign-in page (including passkey)',
+    'auth_continue' => 'Sign in or create an account to continue.',
 ];

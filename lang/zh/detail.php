@@ -85,4 +85,8 @@ return [
     'faq_question_count' => '包含多少道题？',
     'faq_time_limit' => '答题时间限制是多少？',
     'faq_attempt_limit' => '允许作答多少次？',
+    'ask' => '咨询',
+    'auth_close' => '关闭',
+    'auth_full_page' => '打开完整登录页面（含通行密钥）',
+    'auth_continue' => '登录或创建账户以继续。',
 ];

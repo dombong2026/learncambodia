@@ -51,6 +51,7 @@ async function verifyLayout(page, info) {
         await expect(layout.locator('[data-support="explore"], [data-support="readiness"]')).toHaveCount(0);
         await expect(layout.locator('.lc-learning-support details')).toHaveCount(0);
         await expect(layout.locator('.lc-store-includes h3')).toBeVisible();
+        await expect(layout.locator('[data-learning-ask]')).toHaveAttribute('href','https://t.me/samithdesign');
     } else await expect(nav.first()).toBeVisible();
     expect(await nav.evaluateAll(links => links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.hash))).toEqual([]);
     await page.evaluate(() => document.fonts.ready);
@@ -239,35 +240,47 @@ test('course detail: 320px narrow viewport and short desktop sticky fallback', a
     await expect(page.locator('.lc-detail-card')).not.toHaveCSS('position', 'sticky');
 });
 
-test('course detail: global header and preview scrolls away', async ({page}, info) => {
+test('course detail: sticky card and stable FAQ geometry', async ({page}, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'dedicated desktop scroll interaction');
-    await page.setViewportSize({width: 1440, height: 1000});
-    await openPublishedDetail(page, 'course');
-    const layout = page.locator('[data-public-detail-layout]');
-    const bar = layout.locator('.lc-detail-scrollbar');
-    await expect(bar).toHaveCount(0);
-    await page.locator('#course-curriculum').scrollIntoViewIfNeeded();
-    await page.evaluate(() => {
-        const curriculum = document.querySelector('#course-curriculum');
-        const cover = document.querySelector('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
-        window.scrollTo(0, window.scrollY + Math.max(curriculum.getBoundingClientRect().top - 100, (cover?.getBoundingClientRect().bottom ?? 0) + 20));
-    });
-    await expect(bar).toHaveCount(0);
-    await expect(page.locator('body')).not.toHaveAttribute('data-lc-compact-detail', '');
-    await expect(layout.locator('.lc-detail-action')).toBeVisible();
-    const action = layout.locator('.lc-detail-action');
-    if (await action.getAttribute('data-rail-too-tall') !== null) {
-        await expect(action).not.toHaveCSS('position', 'sticky');
-    } else {
-        await expect(action).toHaveCSS('position', 'sticky');
-        await expect.poll(() => action.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
-    }
-    const cover = layout.locator('.lc-detail-rail :is(.detail-cover,.detail-cover-placeholder)');
-    if (await cover.count()) {
-        await expect.poll(() => cover.evaluate(el => el.getBoundingClientRect().bottom - (document.querySelector('.public-site-header')?.getBoundingClientRect().height || 0))).toBeLessThanOrEqual(20);
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(bar).toHaveCount(0);
+    await page.setViewportSize({width:1440,height:1000});
+    await openPublishedDetail(page,'course');
+    const layout=page.locator('[data-public-detail-layout]');
+    const card=layout.locator('.lc-detail-card');
+    await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
+    await expect(card).toHaveCSS('position','sticky');
+    const faq=layout.locator('#course-faq');
+    await faq.scrollIntoViewIfNeeded();
+    const position=async()=>card.evaluate(el=>el.getBoundingClientRect().top);
+    const before=await position();
+    const summary=faq.locator('summary').first();
+    await summary.click();
+    await expect(faq.locator('details').first()).toHaveAttribute('open','');
+    await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThanOrEqual(2);
+    await summary.click();
+    await expect.poll(async()=>Math.abs(await position()-before)).toBeLessThanOrEqual(2);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
+});
+
+test('course detail: guest auth dialog and Telegram action', async ({page}) => {
+    await openPublishedDetail(page,'course');
+    const url=page.url();
+    const dialog=page.locator('[data-learning-auth-dialog]');
+    const save=page.locator('[data-course-save]');
+    await save.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-auth-form="login"]')).toBeVisible();
+    await dialog.locator('[data-auth-mode="register"]').click();
+    await expect(dialog.locator('[data-auth-form="register"]')).toBeVisible();
+    await expect(dialog.locator('[data-auth-form="register"] input[name="terms"]')).toHaveAttribute('required','');
+    await dialog.locator('[data-auth-close]').click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(url);
+    await page.locator('[data-detail-auth-trigger]').first().click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-auth-form="login"]')).toBeVisible();
+    await dialog.locator('[data-auth-close]').click();
+    await expect(page.locator('[data-learning-ask]')).toHaveAttribute('href','https://t.me/samithdesign');
 });
 
 test('course detail: support panels and requirement checklist', async ({page}) => {

@@ -30,7 +30,7 @@
             <p class="mt-2 text-xs leading-6 text-[#d1e0ef]">The school verifies payment or membership before granting access.</p>
         @endif
         @guest
-            <a href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="{{ $primary }}">{{ __($free ? 'detail.enroll_free' : 'detail.enroll') }}</a>
+            <a data-detail-auth-trigger aria-haspopup="dialog" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="{{ $primary }}">{{ __($free ? 'detail.enroll_free' : 'detail.enroll') }}</a>
         @elseif(!$student)
             <p class="mt-3 text-xs leading-6 text-[#d1e0ef]">{{ __('detail.student_enrollment_only') }}</p>
             <a href="{{ route(auth()->user()->homeRouteName()) }}" class="{{ $secondary }}">{{ __('frontend.open_my_workspace') }}</a>
@@ -96,9 +96,10 @@
                     </button>
                 </form>
             @elseif(auth()->guest())
-                <a class="lc-store-save" data-course-save aria-label="{{ __('saved_courses.save') }}" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}"><svg viewBox="0 0 24 24" fill="{{ ($isBookmarked ?? false) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>{{ __('saved_courses.save_short') }}</span></a>
+                <a class="lc-store-save" data-course-save aria-label="{{ __('saved_courses.save') }}" data-detail-auth-trigger aria-haspopup="dialog" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}"><svg viewBox="0 0 24 24" fill="{{ ($isBookmarked ?? false) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>{{ __('saved_courses.save_short') }}</span></a>
             @endif
             <x-public-share :url="route('courses.show', $course->getRouteKey())" :title="$course->title" />
+            <x-learning-ask />
         </div>
     </x-slot:utilities>
 

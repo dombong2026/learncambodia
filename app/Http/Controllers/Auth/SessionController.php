@@ -47,6 +47,7 @@ class SessionController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $this->captureDetailReturn($request, 'login');
         $credentials = $request->validate([
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string'],
@@ -107,6 +108,7 @@ class SessionController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $this->captureDetailReturn($request, 'register');
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -130,6 +132,20 @@ class SessionController extends Controller
         return $returnTo !== null
             ? redirect()->to($returnTo)
             : redirect()->route($user->homeRouteName());
+    }
+
+    private function captureDetailReturn(Request $request, string $mode): void
+    {
+        if ($request->input('detail_auth_mode') !== $mode) {
+            return;
+        }
+
+        // Treat the popup return as untrusted input, just like the global GET form.
+        $request->session()->forget('auth.reading_return');
+        $returnTo = ReadingReturn::valid($request->input('detail_auth_return'));
+        if ($returnTo !== null) {
+            $request->session()->put('auth.reading_return', $returnTo);
+        }
     }
 
     public function logout(Request $request): RedirectResponse

@@ -610,3 +610,46 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 @media(max-width:639px) {
     #main-content .lc-detail-page--learning .lc-curriculum-toolbar { align-items:flex-start; }
 }
+
+/* UI.10.6: stable FAQ geometry and a single sticky learning card. */
+.lc-detail-page--learning .lc-detail-shell { overflow-anchor:none; }
+#main-content .lc-detail-page--learning .lc-detail-card { height:auto; }
+#main-content .lc-detail-page--learning .lc-detail-card .lc-detail-action { position:static; }
+#main-content .lc-detail-page--learning .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) + .lc-detail-action { border-radius:0 0 var(--lc-detail-radius) var(--lc-detail-radius); }
+@media (min-width:1024px) and (min-height:760px) {
+    #main-content .lc-detail-page--learning .lc-detail-card:not([data-rail-too-tall]) {
+        position:sticky !important; top:calc(var(--lc-detail-sticky-top) - var(--lc-media-half,0px)); height:auto;
+    }
+}
+#main-content .lc-detail-page--learning .lc-store-utility-row { gap:.25rem; }
+#main-content .lc-detail-page--learning .lc-store-utility-row .lc-store-ask { display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .65rem; min-height:44px; border-radius:.45rem; color:var(--lc-store-accent); font-size:.875rem; font-weight:600; }
+#main-content .lc-detail-page--learning .lc-store-ask:hover { background:var(--lc-store-panel); }
+#main-content .lc-detail-page--learning .lc-store-ask svg { width:1.1rem; height:1.1rem; }
+#main-content .lc-detail-page--learning .lc-store-utility-row .public-share__panel { inset-block-start:auto; inset-block-end:calc(100% + .4rem); }
+.lc-learning-auth-dialog {
+    position:fixed; inset:0; margin:auto; padding:0; width:min(440px,calc(100vw - 2rem)); max-height:calc(100dvh - 2rem);
+    overflow:auto; overscroll-behavior:contain; border:1px solid var(--lc-detail-border); border-radius:var(--lc-detail-radius);
+    background:var(--lc-detail-surface); color:var(--lc-detail-ink); box-shadow:0 20px 70px #0005;
+}
+.lc-learning-auth-dialog:not([open]), .lc-learning-auth-dialog [hidden] { display:none!important; }
+.lc-learning-auth-dialog::backdrop { background:rgb(0 0 0 / .55); }
+.lc-auth-inner { padding:1.4rem; display:grid; gap:.9rem; }
+.lc-auth-header { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+.lc-auth-header h2 { font-size:1.25rem; font-weight:750; }
+.lc-auth-close { display:grid; place-items:center; width:44px; height:44px; border-radius:.5rem; }
+.lc-auth-close:hover { background:var(--lc-store-panel); }
+.lc-auth-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; padding:.25rem; border-radius:.6rem; background:var(--lc-store-panel); }
+.lc-auth-modes button { padding:.6rem; font-size:.875rem; font-weight:650; border-radius:.45rem; min-height:44px; }
+.lc-auth-modes button[aria-pressed="true"] { background:var(--lc-detail-surface); color:var(--lc-detail-ink); box-shadow:0 1px 4px #0002; }
+.lc-auth-form { display:grid; gap:.7rem; font-size:.875rem; }
+.lc-auth-form label:not(.lc-auth-check) { display:grid; gap:.25rem; font-weight:600; }
+.lc-auth-form input:not([type=checkbox]):not([type=hidden]) { width:100%; min-height:44px; border:1px solid var(--lc-detail-border); border-radius:.45rem; padding:.55rem .75rem; background:var(--lc-detail-surface); color:var(--lc-detail-ink); font:inherit; }
+.lc-auth-check { display:flex; gap:.5rem; align-items:flex-start; font-size:.8rem; color:var(--lc-detail-muted); }
+.lc-auth-check input { margin-top:.2rem; flex-shrink:0; }
+.lc-auth-form a,.lc-auth-fallback { color:var(--lc-store-accent); text-decoration:underline; }
+.lc-auth-submit { background:var(--lc-store-action); color:var(--lc-action-ink); min-height:44px; padding:.65rem; border-radius:.45rem; font-weight:700; }
+.lc-auth-errors { color:var(--lc-detail-ink); background:var(--lc-store-panel); border:1px solid var(--lc-detail-border); border-radius:.5rem; padding:.65rem; font-size:.8125rem; }
+.lc-auth-social { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
+.lc-auth-social > a { margin:0; padding:.55rem; border-color:var(--lc-detail-border); color:var(--lc-detail-ink); font-size:.75rem; min-height:44px; overflow-wrap:anywhere; }
+.lc-auth-fallback { text-align:center; font-size:.8125rem; }
+@media(max-width:420px) { .lc-auth-inner { padding:1rem; } .lc-auth-social { grid-template-columns:minmax(0,1fr); } }

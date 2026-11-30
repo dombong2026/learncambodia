@@ -85,4 +85,8 @@ return [
     'faq_question_count' => 'តើមានសំណួរចំនួនប៉ុន្មាន?',
     'faq_time_limit' => 'តើមានពេលកំណត់ប៉ុន្មាន?',
     'faq_attempt_limit' => 'តើអាចធ្វើបានប៉ុន្មានដង?',
+    'ask' => 'សួរ',
+    'auth_close' => 'បិទ',
+    'auth_full_page' => 'បើកទំព័រចូលគណនីពេញលេញ (រួមទាំង Passkey)',
+    'auth_continue' => 'ចូល ឬបង្កើតគណនីដើម្បីបន្ត។',
 ];
