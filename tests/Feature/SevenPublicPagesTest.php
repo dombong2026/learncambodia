@@ -219,11 +219,14 @@ final class SevenPublicPagesTest extends TestCase
 
         $this->get('/courses/'.$course->slug)->assertOk()
             ->assertSee('<ul><li>First &lt;outcome&gt;</li><li>Second outcome</li></ul>', false)
-            ->assertSeeInOrder(['What you will learn', 'Requirement', 'Course Language', 'Course outline'])
+            ->assertSeeInOrder(['id="course-overview"', 'id="course-curriculum"', 'data-requirement-checklist', 'Course Language', 'id="course-instructors"'], false)
+            ->assertSee('data-support="getting-started"', false)
+            ->assertSee('data-support="explore"', false)
+            ->assertSee('data-support="readiness"', false)
             ->assertSee('Language not specified.')
             ->assertSeeInOrder([
-                'data-module-number>1', 'Public Module Title', 'Introductory Lesson', '15 minutes', 'Follow-up Lesson',
-                '25 minutes', 'data-module-number>2', 'Second Module',
+                'data-module-number>1', 'Public Module Title', 'Introductory Lesson', '15 min', 'Follow-up Lesson',
+                '25 min', 'data-module-number>2', 'Second Module',
             ], false)
             ->assertDontSee('Module names are public.')
             ->assertSee('Consenting Course Instructor')
