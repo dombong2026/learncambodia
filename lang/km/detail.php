@@ -72,4 +72,7 @@ return [
     'start_quiz' => 'ចាប់ផ្តើមធ្វើកម្រងសំណួរ',
     'start_exam' => 'ចាប់ផ្តើមប្រឡង',
     'view_page_actions' => 'មើលជម្រើសសកម្មភាព',
+    'related_articles' => 'អត្ថបទពាក់ព័ន្ធ',
+    'article_category' => 'ប្រភេទអត្ថបទ',
+    'no_other_articles' => 'មិនមានអត្ថបទផ្សេងទៀតដែលបានបោះពុម្ពផ្សាយទេ។',
 ];

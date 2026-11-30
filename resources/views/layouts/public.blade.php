@@ -55,7 +55,7 @@
         ) || (auth()->guest() && request()->routeIs('learning.studio', 'specialized-exams.attempts.show'));
     @endphp
     @if($usePublicFrame)
-        <link rel="stylesheet" href="{{ asset('css/public-frame.css') }}?v=2">
+        <link rel="stylesheet" href="{{ asset('css/public-frame.css') }}?v=3">
     @endif
 
     @php

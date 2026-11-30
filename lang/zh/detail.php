@@ -72,4 +72,7 @@ return [
     'start_quiz' => '开始测验',
     'start_exam' => '开始考试',
     'view_page_actions' => '查看操作选项',
+    'related_articles' => '相关文章',
+    'article_category' => '文章分类',
+    'no_other_articles' => '暂无其他已发布的文章。',
 ];

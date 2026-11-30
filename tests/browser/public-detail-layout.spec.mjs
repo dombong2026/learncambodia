@@ -62,6 +62,28 @@ async function verifyLayout(page, info) {
         await info.attach('overflow-diagnostics', { body: JSON.stringify(overflow, null, 2), contentType: 'application/json' });
         throw error;
     }
+    const articleMode = await layout.evaluate(el => el.classList.contains('lc-detail-page--article'));
+    await expect.poll(() => page.evaluate(() => {
+        const shell = document.querySelector('.lc-detail-shell');
+        const header = document.querySelector('.public-site-header > header');
+        const footer = document.querySelector('footer > [data-footer-columns]');
+        if (!shell || !header || !footer || !document.body.hasAttribute('data-public-frame')) return false;
+        const a = shell.getBoundingClientRect(), b = header.getBoundingClientRect(), c = footer.getBoundingClientRect();
+        return Math.abs(a.left - b.left) <= 2 && Math.abs(a.right - b.right) <= 2 &&
+            Math.abs(a.left - c.left) <= 2 && Math.abs(a.right - c.right) <= 2;
+    })).toBe(true);
+    if (articleMode) {
+        await expect(layout.locator('.lc-detail-rail .detail-cover')).toHaveCount(0);
+        for (const selector of ['[data-article-related]', '[data-article-category]']) {
+            const list = layout.locator(selector + ' ol');
+            await expect(list).toHaveCount(1);
+            expect(await list.locator('li').count()).toBeLessThanOrEqual(10);
+            expect(await list.locator('a').evaluateAll(links => links.every(link => new URL(link.href).pathname !== location.pathname))).toBe(true);
+        }
+        if (await layout.locator('.detail-cover').count()) {
+            await expect(layout.locator('.lc-detail-body > [data-article-featured]')).toHaveCount(1);
+        }
+    }
     const media = layout.locator('.detail-cover img');
     if (await media.count()) {
         await expect.poll(() => media.first().evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -95,6 +117,8 @@ async function verifyLayout(page, info) {
         const bounds = await jump.boundingBox();
         const cover = await layout.locator('.lc-detail-rail').boundingBox();
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(cover.y + 2);
+        await expect(jump).toHaveCSS('color', 'rgb(11, 47, 92)');
+        await expect(jump).toHaveCSS('background-color', 'rgb(239, 190, 98)');
     } else await expect(jump).toBeHidden();
     const [intro, rail, body] = await Promise.all(['.lc-detail-intro', '.lc-detail-rail', '.lc-detail-body'].map(sel => layout.locator(sel).boundingBox()));
     expect(intro).not.toBeNull();
@@ -103,8 +127,13 @@ async function verifyLayout(page, info) {
     if (await page.evaluate(() => matchMedia('(min-width: 1024px)').matches)) {
         expect(rail.x).toBeGreaterThanOrEqual(body.x + body.width - 1);
     } else {
-        expect(rail.y).toBeGreaterThanOrEqual(intro.y + intro.height - 2);
-        expect(body.y).toBeGreaterThanOrEqual(rail.y + rail.height - 2);
+        if (articleMode) {
+            expect(body.y).toBeGreaterThanOrEqual(intro.y + intro.height - 2);
+            expect(rail.y).toBeGreaterThanOrEqual(body.y + body.height - 2);
+        } else {
+            expect(rail.y).toBeGreaterThanOrEqual(intro.y + intro.height - 2);
+            expect(body.y).toBeGreaterThanOrEqual(rail.y + rail.height - 2);
+        }
     }
 }
 
@@ -163,4 +192,5 @@ test('course detail: 320px narrow viewport and short desktop sticky fallback', a
     await page.setViewportSize({ width: 1024, height: 600 });
     await verifyLayout(page, info);
     await expect(page.locator('.lc-detail-action')).not.toHaveCSS('position', 'sticky');
+    await expect(page.locator('.lc-detail-card')).not.toHaveCSS('position', 'sticky');
 });

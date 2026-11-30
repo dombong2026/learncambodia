@@ -24,6 +24,7 @@ body[data-public-frame] > footer > :is([data-footer-columns], [data-footer-botto
     .course-catalog-container,
     .assessment-catalog-hero__inner,
     .specialized-exam-shell,
+    .lc-detail-shell,
     .detail-grid,
     .article-frame,
     .lc-lib-frame,
