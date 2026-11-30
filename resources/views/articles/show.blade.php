@@ -9,10 +9,13 @@
 @php
     $a = \App\Support\Appearance::approved('single_blog');
     $readingHeading = $a['reading_heading'] === 'Read and explore' ? __('detail.read_and_explore') : $a['reading_heading'];
+    $relatedHeading = $a['related_heading'] === 'Related educational articles' ? __('detail.related_articles') : $a['related_heading'];
 @endphp
-<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $readingHeading, 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')">
+<x-public-detail-layout :catalog-url="route('articles.index')" :summary="$article->summary" :links="['article-body' => $readingHeading, 'article-contributor' => __('detail.contributor')]" :title="$article->title" :entry="$article" icon="newspaper" :label="__('detail.article')" :editorial="true">
     <x-slot:meta>
         @if($author)<li><a class="underline" href="{{ route('authors.show', $author) }}">{{ $author->display_name }}</a></li>@endif
+        @if($article->published_at)<li><time datetime="{{ $article->published_at->toDateString() }}">{{ $article->published_at->format('Y-m-d') }}</time></li>@endif
+        @if($article->category)<li><a class="underline" href="{{ route('articles.index', ['category' => $article->category->slug, 'lang' => app()->getLocale()]) }}">{{ $article->category->name }}</a></li>@endif
     </x-slot:meta>
     <x-slot:rail>
         <h2 class="text-xl font-black">{{ __('detail.start_reading') }}</h2>
@@ -32,22 +35,25 @@
                         <p class="whitespace-pre-line break-words text-base leading-10 text-slate-700 dark:text-slate-200">{{ $paragraph }}</p>
                     </section>
                 @empty
-                    <p class="text-sm text-slate-500">No article body is available for reading.</p>
+                    <p class="text-sm text-slate-500">{{ __('detail.article_no_body') }}</p>
                 @endforelse
             @endif
-            <div class="mt-10 border-t border-slate-200 pt-6 text-xs leading-8 text-slate-500 dark:border-slate-700">Content on this page is for education and does not constitute an official examination result or qualification.</div>
+            <div class="mt-10 border-t border-slate-200 pt-6 text-xs leading-8 text-slate-500 dark:border-slate-700">{{ __('detail.article_education_notice') }}</div>
         </article>
         <x-learning-detail-metadata :record="$article" kind="article" />
     </div>
+    <x-slot:sidebar>
+    <x-article-sidebar-list :heading="$relatedHeading" :items="$related" kind="related"/>
+    <x-article-sidebar-list :heading="__('detail.category_articles')" :items="$categoryArticles" kind="category" :category="$article->category"/>
     <div class="space-y-5 lc-detail-secondary">
         @include('promo-player.placement', ['placement' => 'sidebar'])
         @if(!$article->body_html && count($paragraphs) > 1)
             <div class="rounded-3xl border border-slate-200 bg-[#f5f7fa] p-6 dark:border-slate-700 dark:bg-[#19395a]">
                 <h2 class="text-lg font-black text-[#10345d] dark:text-white">{{ $a['outline_heading'] }}</h2>
-                <p class="mt-2 text-xs text-slate-500 dark:text-slate-300">Jump between article paragraphs</p>
-                <nav aria-label="Article paragraphs" class="mt-5 space-y-2">
+                <p class="mt-2 text-xs text-slate-500 dark:text-slate-300">{{ __('detail.article_paragraph_hint') }}</p>
+                <nav aria-label="{{ __('detail.article_paragraphs') }}" class="mt-5 space-y-2">
                     @foreach($paragraphs as $index=>$paragraph)
-                        <a href="#article-part-{{ $index+1 }}" class="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold leading-6 text-[#12375f] hover:border-[#d1a259] dark:border-slate-700 dark:bg-[#102c50] dark:text-white">Part {{ $index+1 }} · {{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u',' ',trim($paragraph)),48) }}</a>
+                        <a href="#article-part-{{ $index+1 }}" class="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold leading-6 text-[#12375f] hover:border-[#d1a259] dark:border-slate-700 dark:bg-[#102c50] dark:text-white">{{ __('detail.article_part', ['number' => $index+1]) }} · {{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u',' ',trim($paragraph)),48) }}</a>
                     @endforeach
                 </nav>
             </div>
@@ -57,23 +63,15 @@
             @if($author)
                 <p class="mt-3 text-base font-bold">{{ $author->display_name }}</p>
                 <p class="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-300">{{ $author->headline }}</p>
-                <a href="{{ route('authors.show',$author) }}" class="mt-4 inline-block text-xs font-black text-[#a67829]">Read approved author biography →</a>
+                <a href="{{ route('authors.show',$author) }}" class="mt-4 inline-block text-xs font-black text-[#a67829]">{{ __('detail.article_author_bio') }} →</a>
             @else
-                <p class="mt-3 text-sm leading-8 text-slate-500 dark:text-slate-300">Published by the editorial team. Individual contributor identity remains private unless the author consents and a reviewer approves the public profile.</p>
+                <p class="mt-3 text-sm leading-8 text-slate-500 dark:text-slate-300">{{ __('detail.article_editorial_credit') }}</p>
             @endif
         </div>
-        <a href="{{ route('information.show','contact') }}" class="block rounded-2xl bg-[#113862] px-6 py-4 text-center text-xs font-bold text-white">Question about this article? Contact support</a>
+        <a href="{{ route('information.show','contact') }}" class="block rounded-2xl bg-[#113862] px-6 py-4 text-center text-xs font-bold text-white">{{ __('detail.article_contact_support') }}</a>
     </div>
+    </x-slot:sidebar>
 </x-public-detail-layout>
-<x-learning-section :title="$a['related_heading']" eyebrow="Continue reading" subtitle="Only other genuinely published articles appear below." tone="mist">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        @forelse($related as $entry)
-            <x-learning-card :href="route('articles.show',$entry->getRouteKey())" :title="$entry->title" :description="$entry->summary" icon="newspaper" eyebrow="Educational article" action="Read article"/>
-        @empty
-            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-9 text-sm text-slate-500">No other published articles yet. <a href="{{ route('articles.index') }}" class="font-bold underline">Browse the article directory</a>.</p>
-        @endforelse
-    </div>
-</x-learning-section>
 <x-learning-section :title="$a['engagement_heading']" eyebrow="Thoughtful learning" tone="white" subtitle="Public comments, invented likes, and external discussion groups are intentionally not enabled. Use verified support and actual learning resources.">
     <div class="grid gap-5 md:grid-cols-3">
         <x-learning-card :href="route('learning.reading')" title="Practice independent reading" description="Explore more reviewed texts and build a sustainable reading habit." icon="book-open"/>

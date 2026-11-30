@@ -1,0 +1,27 @@
+/* Editorial-only variant. Learning detail layout and global chrome remain unchanged. */
+.lc-editorial-detail .lc-detail-shell { grid-template-areas: "intro" "body" "rail"; }
+.lc-editorial-detail .lc-detail-rail { display: flex; flex-direction: column; gap: 1rem; align-self: start; min-inline-size: 0; }
+.lc-editorial-detail .lc-detail-action { position: static; }
+.lc-editorial-detail .lc-detail-body .lc-editorial-media { overflow: hidden; border-radius: 1rem; background: var(--lc-detail-surface); border: 1px solid var(--lc-detail-border); }
+.lc-editorial-detail .lc-editorial-media .editorial-featured { width: 100%; max-width: 100%; margin: 0; }
+.lc-editorial-detail .lc-editorial-media img { display: block; width: 100%; height: auto; object-fit: contain; max-height: 34rem; }
+.lc-editorial-detail #article-body { padding: clamp(1rem, 3vw, 2rem); overflow-wrap: anywhere; }
+.lc-editorial-detail #article-body :is(.rich-public-content, section > p) { font-size: 1rem; line-height: 1.85; }
+.lc-editorial-detail #article-body :is(table, pre) { max-inline-size: 100%; }
+.lc-editorial-detail #article-body table { display: block; overflow-x: auto; }
+.lc-editorial-detail .lc-editorial-list { background: var(--lc-detail-surface); border: 1px solid var(--lc-detail-border); border-radius: 1rem; padding: 1rem; min-inline-size: 0; color: var(--lc-detail-ink); overflow-wrap: anywhere; }
+.lc-editorial-detail .lc-editorial-list h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 .65rem; }
+.lc-editorial-detail .lc-editorial-list ol { list-style: none; margin: 0; padding: 0; }
+.lc-editorial-detail .lc-editorial-list li + li { border-top: 1px solid var(--lc-detail-border); }
+.lc-editorial-detail .lc-editorial-list li a { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: start; gap: .65rem; min-height: 44px; padding-block: .7rem; color: var(--lc-detail-ink); font-size: .875rem; font-weight: 650; line-height: 1.6; text-decoration: none; }
+.lc-editorial-detail .lc-editorial-list li a:hover span:last-child { text-decoration: underline; }
+.lc-editorial-detail .lc-editorial-number { display: grid; place-items: center; border-radius: .35rem; background: #16395e; color: #fff; font-variant-numeric: tabular-nums; min-height: 1.75rem; }
+.lc-editorial-detail .lc-editorial-list p { font-size: .875rem; color: var(--lc-detail-muted); }
+.lc-editorial-detail :is(.lc-editorial-category,.lc-editorial-directory) { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--lc-detail-ink); text-decoration: underline; text-underline-offset: .2em; }
+.lc-editorial-detail .lc-detail-secondary { margin-top: 0; }
+html[lang="km"] .lc-editorial-detail #article-body { font-family: Battambang, var(--font-sans, system-ui), sans-serif; }
+html[lang="km"] .lc-editorial-detail .lc-editorial-list h2 { font-family: Siemreap, var(--font-sans, system-ui), sans-serif; }
+@media (min-width: 1024px) {
+    .lc-editorial-detail .lc-detail-shell { grid-template-areas: "intro intro" "body rail"; grid-template-rows: auto 1fr; }
+    .lc-editorial-detail #article-body :is(.rich-public-content, section > p) { font-size: 1.0625rem; }
+}

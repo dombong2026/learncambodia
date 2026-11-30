@@ -38,6 +38,40 @@ async function openPublishedDetail(page, kind) {
 
 async function verifyLayout(page, info) {
     const layout = page.locator('[data-public-detail-layout]');
+    const editorial = await layout.getAttribute('data-article-detail') !== null;
+    if (editorial) {
+        await expect(page.locator('.public-site-header')).toBeVisible();
+        await expect(page.locator('footer')).toHaveCount(1);
+        await expect(layout.locator('.lc-detail-rail .detail-cover')).toHaveCount(0);
+        const cover = layout.locator('.lc-detail-body [data-article-featured-media]');
+        if (await cover.count()) {
+            await expect(cover).toHaveCount(1);
+            const image = cover.locator('img');
+            if (await image.count()) await expect.poll(() => image.first().evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+            const media = await cover.boundingBox();
+            const article = await layout.locator('#article-body').boundingBox();
+            expect(media.y + media.height).toBeLessThanOrEqual(article.y + 2);
+        }
+        const links = [];
+        for (const kind of ['related', 'category']) {
+            const list = layout.locator('[data-article-list="' + kind + '"]');
+            await expect(list).toHaveCount(1);
+            const entries = await list.locator('ol li a').evaluateAll(nodes => nodes.map(a => ({
+                path: new URL(a.href).pathname, locale: new URL(a.href).searchParams.get('lang'),
+                number: a.querySelector('.lc-editorial-number').textContent.trim(),
+            })));
+            expect(entries.length).toBeLessThanOrEqual(10);
+            expect(entries.map(e => e.number)).toEqual(entries.map((_, i) => String(i + 1).padStart(2, '0')));
+            for (const entry of entries) {
+                expect(entry.path.split('/').filter(Boolean)).toHaveLength(2);
+                expect(entry.path.startsWith('/articles/')).toBe(true);
+                expect(entry.path).not.toBe(new URL(page.url()).pathname);
+                expect(entry.locale).toBe(new URL(page.url()).searchParams.get('lang'));
+                links.push(entry.path);
+            }
+        }
+        expect(new Set(links).size).toBe(links.length);
+    }
     await expect(layout.locator('h1')).toBeVisible();
     await expect(layout.locator('.lc-detail-action')).toBeVisible();
     await expect(layout.locator('.lc-detail-body')).toBeVisible();
@@ -102,6 +136,9 @@ async function verifyLayout(page, info) {
     expect(body).not.toBeNull();
     if (await page.evaluate(() => matchMedia('(min-width: 1024px)').matches)) {
         expect(rail.x).toBeGreaterThanOrEqual(body.x + body.width - 1);
+    } else if (editorial) {
+        expect(body.y).toBeGreaterThanOrEqual(intro.y + intro.height - 2);
+        expect(rail.y).toBeGreaterThanOrEqual(body.y + body.height - 2);
     } else {
         expect(rail.y).toBeGreaterThanOrEqual(intro.y + intro.height - 2);
         expect(body.y).toBeGreaterThanOrEqual(rail.y + rail.height - 2);

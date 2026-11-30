@@ -1,11 +1,24 @@
-@props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => []])
+@props(['title', 'entry' => null, 'icon' => 'book-open', 'label', 'catalogUrl', 'summary' => null, 'links' => [], 'editorial' => false])
 @once
     @push('public_styles')
         <link rel="stylesheet" href="{{ asset('css/public-detail-layout.css') }}?v=7">
         <script src="{{ asset('js/public-detail-layout.js') }}?v=1" defer></script>
     @endpush
 @endonce
-<section class="lc-detail-page" data-public-detail-layout>
+@if($editorial)
+    @push('public_styles')
+        <link rel="stylesheet" href="{{ asset('css/article-detail-layout.css') }}?v=1">
+    @endpush
+@endif
+@php
+    $hasCover = $entry && match ($entry->featured_kind) {
+        'image', 'video' => (bool) $entry->featuredMedia,
+        'youtube' => preg_match('/^[A-Za-z0-9_-]{11}$/D', $entry->featured_value ?? '') === 1,
+        'color' => preg_match('/^#[a-f0-9]{6}$/D', $entry->featured_value ?? '') === 1,
+        default => false,
+    };
+@endphp
+<section class="lc-detail-page{{ $editorial ? ' lc-editorial-detail' : '' }}" data-public-detail-layout @if($editorial) data-article-detail @endif>
     <div class="lc-detail-shell">
         <div class="lc-detail-intro min-w-0">
             <nav aria-label="{{ __('detail.breadcrumb') }}" class="lc-detail-breadcrumb">
@@ -32,15 +45,8 @@
             @endisset
             <a class="lc-detail-mobile-jump" href="#detail-actions">{{ __('detail.view_page_actions') }}</a>
         </div>
+        @unless($editorial)
         <aside class="lc-detail-rail min-w-0" aria-label="{{ $label }}">
-            @php
-                $hasCover = $entry && match ($entry->featured_kind) {
-                    'image', 'video' => (bool) $entry->featuredMedia,
-                    'youtube' => preg_match('/^[A-Za-z0-9_-]{11}$/D', $entry->featured_value ?? '') === 1,
-                    'color' => preg_match('/^#[a-f0-9]{6}$/D', $entry->featured_value ?? '') === 1,
-                    default => false,
-                };
-            @endphp
             @if($hasCover)
                 <div class="detail-cover mt-4">
                     <x-editorial-featured-media :entry="$entry"/>
@@ -57,7 +63,13 @@
                 {{ $rail }}
             </div>
         </aside>
+        @endunless
         <div class="lc-detail-body min-w-0 space-y-6">
+            @if($editorial && $hasCover)
+                <div class="detail-cover lc-editorial-media" data-article-featured-media>
+                    <x-editorial-featured-media :entry="$entry"/>
+                </div>
+            @endif
             @if(count($links))
                 <nav class="lc-detail-nav" aria-label="{{ __('detail.section_navigation') }}">
                     @foreach($links as $anchor => $caption)
@@ -67,5 +79,13 @@
             @endif
             {{ $slot }}
         </div>
+        @if($editorial)
+            <aside class="lc-detail-rail lc-editorial-sidebar min-w-0" aria-label="{{ __('detail.article_sidebar') }}">
+                <div id="detail-actions" tabindex="-1" class="lc-detail-action rounded-2xl bg-[#0d305f] p-5 text-white sm:p-6">
+                    {{ $rail }}
+                </div>
+                {{ $sidebar ?? '' }}
+            </aside>
+        @endif
     </div>
 </section>
