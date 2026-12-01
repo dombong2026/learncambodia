@@ -1,4 +1,35 @@
 <footer class="public-site-footer border-t border-slate-800 bg-slate-950 text-slate-200">
+    {{-- Decorative heritage artwork: no links, no external assets, no accessible duplicate content. --}}
+    <svg data-footer-heritage aria-hidden="true" focusable="false" class="lc-footer-heritage" viewBox="0 0 1200 370" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+        <defs>
+            <linearGradient id="lc-aw-stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".72"/><stop offset="1" stop-color="currentColor" stop-opacity=".22"/></linearGradient>
+            <radialGradient id="lc-aw-halo"><stop stop-color="currentColor" stop-opacity=".19"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+            <linearGradient id="lc-aw-water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity=".44"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+            <mask id="lc-aw-reflection-mask" maskUnits="userSpaceOnUse" x="0" y="303" width="1200" height="67"><rect x="0" y="303" width="1200" height="67" fill="url(#lc-aw-water)"/></mask>
+            <g id="lc-aw-tower">
+  <path fill="url(#lc-aw-stone)" stroke="currentColor" stroke-opacity=".42" stroke-width="1" d="M-49 0H49V-12H42V-24H35L32-41H39V-49H31L27-62H33V-70H25L21-82H27V-90H19L15-101H21V-109H13L10-119H14V-126H7L5-135H-5L-7-126H-14V-119H-10L-13-109H-21V-101H-15L-19-90H-27V-82H-21L-25-70H-33V-62H-27L-31-49H-39V-41H-32L-35-24H-42V-12H-49Z"/>
+  <path d="M-38-19H38M-32-43H32M-26-64H26M-20-84H20M-14-103H14M-8-121H8" fill="none" stroke="currentColor" stroke-opacity=".72" stroke-width="2"/>
+  <path d="M-21-2V-31L0-48 21-31V-2M-13-2V-27L0-38 13-27V-2M-4-3V-20H4V-3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-opacity=".7"/>
+  <path d="M0-135V-48M-16-91L0-101 16-91M-22-70L0-84 22-70M-28-49L0-64 28-49" stroke="currentColor" stroke-opacity=".22" fill="none"/>
+</g>
+            <g id="lc-aw-palm" fill="currentColor">
+ <path d="M-3 0Q-8-48 2-91L5-90Q-1-42 5 0Z"/>
+ <path d="M3-89Q-35-109-52-77Q-22-89 3-89Q-45-88-49-52Q-28-78 3-89Q-24-119-36-120Q-8-115 3-89Q-12-128 7-134Q13-113 3-89Q30-126 44-108Q22-110 3-89Q52-105 60-78Q28-91 3-89Q47-89 46-54Q29-77 3-89Q22-84 22-55Q10-73 3-89Z"/>
+</g>
+            <g id="lc-aw-temple">
+<g opacity=".36"><use href="#lc-aw-palm" transform="translate(113 289) scale(1.04)"/><use href="#lc-aw-palm" transform="translate(190 290) scale(.63)"/><use href="#lc-aw-palm" transform="translate(1087 289) scale(1.04)"/><use href="#lc-aw-palm" transform="translate(1010 290) scale(.63)"/><path fill="currentColor" d="M0 291v-22q19-19 36 0 20-29 42 0 27-17 40 0 26-23 48 0 20-16 40 2l35 20zm1200 0v-22q-19-19-36 0-20-29-42 0-27-17-40 0-26-23-48 0-20-16-40 2l-35 20z"/></g>
+<g opacity=".65"><use href="#lc-aw-tower" transform="translate(413 239) scale(.73 1.03)"/><use href="#lc-aw-tower" transform="translate(787 239) scale(.73 1.03)"/></g>
+<use href="#lc-aw-tower" transform="translate(488 236) scale(.97 1.39)"/><use href="#lc-aw-tower" transform="translate(712 236) scale(.97 1.39)"/><use href="#lc-aw-tower" transform="translate(600 234) scale(1.25 1.65)"/>
+<g fill="url(#lc-aw-stone)" stroke="currentColor" stroke-opacity=".44" stroke-width="1.2"><path d="M237 281v-37h27v-13h45v-13h110v9h111v-12h140v12h111v-9h110v13h45v13h27v37z"/><path d="M219 285h762v8H219zM201 293h798v5H201zM181 298h838v5H181z"/><path d="M257 233h686v9H257zM278 271h644v10H278z"/><path d="M550 280v-52l50-38 50 38v52zM568 280v-44l32-25 32 25v44z"/></g>
+<g fill="currentColor" opacity=".48"><path d="M294 243v27h10v-27z"/><path d="M320 243v27h10v-27z"/><path d="M346 243v27h10v-27z"/><path d="M372 243v27h10v-27z"/><path d="M398 243v27h10v-27z"/><path d="M424 243v27h10v-27z"/><path d="M450 243v27h10v-27z"/><path d="M476 243v27h10v-27z"/><path d="M502 243v27h10v-27z"/><path d="M528 243v27h10v-27z"/><path d="M554 243v27h10v-27z"/><path d="M580 243v27h10v-27z"/><path d="M606 243v27h10v-27z"/><path d="M632 243v27h10v-27z"/><path d="M658 243v27h10v-27z"/><path d="M684 243v27h10v-27z"/><path d="M710 243v27h10v-27z"/><path d="M736 243v27h10v-27z"/><path d="M762 243v27h10v-27z"/><path d="M788 243v27h10v-27z"/><path d="M814 243v27h10v-27z"/><path d="M840 243v27h10v-27z"/><path d="M866 243v27h10v-27z"/><path d="M892 243v27h10v-27z"/><path d="M584 280v-39l16-14 16 14v39z"/></g>
+<g fill="none" stroke="currentColor" stroke-opacity=".36"><path d="M280 246h640M280 274h640M239 282h722M534 284h132M524 289h152M510 294h180M495 300h210"/></g>
+</g>
+        </defs>
+        <ellipse cx="600" cy="227" rx="390" ry="133" fill="url(#lc-aw-halo)" class="lc-footer-heritage-halo"/>
+        <use href="#lc-aw-temple"/>
+        <g mask="url(#lc-aw-reflection-mask)"><use href="#lc-aw-temple" transform="translate(0 606) scale(1 -1)"/></g>
+        <g stroke="currentColor" opacity=".22" fill="none"><path d="M100 306H1100M210 314H990M320 328H880M405 340H795M480 351H720"/></g>
+    </svg>
     <div data-footer-columns class="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-10 px-4 py-12 sm:gap-x-8 sm:px-6 md:grid-cols-4 lg:gap-x-10 lg:px-8">
         <div><h2 class="mb-5 text-base font-bold text-white"><x-brand-logo surface="adaptive" height="h-8" imageClass="max-w-[195px]" /></h2>
             @if($tagline = \App\Support\PlatformBranding::text('tagline'))

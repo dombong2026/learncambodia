@@ -40,7 +40,7 @@
     @include('partials.theme-boot')
     @include('partials.audio-player-head')
     @vite(['resources/css/app.css', 'resources/js/app.ts'])
-    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=13">
+    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=14">
     @stack('public_styles')
     @php
         $usePublicFrame = $__env->hasSection('public_not_found') || request()->routeIs(

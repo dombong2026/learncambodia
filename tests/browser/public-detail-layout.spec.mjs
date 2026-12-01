@@ -437,3 +437,39 @@ test('public chrome follows all skins with glass header and adaptive footer', as
         await expect(page.locator('.public-site-footer img[src*="/brand/logo-'+(dark?'dark':'light')+'.png"]')).toBeVisible();
     }
 });
+
+
+test('Angkor Wat footer artwork is decorative and does not obstruct footer links', async ({page},info) => {
+    test.skip(info.project.name!=='desktop-chromium','dedicated footer artwork test');
+    for(const width of [390,820,1440]) {
+        await page.setViewportSize({width,height:900});
+        await page.goto('/?lang=en');
+        const footer=page.locator('footer.public-site-footer');
+        const art=footer.locator('[data-footer-heritage]');
+        await expect(art).toHaveCount(1);
+        await expect(art).toHaveAttribute('aria-hidden','true');
+        await expect(art).toHaveAttribute('focusable','false');
+        for(const dark of [false,true]) {
+            await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);
+            await footer.scrollIntoViewIfNeeded();
+            await expect(art).toBeVisible();
+            await expect(art).toHaveCSS('pointer-events','none');
+            await expect(art).toHaveCSS('position','absolute');
+            await expect(footer.locator('[data-footer-social] a')).toHaveCount(4);
+            const check=await footer.evaluate(el=>{
+                const artwork=el.querySelector('[data-footer-heritage]'), columns=el.querySelector('[data-footer-columns]');
+                const a=artwork.getBoundingClientRect(),f=el.getBoundingClientRect();
+                const style=getComputedStyle(artwork);
+                return {inside:a.left>=f.left-1&&a.right<=f.right+1&&a.bottom<=f.bottom+1,
+                    opacity:Number(style.opacity),above:Number(getComputedStyle(columns).zIndex)>Number(style.zIndex),
+                    overflow:document.documentElement.scrollWidth<=window.innerWidth+1};
+            });
+            expect(check.inside).toBe(true);
+            expect(check.opacity).toBeGreaterThan(0);
+            expect(check.opacity).toBeLessThanOrEqual(.20);
+            expect(check.above).toBe(true);
+            expect(check.overflow).toBe(true);
+            await footer.locator('[data-footer-social] a').first().click({trial:true});
+        }
+    }
+});
