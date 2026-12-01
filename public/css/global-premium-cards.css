@@ -34,7 +34,9 @@ body #main-content .ui17-grid > :is(.premium-card:not(.premium-card-on-navy),.ar
 body #main-content .ui17-grid > :is(.premium-card:not(.premium-card-on-navy),.article-tile,[data-skin-card],.lc-lib-card,a[href]) :is(h3,h3 a) { color:var(--sr-ink); overflow-wrap:anywhere; }
 body #main-content .ui17-grid > :is(.premium-card:not(.premium-card-on-navy),.article-tile,[data-skin-card],.lc-lib-card,a[href]) p:not(.uppercase):not([data-learning-focus-count]) { color:var(--sr-muted); }
 #main-content .ui17-grid > .premium-card:not(.premium-card-on-navy) { padding:clamp(.85rem,1.3vw,1.2rem); }
+/* Category directory retains its existing meaningful subject artwork and decorative accessibility contract. */
 #main-content .ui17-grid > .premium-card:not(.premium-card-on-navy) > .premium-corner-icon { display:none; }
+#main-content #category-directory .ui17-grid > .premium-card > .premium-corner-icon { display:revert; }
 #main-content .ui17-grid > .premium-card > .premium-card-content:last-child { border-color:var(--sr-line); }
 #main-content .ui17-grid > .premium-card > .premium-card-content:last-child > strong,
 #main-content .ui17-grid .article-tile-action { color:var(--sr-accent); }
