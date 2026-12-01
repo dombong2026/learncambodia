@@ -405,6 +405,7 @@ test('public chrome follows all skins with glass header and adaptive footer', as
     await page.goto('/courses?lang=en');
     await page.addStyleTag({url:'/css/website-skins.css'});
     const skins=['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    let rowHeight;
     for (const skin of [null,...skins]) for (const dark of [false,true]) {
         const result=await page.evaluate(({skin,dark})=>{
             if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
@@ -431,6 +432,8 @@ test('public chrome follows all skins with glass header and adaptive footer', as
         expect(result.footerLine).toBe(result.headerLine);
         expect(result.top).toBe('0px');
         expect(result.sameFrame).toBe(true);
+        rowHeight ??= result.headerHeight;
+        expect(Math.abs(result.headerHeight-rowHeight)).toBeLessThanOrEqual(1);
         await expect(page.locator('.public-site-footer img[src*="/brand/logo-'+(dark?'dark':'light')+'.png"]')).toBeVisible();
     }
 });

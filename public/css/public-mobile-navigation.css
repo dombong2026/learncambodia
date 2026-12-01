@@ -249,7 +249,7 @@ body.public-layout > div.public-site-header {
     }
 }
 .dark body.public-layout > div.public-site-header { box-shadow:0 3px 18px rgb(0 0 0 / 12%); }
-body.public-layout > div.public-site-header > header {
+body.public-layout > div.public-site-header > header.mx-auto {
     max-width:var(--public-frame-width,80rem);
     padding-block:.75rem;
 }
