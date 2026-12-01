@@ -66,15 +66,25 @@ test.describe('Actual rendered public pages on isolated QA server', () => {
 });
 
 test('language switcher changes HTML locale from EN to Khmer and Chinese', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?lang=en', { waitUntil: 'load' });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const toggle = page.locator('button[aria-controls="locale-menu"]');
-  await toggle.click();
-  await expect(page.locator('#locale-menu')).toBeVisible();
-  await page.locator('#locale-menu button[name="locale"][value="km"]').click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'km');
-  await page.locator('button[aria-controls="locale-menu"]').click();
-  await page.locator('#locale-menu button[name="locale"][value="zh"]').click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+  const menu = page.locator('#locale-menu');
+  for (const locale of ['km', 'zh']) {
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeVisible();
+    const option = menu.locator('button[name="locale"][value="' + locale + '"]');
+    await expect(option).toBeVisible();
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'load' }),
+      option.click()
+    ]);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+  }
 });
 
 test('login/password toggle is interactive and student registration is reachable', async ({ page }) => {
