@@ -1,6 +1,6 @@
-<footer class="border-t border-slate-800 bg-slate-950 text-slate-200">
+<footer class="public-site-footer border-t border-slate-800 bg-slate-950 text-slate-200">
     <div data-footer-columns class="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-10 px-4 py-12 sm:gap-x-8 sm:px-6 md:grid-cols-4 lg:gap-x-10 lg:px-8">
-        <div><h2 class="mb-5 text-base font-bold text-white"><x-brand-logo surface="dark" height="h-8" imageClass="max-w-[195px]" /></h2>
+        <div><h2 class="mb-5 text-base font-bold text-white"><x-brand-logo surface="adaptive" height="h-8" imageClass="max-w-[195px]" /></h2>
             @if($tagline = \App\Support\PlatformBranding::text('tagline'))
                 <p class="mb-5 text-sm leading-relaxed text-slate-300">{{ $tagline }}</p>
             @endif

@@ -386,7 +386,7 @@ test('global header: one row, category dropdown and all destinations', async ({p
         for (const route of destinations) {
             const link=nav.locator('[data-header-destination="'+route+'"]');
             await expect(link).toBeVisible();
-            await expect(link.locator('svg[aria-hidden="true"]')).toBeVisible();
+            await expect(link.locator('svg')).toHaveCount(0);
         }
         if (lang==='en') expect(await nav.locator('[data-header-destination] span').allTextContents()).toEqual(['Course','Exam','Quiz','Article']);
         if (wide) await expect(panel.locator('[data-header-compact-links]')).toBeHidden();
@@ -395,5 +395,42 @@ test('global header: one row, category dropdown and all destinations', async ({p
         await expect(trigger).toBeFocused();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
       }
+    }
+});
+
+
+test('public chrome follows all skins with glass header and adaptive footer', async ({page},info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated shell palette test');
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/courses?lang=en');
+    await page.addStyleTag({url:'/css/website-skins.css'});
+    const skins=['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    for (const skin of [null,...skins]) for (const dark of [false,true]) {
+        const result=await page.evaluate(({skin,dark})=>{
+            if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
+            document.documentElement.classList.toggle('dark',dark);
+            const header=document.querySelector('.public-site-header'),footer=document.querySelector('.public-site-footer');
+            const probe=document.createElement('span');
+            header.append(probe);
+            probe.style.color='var(--lc-chrome-ink)';
+            probe.style.backgroundColor='color-mix(in srgb,var(--lc-chrome-surface) 82%,transparent)';
+            const expected=getComputedStyle(probe);
+            const h=getComputedStyle(header),f=getComputedStyle(footer);
+            const r={ink:h.color,expectedInk:expected.color,glass:h.backgroundColor,expectedGlass:expected.backgroundColor,
+                blur:h.backdropFilter,footerInk:f.color,footerBg:f.backgroundImage,headerHeight:header.querySelector('header').getBoundingClientRect().height,
+                footerLine:getComputedStyle(footer.querySelector('[data-footer-bottom]')).borderTopColor,
+                headerLine:h.borderBottomColor,top:h.borderTopWidth,
+                sameFrame:Math.abs(header.querySelector('header').getBoundingClientRect().width-footer.querySelector('[data-footer-columns]').getBoundingClientRect().width)<=2};
+            probe.remove();return r;
+        },{skin,dark});
+        expect(result.ink).toBe(result.expectedInk);
+        expect(result.footerInk).toBe(result.expectedInk);
+        expect(result.glass).toBe(result.expectedGlass);
+        expect(result.blur).toContain('blur');
+        expect(result.footerBg).toContain('linear-gradient');
+        expect(result.footerLine).toBe(result.headerLine);
+        expect(result.top).toBe('0px');
+        expect(result.sameFrame).toBe(true);
+        await expect(page.locator('.public-site-footer img[src*="/brand/logo-'+(dark?'dark':'light')+'.png"]')).toBeVisible();
     }
 });

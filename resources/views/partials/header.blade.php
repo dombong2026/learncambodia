@@ -1,9 +1,9 @@
 @php
     $headerLinks = [
-        ['courses.index', 'nav_courses', 'Course', 'study-course', ['courses.*']],
-        ['assessments.exams', 'nav_exams', 'Exam', 'study-exam', ['assessments.exams', 'public.exams.*', 'learning.exam*']],
-        ['assessments.quizzes', 'nav_quizzes', 'Quiz', 'study-quiz', ['assessments.quizzes', 'public.quizzes.*']],
-        ['articles.index', 'nav_articles', 'Article', 'newspaper', ['articles.*']],
+        ['courses.index', 'nav_courses', 'Course', ['courses.*']],
+        ['assessments.exams', 'nav_exams', 'Exam', ['assessments.exams', 'public.exams.*', 'learning.exam*']],
+        ['assessments.quizzes', 'nav_quizzes', 'Quiz', ['assessments.quizzes', 'public.quizzes.*']],
+        ['articles.index', 'nav_articles', 'Article', ['articles.*']],
     ];
 @endphp
 <div class="public-site-header sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95">
@@ -21,8 +21,8 @@
                 </button>
                 <div id="header-category-menu" data-dropdown-panel hidden class="lc-header-category-panel premium-header-panel rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
                     <div class="lc-header-compact-links" data-header-compact-links>
-                        @foreach($headerLinks as [$routeName, $label, $englishLabel, $icon, $related])
-                    <a data-header-destination="{{ $routeName }}" href="{{ route($routeName, ['lang' => app()->getLocale()]) }}" @if(request()->routeIs($routeName)) aria-current="page" @elseif(request()->routeIs(...$related)) aria-current="true" @endif><x-workspace-icon :name="$icon" class="lc-header-link-icon" /><span>{{ app()->getLocale() === 'en' ? $englishLabel : __('frontend.'.$label) }}</span></a>
+                        @foreach($headerLinks as [$routeName, $label, $englishLabel, $related])
+                    <a data-header-destination="{{ $routeName }}" href="{{ route($routeName, ['lang' => app()->getLocale()]) }}" @if(request()->routeIs($routeName)) aria-current="page" @elseif(request()->routeIs(...$related)) aria-current="true" @endif><span>{{ app()->getLocale() === 'en' ? $englishLabel : __('frontend.'.$label) }}</span></a>
                 @endforeach
                     </div>
                     <div data-category-tray class="lc-header-category-list">
@@ -41,8 +41,8 @@
             <input id="global-search" name="q" type="search" maxlength="80" value="{{ request('q', '') }}" placeholder="{{ __('frontend.search_placeholder') }}" class="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-12 pr-5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-900">
         </form>
             <nav class="lc-header-primary-links" data-header-primary-links aria-label="{{ __('frontend.study_navigation') }}">
-                @foreach($headerLinks as [$routeName, $label, $englishLabel, $icon, $related])
-                    <a data-header-destination="{{ $routeName }}" href="{{ route($routeName, ['lang' => app()->getLocale()]) }}" @if(request()->routeIs($routeName)) aria-current="page" @elseif(request()->routeIs(...$related)) aria-current="true" @endif><x-workspace-icon :name="$icon" class="lc-header-link-icon" /><span>{{ app()->getLocale() === 'en' ? $englishLabel : __('frontend.'.$label) }}</span></a>
+                @foreach($headerLinks as [$routeName, $label, $englishLabel, $related])
+                    <a data-header-destination="{{ $routeName }}" href="{{ route($routeName, ['lang' => app()->getLocale()]) }}" @if(request()->routeIs($routeName)) aria-current="page" @elseif(request()->routeIs(...$related)) aria-current="true" @endif><span>{{ app()->getLocale() === 'en' ? $englishLabel : __('frontend.'.$label) }}</span></a>
                 @endforeach
             </nav>
         </div>
