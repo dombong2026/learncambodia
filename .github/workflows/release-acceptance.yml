@@ -145,6 +145,34 @@ jobs:
             ]);
             $user->forceFill(["role"=>"admin"])->save();
             $app->make(\Database\Seeders\LearningCategoryArticleSeeder::class)->run($user->id);
+            // UI.16: exercise populated responsive course cards in the disposable browser DB.
+            $fixturePath = realpath(database_path("database.sqlite"));
+            $connection = \Illuminate\Support\Facades\DB::connection();
+            if (!$app->environment("testing") || $connection->getDriverName() !== "sqlite"
+                || $fixturePath === false || realpath($connection->getDatabaseName()) !== $fixturePath) {
+                throw new \RuntimeException("Refusing homepage fixture outside the isolated browser database.");
+            }
+            $category = \App\Models\Category::where("code", "GE")->firstOrFail();
+            foreach (range(1, 4) as $number) {
+                \App\Models\Course::create([
+                    "category_id" => $category->id,
+                    "slug" => "ui16-browser-home-course-".$number,
+                    "title" => "UI16 Browser Home Course ".$number,
+                    "summary" => "Synthetic course for responsive browser acceptance only.",
+                    "description" => "Synthetic public course description.",
+                    "cefr_level" => "A1",
+                    "delivery_mode" => "online",
+                    "status" => "published",
+                    "published_at" => now()->subSeconds($number),
+                    "created_by" => $user->id,
+                    "featured_kind" => $number === 4 ? "color" : null,
+                    "featured_value" => $number === 4 ? "#527B92" : null,
+                ]);
+            }
+            if (\App\Models\Course::discoverable()->where("slug", "like", "ui16-browser-home-course-%")->count() !== 4) {
+                throw new \RuntimeException("Homepage course fixtures are not discoverable.");
+            }
+            echo "UI16_HOME_COURSE_FIXTURES=4\n";
             // Each rate-sensitive browser scenario has its own account.
             // Never relax the application's production rate limits for CI.
             foreach (["desktop-chromium", "mobile-chromium", "tablet-chromium", "desktop-webkit", "mobile-webkit"] as $project) {

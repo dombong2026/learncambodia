@@ -14,7 +14,9 @@ async function verifySunrisePremiumCards(page,info) {
     expect(new Set(artwork).size).toBe(4);
     expect(artwork.every(a=>a.includes('data:image/svg+xml'))).toBe(true);
     const courses=home.locator('[data-home-card-grid="courses"] .sr-course-card');
-    expect(await courses.count(),'fixture must contain at least one featured course').toBeGreaterThan(0);
+    expect(await courses.count(),'fixture must contain at least four featured courses').toBeGreaterThanOrEqual(4);
+    for (const number of [1,2,3,4]) await expect(courses.getByRole('heading',{name:'UI16 Browser Home Course '+number,exact:true})).toBeVisible();
+    await expect(courses.locator('.sr-course-placeholder')).toHaveCount(3);
     await expect(courses.locator('.premium-corner-icon')).toHaveCount(0);
     for(const card of await courses.all()) {
         await expect(card.locator('.sr-course-media')).toHaveCount(1);
@@ -35,11 +37,13 @@ async function verifySunrisePremiumCards(page,info) {
                 document.documentElement.classList.toggle('dark',dark);
                 return {
                     counts:[...document.querySelectorAll('.sunrise [data-home-card-grid]')].map(g=>getComputedStyle(g).gridTemplateColumns.trim().split(/\s+/).length),
+                    courseRow:(()=>{const cards=[...document.querySelectorAll('[data-home-card-grid="courses"] .sr-course-card')]; const first=cards[0].getBoundingClientRect().top; return cards.filter(card=>Math.abs(card.getBoundingClientRect().top-first)<1).length;})(),
                     overflow:document.documentElement.scrollWidth>innerWidth+1
                 };
             },{skin,dark});
             expect(result.counts.length).toBeGreaterThanOrEqual(3);
             expect(result.counts.every(n=>n===columns)).toBe(true);
+            expect(result.courseRow).toBe(columns);
             expect(result.overflow).toBe(false);
         }
     }
