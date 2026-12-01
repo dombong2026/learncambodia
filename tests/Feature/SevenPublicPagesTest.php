@@ -164,6 +164,24 @@ final class SevenPublicPagesTest extends TestCase
             );
         }
 
+        $paths = $xpath->query('//*[@data-home-card-grid="paths"]/a[@data-learning-path]');
+        $this->assertCount(4, $paths);
+        foreach ($expectedRoutes as $index => $route) {
+            $card = $paths->item($index);
+            $this->assertSame(route($route), $card->getAttribute('href'));
+            $this->assertSame(0, $xpath->query('.//svg | .//a | .//button', $card)->length);
+            $this->assertSame(1, $xpath->query('./h3', $card)->length);
+            $this->assertSame(1, $xpath->query('./p', $card)->length);
+        }
+
+        $courseCards = $xpath->query('//*[@data-home-card-grid="courses"]/article[contains(@class,"sr-course-card")]');
+        $this->assertCount(1, $courseCards);
+        $courseCard = $courseCards->item(0);
+        $this->assertSame(1, $xpath->query('.//*[contains(concat(" ",normalize-space(@class)," ")," sr-course-media ")]', $courseCard)->length);
+        $this->assertSame(0, $xpath->query('.//*[contains(@class,"premium-corner-icon")]', $courseCard)->length);
+        $this->assertSame(route('courses.show', $course->getRouteKey()), $xpath->query('.//h3/a', $courseCard)->item(0)->getAttribute('href'));
+        $this->assertSame(route('courses.show', $course->getRouteKey()), $xpath->query('.//a[contains(@class,"sr-course-action")]', $courseCard)->item(0)->getAttribute('href'));
+
         $this->assertSame('1', trim(
             $stats->item(0)->getElementsByTagName('strong')
                 ->item(0)->textContent
