@@ -508,7 +508,13 @@ test('public homepage link arrows use shared square outline and inherit theme co
         }
         if(await main.locator('[data-home-layout="sunrise"]').count()) {
             await expect(main).not.toContainText('↗');
-            await expect(main.locator('.sr-tile > svg.sr-arrow[data-link-arrow]')).toHaveCount(4);
+            const paths=main.locator('[data-home-card-grid="paths"] > a[data-learning-path]');
+            await expect(paths).toHaveCount(4);
+            await expect(paths.locator('svg, .sr-icon, .sr-arrow')).toHaveCount(0);
+            for(const card of await paths.all()) {
+                await expect(card).toHaveAttribute('href', /.+/);
+                await expect(card).toHaveCSS('cursor','pointer');
+            }
         }
     }
 });
@@ -662,4 +668,51 @@ test('premium link arrow replaces CEFR and rendered legacy navigation markers wi
     }
     await expect(page.locator('#legacy-cta')).toHaveAttribute('href','/categories');
     await page.locator('#arrow-test-fixture').evaluate(el=>el.remove());
+});
+
+
+test('Sunrise premium card grids use one to four tracks in every skin and preserve live destinations', async ({page},info) => {
+    test.setTimeout(120_000);
+    await page.goto('/?lang=en');
+    const home=page.locator('[data-home-layout="sunrise"]');
+    test.skip(await home.count()===0,'Sunrise layout not selected in this browser fixture; server feature test selects it explicitly');
+    const paths=home.locator('[data-home-card-grid="paths"] > a');
+    await expect(paths).toHaveCount(4);
+    const destinationPaths=await paths.evaluateAll(nodes=>nodes.map(a=>new URL(a.href).pathname));
+    expect(destinationPaths).toEqual(['/courses','/assessments/quizzes','/assessments/exams','/articles']);
+    await expect(paths.locator('svg, .sr-icon, .sr-arrow')).toHaveCount(0);
+    const artwork=await paths.evaluateAll(nodes=>nodes.map(a=>getComputedStyle(a,'::before').backgroundImage));
+    expect(new Set(artwork).size).toBe(4);
+    expect(artwork.every(a=>a.includes('data:image/svg+xml'))).toBe(true);
+    const courses=home.locator('[data-home-card-grid="courses"] .sr-course-card');
+    await expect(courses.locator('.premium-corner-icon')).toHaveCount(0);
+    for(const card of await courses.all()) {
+        await expect(card.locator('.sr-course-media')).toHaveCount(1);
+        await expect(card.locator('.sr-course-delivery')).toBeVisible();
+        await expect(card.locator('.sr-course-action')).toHaveAttribute('href', /.+/);
+        const href=await card.locator('h3 a').getAttribute('href');
+        await expect(card.locator('.sr-course-action')).toHaveAttribute('href',href);
+    }
+    const skins=[null,'natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    if(info.project.name==='desktop-chromium' && !(await page.locator('link[href*="website-skins.css"]').count())) await page.addStyleTag({url:'/css/website-skins.css'});
+    const testSkins=info.project.name==='desktop-chromium'?skins:[null];
+    for(const [width,columns] of [[390,1],[820,2],[1024,3],[1440,4]]) {
+        await page.setViewportSize({width,height:900});
+        for(const skin of testSkins) for(const dark of [false,true]) {
+            const result=await page.evaluate(({skin,dark})=>{
+                if(skin) document.body.dataset.websiteSkin=skin;
+                else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                return {
+                    counts:[...document.querySelectorAll('.sunrise [data-home-card-grid]')].map(g=>getComputedStyle(g).gridTemplateColumns.trim().split(/\s+/).length),
+                    overflow:document.documentElement.scrollWidth>innerWidth+1
+                };
+            },{skin,dark});
+            expect(result.counts.length).toBeGreaterThanOrEqual(3);
+            expect(result.counts.every(n=>n===columns)).toBe(true);
+            expect(result.overflow).toBe(false);
+        }
+    }
+    await paths.first().click();
+    await expect(page).toHaveURL(/\/courses(?:\?|$)/);
 });
