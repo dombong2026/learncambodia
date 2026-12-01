@@ -65,9 +65,9 @@
 </x-learning-section>
 <x-learning-section :title="$a['cta_heading']" eyebrow="Ready to learn?" tone="mist" :action-url="route('courses.index')" action-label="View approved courses" subtitle="Build knowledge from published course material before attempting secure practice.">
     @auth
-        @if(auth()->user()->role==='student')<a href="{{ route('account.practice.index') }}" class="inline-block rounded-xl bg-[#133c68] px-7 py-3 text-sm font-bold text-white">My approved practice quizzes →</a>@endif
+        @if(auth()->user()->role==='student')<a href="{{ route('account.practice.index') }}" class="inline-block rounded-xl bg-[#133c68] px-7 py-3 text-sm font-bold text-white">My approved practice quizzes <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>@endif
     @else
-        <a href="{{ route('register') }}" class="inline-block rounded-xl bg-[#133c68] px-7 py-3 text-sm font-bold text-white">Create a student account →</a>
+        <a href="{{ route('register') }}" class="inline-block rounded-xl bg-[#133c68] px-7 py-3 text-sm font-bold text-white">Create a student account <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
     @endauth
 </x-learning-section>
 @endsection

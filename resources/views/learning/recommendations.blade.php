@@ -56,7 +56,7 @@
                         </div>
                     @empty<p class="text-sm leading-7 text-slate-500">You have not submitted a practice quiz yet.</p>@endforelse
                 </div>
-                <a href="{{ route('account.practice.history') }}" class="mt-5 inline-block text-xs font-black text-[#a87c29]">My full practice history →</a>
+                <a href="{{ route('account.practice.history') }}" class="mt-5 inline-block text-xs font-black text-[#a87c29]">My full practice history <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
             </div>
         </div>
     @else

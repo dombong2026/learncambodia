@@ -38,7 +38,7 @@
                     <p class="text-xs font-black text-[#b07b26]">{{ __('longpage.approved_article') }}</p>
                     <h3 class="mt-4 text-lg font-black text-[#12355e] group-hover:underline dark:text-white">{{ $article->title }}</h3>
                     <p class="mt-3 flex-1 text-sm leading-8 text-slate-600 dark:text-slate-300">{{ $article->summary }}</p>
-                    <span class="mt-5 text-xs font-bold text-[#a87a2e]">{{ __('frontend.read_article') }} →</span>
+                    <span class="mt-5 text-xs font-bold text-[#a87a2e]">{{ __('frontend.read_article') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></span>
                 </a>
             @endforeach
         </div>

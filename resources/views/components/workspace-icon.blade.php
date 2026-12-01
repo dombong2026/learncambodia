@@ -28,7 +28,8 @@
         'activity' => 'M2 12h5l3-8 4 16 3-8h5',
         'menu' => 'M4 6h16M4 12h16M4 18h16',
         'close' => 'M5 5l14 14M19 5 5 19',
-        'arrow-up-right' => 'M7 17 17 7M8 7h9v9',
+        'arrow-up-right' => 'M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13',
+        'external-link' => 'M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13',
         'chevron-right' => 'm9 18 6-6-6-6',
         'calendar' => 'M4 4h16v17H4zM8 2v5M16 2v5M4 10h16',
         'flame' => 'M12 22c5 0 8-3.8 8-8 0-3-6-7-5-12-6 4-10 8-10 12 0 4.2 3 8 7 8ZM12 16c2 0 3-1.6 3-3-1.8 0-2.6-1.3-3-3-2 2-3 3.5-3 4.5S10 16 12 16Z',
@@ -122,4 +123,4 @@
         'chevron-down' => 'm6 9 6 6 6-6',
     ];
 @endphp
-<svg {{ $attributes->class(['h-[18px] w-[18px] shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ $paths[$name] ?? $paths['layout'] }}"/></svg>
+<svg {{ $attributes->class(['h-[18px] w-[18px] shrink-0']) }} @if(in_array($name, ['arrow-up-right', 'external-link'], true)) data-link-arrow @endif viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ in_array($name, ['arrow-up-right', 'external-link'], true) ? '2.2' : '1.7' }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ $paths[$name] ?? $paths['layout'] }}"/></svg>

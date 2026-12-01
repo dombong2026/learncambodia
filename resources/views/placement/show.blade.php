@@ -14,7 +14,7 @@
             <p>{{ $entry['description'] }}</p>
             <div class="lc-placement-actions">
                 @if($exam)
-                    <a class="lc-placement-primary" href="{{ route('specialized-exams.show', ['exam' => $exam, 'lang' => app()->getLocale()]) }}">Take test <span aria-hidden="true">→</span></a>
+                    <a class="lc-placement-primary" href="{{ route('specialized-exams.show', ['exam' => $exam, 'lang' => app()->getLocale()]) }}">Take test <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
                 @endif
                 <a class="lc-placement-secondary" href="#preparation">Browse preparation lessons</a>
             </div>

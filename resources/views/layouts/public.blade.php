@@ -40,7 +40,7 @@
     @include('partials.theme-boot')
     @include('partials.audio-player-head')
     @vite(['resources/css/app.css', 'resources/js/app.ts'])
-    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=14">
     @stack('public_styles')
     @php
         $usePublicFrame = $__env->hasSection('public_not_found') || request()->routeIs(
@@ -60,10 +60,26 @@
 
     @php
         $websiteSkin = \App\Support\WebsiteSkinState::active();
+        // UI.13.2: catalog hero only; the accepted single learning layout remains intact.
+        $catalogHero = request()->routeIs('courses.index', 'assessments.exams', 'assessments.quizzes', 'learning.exams');
+        $assessmentPreview = request()->routeIs('assessments.exams', 'assessments.quizzes', 'assessments.show', 'public.exams.show', 'public.quizzes.show', 'learning.exams', 'learning.exam.show', 'specialized-exams.show');
+        // UI.13: only editorial/discovery routes; approved learning pages and runners are excluded.
+        $refinePublicFrame = $usePublicFrame && request()->routeIs(
+            'home', 'categories.*', 'articles.*', 'authors.*', 'instructors.*', 'students.*',
+            'cefr.*', 'learning.reading', 'learning.library', 'library.show', 'library.reader',
+            'learning.recommendations', 'learning.leaderboard', 'help.*', 'information.show',
+            'placement.*', 'pages.show', 'policies.*', 'certificates.verify'
+        );
     @endphp
 
     @if($websiteSkin)
         <link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">
+    @endif
+    @if($refinePublicFrame)
+        <link rel="stylesheet" href="{{ asset('css/public-editorial-frame.css') }}?v=1">
+    @endif
+    @if($catalogHero)
+        <link rel="stylesheet" href="{{ asset('css/public-catalog-hero.css') }}?v=1">
     @endif
 </head>
 @php
@@ -71,12 +87,12 @@
     $fontClass = ['system'=>'font-sans','serif'=>'font-serif','mono'=>'font-mono'][$typography['font_style']];
     $scaleClass = ['compact'=>'text-sm','normal'=>'text-base','large'=>'text-lg'][$typography['text_scale']];
 @endphp
-<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif @if($usePublicFrame) data-public-frame @endif class="public-layout {{ $fontClass }} {{ $scaleClass }} min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif @if($usePublicFrame) data-public-frame @endif @if($refinePublicFrame) data-public-editorial-frame @endif @if($catalogHero) data-public-catalog-hero @endif class="public-layout {{ $fontClass }} {{ $scaleClass }} min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-slate-900">{{ __('ui.skip_content') }}</a>
     @include('partials.header')
     @include('partials.account-preview')
     <main @hasSection('learning-reading') data-learning-reader @endif id="main-content" class="min-h-[50vh]">
-@hasSection('learning-reading') @include('partials.learning-reader-toolbar') @endif
+@hasSection('learning-reading') @include('partials.learning-reader-toolbar', ['hideReaderControls' => $assessmentPreview]) @endif
 @yield('content')</main>
     @include('partials.footer')
     @include('partials.mobile-study-navigation')

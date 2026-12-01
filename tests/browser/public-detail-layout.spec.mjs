@@ -351,3 +351,315 @@ test('learning detail uses all website skin palettes in both modes', async ({pag
         }
     }
 });
+
+
+test('global header: one row, category dropdown and all destinations', async ({page}) => {
+    test.setTimeout(120_000);
+    for (const width of [390, 820, 1024, 1200, 1440]) {
+      await page.setViewportSize({width, height:900});
+      for (const lang of ['en','km','zh']) {
+        await page.goto('/courses?lang='+lang);
+        const shell=page.locator('.public-site-header');
+        const row=shell.locator(':scope > header');
+        await expect(row).toHaveCount(1);
+        await expect(shell.locator(':scope > nav, [data-tray-scroll]')).toHaveCount(0);
+        const trigger=row.locator('[data-header-category-trigger]');
+        await expect(trigger).toBeVisible();
+        const wide=await page.evaluate(()=>matchMedia('(min-width:1024px)').matches);
+        if (wide) {
+            await expect(row.locator('[data-header-primary-links]')).toBeVisible();
+            expect(await row.evaluate(el=>{
+                const rect=s=>el.querySelector(s).getBoundingClientRect();
+                const cat=rect('[data-header-category-trigger]'),search=rect('.public-desktop-search'),nav=rect('[data-header-primary-links]'),actions=rect('.public-header-actions'),brand=rect('.public-header-brand');
+                return brand.right<=cat.left && cat.right<=search.left && search.right<=nav.left && nav.right<=actions.left;
+            })).toBe(true);
+        }
+        await trigger.click();
+        await expect(trigger).toHaveAttribute('aria-expanded','true');
+        const panel=shell.locator('#header-category-menu');
+        await expect(panel).toBeVisible();
+        await expect(panel.locator('[data-category-directory]')).toBeVisible();
+        const nav=wide?row.locator('[data-header-primary-links]'):panel.locator('[data-header-compact-links]');
+        const destinations=['courses.index','assessments.exams','assessments.quizzes','articles.index'];
+        await expect(nav.locator('[data-header-destination]')).toHaveCount(4);
+        expect(await nav.locator('[data-header-destination]').evaluateAll(links=>links.map(a=>a.dataset.headerDestination))).toEqual(destinations);
+        for (const route of destinations) {
+            const link=nav.locator('[data-header-destination="'+route+'"]');
+            await expect(link).toBeVisible();
+            await expect(link.locator('svg')).toHaveCount(0);
+        }
+        if (lang==='en') expect(await nav.locator('[data-header-destination] span').allTextContents()).toEqual(['Course','Exam','Quiz','Article']);
+        if (wide) await expect(panel.locator('[data-header-compact-links]')).toBeHidden();
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+      }
+    }
+});
+
+
+test('public chrome follows all skins with glass header and adaptive footer', async ({page},info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated shell palette test');
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/courses?lang=en');
+    await page.addStyleTag({url:'/css/website-skins.css'});
+    const skins=['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    let rowHeight;
+    for (const skin of [null,...skins]) for (const dark of [false,true]) {
+        const result=await page.evaluate(({skin,dark})=>{
+            if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
+            document.documentElement.classList.toggle('dark',dark);
+            const header=document.querySelector('.public-site-header'),footer=document.querySelector('.public-site-footer');
+            const probe=document.createElement('span');
+            header.append(probe);
+            probe.style.color='var(--lc-chrome-ink)';
+            probe.style.backgroundColor='color-mix(in srgb,var(--lc-chrome-surface) 82%,transparent)';
+            const expected=getComputedStyle(probe);
+            const h=getComputedStyle(header),f=getComputedStyle(footer);
+            const r={ink:h.color,expectedInk:expected.color,glass:h.backgroundColor,expectedGlass:expected.backgroundColor,
+                blur:h.backdropFilter,footerInk:f.color,footerBg:f.backgroundImage,headerHeight:header.querySelector('header').getBoundingClientRect().height,
+                footerLine:getComputedStyle(footer.querySelector('[data-footer-bottom]')).borderTopColor,
+                headerLine:h.borderBottomColor,top:h.borderTopWidth,
+                sameFrame:Math.abs(header.querySelector('header').getBoundingClientRect().width-footer.querySelector('[data-footer-columns]').getBoundingClientRect().width)<=2};
+            probe.remove();return r;
+        },{skin,dark});
+        expect(result.ink).toBe(result.expectedInk);
+        expect(result.footerInk).toBe(result.expectedInk);
+        expect(result.glass).toBe(result.expectedGlass);
+        expect(result.blur).toContain('blur');
+        expect(result.footerBg).toContain('linear-gradient');
+        expect(result.footerLine).toBe(result.headerLine);
+        expect(result.top).toBe('0px');
+        expect(result.sameFrame).toBe(true);
+        rowHeight ??= result.headerHeight;
+        expect(Math.abs(result.headerHeight-rowHeight)).toBeLessThanOrEqual(1);
+        await expect(page.locator('.public-site-footer img[src*="/brand/logo-'+(dark?'dark':'light')+'.png"]')).toBeVisible();
+    }
+});
+
+
+test('Angkor Wat footer artwork is decorative and does not obstruct footer links', async ({page},info) => {
+    test.skip(info.project.name!=='desktop-chromium','dedicated footer artwork test');
+    for(const width of [390,820,1440]) {
+        await page.setViewportSize({width,height:900});
+        await page.goto('/?lang=en');
+        const footer=page.locator('footer.public-site-footer');
+        const art=footer.locator('[data-footer-heritage]');
+        await expect(art).toHaveCount(1);
+        await expect(art).toHaveAttribute('aria-hidden','true');
+        await expect(art).toHaveAttribute('focusable','false');
+        for(const dark of [false,true]) {
+            await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);
+            await footer.scrollIntoViewIfNeeded();
+            await expect(art).toBeVisible();
+            await expect(art).toHaveCSS('pointer-events','none');
+            await expect(art).toHaveCSS('position','absolute');
+            await expect(footer.locator('[data-footer-social] a')).toHaveCount(4);
+            const check=await footer.evaluate(el=>{
+                const artwork=el.querySelector('[data-footer-heritage]'), columns=el.querySelector('[data-footer-columns]');
+                const a=artwork.getBoundingClientRect(),f=el.getBoundingClientRect();
+                const style=getComputedStyle(artwork);
+                return {inside:a.left>=f.left-1&&a.right<=f.right+1&&a.bottom<=f.bottom+1,
+                    opacity:Number(style.opacity),above:Number(getComputedStyle(columns).zIndex)>Number(style.zIndex),
+                    overflow:document.documentElement.scrollWidth<=window.innerWidth+1};
+            });
+            expect(check.inside).toBe(true);
+            expect(check.opacity).toBeGreaterThan(0);
+            expect(check.opacity).toBeLessThanOrEqual(.20);
+            expect(check.above).toBe(true);
+            expect(check.overflow).toBe(true);
+            await footer.locator('[data-footer-social] a').first().click({trial:true});
+        }
+    }
+});
+
+
+test('public homepage link arrows use shared square outline and inherit theme colors', async ({page},info) => {
+    test.skip(info.project.name !== 'desktop-chromium', 'dedicated link icon palette test');
+    for (const width of [390,1440]) {
+        await page.setViewportSize({width,height:900});
+        await page.goto('/?lang=en');
+        const main=page.locator('#main-content');
+        const arrows=main.locator('a svg[data-link-arrow]');
+        expect(await arrows.count()).toBeGreaterThan(0);
+        for(const dark of [false,true]) {
+            await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);
+            const checks=await arrows.evaluateAll(nodes=>nodes.map(svg=>{
+                const s=getComputedStyle(svg),a=svg.closest('a'),b=svg.getBoundingClientRect();
+                return {href:a.getAttribute('href'),hidden:svg.getAttribute('aria-hidden'),focus:svg.getAttribute('focusable'),stroke:s.stroke,color:s.color,strokeWidth:svg.getAttribute('stroke-width'),sunrise:svg.classList.contains('lc-link-arrow'),
+                    width:b.width,height:b.height,path:svg.querySelector('path')?.getAttribute('d')};
+            }));
+            for(const item of checks) {
+                expect(item.href).toBeTruthy();
+                expect(item.hidden).toBe('true');
+                expect(item.focus).toBe('false');
+                expect(item.stroke).toBe(item.color);
+                expect(item.strokeWidth).toBe('2.2');
+                if(item.sunrise) {
+                    expect(item.width).toBeGreaterThanOrEqual(16);
+                    expect(item.height).toBeGreaterThanOrEqual(16);
+                }
+                expect(item.width).toBeGreaterThan(0);
+                expect(item.height).toBeGreaterThan(0);
+                expect(item.path).toBe('M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13');
+            }
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+        }
+        if(await main.locator('[data-home-layout="sunrise"]').count()) {
+            await expect(main).not.toContainText('↗');
+            await expect(main.locator('.sr-tile > svg.sr-arrow[data-link-arrow]')).toHaveCount(4);
+        }
+    }
+});
+
+test('editorial public frames align with chrome and use every skin in both modes', async ({page},info) => {
+    test.skip(info.project.name!=='desktop-chromium','dedicated editorial frame test');
+    test.setTimeout(120_000);
+    await page.setViewportSize({width:1800,height:1000});
+    const skins=[null,'natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    for(const [url,frame] of [
+        ['/?lang=en','.sr-wrap, .lc-home-wrap'],
+        ['/articles?lang=en','.article-frame'],
+        ['/categories?lang=en','#main-content > section > .mx-auto'],
+        ['/cefr?lang=en','.lc-editorial-hero-frame'],
+        ['/help-center?lang=en','.lc-editorial-hero-frame'],
+        ['/information/about?lang=en','#main-content > section > .mx-auto'],
+        ['/information/contact?lang=en','#main-content > section > .mx-auto'],
+        ['/information/faq?lang=en','.information-hero > .mx-auto, .information-page > .mx-auto'],
+        ['/information/placement?lang=en','.lc-placement-frame'],
+        ['/reading?lang=en','#main-content > section > .mx-auto'],
+        ['/authors?lang=en','#main-content > section > .mx-auto'],
+        ['/instructors?lang=en','#main-content > section > .mx-auto, #main-content > div.mx-auto'],
+        ['/students?lang=en','#main-content > section > .mx-auto, #main-content > div.mx-auto'],
+        ['/policies?lang=en','.policy-center']
+    ]) {
+        expect((await page.goto(url))?.status()).toBe(200);
+        await expect(page.locator('body')).toHaveAttribute('data-public-editorial-frame','');
+        const injected=await page.addStyleTag({url:'/css/website-skins.css'});
+        await injected.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-editorial-frame.css"]')));
+        for(const skin of skins) for(const dark of [false,true]) {
+            const result=await page.evaluate(({skin,dark,frame})=>{
+                if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                const header=document.querySelector('.public-site-header > header'),footer=document.querySelector('footer > [data-footer-columns]');
+                const frames=[...document.querySelectorAll(frame)].filter(e=>e.getBoundingClientRect().width>0);
+                const bounds=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left,r.right,r.left+parseFloat(s.paddingLeft),r.right-parseFloat(s.paddingRight)]};
+                const base=bounds(header);
+                const probe=document.createElement('span');
+                probe.style.color='var(--ws-ink)';
+                document.body.append(probe);
+                const expected=getComputedStyle(probe).color;
+                const pageRoot=document.querySelector('.article-landing,.lc-placement,.sunrise');
+                const palette=!skin||!pageRoot||getComputedStyle(pageRoot).color===expected;
+                probe.remove();
+                return {count:frames.length,aligned:[footer,...frames].every(e=>bounds(e).every((v,i)=>Math.abs(v-base[i])<=2)),
+                    palette,overflow:document.documentElement.scrollWidth<=innerWidth+1};
+            },{skin,dark,frame});
+            expect(result.count,url).toBeGreaterThan(0);
+            expect(result.aligned,url+' '+skin+' '+dark).toBe(true);
+            expect(result.overflow,url+' '+skin+' '+dark).toBe(true);
+            expect(result.palette,url+' '+skin+' '+dark).toBe(true);
+        }
+        if(url.startsWith('/articles?')) {
+            const hero=page.locator('.article-hero');
+            await expect(hero).toHaveCSS('animation-name','lc-editorial-wave-reveal');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            await expect(hero).toHaveCSS('animation-name','none');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+        }
+    }
+    for(const width of [390,820]) for(const url of ['/?lang=en','/articles?lang=en','/categories?lang=en']) {
+        await page.setViewportSize({width,height:900});
+        await page.goto(url);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    }
+    await page.setViewportSize({width:1440,height:900});
+    for(const url of ['/courses?lang=en','/assessments/exams?lang=en','/assessments/quizzes?lang=en']) {
+        await page.goto(url);
+        await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(0);
+        await expect(page.locator('link[href*="public-editorial-frame.css"]')).toHaveCount(0);
+    }
+    await openPublishedDetail(page,'course');
+    await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(0);
+    await openPublishedDetail(page,'article');
+    await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(1);
+});
+
+test('catalog waves and assessment preview toolbar boundaries', async ({page},info) => {
+    test.setTimeout(120_000);
+    const desktop=info.project.name==='desktop-chromium';
+    for(const url of ['/courses','/assessments/exams','/assessments/quizzes','/exam-catalog']) {
+        expect((await page.goto(url+'?lang=en'))?.status()).toBe(200);
+        const hero=page.locator('#main-content > :is(.assessment-catalog-hero,[data-skin-hero])');
+        await expect(hero).toHaveCount(1);
+        await expect(page.locator('body[data-public-catalog-hero]')).toHaveCount(1);
+        await expect(page.locator('#main-content [data-reader-toolbar], #main-content .public-share--toolbar')).toHaveCount(0);
+        await expect(hero).toHaveCSS('background-image',/radial-gradient/);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await expect(hero).toHaveCSS('animation-name','none');
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await expect(hero).toHaveCSS('animation-name','lc-catalog-wave-reveal');
+        if(desktop) {
+            const style=await page.addStyleTag({url:'/css/website-skins.css'});
+            await style.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-catalog-hero.css"]')));
+            for(const skin of ['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit']) for(const dark of [false,true]) {
+                const result=await page.evaluate(({skin,dark})=>{
+                    document.body.dataset.websiteSkin=skin;
+                    document.documentElement.classList.toggle('dark',dark);
+                    const h=document.querySelector('#main-content > :is(.assessment-catalog-hero,[data-skin-hero])');
+                    const header=document.querySelector('.public-site-header > header');
+                    const frame=h.querySelector('.mx-auto,.assessment-catalog-hero__inner');
+                    const probe=document.createElement('span');probe.style.backgroundColor='var(--ws-bg)';document.body.append(probe);
+                    const correct=getComputedStyle(h).backgroundColor===getComputedStyle(probe).backgroundColor;probe.remove();
+                    const rect=el=>el.getBoundingClientRect();
+                    return {correct,align:Math.abs(rect(frame).left-rect(header).left)<=2&&Math.abs(rect(frame).right-rect(header).right)<=2};
+                },{skin,dark});
+                expect(result.correct,url+' '+skin+' '+dark).toBe(true);
+                expect(result.align,url+' '+skin+' '+dark).toBe(true);
+            }
+        }
+    }
+    for(const kind of ['quiz','exam','specialized','course assessments']) {
+        await openPublishedDetail(page,kind);
+        await expect(page.locator('#main-content [data-reader-toolbar], #main-content .public-share--toolbar, #main-content .learning-reader-actions')).toHaveCount(0);
+        await expect(page.locator('body[data-public-catalog-hero]')).toHaveCount(0);
+        await expect(page.locator('.lc-detail-rail .lc-store-utilities [data-public-share]')).toBeVisible();
+    }
+});
+
+test('premium link arrow replaces CEFR and rendered legacy navigation markers without changing directional controls', async ({page},info) => {
+    test.setTimeout(90_000);
+    expect((await page.goto('/cefr?lang=en&practice=C2#practice-quizzes'))?.status()).toBe(200);
+    const levels=page.locator('[data-cefr-level-card] a');
+    await expect(levels).toHaveCount(6);
+    for(const a of await levels.all()) {
+        await expect(a.locator('svg[data-link-arrow]')).toHaveCount(1);
+        await expect(a).not.toContainText('→');
+    }
+    const cards=page.locator('#practice-quizzes ol a');
+    for(const a of await cards.all()) {
+        await expect(a.locator('svg[data-link-arrow]')).toHaveCount(1);
+        await expect(a).not.toContainText('→');
+    }
+    await page.evaluate(()=>{
+        const root=document.createElement('div');root.id='arrow-test-fixture';
+        root.innerHTML='<a id="legacy-cta" href="/categories">Explore →</a><a id="legacy-card" href="/courses"><span>Read more ↗</span></a><a id="legacy-span" href="/articles">Read <span aria-hidden="true">→</span></a><a id="legacy-next" rel="next" href="?page=2">Next →</a><a id="legacy-formula" href="/articles">A → B</a><a id="legacy-direction" href="#back" aria-label="Back">Back →</a><div contenteditable="true"><a id="legacy-authored" href="/articles">Authored →</a></div><button id="legacy-button">Next →</button>';
+        document.body.append(root);
+    });
+    for(const id of ['legacy-cta','legacy-card','legacy-span']) {
+        const a=page.locator('#'+id);
+        const svg=a.locator('svg[data-link-arrow]');
+        await expect(svg).toHaveCount(1);
+        await expect(svg).toHaveAttribute('stroke-width','2.2');
+        await expect(svg).toHaveAttribute('aria-hidden','true');
+        await expect(svg.locator('path')).toHaveAttribute('d','M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13');
+        await expect(a).not.toContainText(/[→↗]/);
+    }
+    for(const id of ['legacy-next','legacy-formula','legacy-direction','legacy-authored','legacy-button']) {
+        await expect(page.locator('#'+id)).toContainText('→');
+        await expect(page.locator('#'+id+' svg[data-link-arrow]')).toHaveCount(0);
+    }
+    await expect(page.locator('#legacy-cta')).toHaveAttribute('href','/categories');
+    await page.locator('#arrow-test-fixture').evaluate(el=>el.remove());
+});

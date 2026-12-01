@@ -37,7 +37,7 @@
                         <div class="lc-placement-actions">
                             <a class="lc-placement-secondary" href="{{ route('placement.show', ['track' => $track, 'lang' => app()->getLocale()]) }}">View lessons</a>
                             @if($exam)
-                                <a class="lc-placement-primary" href="{{ route('specialized-exams.show', ['exam' => $exam, 'lang' => app()->getLocale()]) }}">Take test <span aria-hidden="true">→</span></a>
+                                <a class="lc-placement-primary" href="{{ route('specialized-exams.show', ['exam' => $exam, 'lang' => app()->getLocale()]) }}">Take test <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
                             @endif
                         </div>
                     </article>

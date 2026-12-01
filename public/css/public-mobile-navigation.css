@@ -149,3 +149,183 @@
         text-align: center;
     }
 }
+
+/* UI.11: a single public header row, preserving the existing search flex slot. */
+.public-site-header > header .lc-header-search-shell { position:relative; }
+.public-site-header .lc-header-category { position:absolute; inset-inline-end:calc(100% + 8px); top:50%; transform:translateY(-50%); }
+.public-site-header .lc-header-category-trigger { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; color:inherit; border:1px solid transparent; }
+.public-site-header .lc-header-category-trigger:hover { background:rgb(148 163 184 / 12%); }
+.public-site-header .lc-header-category-trigger:focus-visible,
+.public-site-header .lc-header-primary-links a:focus-visible,
+.public-site-header .lc-header-category-panel a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.public-site-header .lc-header-category-panel:not([hidden]) { position:absolute; inset-inline-start:0; top:calc(100% + 8px); z-index:50; width:min(19rem,calc(100vw - 2rem)); max-height:min(70vh,32rem); overflow-y:auto; }
+.public-site-header .lc-header-category-panel[hidden] { display:none!important; }
+.public-site-header .lc-header-category-list,
+.public-site-header .lc-header-compact-links { display:grid; gap:2px; }
+.public-site-header .lc-header-compact-links { padding-block-end:8px; margin-block-end:8px; border-bottom:1px solid rgb(148 163 184 / 25%); }
+.public-site-header .lc-header-category-panel a { display:block; padding:8px 10px; border-radius:7px; color:inherit; font-size:.875rem; font-weight:600; line-height:1.5; text-decoration:none; }
+.public-site-header .lc-header-category-panel a:hover { background:rgb(148 163 184 / 12%); }
+.public-site-header .lc-header-primary-links { display:none; position:absolute; inset-inline-start:calc(100% + 12px); top:50%; transform:translateY(-50%); align-items:center; gap:14px; white-space:nowrap; font-size:.8125rem; line-height:1.5; font-weight:600; }
+.public-site-header .lc-header-primary-links a { color:inherit; text-decoration:none; }
+.public-site-header .lc-header-primary-links a:hover,
+.public-site-header .lc-header-primary-links a[aria-current] { text-decoration:underline; text-underline-offset:5px; }
+/* UI.11.2: keep the four destinations in normal flow at desktop widths.
+   Reserve room for the category icon in the existing logo/search gap.
+   Only search width flexes when the requested navigation needs space. */
+.public-site-header .lc-header-compact-links a,
+.public-site-header .lc-header-primary-links a {
+    display:inline-flex; align-items:center; gap:4px;
+}
+@media(min-width:1024px) {
+    .public-site-header > header .lc-header-search-shell {
+        display:flex; align-items:center; gap:12px; flex:1 1 0%;
+        max-width:none; min-width:0;
+        margin-inline-start:clamp(48px,calc((min(100vw,1440px) - 850px) / 3),197px);
+        margin-inline-end:0;
+    }
+    .public-site-header .lc-header-search-shell > .public-desktop-search {
+        flex:1 1 440px; width:auto; max-width:440px; min-width:0;
+    }
+    .public-site-header .lc-header-primary-links {
+        display:flex; position:static; transform:none; flex:0 0 auto;
+        gap:12px; font-size:.8125rem;
+    }
+    .public-site-header .lc-header-compact-links { display:none; }
+}
+@media(min-width:1024px) and (max-width:1159.98px) {
+    .public-site-header .lc-header-primary-links { gap:8px; }
+    .public-site-header > header .lc-header-search-shell { gap:8px; }
+}
+@media(min-width:768px) and (max-width:1023.98px) {
+    .public-site-header > header .lc-header-search-shell { margin-inline-start:48px; }
+}
+@media(max-width:767.98px) {
+    .public-site-header > header .lc-header-search-shell { position:static; flex:0 0 40px; width:40px; margin-inline:auto 0; }
+    .public-site-header .lc-header-category { position:static; transform:none; }
+    .public-site-header .lc-header-category-trigger { width:40px; height:44px; }
+    .public-site-header .lc-header-category-panel:not([hidden]) { inset-inline:12px; top:100%; width:auto; max-width:30rem; margin-inline:auto; }
+    .public-site-header > header .public-header-actions { margin-inline-start:0; }
+}
+
+/* UI.11.3: shared public chrome, driven by the active skin rather than a fixed navy.
+   Sunrise-compatible fallbacks also work when the optional skin stylesheet is absent.
+   No change to header height, sticky behavior, frame, footer columns or content. */
+body.public-layout > .public-site-header,
+body.public-layout > .public-site-footer {
+    --lc-chrome-bg:var(--ws-bg,#fdfbf6);
+    --lc-chrome-surface:var(--ws-surface,#fff);
+    --lc-chrome-ink:var(--ws-ink,#263b32);
+    --lc-chrome-primary:var(--ws-primary,#315d48);
+    --lc-chrome-accent:var(--ws-accent,#996221);
+    --lc-chrome-muted:var(--ws-muted,#53675b);
+    --lc-chrome-line:var(--ws-line,#dedfd3);
+    --lc-chrome-soft:var(--ws-soft,#eef1e8);
+    --lc-chrome-button-ink:var(--ws-button-ink,#fff);
+    color:var(--lc-chrome-ink);
+}
+.dark body.public-layout > .public-site-header,
+.dark body.public-layout > .public-site-footer {
+    --lc-chrome-bg:var(--ws-bg,#17251f);
+    --lc-chrome-surface:var(--ws-surface,#22332b);
+    --lc-chrome-ink:var(--ws-ink,#f1f3e9);
+    --lc-chrome-primary:var(--ws-primary,#b5d6a8);
+    --lc-chrome-accent:var(--ws-accent,#efc084);
+    --lc-chrome-muted:var(--ws-muted,#c4d0c5);
+    --lc-chrome-line:var(--ws-line,#405248);
+    --lc-chrome-soft:var(--ws-soft,#293c31);
+    --lc-chrome-button-ink:var(--ws-button-ink,#213b2c);
+}
+body.public-layout > div.public-site-header {
+    background:var(--lc-chrome-surface)!important;
+    border-top-width:0;
+    border-bottom:1px solid var(--lc-chrome-line);
+    box-shadow:0 3px 18px rgb(15 23 42 / 5%);
+}
+@supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
+    body.public-layout > div.public-site-header {
+        background:color-mix(in srgb,var(--lc-chrome-surface) 82%,transparent)!important;
+        -webkit-backdrop-filter:blur(20px) saturate(135%);
+        backdrop-filter:blur(20px) saturate(135%);
+    }
+}
+.dark body.public-layout > div.public-site-header { box-shadow:0 3px 18px rgb(0 0 0 / 12%); }
+body.public-layout > div.public-site-header > header.mx-auto {
+    max-width:var(--public-frame-width,80rem);
+    padding-block:.75rem;
+}
+body.public-layout > .public-site-header nav.lc-header-primary-links { background:transparent; }
+body.public-layout > .public-site-header .lc-header-primary-links a {
+    color:var(--lc-chrome-ink);
+    font-weight:650;
+}
+body.public-layout > .public-site-header .lc-header-primary-links a:is(:hover,[aria-current]) {
+    color:var(--lc-chrome-primary);
+    text-decoration-color:var(--lc-chrome-primary);
+}
+body.public-layout > .public-site-header input[type=search] {
+    color:var(--lc-chrome-ink);
+    border-color:var(--lc-chrome-line);
+    background:var(--lc-chrome-soft);
+    background:color-mix(in srgb,var(--lc-chrome-soft) 78%,transparent);
+    border-radius:999px;
+}
+body.public-layout > .public-site-header input[type=search]::placeholder { color:var(--lc-chrome-muted); }
+body.public-layout > .public-site-header .public-desktop-search > svg { color:var(--lc-chrome-muted); }
+body.public-layout > .public-site-header :is(.lc-header-category-trigger,.premium-language-trigger,.public-mobile-search-trigger) {
+    background:transparent;
+    color:var(--lc-chrome-ink);
+}
+body.public-layout > .public-site-header :is(.lc-header-category-trigger,.premium-language-trigger,.public-mobile-search-trigger):is(:hover,[aria-expanded=true]) {
+    background:var(--lc-chrome-soft);
+}
+body.public-layout > .public-site-header button[aria-controls=profile-menu] {
+    background:var(--lc-chrome-primary);
+    color:var(--lc-chrome-button-ink);
+}
+body.public-layout > .public-site-header .premium-header-panel {
+    background:var(--lc-chrome-surface);
+    color:var(--lc-chrome-ink);
+    border-color:var(--lc-chrome-line);
+    box-shadow:0 16px 42px rgb(0 0 0 / 14%);
+}
+body.public-layout > .public-site-header .premium-header-panel nav:not(.lc-header-primary-links) { background:transparent; }
+body.public-layout > .public-site-header .premium-header-panel :is(a,.premium-menu-option):not([type=submit]) { color:var(--lc-chrome-ink); }
+body.public-layout > .public-site-header #locale-menu .premium-menu-option { color:var(--lc-chrome-ink); }
+body.public-layout > .public-site-header .premium-header-panel :is(a,.premium-menu-option):hover { background:var(--lc-chrome-soft); }
+body.public-layout > .public-site-header .premium-header-panel [data-profile-divider] { border-color:var(--lc-chrome-line); }
+body.public-layout > .public-site-header .premium-header-panel [data-profile-divider] p:first-child { color:var(--lc-chrome-ink); }
+body.public-layout > .public-site-header .premium-header-panel [data-profile-divider] p:nth-child(2) { color:var(--lc-chrome-muted); }
+body.public-layout > .public-site-header .premium-header-panel [data-profile-link-icon] { color:var(--lc-chrome-primary); }
+body.public-layout > .public-site-header :is(a,button,input):focus-visible { outline:2px solid var(--lc-chrome-primary); outline-offset:3px; }
+body.public-layout > footer.public-site-footer {
+    background:var(--lc-chrome-bg)!important;
+    background:linear-gradient(135deg,var(--lc-chrome-bg),var(--lc-chrome-soft))!important;
+    border-top:1px solid var(--lc-chrome-line);
+}
+body.public-layout > .public-site-footer > :is([data-footer-columns],[data-footer-bottom]) {
+    max-width:var(--public-frame-width,80rem);
+}
+body.public-layout > .public-site-footer [data-footer-columns] h2 { color:var(--lc-chrome-ink); }
+body.public-layout > .public-site-footer :is(p,ul,[data-footer-bottom]) { color:var(--lc-chrome-muted); }
+body.public-layout > .public-site-footer a { color:var(--lc-chrome-muted); }
+body.public-layout > .public-site-footer a:hover { color:var(--lc-chrome-primary); }
+body.public-layout > .public-site-footer a:focus-visible { outline:2px solid var(--lc-chrome-primary); outline-offset:2px; }
+body.public-layout > .public-site-footer [data-footer-bottom] { border-color:var(--lc-chrome-line); }
+
+/* UI.11.4: Angkor Wat heritage artwork under the existing footer content.
+   Inherits the selected skin; no external image requests or layout shift. */
+body.public-layout > footer.public-site-footer { position:relative; isolation:isolate; overflow:hidden; }
+body.public-layout > .public-site-footer > .lc-footer-heritage {
+    position:absolute; z-index:0; pointer-events:none; user-select:none;
+    inset:auto 0 0; width:100%; height:min(83%, 370px);
+    color:var(--lc-chrome-primary); opacity:.15;
+}
+body.public-layout > .public-site-footer .lc-footer-heritage-halo { color:var(--lc-chrome-accent); }
+.dark body.public-layout > .public-site-footer > .lc-footer-heritage { color:var(--lc-chrome-primary); opacity:.20; }
+body.public-layout > .public-site-footer > :is([data-footer-columns],[data-footer-bottom]) { position:relative; z-index:1; }
+@media(max-width:767.98px) {
+    body.public-layout > .public-site-footer > .lc-footer-heritage { height:auto; min-height:0; opacity:.11; }
+    .dark body.public-layout > .public-site-footer > .lc-footer-heritage { opacity:.15; }
+}
+@media(forced-colors:active) { body.public-layout > .public-site-footer > .lc-footer-heritage { display:none; } }
+@media print { body.public-layout > .public-site-footer > .lc-footer-heritage { display:none; } }

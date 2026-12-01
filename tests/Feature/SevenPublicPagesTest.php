@@ -126,6 +126,9 @@ final class SevenPublicPagesTest extends TestCase
             ->assertDontSee('500+ Educators')
             ->assertDontSee('50K+');
         $this->assertDatabaseCount('courses',1);
+        $response->assertSee('data-link-arrow', false)
+            ->assertSee('M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13', false)
+            ->assertDontSee('↗');
 
         $document = new \DOMDocument();
         @$document->loadHTML($response->getContent(), LIBXML_NONET);
@@ -136,6 +139,16 @@ final class SevenPublicPagesTest extends TestCase
         );
 
         $this->assertCount(4, $stats);
+
+        $arrows = $xpath->query('//svg[@data-link-arrow]');
+        $this->assertGreaterThanOrEqual(8, $arrows->length);
+        foreach ($arrows as $arrow) {
+            $this->assertSame('true', $arrow->getAttribute('aria-hidden'));
+            $this->assertSame('false', $arrow->getAttribute('focusable'));
+            $this->assertSame('currentColor', $arrow->getAttribute('stroke'));
+            $this->assertSame('2.2', $arrow->getAttribute('stroke-width'));
+            $this->assertGreaterThan(0, $xpath->query('ancestor::a[@href]', $arrow)->length);
+        }
 
         $expectedRoutes = [
             'courses.index',

@@ -19,7 +19,7 @@
                 <input id="catalog-hero-search" name="q" type="search" maxlength="80" value="{{ $search }}" placeholder="{{ __('frontend.search_placeholder') }}" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white px-4 py-3 text-sm text-[#132e57] outline-none focus:ring-2 focus:ring-[#f3c268]">
                 <button type="submit" class="rounded-xl bg-[#f1c16a] px-5 py-3 text-sm font-black text-[#102e55] hover:bg-[#ffda94]">{{ __('pages.search') }}</button>
             </form>
-            <a class="course-catalog-hero__link" href="{{ route('categories.index') }}">{{ __('pages.explore_subjects') }} <span aria-hidden="true">→</span></a>
+            <a class="course-catalog-hero__link" href="{{ route('categories.index') }}">{{ __('pages.explore_subjects') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
         </div>
         <img class="assessment-catalog-hero__image" src="{{ asset('images/courses/course-catalog-student.webp') }}"
             width="1152" height="768" alt="" fetchpriority="high" decoding="async">
@@ -88,7 +88,7 @@
                     <h2 id="course-levels-title" class="course-catalog-heading">{{ __('pages.study_levels') }}</h2>
                     <p class="course-catalog-description">{{ __('pages.cefr_guide_note') }}</p>
                 </div>
-                <a href="{{ route('cefr.index') }}" class="course-catalog-link">{{ __('pages.read_cefr') }} <span aria-hidden="true">→</span></a>
+                <a href="{{ route('cefr.index') }}" class="course-catalog-link">{{ __('pages.read_cefr') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
             </div>
             <div data-course-cefr-row role="group" aria-label="{{ __('pages.study_levels') }}" class="mt-5 flex w-full min-w-0 max-w-full flex-nowrap gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2">
                 @foreach(['A1','A2','B1','B2','C1','C2'] as $lvl)
@@ -101,7 +101,7 @@
             <section id="course-instructors" class="course-catalog-panel" aria-labelledby="course-instructors-title">
                 <div class="course-catalog-panel__header">
                     <h2 id="course-instructors-title" class="course-catalog-heading">{{ __('pages.featured_instructors') }}</h2>
-                    <a href="{{ route('instructors.index') }}" class="course-catalog-link">{{ __('pages.meet_teachers') }} <span aria-hidden="true">→</span></a>
+                    <a href="{{ route('instructors.index') }}" class="course-catalog-link">{{ __('pages.meet_teachers') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
                 </div>
                 @if($featuredInstructors->isNotEmpty())
                     <div class="course-catalog-instructors">
