@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title',\App\Support\Appearance::value('recommendations','hero_heading'))
 @section('content')
 @php
@@ -15,9 +16,9 @@
     :subtitle="$student && $enrollments->isNotEmpty()
         ? 'These matching courses share a category with your existing enrollments. This is a transparent category-based recommendation, not an AI judgment or official placement.'
         : 'Explore genuinely published study opportunities. Sign in and enroll to receive category-based learning suggestions from your own study history.'">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ui17-grid">
         @forelse($suggestions as $course)
-            <x-public-course-card :course="$course"/>
+            <x-public-course-card :course="$course" :show-corner-icon="false" :home-card="true"/>
         @empty
             <div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-[#f8fafc] p-10 text-sm leading-8 text-slate-600 dark:border-slate-700 dark:bg-[#163454] dark:text-slate-300">
                 No additional published course currently matches your enrolled learning categories.
@@ -60,7 +61,7 @@
             </div>
         </div>
     @else
-        <div class="grid gap-5 md:grid-cols-3">
+        <div class="grid gap-5 md:grid-cols-3 ui17-grid">
             <x-learning-card :href="route('login')" title="Sign in privately" description="Personalized suggestions rely only on your own authorized learning history." icon="lock"/>
             <x-learning-card :href="route('register')" title="Create a student account" description="Explore the actual enrollment request workflow." icon="user-check"/>
             <x-learning-card :href="route('categories.index')" title="Choose a subject" description="Browse approved course categories without signing in." icon="tags"/>
@@ -68,7 +69,7 @@
     @endif
 </x-learning-section>
 <x-learning-section :title="$a['goals_heading']" eyebrow="Study action plan" tone="navy" subtitle="Recommendations are simple guidance, not required daily tasks or unverified AI-generated forecasts.">
-    <div class="grid gap-5 md:grid-cols-3">
+    <div class="grid gap-5 md:grid-cols-3 ui17-grid">
         <x-learning-card :href="route('categories.index')" title="Choose a learning focus" description="Identify a suitable public pathway from the available published categories." icon="compass"/>
         <x-learning-card :href="$student?route('account.enrollments.index'):route('login')" title="Review your enrollments" description="Check the status of your own learning requests and approved courses." icon="book-open"/>
         <x-learning-card :href="$student?route('account.practice.index'):route('login')" title="Reflect on progress" description="Use authorized lesson completion and practice feedback to decide what to review." icon="chart-line"/>

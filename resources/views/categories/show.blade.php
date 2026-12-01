@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title', $category->name)
 @section('meta_description', $category->description)
 @push('public_styles')
@@ -52,9 +53,9 @@
             </div>
             <a href="{{ route('courses.index',['category'=>$category->slug]) }}" class="rounded-xl border border-[#dbb264] px-5 py-3 text-sm font-bold text-[#ad7722] dark:text-[#f6ca75]">{{ __('longpage.all_courses_in_category') }}</a>
         </div>
-        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ui17-grid">
             @forelse($courses as $course)
-                <x-public-course-card :course="$course" :show-summary="false"/>
+                <x-public-course-card :course="$course" :show-corner-icon="false" :home-card="true"/>
             @empty
                 <x-public-empty-state icon="book-open" :title="__('longpage.no_approved_courses')" :description="__('longpage.no_approved_courses_note')" :href="route('courses.index')" :action="__('longpage.browse_course_catalog')" />
             @endforelse
@@ -68,7 +69,7 @@
         <p class="text-xs font-black uppercase tracking-[.16em] text-[#a9782a]">{{ __('longpage.study_preparation') }}</p>
         <h2 class="mt-2 text-3xl font-black text-[#12345f] dark:text-white">{{ $appearance['resources_heading'] }}</h2>
         <p class="mt-4 max-w-4xl text-sm leading-8 text-slate-600 dark:text-slate-300">{{ __('longpage.resource_guidance') }}</p>
-        <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <div class="mt-8 grid gap-5 md:grid-cols-3 ui17-grid">
             @foreach([
                 ['book-open',__('longpage.course_plans'),__('longpage.course_plans_note'),route('courses.index',['category'=>$category->slug])],
                 ['award',__('longpage.cefr_reference'),__('longpage.cefr_reference_note'),route('cefr.index')],
@@ -93,7 +94,7 @@
             <h2 class="mt-3 text-3xl font-black">{{ $appearance['teachers_heading'] }}</h2>
             <p class="mt-3 max-w-4xl text-sm leading-8 text-[#cadbec]">{{ __('longpage.instructor_privacy_notice') }}</p>
         </div><a href="{{ route('instructors.index') }}" class="rounded-xl bg-[#efc26a] px-5 py-3 text-sm font-black text-[#0e315d]">{{ __('longpage.view_instructors') }}</a></div>
-        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ui17-grid">
             @forelse($featuredInstructors as $profile)
                 <x-public-person-card :profile="$profile" kind="instructor"/>
             @empty
@@ -109,7 +110,7 @@
     <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         <div class="flex flex-wrap items-end justify-between gap-5"><h2 class="text-3xl font-black text-[#12345f] dark:text-white">{{ $appearance['related_heading'] }}</h2>
             <a href="{{ route('categories.index',['group'=>$category->group]) }}" class="text-sm font-bold text-[#ab792a] hover:underline">{{ __('longpage.all_related_categories') }}</a></div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ui17-grid">
             @foreach($relatedCategories as $related)
                 <a href="{{ route('categories.show',$related) }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-[#f7f9fc] p-5 transition hover:-translate-y-0.5 hover:border-[#d6ad63] hover:shadow-md dark:border-slate-700 dark:bg-[#183754]">
                     <span class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#133766] text-xs font-black text-[#edc06b]">{{ $related->code }}</span>
@@ -127,7 +128,7 @@
     <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         <div class="flex flex-wrap items-end justify-between gap-5"><h2 class="text-3xl font-black text-[#10325a] dark:text-white">{{ __('longpage.latest_articles') }}</h2>
             <a href="{{ route('articles.index', ['category' => $category->slug]) }}" class="text-sm font-black text-[#b17b22]">{{ __('longpage.view_resources') }}</a></div>
-        <div class="mt-8 category-article-grid">
+        <div class="mt-8 category-article-grid ui17-grid">
             @foreach($articles as $article)
                 <x-public-article-card :article="$article"/>
             @endforeach

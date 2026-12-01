@@ -32,6 +32,10 @@ async function openPublishedDetail(page, kind) {
     expect(detail?.status(), 'public detail HTTP status: ' + kind).toBe(200);
     if (kind === 'specialized') await expect(page).toHaveURL(/\/specialized-exams\//);
     await expect(page.locator('[data-public-detail-layout]')).toHaveCount(1);
+    if (kind !== 'article') {
+        await expect(page.locator('link[href*="global-premium-cards.css"]')).toHaveCount(0);
+        await expect(page.locator('.ui17-grid')).toHaveCount(0);
+    }
     await expect(page.locator('body')).not.toContainText('PRIVATE_DETAIL_QA_QUESTION');
     await expect(page.locator('[data-exam-attempt]')).toHaveCount(0);
 }
@@ -668,4 +672,39 @@ test('premium link arrow replaces CEFR and rendered legacy navigation markers wi
     }
     await expect(page.locator('#legacy-cta')).toHaveAttribute('href','/categories');
     await page.locator('#arrow-test-fixture').evaluate(el=>el.remove());
+});
+
+test('UI17 public discovery card grids share approved responsive tracks and native destinations', async ({page},info) => {
+    test.setTimeout(120_000);
+    const routes = [
+        ['/courses','.course-catalog-grid'],
+        ['/assessments/quizzes','.assessment-catalog-grid'],
+        ['/assessments/exams','.assessment-catalog-grid'],
+        ['/articles','.article-card-grid'],
+        ['/categories','#category-directory .ui17-grid'],
+    ];
+    for (const [route,selector] of routes) {
+        const response = await page.goto(route+'?lang=en');
+        expect(response?.status()).toBe(200);
+        await expect(page.locator('link[href*="global-premium-cards.css"]')).toHaveCount(1);
+        const grid = page.locator(selector).first();
+        await expect(grid).toBeVisible();
+        await expect(grid).toHaveClass(/ui17-grid/);
+        expect(await grid.locator('a[href]').count()).toBeGreaterThan(0);
+        for (const [width,columns] of [[390,1],[820,2],[1024,3],[1440,4]]) {
+            await page.setViewportSize({width,height:900});
+            for (const dark of [false,true]) {
+                await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
+                expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length),route+' at '+width).toBe(columns);
+                expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+            }
+        }
+        if(route==='/courses') {
+            await expect(grid.locator('.sr-course-card')).not.toHaveCount(0);
+            await expect(grid.locator('.premium-corner-icon')).toHaveCount(0);
+            const card = grid.locator('.sr-course-card').first();
+            await expect(card.locator('.sr-course-media')).toHaveCount(1);
+            await expect(card.locator('.sr-course-action')).toHaveAttribute('href',await card.locator('h3 a').getAttribute('href'));
+        }
+    }
 });
