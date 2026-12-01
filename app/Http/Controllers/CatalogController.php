@@ -46,10 +46,10 @@ class CatalogController extends Controller
         $featuredCourses = Course::discoverable()
             ->with(['category', 'featuredMedia'])
             ->withCount('lessons')
-            ->orderByDesc('published_at')->limit(6)->get();
+            ->orderByDesc('published_at')->orderByDesc('id')->limit(8)->get();
 
         $latestArticles = ContentEntry::query()->publishedArticles()
-            ->orderByDesc('id')->limit(3)->get();
+            ->orderByDesc('id')->limit(4)->get();
 
         $featuredInstructors = PublicProfile::visible()
             ->where('kind', 'instructor')

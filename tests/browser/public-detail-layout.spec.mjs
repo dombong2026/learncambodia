@@ -508,7 +508,13 @@ test('public homepage link arrows use shared square outline and inherit theme co
         }
         if(await main.locator('[data-home-layout="sunrise"]').count()) {
             await expect(main).not.toContainText('↗');
-            await expect(main.locator('.sr-tile > svg.sr-arrow[data-link-arrow]')).toHaveCount(4);
+            const paths=main.locator('[data-home-card-grid="paths"] > a[data-learning-path]');
+            await expect(paths).toHaveCount(4);
+            await expect(paths.locator('svg, .sr-icon, .sr-arrow')).toHaveCount(0);
+            for(const card of await paths.all()) {
+                await expect(card).toHaveAttribute('href', /.+/);
+                await expect(card).toHaveCSS('cursor','pointer');
+            }
         }
     }
 });

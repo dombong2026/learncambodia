@@ -1,5 +1,57 @@
 import { test, expect } from '@playwright/test';
 
+async function verifySunrisePremiumCards(page,info) {
+    const preview = await page.goto('/dashboard/appearance/home/preview/sunrise?lang=en');
+    expect(preview.status()).toBe(200);
+    const home=page.locator('[data-home-layout="sunrise"]');
+    await expect(home).toBeVisible();
+    const paths=home.locator('[data-home-card-grid="paths"] > a');
+    await expect(paths).toHaveCount(4);
+    const destinationPaths=await paths.evaluateAll(nodes=>nodes.map(a=>new URL(a.href).pathname));
+    expect(destinationPaths).toEqual(['/courses','/assessments/quizzes','/assessments/exams','/articles']);
+    await expect(paths.locator('svg, .sr-icon, .sr-arrow')).toHaveCount(0);
+    const artwork=await paths.evaluateAll(nodes=>nodes.map(a=>getComputedStyle(a,'::before').backgroundImage));
+    expect(new Set(artwork).size).toBe(4);
+    expect(artwork.every(a=>a.includes('data:image/svg+xml'))).toBe(true);
+    const courses=home.locator('[data-home-card-grid="courses"] .sr-course-card');
+    expect(await courses.count(),'fixture must contain at least four featured courses').toBeGreaterThanOrEqual(4);
+    for (const number of [1,2,3,4]) await expect(courses.getByRole('heading',{name:'UI16 Browser Home Course '+number,exact:true})).toBeVisible();
+    await expect(courses.locator('.sr-course-placeholder')).toHaveCount(3);
+    await expect(courses.locator('.premium-corner-icon')).toHaveCount(0);
+    for(const card of await courses.all()) {
+        await expect(card.locator('.sr-course-media')).toHaveCount(1);
+        await expect(card.locator('.sr-course-delivery')).toBeVisible();
+        await expect(card.locator('.sr-course-action')).toHaveAttribute('href', /.+/);
+        const href=await card.locator('h3 a').getAttribute('href');
+        await expect(card.locator('.sr-course-action')).toHaveAttribute('href',href);
+    }
+    const skins=[null,'natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    if(info.project.name==='desktop-chromium' && !(await page.locator('link[href*="website-skins.css"]').count())) await page.addStyleTag({url:'/css/website-skins.css'});
+    const testSkins=info.project.name==='desktop-chromium'?skins:[null];
+    for(const [width,columns] of [[390,1],[820,2],[1024,3],[1440,4]]) {
+        await page.setViewportSize({width,height:900});
+        for(const skin of testSkins) for(const dark of [false,true]) {
+            const result=await page.evaluate(({skin,dark})=>{
+                if(skin) document.body.dataset.websiteSkin=skin;
+                else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                return {
+                    counts:[...document.querySelectorAll('.sunrise [data-home-card-grid]')].map(g=>getComputedStyle(g).gridTemplateColumns.trim().split(/\s+/).length),
+                    courseRow:(()=>{const cards=[...document.querySelectorAll('[data-home-card-grid="courses"] .sr-course-card')]; const first=cards[0].getBoundingClientRect().top; return cards.filter(card=>Math.abs(card.getBoundingClientRect().top-first)<1).length;})(),
+                    overflow:document.documentElement.scrollWidth>innerWidth+1
+                };
+            },{skin,dark});
+            expect(result.counts.length).toBeGreaterThanOrEqual(3);
+            expect(result.counts.every(n=>n===columns)).toBe(true);
+            expect(result.courseRow).toBe(columns);
+            expect(result.overflow).toBe(false);
+        }
+    }
+    await paths.first().click();
+    await expect(page).toHaveURL(/\/courses(?:\?|$)/);
+}
+
+
 test.describe('Authenticated rich editor against isolated Laravel fixture', () => {
   test.beforeEach(async ({ page }, info) => {
     const scenario = [
@@ -256,8 +308,8 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
   });
 
 
-  test('Classic and Sunrise homepage previews retain independent responsive layouts', async ({ page }) => {
-    test.setTimeout(90_000);
+  test('Classic and Sunrise homepage previews retain independent responsive layouts', async ({ page }, info) => {
+    test.setTimeout(180_000);
 
     for (const [width, classicColumns, sunriseColumns] of [
       [390,1,1], [820,1,2], [1440,2,4],
@@ -305,15 +357,16 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
         await expect(step).toHaveAttribute('href', /.+/);
       }
 
-      const tiles = home.locator('.sr-tile').filter({
-        has: page.locator('.sr-icon'),
-      });
-
+      const tiles = home.locator('[data-home-card-grid="paths"] > a[data-learning-path]');
       await expect(tiles).toHaveCount(4);
+      await expect(tiles.locator('svg, .sr-icon, .sr-arrow')).toHaveCount(0);
 
       for (const tile of await tiles.all()) {
-        await expect(tile.locator('.sr-icon svg')).toBeVisible();
         await expect(tile.locator('h3')).toBeVisible();
+        await expect(tile.locator('p')).toBeVisible();
+        await expect(tile).toHaveAttribute('href', /.+/);
+        await expect(tile).toHaveCSS('cursor','pointer');
+        expect(await tile.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('data:image/svg+xml');
       }
 
       for (const [index, level] of ['A1','A2','B1','B2','C1','C2'].entries()) {
@@ -349,6 +402,10 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
 
       expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport + 2);
     }
+
+    await test.step('Sunrise premium card grids use one to four tracks in every skin and preserve live destinations', async () => {
+      await verifySunrisePremiumCards(page,info);
+    });
   });
 
   test('Course Builder saves forward, protects edits and opens one lesson editor', async ({ page }, info) => {

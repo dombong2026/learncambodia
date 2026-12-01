@@ -164,6 +164,24 @@ final class SevenPublicPagesTest extends TestCase
             );
         }
 
+        $paths = $xpath->query('//*[@data-home-card-grid="paths"]/a[@data-learning-path]');
+        $this->assertCount(4, $paths);
+        foreach ($expectedRoutes as $index => $route) {
+            $card = $paths->item($index);
+            $this->assertSame(route($route), $card->getAttribute('href'));
+            $this->assertSame(0, $xpath->query('.//svg | .//a | .//button', $card)->length);
+            $this->assertSame(1, $xpath->query('./h3', $card)->length);
+            $this->assertSame(1, $xpath->query('./p', $card)->length);
+        }
+
+        $courseCards = $xpath->query('//*[@data-home-card-grid="courses"]/article[contains(@class,"sr-course-card")]');
+        $this->assertCount(1, $courseCards);
+        $courseCard = $courseCards->item(0);
+        $this->assertSame(1, $xpath->query('.//*[contains(concat(" ",normalize-space(@class)," ")," sr-course-media ")]', $courseCard)->length);
+        $this->assertSame(0, $xpath->query('.//*[contains(@class,"premium-corner-icon")]', $courseCard)->length);
+        $this->assertSame(route('courses.show', $course->getRouteKey()), $xpath->query('.//h3/a', $courseCard)->item(0)->getAttribute('href'));
+        $this->assertSame(route('courses.show', $course->getRouteKey()), $xpath->query('.//a[contains(@class,"sr-course-action")]', $courseCard)->item(0)->getAttribute('href'));
+
         $this->assertSame('1', trim(
             $stats->item(0)->getElementsByTagName('strong')
                 ->item(0)->textContent
@@ -173,6 +191,62 @@ final class SevenPublicPagesTest extends TestCase
             $stats->item(3)->getElementsByTagName('strong')
                 ->item(0)->textContent
         ));
+    }
+
+    public function test_sunrise_home_limits_courses_to_eight_and_articles_to_four_public_records(): void
+    {
+        $this->seed([CategorySeeder::class, CefrLevelSeeder::class]);
+        $owner = User::factory()->create();
+        $courses = [];
+        $articles = [];
+
+        for ($number = 1; $number <= 10; $number++) {
+            $course = $this->course('home-cap-course-'.$number, 'Homepage course '.$number);
+            $course->update(['published_at' => now()->subMinutes(11 - $number)]);
+            $courses[] = $course;
+            $articles[] = ContentEntry::create([
+                'type' => 'post', 'slug' => 'home-cap-article-'.$number,
+                'title' => 'Homepage article '.$number, 'summary' => 'Reviewed study advice',
+                'body' => 'Study frequently.', 'status' => 'published',
+                'created_by' => $owner->id, 'published_at' => now(),
+            ]);
+        }
+
+        $draft = $this->course('home-cap-private-course', 'Private homepage course');
+        $draft->update(['status' => 'draft']);
+        ContentEntry::create([
+            'type' => 'post', 'slug' => 'home-cap-private-article',
+            'title' => 'Private homepage article', 'summary' => 'Unpublished advice',
+            'body' => 'Private draft.', 'status' => 'draft', 'created_by' => $owner->id,
+        ]);
+
+        $this->selectHomepageLayout('sunrise');
+
+        $response = $this->get('/?lang=en')->assertOk()
+            ->assertDontSee('Private homepage course')
+            ->assertDontSee('Private homepage article');
+        $document = new \DOMDocument();
+        @$document->loadHTML($response->getContent(), LIBXML_NONET);
+        $xpath = new \DOMXPath($document);
+        $courseCards = $xpath->query('//*[@data-home-card-grid="courses"]/article[contains(@class,"sr-course-card")]');
+        $articleCards = $xpath->query('//*[@data-home-card-grid="articles"]/a');
+        $this->assertCount(8, $courseCards);
+        $this->assertCount(4, $articleCards);
+
+        foreach (array_slice(array_reverse($courses), 0, 8) as $index => $course) {
+            $this->assertSame(route('courses.show', $course->getRouteKey()),
+                $xpath->query('.//h3/a', $courseCards->item($index))->item(0)->getAttribute('href'));
+        }
+
+        foreach (array_slice(array_reverse($articles), 0, 4) as $index => $article) {
+            $this->assertSame(route('articles.show', $article->getRouteKey()),
+                $articleCards->item($index)->getAttribute('href'));
+        }
+
+        // Public catalog counts remain complete, not capped to homepage cards.
+        $stats = $xpath->query('//div[@class="sr-wrap sr-stats"]/a');
+        $this->assertSame('10', trim($stats->item(0)->getElementsByTagName('strong')->item(0)->textContent));
+        $this->assertSame('10', trim($stats->item(3)->getElementsByTagName('strong')->item(0)->textContent));
     }
 
     public function test_catalog_search_and_subject_group_and_mode_filters_use_real_courses(): void

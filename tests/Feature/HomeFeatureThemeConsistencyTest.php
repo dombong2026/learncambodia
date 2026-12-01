@@ -54,9 +54,13 @@ final class HomeFeatureThemeConsistencyTest extends TestCase
                     $response
                         ->assertSee('data-home-layout="sunrise"', false)
                         ->assertSee('css/home-sunrise.css', false)
-                        ->assertSee('class="sr-icon"', false)
+                        ->assertSee('data-home-card-grid="paths"', false)
+                        ->assertDontSee('class="sr-icon"', false)
                         ->assertSee('class="sr-level"', false)
                         ->assertDontSee('class="lc-home"', false);
+                    foreach (['courses', 'quizzes', 'exams', 'articles'] as $kind) {
+                        $response->assertSee('data-learning-path="'.$kind.'"', false);
+                    }
                 }
 
                 foreach (['A1','A2','B1','B2','C1','C2'] as $level) {

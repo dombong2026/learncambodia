@@ -82,7 +82,7 @@ final class PremiumHeaderCardMotionTest extends TestCase
         @$document->loadHTML($html, LIBXML_NONET);
         $xpath = new \DOMXPath($document);
 
-        $tiles = $xpath->query('//a[span[@class="sr-icon"]]');
+        $tiles = $xpath->query('//*[@data-home-card-grid="paths"]/a[@data-learning-path]');
         $this->assertCount(4, $tiles);
 
         $routes = [
@@ -99,18 +99,20 @@ final class PremiumHeaderCardMotionTest extends TestCase
                 route($route), $tile->getAttribute('href')
             );
 
-            $this->assertGreaterThan(
-                0, $xpath->query('.//svg', $tile)->length
-            );
-
-            $this->assertGreaterThan(
-                0,
-                $xpath->query(
-                    './/*[@aria-hidden="true"]', $tile
-                )->length
-            );
+            $this->assertSame(['courses','quizzes','exams','articles'][$index], $tile->getAttribute('data-learning-path'));
+            $this->assertSame(0, $xpath->query('.//svg | .//a | .//button', $tile)->length);
+            $this->assertSame(1, $xpath->query('./h3', $tile)->length);
+            $this->assertSame(1, $xpath->query('./p', $tile)->length);
+            $this->assertStringContainsString('sr-path-card', $tile->getAttribute('class'));
 
             $this->assertNotEmpty(trim($tile->textContent));
+        }
+
+        $css = file_get_contents(public_path('css/home-sunrise.css'));
+        $this->assertStringContainsString('.sr-path-card::before', $css);
+        $this->assertStringContainsString('pointer-events:none', $css);
+        foreach (['courses','quizzes','exams','articles'] as $kind) {
+            $this->assertStringContainsString('data-learning-path="'.$kind.'"] { --sr-path-art:url("data:image/svg+xml,', $css);
         }
     }
 
