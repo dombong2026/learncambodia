@@ -51,12 +51,14 @@
 
 /* Home-only course variant: shared price component and native links remain.
    Uniform 16:9 media, including an intentional decorative fallback. */
-#main-content .sunrise .sr-course-card {
+#main-content .sunrise .sr-course-card,
+body[data-public-editorial-frame][data-website-skin] #main-content .sunrise .sr-course-card.premium-card {
     padding:clamp(.85rem,1.3vw,1.2rem); border-color:var(--sr-line);
     background:linear-gradient(155deg,var(--sr-card) 55%,color-mix(in srgb,var(--sr-soft) 45%,var(--sr-card)));
     color:var(--sr-ink); box-shadow:0 4px 16px color-mix(in srgb,var(--sr-ink) 5%,transparent);
 }
-#main-content .sunrise .sr-course-card:hover { border-color:var(--sr-accent); }
+#main-content .sunrise .sr-course-card:hover,
+body[data-public-editorial-frame][data-website-skin] #main-content .sunrise .sr-course-card.premium-card:hover { border-color:var(--sr-accent); }
 .sunrise .sr-course-media { display:block; width:100%; aspect-ratio:16/9; flex-shrink:0; margin-bottom:.9rem; border-radius:12px; object-fit:cover; }
 .sunrise .sr-course-placeholder {
     background:
