@@ -9,3 +9,72 @@
 .sunrise .sr-text-link > .lc-link-arrow, .sunrise .sr-chips a > .lc-link-arrow { margin-inline-start:.15em; }
 .sunrise .sr-tile > .sr-arrow { align-self:end; width:1.125rem; height:1.125rem; color:var(--sr-accent); }
 .sunrise .sr-assessment-row > .lc-link-arrow { width:1.125rem; height:1.125rem; }
+
+/* UI.16: shared home card tracks. Explicit classes avoid skin-specific legacy
+   sr-three/sr-four overrides; global public-frame continues to own outer gutters. */
+.sunrise .sr-card-grid { grid-template-columns:minmax(0,1fr); gap:clamp(.85rem,1.5vw,1.25rem); align-items:stretch; }
+.sunrise .sr-card-grid > * { min-width:0; }
+.sunrise .sr-card-grid > p:only-child { grid-column:1/-1; }
+@media(min-width:640px) { .sunrise .sr-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:960px) { .sunrise .sr-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(min-width:1280px) { .sunrise .sr-card-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+/* Artwork is decorative CSS imagery, not a second action or an inline icon.
+   Text remains on a solid theme surface; the lower area fades into the image. */
+.sunrise .sr-path-card {
+    position:relative; isolation:isolate; display:flex; flex-direction:column;
+    gap:.55rem; padding:clamp(1.15rem,2vw,1.6rem); padding-bottom:5.25rem;
+    min-height:13rem; overflow:hidden; cursor:pointer;
+    border:1px solid var(--sr-line); background:var(--sr-card);
+    box-shadow:0 4px 18px color-mix(in srgb,var(--sr-ink) 5%,transparent);
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.sunrise .sr-path-card::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    inset:auto 0 0; height:5.5rem;
+    background-image:linear-gradient(to bottom,var(--sr-card),transparent 58%),var(--sr-path-art);
+    background-position:center,right bottom; background-size:100% 100%,auto 9rem;
+    background-repeat:no-repeat; opacity:.76;
+}
+.dark .sunrise .sr-path-card::before { opacity:.48; }
+.sunrise .sr-path-card h3 { font-size:clamp(1.1rem,1.35vw,1.3rem); line-height:1.35; }
+.sunrise .sr-path-card p { flex:0 0 auto; color:var(--sr-muted); font-size:.9rem; line-height:1.65; }
+.sunrise .sr-path-card:hover,.sunrise .sr-path-card:focus-visible {
+    border-color:var(--sr-accent);
+    box-shadow:0 10px 28px color-mix(in srgb,var(--sr-ink) 10%,transparent);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) { .sunrise .sr-path-card:hover { transform:translateY(-3px); } }
+.sunrise .sr-path-card[data-learning-path="courses"] { --sr-path-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20180%22%3E%3Cpath%20d%3D%22M0%20150Q92%2089%20175%20121T360%2090V180H0Z%22%20fill%3D%22%238aa99a%22%20opacity%3D%22.38%22%2F%3E%3Cg%20transform%3D%22translate(115%2022)%20rotate(-8%20100%2060)%22%20stroke%3D%22%23779d92%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%2016Q48%204%2098%2028Q148%204%20196%2016V116Q148%20104%2098%20128Q48%20104%200%20116Z%22%20fill%3D%22%23d6e3d9%22%2F%3E%3Cpath%20d%3D%22M98%2028V128M15%2034Q53%2025%2083%2042M15%2049Q53%2040%2083%2057M15%2064Q53%2055%2083%2072M113%2042Q145%2025%20181%2034M113%2057Q145%2040%20181%2049M113%2072Q145%2055%20181%2064%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M145%2013V65L156%2058L167%2065V10%22%20fill%3D%22%23d9a35d%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2221%22%20r%3D%2225%22%20fill%3D%22%23d9a35d%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E"); }
+.sunrise .sr-path-card[data-learning-path="quizzes"] { --sr-path-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20180%22%3E%3Cpath%20d%3D%22M0%20149Q105%20101%20193%20126T360%2092V180H0Z%22%20fill%3D%22%2389a9b3%22%20opacity%3D%22.38%22%2F%3E%3Cg%20transform%3D%22translate(133%2012)%20rotate(9%2078%2070)%22%20stroke%3D%22%236f95a3%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%220%22%20y%3D%2212%22%20width%3D%22146%22%20height%3D%22145%22%20rx%3D%2212%22%20fill%3D%22%23d8e6e8%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2220%22%20rx%3D%227%22%20fill%3D%22%239fbbc2%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2219%22%20y%3D%2242%22%20width%3D%2219%22%20height%3D%2219%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22m23%2051%205%205%208-10M50%2048H126M50%2057H104%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2277%22%20width%3D%2219%22%20height%3D%2219%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22m23%2086%205%205%208-10M50%2083H126M50%2092H111%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%22112%22%20width%3D%2219%22%20height%3D%2219%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M50%20118H126M50%20127H93%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%22m300%20118%2018-83%209%202-18%2083-7%2010Z%22%20fill%3D%22%23d9a35d%22%2F%3E%3C%2Fsvg%3E"); }
+.sunrise .sr-path-card[data-learning-path="exams"] { --sr-path-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20180%22%3E%3Cpath%20d%3D%22M0%20148Q105%20108%20191%20128T360%2090V180H0Z%22%20fill%3D%22%23a6a3bc%22%20opacity%3D%22.45%22%2F%3E%3Cg%20transform%3D%22translate(132%2021)%20rotate(-9%2080%2068)%22%20stroke%3D%22%23958eaa%22%20stroke-width%3D%222%22%3E%3Crect%20width%3D%22148%22%20height%3D%22136%22%20rx%3D%229%22%20fill%3D%22%23e2deea%22%2F%3E%3Cpath%20d%3D%22M22%2024H124M22%2040H109M22%2058H124M22%2075H97M22%2092H87%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22102%22%20r%3D%2224%22%20fill%3D%22%23e0b56a%22%2F%3E%3Cpath%20d%3D%22m100%20123-4%2024%2016-9%2016%209-4-24%22%20fill%3D%22%23e0b56a%22%2F%3E%3Cpath%20d%3D%22m103%20102%206%206%2012-13%22%20stroke%3D%22%23876c50%22%20stroke-width%3D%223%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%2224%22%20r%3D%2220%22%20fill%3D%22%23e0b56a%22%20opacity%3D%22.4%22%2F%3E%3C%2Fsvg%3E"); }
+.sunrise .sr-path-card[data-learning-path="articles"] { --sr-path-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20180%22%3E%3Cpath%20d%3D%22M0%20148Q100%20107%20181%20129T360%2090V180H0Z%22%20fill%3D%22%23c4aa86%22%20opacity%3D%22.38%22%2F%3E%3Cg%20transform%3D%22translate(112%2020)%20rotate(7%20100%2070)%22%20stroke%3D%22%23b29c81%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%22196%22%20height%3D%22134%22%20rx%3D%2210%22%20fill%3D%22%23ece3d4%22%2F%3E%3Cpath%20d%3D%22M17%2017H178M17%2028H145%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%2243%22%20width%3D%2266%22%20height%3D%2257%22%20rx%3D%225%22%20fill%3D%22%23c6d4bd%22%2F%3E%3Cpath%20d%3D%22m20%2096%2021-23%2012%2011%2012-17%2015%2029%22%20fill%3D%22%239cae96%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M98%2046H178M98%2056H178M98%2066H163M98%2079H178M98%2089H169M17%20112H178M17%20121H151%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+
+/* Home-only course variant: shared price component and native links remain.
+   Uniform 16:9 media, including an intentional decorative fallback. */
+#main-content .sunrise .sr-course-card {
+    padding:clamp(.85rem,1.3vw,1.2rem); border-color:var(--sr-line);
+    background:linear-gradient(155deg,var(--sr-card) 55%,color-mix(in srgb,var(--sr-soft) 45%,var(--sr-card)));
+    color:var(--sr-ink); box-shadow:0 4px 16px color-mix(in srgb,var(--sr-ink) 5%,transparent);
+}
+#main-content .sunrise .sr-course-card:hover { border-color:var(--sr-accent); }
+.sunrise .sr-course-media { display:block; width:100%; aspect-ratio:16/9; flex-shrink:0; margin-bottom:.9rem; border-radius:12px; object-fit:cover; }
+.sunrise .sr-course-placeholder {
+    background:
+      radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--sr-accent) 22%,transparent),transparent 62%),
+      radial-gradient(ellipse at 4% 100%,color-mix(in srgb,var(--sr-gold) 16%,transparent),transparent 65%),
+      repeating-linear-gradient(135deg,transparent 0 20px,color-mix(in srgb,var(--sr-accent) 7%,transparent) 20px 21px),
+      var(--sr-soft);
+    border:1px solid var(--sr-line);
+}
+.sunrise .sr-course-card .sr-course-meta { gap:.4rem; }
+.sunrise .sr-course-delivery,.sunrise .sr-course-lessons { color:var(--sr-muted); overflow-wrap:anywhere; }
+.sunrise .sr-course-card h3 { margin-top:.9rem; font-size:1.1rem; overflow-wrap:anywhere; }
+.sunrise .sr-course-card p { margin-top:.6rem; line-height:1.65; overflow-wrap:anywhere; }
+.sunrise .sr-course-card .sr-course-footer { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.65rem; align-items:center; border-color:var(--sr-line); margin-top:1rem; padding-top:.85rem; }
+.sunrise .sr-course-lessons { text-align:end; }
+#main-content .sunrise .sr-course-action {
+    grid-column:1/-1; justify-content:center; min-height:44px; text-align:center;
+    background:var(--ws-primary,var(--sr-accent)); color:var(--ws-button-ink,#fff);
+}
+.dark #main-content .sunrise .sr-course-action { color:var(--ws-button-ink,#17251f); }
+#main-content .sunrise .sr-course-action:hover { filter:brightness(.92); }
