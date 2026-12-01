@@ -166,7 +166,7 @@ jobs:
                     "published_at" => now()->subSeconds($number),
                     "created_by" => $user->id,
                     "featured_kind" => $number === 4 ? "color" : null,
-                    "featured_value" => $number === 4 ? "#527B92" : null,
+                    "featured_value" => $number === 4 ? "#527b92" : null,
                 ]);
             }
             if (\App\Models\Course::discoverable()->where("slug", "like", "ui16-browser-home-course-%")->count() !== 4) {
