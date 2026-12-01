@@ -12,14 +12,14 @@
                 <li>
                     <a href="{{ $item['url'] }}">
                         <span>{{ $item['title'] }}</span>
-                        <x-workspace-icon name="chevron-right" aria-hidden="true" />
+                        <x-workspace-icon name="external-link" />
                     </a>
                 </li>
             @endforeach
         </ul>
         @if($catalogUrl)
             <a class="lc-home-catalog-link" href="{{ $catalogUrl }}">
-                {{ $catalogLabel }} <x-workspace-icon name="chevron-right" aria-hidden="true" />
+                {{ $catalogLabel }} <x-workspace-icon name="external-link" />
             </a>
         @endif
     </div>
