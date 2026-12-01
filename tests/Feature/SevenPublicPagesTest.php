@@ -127,7 +127,7 @@ final class SevenPublicPagesTest extends TestCase
             ->assertDontSee('50K+');
         $this->assertDatabaseCount('courses',1);
         $response->assertSee('data-link-arrow', false)
-            ->assertSee('M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7M14 4h6v6M20 4 10 14', false)
+            ->assertSee('M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13', false)
             ->assertDontSee('↗');
 
         $document = new \DOMDocument();
@@ -146,6 +146,7 @@ final class SevenPublicPagesTest extends TestCase
             $this->assertSame('true', $arrow->getAttribute('aria-hidden'));
             $this->assertSame('false', $arrow->getAttribute('focusable'));
             $this->assertSame('currentColor', $arrow->getAttribute('stroke'));
+            $this->assertSame('2.2', $arrow->getAttribute('stroke-width'));
             $this->assertGreaterThan(0, $xpath->query('ancestor::a[@href]', $arrow)->length);
         }
 

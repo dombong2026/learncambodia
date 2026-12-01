@@ -487,7 +487,7 @@ test('public homepage link arrows use shared square outline and inherit theme co
             await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);
             const checks=await arrows.evaluateAll(nodes=>nodes.map(svg=>{
                 const s=getComputedStyle(svg),a=svg.closest('a'),b=svg.getBoundingClientRect();
-                return {href:a.getAttribute('href'),hidden:svg.getAttribute('aria-hidden'),focus:svg.getAttribute('focusable'),stroke:s.stroke,color:s.color,
+                return {href:a.getAttribute('href'),hidden:svg.getAttribute('aria-hidden'),focus:svg.getAttribute('focusable'),stroke:s.stroke,color:s.color,strokeWidth:svg.getAttribute('stroke-width'),sunrise:svg.classList.contains('lc-link-arrow'),
                     width:b.width,height:b.height,path:svg.querySelector('path')?.getAttribute('d')};
             }));
             for(const item of checks) {
@@ -495,9 +495,14 @@ test('public homepage link arrows use shared square outline and inherit theme co
                 expect(item.hidden).toBe('true');
                 expect(item.focus).toBe('false');
                 expect(item.stroke).toBe(item.color);
+                expect(item.strokeWidth).toBe('2.2');
+                if(item.sunrise) {
+                    expect(item.width).toBeGreaterThanOrEqual(16);
+                    expect(item.height).toBeGreaterThanOrEqual(16);
+                }
                 expect(item.width).toBeGreaterThan(0);
                 expect(item.height).toBeGreaterThan(0);
-                expect(item.path).toBe('M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7M14 4h6v6M20 4 10 14');
+                expect(item.path).toBe('M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13');
             }
             expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
         }

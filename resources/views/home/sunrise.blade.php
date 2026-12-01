@@ -2,7 +2,7 @@
 @section('title', __('pages.home_title'))
 @section('meta_description', __('pages.home_intro'))
 @push('public_styles')
-<link rel="stylesheet" href="{{ asset('css/home-sunrise.css') }}?v=2">
+<link rel="stylesheet" href="{{ asset('css/home-sunrise.css') }}?v=3">
 @endpush
 @section('content')
 @php
