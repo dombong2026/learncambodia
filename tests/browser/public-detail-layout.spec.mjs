@@ -627,3 +627,39 @@ test('catalog waves and assessment preview toolbar boundaries', async ({page},in
         await expect(page.locator('.lc-detail-rail .lc-store-utilities [data-public-share]')).toBeVisible();
     }
 });
+
+test('premium link arrow replaces CEFR and rendered legacy navigation markers without changing directional controls', async ({page},info) => {
+    test.setTimeout(90_000);
+    expect((await page.goto('/cefr?lang=en&practice=C2#practice-quizzes'))?.status()).toBe(200);
+    const levels=page.locator('[data-cefr-level-card] a');
+    await expect(levels).toHaveCount(6);
+    for(const a of await levels.all()) {
+        await expect(a.locator('svg[data-link-arrow]')).toHaveCount(1);
+        await expect(a).not.toContainText('→');
+    }
+    const cards=page.locator('#practice-quizzes ol a');
+    for(const a of await cards.all()) {
+        await expect(a.locator('svg[data-link-arrow]')).toHaveCount(1);
+        await expect(a).not.toContainText('→');
+    }
+    await page.evaluate(()=>{
+        const root=document.createElement('div');root.id='arrow-test-fixture';
+        root.innerHTML='<a id="legacy-cta" href="/categories">Explore →</a><a id="legacy-card" href="/courses"><span>Read more ↗</span></a><a id="legacy-span" href="/articles">Read <span aria-hidden="true">→</span></a><a id="legacy-next" rel="next" href="?page=2">Next →</a><a id="legacy-formula" href="/articles">A → B</a><a id="legacy-direction" href="#back" aria-label="Back">Back →</a><div contenteditable="true"><a id="legacy-authored" href="/articles">Authored →</a></div><button id="legacy-button">Next →</button>';
+        document.body.append(root);
+    });
+    for(const id of ['legacy-cta','legacy-card','legacy-span']) {
+        const a=page.locator('#'+id);
+        const svg=a.locator('svg[data-link-arrow]');
+        await expect(svg).toHaveCount(1);
+        await expect(svg).toHaveAttribute('stroke-width','2.2');
+        await expect(svg).toHaveAttribute('aria-hidden','true');
+        await expect(svg.locator('path')).toHaveAttribute('d','M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 11 13');
+        await expect(a).not.toContainText(/[→↗]/);
+    }
+    for(const id of ['legacy-next','legacy-formula','legacy-direction','legacy-authored','legacy-button']) {
+        await expect(page.locator('#'+id)).toContainText('→');
+        await expect(page.locator('#'+id+' svg[data-link-arrow]')).toHaveCount(0);
+    }
+    await expect(page.locator('#legacy-cta')).toHaveAttribute('href','/categories');
+    await page.locator('#arrow-test-fixture').evaluate(el=>el.remove());
+});

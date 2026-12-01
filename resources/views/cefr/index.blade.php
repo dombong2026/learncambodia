@@ -16,7 +16,7 @@
             <a href="{{ route('cefr.index', ['lang' => app()->getLocale(), 'practice' => $level->code]) }}#practice-quizzes"
                 class="mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-blue-700 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-300 dark:hover:bg-slate-800"
                 @if($practiceLevel === $level->code) aria-current="true" @endif>
-                Browse {{ $level->code }} quizzes <span aria-hidden="true">→</span>
+                Browse {{ $level->code }} quizzes <x-workspace-icon name="external-link" class="lc-link-arrow" />
             </a>
         </article>
         @endforeach
@@ -31,7 +31,7 @@
                         <li>
                             <a href="{{ route('public.quizzes.show', ['exam' => $quiz, 'lang' => app()->getLocale()]) }}"
                                 class="flex h-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm font-bold text-blue-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800">
-                                <span>{{ $quiz->title }}</span><span aria-hidden="true">→</span>
+                                <span>{{ $quiz->title }}</span><x-workspace-icon name="external-link" class="lc-link-arrow" />
                             </a>
                         </li>
                     @endforeach

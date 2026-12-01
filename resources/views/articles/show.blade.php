@@ -77,7 +77,7 @@
             @if($author)
                 <p class="mt-3 text-base font-bold">{{ $author->display_name }}</p>
                 <p class="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-300">{{ $author->headline }}</p>
-                <a href="{{ route('authors.show',$author) }}" class="mt-4 inline-block text-xs font-black text-[#a67829]">Read approved author biography →</a>
+                <a href="{{ route('authors.show',$author) }}" class="mt-4 inline-block text-xs font-black text-[#a67829]">Read approved author biography <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
             @else
                 <p class="mt-3 text-sm leading-8 text-slate-500 dark:text-slate-300">Published by the editorial team. Individual contributor identity remains private unless the author consents and a reviewer approves the public profile.</p>
             @endif
