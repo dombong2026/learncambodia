@@ -4,6 +4,7 @@
 @endunless
 @php
     $isPlacement = str_starts_with($exam->starter_key ?? '', 'placement-');
+    $questionAttempt = isset($attempt) && !$attempt->submitted_at && $attempt->expires_at->isFuture();
 @endphp
     @php
         $isQuiz = ($attempt->snapshot['kind'] ?? $exam->kind) === 'quiz';
@@ -21,7 +22,7 @@
     @endif
 @endpush
 
-@if($exam->published && !$exam->trashed() && (!$isPlacement || !isset($attempt)))
+@if($questionAttempt && $exam->published && !$exam->trashed() && !$isPlacement)
     @section('learning-share')
         <x-public-share :url="route('specialized-exams.show', ['exam' => $exam])" :title="$exam->title" class="public-share--toolbar" />
     @endsection
@@ -30,7 +31,7 @@
 @section('content')
 <div class="specialized-exam{{ !isset($attempt) ? ' specialized-exam--detail' : '' }}">
     <div data-learning-reader class="specialized-exam-shell{{ isset($attempt) && $attempt->submitted_at ? ' specialized-exam-shell--result' : '' }}">
-@include('partials.learning-reader-toolbar')
+@include('partials.learning-reader-toolbar', ['hideReaderControls' => !$questionAttempt])
 
         @if(isset($attempt))<h1>{{ $attempt->snapshot['title'] ?? $exam->title }}</h1>@endif
     @if(session('status'))

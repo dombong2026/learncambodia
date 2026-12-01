@@ -585,3 +585,45 @@ test('editorial public frames align with chrome and use every skin in both modes
     await openPublishedDetail(page,'article');
     await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(1);
 });
+
+test('catalog waves and assessment preview toolbar boundaries', async ({page},info) => {
+    test.setTimeout(120_000);
+    const desktop=info.project.name==='desktop-chromium';
+    for(const url of ['/courses','/assessments/exams','/assessments/quizzes','/exam-catalog']) {
+        expect((await page.goto(url+'?lang=en'))?.status()).toBe(200);
+        const hero=page.locator('#main-content > :is(.assessment-catalog-hero,[data-skin-hero])');
+        await expect(hero).toHaveCount(1);
+        await expect(page.locator('body[data-public-catalog-hero]')).toHaveCount(1);
+        await expect(page.locator('#main-content [data-reader-toolbar], #main-content .public-share--toolbar')).toHaveCount(0);
+        await expect(hero).toHaveCSS('background-image',/radial-gradient/);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await expect(hero).toHaveCSS('animation-name','none');
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await expect(hero).toHaveCSS('animation-name','lc-catalog-wave-reveal');
+        if(desktop) {
+            const style=await page.addStyleTag({url:'/css/website-skins.css'});
+            await style.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-catalog-hero.css"]')));
+            for(const skin of ['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit']) for(const dark of [false,true]) {
+                const result=await page.evaluate(({skin,dark})=>{
+                    document.body.dataset.websiteSkin=skin;
+                    document.documentElement.classList.toggle('dark',dark);
+                    const h=document.querySelector('#main-content > :is(.assessment-catalog-hero,[data-skin-hero])');
+                    const header=document.querySelector('.public-site-header > header');
+                    const frame=h.querySelector('.mx-auto,.assessment-catalog-hero__inner');
+                    const probe=document.createElement('span');probe.style.backgroundColor='var(--ws-bg)';document.body.append(probe);
+                    const correct=getComputedStyle(h).backgroundColor===getComputedStyle(probe).backgroundColor;probe.remove();
+                    const rect=el=>el.getBoundingClientRect();
+                    return {correct,align:Math.abs(rect(frame).left-rect(header).left)<=2&&Math.abs(rect(frame).right-rect(header).right)<=2};
+                },{skin,dark});
+                expect(result.correct,url+' '+skin+' '+dark).toBe(true);
+                expect(result.align,url+' '+skin+' '+dark).toBe(true);
+            }
+        }
+    }
+    for(const kind of ['quiz','exam','specialized','course assessments']) {
+        await openPublishedDetail(page,kind);
+        await expect(page.locator('#main-content [data-reader-toolbar], #main-content .public-share--toolbar, #main-content .learning-reader-actions')).toHaveCount(0);
+        await expect(page.locator('body[data-public-catalog-hero]')).toHaveCount(0);
+        await expect(page.locator('.lc-detail-rail .lc-store-utilities [data-public-share]')).toBeVisible();
+    }
+});

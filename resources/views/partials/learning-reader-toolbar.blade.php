@@ -2,6 +2,7 @@
     <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=3">
     <script src="{{ asset('js/learning-reader.js') }}?v=2" defer></script>
 @endonce
+@if(!($hideReaderControls ?? false))
 @hasSection('learning-share')
     <div class="learning-reader-actions">
 @endif
@@ -19,4 +20,6 @@
 @hasSection('learning-share')
         @yield('learning-share')
     </div>
+@endif
+
 @endif
