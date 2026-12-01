@@ -60,10 +60,20 @@
 
     @php
         $websiteSkin = \App\Support\WebsiteSkinState::active();
+        // UI.13: only editorial/discovery routes; approved learning pages and runners are excluded.
+        $refinePublicFrame = $usePublicFrame && request()->routeIs(
+            'home', 'categories.*', 'articles.*', 'authors.*', 'instructors.*', 'students.*',
+            'cefr.*', 'learning.reading', 'learning.library', 'library.show', 'library.reader',
+            'learning.recommendations', 'learning.leaderboard', 'help.*', 'information.show',
+            'placement.*', 'pages.show', 'policies.*', 'certificates.verify'
+        );
     @endphp
 
     @if($websiteSkin)
         <link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">
+    @endif
+    @if($refinePublicFrame)
+        <link rel="stylesheet" href="{{ asset('css/public-editorial-frame.css') }}?v=1">
     @endif
 </head>
 @php
@@ -71,7 +81,7 @@
     $fontClass = ['system'=>'font-sans','serif'=>'font-serif','mono'=>'font-mono'][$typography['font_style']];
     $scaleClass = ['compact'=>'text-sm','normal'=>'text-base','large'=>'text-lg'][$typography['text_scale']];
 @endphp
-<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif @if($usePublicFrame) data-public-frame @endif class="public-layout {{ $fontClass }} {{ $scaleClass }} min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif @if($usePublicFrame) data-public-frame @endif @if($refinePublicFrame) data-public-editorial-frame @endif class="public-layout {{ $fontClass }} {{ $scaleClass }} min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-slate-900">{{ __('ui.skip_content') }}</a>
     @include('partials.header')
     @include('partials.account-preview')

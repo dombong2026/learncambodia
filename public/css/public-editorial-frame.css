@@ -1,0 +1,120 @@
+/* UI.13: public editorial/discovery frame. Loaded only on explicitly opted-in routes.
+   Do not apply these rules to courses, exams, quizzes or assessment runners.
+   Preserve homepage hero paint/layout except for the common frame alignment. */
+body[data-public-editorial-frame] {
+    --public-frame-width:var(--ws-width,1440px);
+    --editorial-bg:var(--ws-bg,#f5f7fa);
+    --editorial-surface:var(--ws-surface,#fff);
+    --editorial-ink:var(--ws-ink,#172d4a);
+    --editorial-muted:var(--ws-muted,#50627a);
+    --editorial-line:var(--ws-line,#d5dfec);
+    --editorial-soft:var(--ws-soft,#edf2f9);
+    --editorial-primary:var(--ws-primary,#815411);
+    --editorial-action:var(--ws-primary,#efbe62);
+    --editorial-action-ink:var(--ws-button-ink,#10243e);
+    --editorial-hero:var(--ws-bg,#e5edf9);
+    --editorial-glow:color-mix(in srgb,var(--ws-primary,#739edc) 22%,var(--editorial-hero));
+    --editorial-wave:var(--ws-accent,#739edc);
+}
+.dark body[data-public-editorial-frame] {
+    --editorial-bg:var(--ws-bg,#0e192d);
+    --editorial-surface:var(--ws-surface,#142842);
+    --editorial-ink:var(--ws-ink,#f1f5fc);
+    --editorial-muted:var(--ws-muted,#bdcadc);
+    --editorial-line:var(--ws-line,#334560);
+    --editorial-soft:var(--ws-soft,#17263d);
+    --editorial-primary:var(--ws-primary,#efbe62);
+    --editorial-hero:var(--ws-bg,#071b42);
+    --editorial-glow:color-mix(in srgb,var(--ws-primary,#2875dd) 18%,var(--editorial-hero));
+    --editorial-wave:var(--ws-accent,#2875dd);
+}
+/* Outer bounds and inner gutters match; intentional reading widths and nested grids remain. */
+body[data-public-editorial-frame] > .public-site-header > header.mx-auto,
+body[data-public-editorial-frame] > footer.public-site-footer > :is([data-footer-columns],[data-footer-bottom]),
+body[data-public-editorial-frame] #main-content :is(.sr-wrap,.lc-home-wrap,.article-frame,.lc-placement-frame,.lc-lib-frame,.lc-detail-shell,.policy-center,.policy-document-layout,.lc-editorial-hero-frame),
+body[data-public-editorial-frame] #main-content > :is(section,div,article).mx-auto:is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl),
+body[data-public-editorial-frame] #main-content > :is(section,div,article) > .mx-auto:is(.max-w-7xl,.max-w-6xl,[class~="max-w-[1600px]"],[class~="max-w-[1280px]"]),
+body[data-public-editorial-frame] #main-content .information-page > :is(header,div) > .mx-auto[class~="max-w-[1280px]"],
+body[data-public-editorial-frame] #main-content .information-page > .mx-auto[class~="max-w-[1280px]"] {
+    box-sizing:border-box; width:100%; max-width:var(--public-frame-width);
+    padding-inline:var(--public-frame-gutter); margin-inline:auto;
+}
+/* The course single-page wave language, using the current skin rather than fixed blue.
+   Keep the existing content and image composition. Only existing editorial hero surfaces
+   and the new CEFR/help intro surfaces get the motion. Homepage hero is untouched. */
+body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero]),
+body[data-public-editorial-frame] #main-content > section:first-child[class*="bg-gradient-to-"],
+body[data-public-editorial-frame] #main-content .lc-detail-page--article .lc-detail-shell::before {
+    background:
+        radial-gradient(ellipse 112% 180% at 12% -72%,transparent 65%,color-mix(in srgb,var(--editorial-wave) 20%,transparent) 65.2%,transparent 66.3%),
+        radial-gradient(ellipse 110% 170% at 4% -63%,transparent 64%,color-mix(in srgb,var(--editorial-wave) 25%,transparent) 64.2%,transparent 73%),
+        radial-gradient(ellipse at 78% 82%,var(--editorial-glow),transparent 70%),
+        var(--editorial-hero);
+    background-size:100% 100%;
+    color:var(--editorial-ink);
+}
+body[data-public-editorial-frame] #main-content .lc-detail-page--article .lc-detail-shell::before {
+    box-shadow:0 0 0 100vmax var(--editorial-hero);
+}
+@keyframes lc-editorial-wave-reveal {
+    from { background-size:106% 108%,105% 110%,108% 108%,100% 100%; background-position:0% 0%,100% 0%,100% 100%,0 0; }
+    to { background-size:100% 100%; background-position:0 0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero]),
+    body[data-public-editorial-frame] #main-content > section:first-child[class*="bg-gradient-to-"],
+    body[data-public-editorial-frame] #main-content .lc-detail-page--article .lc-detail-shell::before {
+        animation:lc-editorial-wave-reveal 4s ease-out 1 both;
+    }
+}
+@media (prefers-reduced-motion:reduce), print {
+    body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero]),
+    body[data-public-editorial-frame] #main-content > section:first-child[class*="bg-gradient-to-"],
+    body[data-public-editorial-frame] #main-content .lc-detail-page--article .lc-detail-shell::before { animation:none; }
+}
+/* Override old white-on-navy hero foreground utilities, without recoloring controls or photos. */
+body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero],section:first-child[class*="bg-gradient-to-"]) :is(h1,h2,strong,nav,nav a,nav span,.article-hero-actions,.lc-placement-back) { color:var(--editorial-ink); }
+body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero],section:first-child[class*="bg-gradient-to-"]) :is(p,.premium-card-content:not(strong)) { color:var(--editorial-muted); }
+body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero],section:first-child[class*="bg-gradient-to-"]) :is(p.uppercase,nav [aria-current],.premium-corner-icon) { color:var(--editorial-primary); }
+body[data-public-editorial-frame] #main-content :is(.article-hero,.information-hero,.lc-placement-hero,.lc-editorial-hero,[data-skin-hero],section:first-child[class*="bg-gradient-to-"]) :is(.premium-card-on-navy,[class~="bg-white/10"]) { background:var(--editorial-surface); border-color:var(--editorial-line); color:var(--editorial-ink); }
+body[data-public-editorial-frame] #main-content :is(.article-hero-link,.lc-placement-primary) { background:var(--editorial-action); color:var(--editorial-action-ink); border-color:var(--editorial-action); }
+body[data-public-editorial-frame] #main-content .lc-placement-hero .lc-placement-secondary { color:var(--editorial-ink); border-color:var(--editorial-line); }
+body[data-public-editorial-frame] #main-content .information-hero a:not([class*="bg-"]) { color:var(--editorial-ink); }
+body[data-public-editorial-frame] #main-content .article-hero-image { position:relative; }
+/* Palette adapters for existing specialized page styles. No learner content or rich HTML rewriting. */
+body[data-public-editorial-frame][data-website-skin] #main-content .article-landing {
+    --article-base:var(--ws-bg); --article-section:var(--ws-soft); --article-surface:var(--ws-surface);
+    --article-line:var(--ws-line); --article-ink:var(--ws-ink); --article-muted:var(--ws-muted);
+    --article-accent:var(--ws-primary); --article-hover:var(--ws-soft);
+}
+body[data-public-editorial-frame][data-website-skin] #main-content .lc-placement {
+    --surface:var(--ws-surface); --page:var(--ws-bg); --line:var(--ws-line);
+    --ink:var(--ws-ink); --muted:var(--ws-muted); --link:var(--ws-primary); --accent:var(--ws-primary);
+}
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.policy-center,.policy-document-layout) {
+    --policy-border:var(--ws-line); --policy-surface:var(--ws-surface); --policy-muted:var(--ws-muted);
+    --policy-accent:var(--ws-primary); --policy-accent-surface:var(--ws-soft);
+    --policy-number:var(--ws-muted); --policy-icon:var(--ws-primary); --policy-hover-border:var(--ws-primary);
+}
+body[data-public-editorial-frame][data-website-skin] #main-content .lc-detail-page--article {
+    --lc-detail-surface:var(--ws-surface); --lc-detail-border:var(--ws-line);
+    --lc-detail-ink:var(--ws-ink); --lc-detail-muted:var(--ws-muted); --lc-detail-hero:var(--ws-bg);
+}
+body[data-public-editorial-frame][data-website-skin] #main-content .lc-detail-page--article :is(.lc-detail-body > div > article,.lc-detail-body > div > section,.lc-detail-action) {
+    background:var(--ws-surface); border-color:var(--ws-line); color:var(--ws-ink);
+}
+body[data-public-editorial-frame][data-website-skin] #main-content .lc-detail-page--article :is(.detail-title,.lc-detail-body h2,.lc-detail-body h3,.lc-detail-action h2,.lc-detail-action a:not([class*="bg-"])) { color:var(--ws-ink); }
+body[data-public-editorial-frame][data-website-skin] #main-content .lc-detail-page--article :is(.rich-public-content,.lc-detail-body p) { color:var(--ws-muted); }
+body[data-public-editorial-frame][data-website-skin] #main-content .lc-detail-page--article .lc-detail-action a[class~="bg-[#efbe62]"] { background:var(--ws-primary); color:var(--ws-button-ink); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.article-tile-cover,.lc-article-featured img) { background:var(--ws-soft); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.article-tile,.article-faq-grid details,.lc-placement-card,.lc-placement-panel,.lc-placement-module,.policy-card,.policy-sidebar,.lc-article-list,.information-surface) { border-radius:var(--ws-radius); }
+/* Legacy long-page bands and cards: map known structural surfaces, not arbitrary prose or warning badges. */
+body[data-public-editorial-frame][data-website-skin] #main-content > section:not([data-skin-hero]):not([class*="bg-gradient-to-"]):not(.lc-editorial-hero):is(.bg-white,[class~="bg-[#f1f4f9]"],[class~="bg-[#f1f4f8]"],[class~="bg-[#f5f7fa]"]) { background:var(--ws-bg); border-color:var(--ws-line); }
+body[data-public-editorial-frame][data-website-skin] #main-content > section:is([class~="bg-[#10335e]"],[class~="bg-[#10345f]"]) { background:var(--ws-soft); color:var(--ws-ink); border-color:var(--ws-line); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.information-surface,.premium-card:not(.premium-card-on-navy),.policy-sidebar) { color:var(--ws-ink); background:var(--ws-surface); border-color:var(--ws-line); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.information-surface,.premium-card:not(.premium-card-on-navy)) :is(h2,h3,h4) { color:var(--ws-ink); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.information-surface,.premium-card:not(.premium-card-on-navy)) :is(p,.premium-card-content.text-slate-500) { color:var(--ws-muted); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(.information-surface,.premium-card:not(.premium-card-on-navy)) .premium-card-content strong { color:var(--ws-primary); }
+body[data-public-editorial-frame][data-website-skin] #main-content > section:not([data-skin-hero]) > .mx-auto :is(h2,h3):not(.sr-tile h3) { color:var(--ws-ink); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(input[type="search"],.article-search input) { background:var(--ws-surface); color:var(--ws-ink); border-color:var(--ws-line); }
+body[data-public-editorial-frame][data-website-skin] #main-content :is(button[type="submit"].bg-blue-700,button.bg-blue-700,a.bg-blue-700) { background:var(--ws-primary); color:var(--ws-button-ink); }

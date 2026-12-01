@@ -512,3 +512,55 @@ test('public homepage link arrows use shared square outline and inherit theme co
         }
     }
 });
+
+test('editorial public frames align with chrome and use every skin in both modes', async ({page},info) => {
+    test.skip(info.project.name!=='desktop-chromium','dedicated editorial frame test');
+    test.setTimeout(120_000);
+    await page.setViewportSize({width:1800,height:1000});
+    const skins=[null,'natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    for(const [url,frame] of [
+        ['/?lang=en','.sr-wrap, .lc-home-wrap'],
+        ['/articles?lang=en','.article-frame'],
+        ['/categories?lang=en','#main-content > section > .mx-auto'],
+        ['/cefr?lang=en','.lc-editorial-hero-frame'],
+        ['/help-center?lang=en','.lc-editorial-hero-frame'],
+        ['/information/about?lang=en','.information-hero > .mx-auto'],
+        ['/information/placement?lang=en','.lc-placement-frame'],
+        ['/reading?lang=en','#main-content > section > .mx-auto']
+    ]) {
+        expect((await page.goto(url))?.status()).toBe(200);
+        await expect(page.locator('body')).toHaveAttribute('data-public-editorial-frame','');
+        await page.addStyleTag({url:'/css/website-skins.css'});
+        for(const skin of skins) for(const dark of [false,true]) {
+            const result=await page.evaluate(({skin,dark,frame})=>{
+                if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                const header=document.querySelector('.public-site-header > header'),footer=document.querySelector('footer > [data-footer-columns]');
+                const frames=[...document.querySelectorAll(frame)].filter(e=>e.getBoundingClientRect().width>0);
+                const bounds=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left,r.right,r.left+parseFloat(s.paddingLeft),r.right-parseFloat(s.paddingRight)]};
+                const base=bounds(header);
+                return {count:frames.length,aligned:[footer,...frames].every(e=>bounds(e).every((v,i)=>Math.abs(v-base[i])<=2)),
+                    overflow:document.documentElement.scrollWidth<=innerWidth+1};
+            },{skin,dark,frame});
+            expect(result.count,url).toBeGreaterThan(0);
+            expect(result.aligned,url+' '+skin+' '+dark).toBe(true);
+            expect(result.overflow,url+' '+skin+' '+dark).toBe(true);
+        }
+        if(url.startsWith('/articles?')) {
+            const hero=page.locator('.article-hero');
+            await expect(hero).toHaveCSS('animation-name','lc-editorial-wave-reveal');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            await expect(hero).toHaveCSS('animation-name','none');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+        }
+    }
+    for(const url of ['/courses?lang=en','/assessments/exams?lang=en','/assessments/quizzes?lang=en']) {
+        await page.goto(url);
+        await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(0);
+        await expect(page.locator('link[href*="public-editorial-frame.css"]')).toHaveCount(0);
+    }
+    await openPublishedDetail(page,'course');
+    await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(0);
+    await openPublishedDetail(page,'article');
+    await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(1);
+});
