@@ -526,11 +526,16 @@ test('editorial public frames align with chrome and use every skin in both modes
         ['/help-center?lang=en','.lc-editorial-hero-frame'],
         ['/information/about?lang=en','.information-hero > .mx-auto'],
         ['/information/placement?lang=en','.lc-placement-frame'],
-        ['/reading?lang=en','#main-content > section > .mx-auto']
+        ['/reading?lang=en','#main-content > section > .mx-auto'],
+        ['/authors?lang=en','#main-content > section > .mx-auto'],
+        ['/instructors?lang=en','#main-content > section > .mx-auto, #main-content > div.mx-auto'],
+        ['/students?lang=en','#main-content > section > .mx-auto, #main-content > div.mx-auto'],
+        ['/policies?lang=en','.policy-center']
     ]) {
         expect((await page.goto(url))?.status()).toBe(200);
         await expect(page.locator('body')).toHaveAttribute('data-public-editorial-frame','');
-        await page.addStyleTag({url:'/css/website-skins.css'});
+        const injected=await page.addStyleTag({url:'/css/website-skins.css'});
+        await injected.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-editorial-frame.css"]')));
         for(const skin of skins) for(const dark of [false,true]) {
             const result=await page.evaluate(({skin,dark,frame})=>{
                 if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
@@ -539,12 +544,20 @@ test('editorial public frames align with chrome and use every skin in both modes
                 const frames=[...document.querySelectorAll(frame)].filter(e=>e.getBoundingClientRect().width>0);
                 const bounds=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left,r.right,r.left+parseFloat(s.paddingLeft),r.right-parseFloat(s.paddingRight)]};
                 const base=bounds(header);
+                const probe=document.createElement('span');
+                probe.style.color='var(--ws-ink)';
+                document.body.append(probe);
+                const expected=getComputedStyle(probe).color;
+                const pageRoot=document.querySelector('.article-landing,.lc-placement,.sunrise');
+                const palette=!skin||!pageRoot||getComputedStyle(pageRoot).color===expected;
+                probe.remove();
                 return {count:frames.length,aligned:[footer,...frames].every(e=>bounds(e).every((v,i)=>Math.abs(v-base[i])<=2)),
-                    overflow:document.documentElement.scrollWidth<=innerWidth+1};
+                    palette,overflow:document.documentElement.scrollWidth<=innerWidth+1};
             },{skin,dark,frame});
             expect(result.count,url).toBeGreaterThan(0);
             expect(result.aligned,url+' '+skin+' '+dark).toBe(true);
             expect(result.overflow,url+' '+skin+' '+dark).toBe(true);
+            expect(result.palette,url+' '+skin+' '+dark).toBe(true);
         }
         if(url.startsWith('/articles?')) {
             const hero=page.locator('.article-hero');
@@ -554,6 +567,12 @@ test('editorial public frames align with chrome and use every skin in both modes
             await page.emulateMedia({reducedMotion:'no-preference'});
         }
     }
+    for(const width of [390,820]) for(const url of ['/?lang=en','/articles?lang=en','/categories?lang=en']) {
+        await page.setViewportSize({width,height:900});
+        await page.goto(url);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    }
+    await page.setViewportSize({width:1440,height:900});
     for(const url of ['/courses?lang=en','/assessments/exams?lang=en','/assessments/quizzes?lang=en']) {
         await page.goto(url);
         await expect(page.locator('body[data-public-editorial-frame]')).toHaveCount(0);
