@@ -313,6 +313,7 @@ final class StudentExaminationController extends Controller
                 'correct' => AssessmentQuestions::correct($question, $answers[$data['question']]),
                 'feedback' => $question['feedback'] ?? null,
                 'answer' => $answers[$data['question']],
+                'choice_feedback' => AssessmentQuestions::choiceFeedback($question, $answers[$data['question']]),
             ]);
         });
     }

@@ -19,4 +19,5 @@ return [
     'correct_answer' => '正确答案',
     'explanation' => '解析',
     'unanswered' => '未作答',
+    'reference' => '参考资料',
 ];

@@ -67,16 +67,22 @@
                             'choice', 'reading', 'listening' => $options[$answer] ?? $answer,
                             default => $answer,
                         };
+                        $choiceReview = ($attempt->snapshot['live_feedback'] ?? false)
+                            ? \App\Support\AssessmentQuestions::choiceFeedback($question, $answer) : null;
                         $feedback = \App\Support\AssessmentQuestions::manual($question)
                             ? ($attempt->grading[$index]['feedback'] ?? null)
                             : ($question['feedback'] ?? null);
                     @endphp
                     <li class="assessment-result-question" data-review-status="{{ $statuses[$index] }}">
-                        <span class="assessment-result-number" aria-hidden="true">{{ $loop->iteration }}</span>
+                        <span class="assessment-result-number" aria-hidden="true">{{ $index + 1 }}</span>
                         <div>
                             <p class="assessment-result-prompt">{{ $question['prompt'] }}</p>
                             <p class="assessment-review-outcome">{{ __('specialized_exam.review_'.$statuses[$index]) }}</p>
-                            <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
+                            @if($choiceReview)
+                                @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
+                            @else
+                                <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
+                            @endif
                             @if(filled($feedback))
                                 <p class="assessment-result-response"><strong>{{ __('specialized_exam.feedback') }}</strong> {{ $feedback }}</p>
                             @endif
