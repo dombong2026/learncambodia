@@ -312,12 +312,16 @@ final class StudentExaminationController extends Controller
             $choiceFeedback = AssessmentQuestions::choiceFeedback($question, $answers[$data['question']]);
             $generalFeedback = $question['feedback'] ?? null;
 
-            return response()->json([
+            $response = [
                 'correct' => AssessmentQuestions::correct($question, $answers[$data['question']]),
                 'feedback' => $generalFeedback === ($choiceFeedback['correct_feedback'] ?? null) ? null : $generalFeedback,
                 'answer' => $answers[$data['question']],
-                'choice_feedback' => $choiceFeedback,
-            ]);
+            ];
+            if ($choiceFeedback !== null) {
+                $response['choice_feedback'] = $choiceFeedback;
+            }
+
+            return response()->json($response);
         });
     }
 

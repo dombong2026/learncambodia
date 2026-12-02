@@ -45,8 +45,9 @@ final class AssessmentChoiceFeedbackTest extends TestCase
         $legacy = array_diff_key($this->question(), array_flip([
             'feedback_a', 'feedback_b', 'feedback_c', 'feedback_d', 'feedback_reference',
         ]));
-        $this->assertSame('D. Fourth', AssessmentQuestions::choiceFeedback($legacy, 'c')['correct_answer']);
-        $this->assertNull(AssessmentQuestions::choiceFeedback($legacy, 'c')['correct_feedback']);
+        $this->assertFalse(AssessmentQuestions::hasChoiceFeedback($legacy));
+        $this->assertNull(AssessmentQuestions::choiceFeedback($legacy, 'c'));
+        $this->assertTrue(AssessmentQuestions::hasChoiceFeedback($this->question()));
         $this->assertNull(AssessmentQuestions::choiceFeedback(['format' => 'writing'], 'anything'));
         $this->assertNull(AssessmentQuestions::choiceFeedback(['format' => 'choice', 'correct' => 'x'], 'a'));
     }

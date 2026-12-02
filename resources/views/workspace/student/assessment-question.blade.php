@@ -9,7 +9,7 @@
         default => array_filter(collect($question)->only('a','b','c','d')->all(), 'filled'),
     };
     $scored = \App\Support\AssessmentQuestions::scored($question);
-    $isChoice = in_array($format, \App\Support\AssessmentQuestions::CHOICES, true);
+    $isChoice = \App\Support\AssessmentQuestions::hasChoiceFeedback($question);
     $choiceReview = (!$editable && ($attempt->snapshot['live_feedback'] ?? false))
         ? \App\Support\AssessmentQuestions::choiceFeedback($question, (string) $saved) : null;
 @endphp

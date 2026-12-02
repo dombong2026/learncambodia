@@ -84,8 +84,25 @@ final class AssessmentQuestions
      * A review of a single choice question. Only call this for authorized, locked
      * answers or completed attempts for which answer feedback is allowed.
      */
+    public static function hasChoiceFeedback(array $question): bool
+    {
+        if (!in_array($question['format'] ?? 'choice', self::CHOICES, true)) {
+            return false;
+        }
+        foreach (['feedback_a', 'feedback_b', 'feedback_c', 'feedback_d', 'feedback_reference'] as $field) {
+            if (filled($question[$field] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function choiceFeedback(array $question, string $answer): ?array
     {
+        if (!self::hasChoiceFeedback($question)) {
+            return null;
+        }
         $key = $question['correct'] ?? '';
         if (!in_array($question['format'] ?? 'choice', self::CHOICES, true)
             || !in_array($key, ['a', 'b', 'c', 'd'], true) || blank($question[$key] ?? null)) {
