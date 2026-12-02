@@ -920,3 +920,89 @@ test('UI17D public search filters and pagination inherit the chrome palette with
         }
     }
 });
+
+test('UI18 public surfaces follow every skin and preserve the accepted homepage and learning detail routes', async ({page},info) => {
+    test.setTimeout(180_000);
+    const desktop=info.project.name==='desktop-chromium';
+    const allSkins=[null,'natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    const cases=[
+        ['/courses','[data-course-filters],.course-catalog-panel'],
+        ['/information/contact','#contact-form form,.group.rounded-2xl'],
+        ['/information/about','article.premium-card,details.group.rounded-2xl'],
+        ['/articles','.article-faq-grid details'],
+        ['/cefr','[data-cefr-level-card]'],
+        ['/library','.lc-catalog-filter-panel'],
+        ['/categories','#category-directory nav a[aria-current="false"]']
+    ];
+    for(const [path,selector] of (desktop?cases:cases.slice(0,3))) {
+        expect((await page.goto(path+'?lang=en'))?.status()).toBe(200);
+        const link=page.locator('link[href*="public-surface-palette.css?v=1"]');
+        await expect(link).toHaveCount(1);
+        await expect(page.locator('#main-content').locator(selector).first()).toBeVisible();
+        if(!await page.locator('link[href*="website-skins.css"]').count()) {
+            const style=await page.addStyleTag({url:'/css/website-skins.css'});
+            await style.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-surface-palette.css"]')));
+        }
+        await page.mouse.move(0,0);
+        await page.evaluate(()=>document.fonts.ready);
+        for(const skin of (desktop?allSkins:[null,'natural-premium'])) for(const dark of [false,true]) {
+            const result=await page.evaluate(async ({skin,dark,selector,path})=>{
+                if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                const main=document.querySelector('#main-content');
+                const sheet=document.querySelector('link[href*="public-surface-palette.css"]').sheet;
+                const nodes=[...main.querySelectorAll(selector)];
+                const protectedNodes=[document.querySelector('.public-site-header'),document.querySelector('.public-site-footer')].filter(Boolean);
+                const geometry=()=>[...nodes,...protectedNodes].map(el=>{
+                    const s=getComputedStyle(el),r=el.getBoundingClientRect();
+                    return [r.width,r.height,s.padding,s.margin,s.borderWidth,s.borderRadius,s.fontSize,s.fontWeight,s.display,s.position];
+                });
+                const chrome=()=>protectedNodes.map(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundColor,s.backgroundImage,s.borderTopColor]});
+                const settle=async()=>{
+                    for(const el of [...nodes,...protectedNodes]) void getComputedStyle(el).backgroundColor;
+                    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    await Promise.allSettled(nodes.flatMap(el=>el.getAnimations()).filter(a=>typeof a.transitionProperty==='string').map(a=>a.finished));
+                };
+                let before,oldChrome;
+                try{sheet.disabled=true;await settle();before=geometry();oldChrome=chrome();}
+                finally{sheet.disabled=false;}
+                await settle();
+                const probe=document.createElement('span');main.append(probe);
+                const palette={};
+                for(const [key,token] of [['surface','--lc-control-surface'],['soft','--lc-control-soft'],['ink','--lc-control-ink'],['primary','--lc-control-primary'],['page','--lc-page-bg']]) {
+                    probe.style.color='var('+token+')';palette[key]=getComputedStyle(probe).color;
+                }
+                probe.remove();
+                const contacts=[...main.querySelectorAll('#contact-name,#contact-email,#contact-topic,#contact-subject,#contact-message')];
+                const bg=el=>getComputedStyle(el).backgroundColor;
+                const cover=[...main.querySelectorAll('.lc-lib-cover:not(:has(img))')];
+                const cta=[...main.querySelectorAll(':scope > section:not(:first-child).text-white:is(.bg-gradient-to-r,.bg-gradient-to-br)')];
+                const result={palette,count:nodes.length,colors:nodes.map(bg),contact:contacts.map(bg),
+                    covers:cover.map(el=>({bg:bg(el),image:getComputedStyle(el).backgroundImage,ink:getComputedStyle(el).color})),
+                    cta:cta.map(el=>getComputedStyle(el).backgroundImage),
+                    sameGeometry:JSON.stringify(before)===JSON.stringify(geometry()),sameChrome:JSON.stringify(oldChrome)===JSON.stringify(chrome())};
+                return result;
+            },{skin,dark,selector,path});
+            const label=path+' '+String(skin)+' '+dark;
+            expect(result.count,label+' actual surfaces').toBeGreaterThan(0);
+            expect(result.sameGeometry,label+' geometry').toBe(true);
+            expect(result.sameChrome,label+' protected chrome').toBe(true);
+            for(const color of result.colors) expect(color,label+' surface').toBe(result.palette.surface);
+            if(path==='/information/contact') {
+                expect(result.contact).toHaveLength(5);
+                for(const color of result.contact) expect(color,label+' field').toBe(result.palette.page);
+            }
+            for(const cover of result.covers) {
+                expect(cover.bg,label+' generated cover base').toBe(result.palette.soft);
+                expect(cover.ink,label+' generated cover icon').toBe(result.palette.primary);
+                expect(cover.image,label+' preserve cover pattern').toContain('repeating-linear-gradient');
+            }
+        }
+    }
+    await page.goto('/?lang=en');
+    await expect(page.locator('link[href*="public-surface-palette.css"]')).toHaveCount(0);
+    for(const kind of ['course','quiz','exam','article']) {
+        await openPublishedDetail(page,kind);
+        await expect(page.locator('link[href*="public-surface-palette.css"]')).toHaveCount(0);
+    }
+});

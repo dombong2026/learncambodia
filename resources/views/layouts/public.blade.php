@@ -87,6 +87,10 @@
     @endif
     <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('css/public-control-palette.css') }}?v=1">
+    {{-- UI.18: only public discovery/information surfaces; keep accepted home, detail and runner presentation. --}}
+    @if(($refinePublicFrame || $catalogHero || $__env->hasSection('public_not_found')) && !request()->routeIs('home', 'articles.show', 'library.reader'))
+        <link rel="stylesheet" href="{{ asset('css/public-surface-palette.css') }}?v=1">
+    @endif
 </head>
 @php
     $typography = \App\Support\Appearance::approved('typography');
