@@ -145,7 +145,9 @@ body.public-layout #main-content :is(.article-pagination nav,.category-article-p
 body.public-layout #main-content .lc-library-pages {
     color:var(--lc-control-muted);
 }
-body.public-layout #main-content :is(.article-pagination nav,.category-article-pagination nav,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) .cursor-not-allowed {
+/* Match the specificity of the ordinary-state :is() selector (which
+   includes a span type selector), so disabled paint wins in every engine. */
+body.public-layout #main-content :is(.article-pagination nav,.category-article-pagination nav,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) :is(.cursor-not-allowed,[aria-disabled="true"] > span) {
     background-color:var(--lc-control-soft);
     color:var(--lc-control-muted);
 }
