@@ -1,0 +1,123 @@
+/* UI.18.2: dark mode only. Preserve light paint, component geometry,
+   uploaded media, authored HTML, homepage, chrome and assessment runners.
+   A configured skin takes precedence; null/legacy uses existing Sunrise. */
+.dark body.public-layout #main-content {
+    --lc-dark-surface:var(--ws-surface,#22332b);
+    --lc-dark-soft:var(--ws-soft,#293c31);
+    --lc-dark-ink:var(--ws-ink,#f1f3e9);
+    --lc-dark-muted:var(--ws-muted,#c4d0c5);
+    --lc-dark-line:var(--ws-line,#405248);
+    --lc-dark-primary:var(--ws-primary,#b5d6a8);
+    --lc-dark-on-primary:var(--ws-button-ink,#213b2c);
+    --lc-dark-canvas:var(--ws-bg,#17251f);
+}
+/* The learning and article views both use the same detail component.
+   Never change --lc-detail-radius, spacing, sticky behavior or media layout. */
+.dark body.public-layout #main-content [data-public-detail-layout] {
+    --lc-detail-surface:var(--lc-dark-surface);
+    --lc-detail-border:var(--lc-dark-line);
+    --lc-detail-ink:var(--lc-dark-ink);
+    --lc-detail-muted:var(--lc-dark-muted);
+    --lc-detail-hero:var(--lc-dark-canvas);
+    --lc-store-panel:var(--lc-dark-soft);
+    --lc-store-accent:var(--lc-dark-primary);
+    --lc-store-action:var(--lc-dark-primary);
+    --lc-action-ink:var(--lc-dark-on-primary);
+    --lc-hero-glow:color-mix(in srgb,var(--lc-dark-primary) 15%,var(--lc-dark-canvas));
+    --lc-wave:var(--ws-accent,var(--lc-dark-primary));
+    --editorial-hero:var(--lc-dark-canvas);
+    --editorial-glow:color-mix(in srgb,var(--lc-dark-primary) 15%,var(--lc-dark-canvas));
+    --editorial-wave:var(--ws-accent,var(--lc-dark-primary));
+    --editorial-ink:var(--lc-dark-ink);
+    --editorial-muted:var(--lc-dark-muted);
+    --editorial-primary:var(--lc-dark-primary);
+    --editorial-surface:var(--lc-dark-surface);
+    --editorial-line:var(--lc-dark-line);
+    --exam-surface:var(--lc-dark-surface);
+    --exam-background:var(--lc-dark-canvas);
+    --exam-text:var(--lc-dark-ink);
+    --exam-muted:var(--lc-dark-muted);
+    --exam-border:var(--lc-dark-line);
+    --exam-accent:var(--lc-dark-primary);
+    color:var(--lc-dark-ink);
+}
+.dark body.public-layout #main-content .specialized-exam--detail {
+    --exam-background:var(--lc-dark-canvas);
+    --exam-surface:var(--lc-dark-surface);
+    --exam-text:var(--lc-dark-ink);
+    --exam-muted:var(--lc-dark-muted);
+    --exam-border:var(--lc-dark-line);
+    --exam-accent:var(--lc-dark-primary);
+}
+.dark body.public-layout #main-content [data-public-detail-layout] :is(.detail-title,.lc-detail-action h2,.lc-detail-action h3) {
+    color:var(--lc-dark-ink);
+}
+.dark body.public-layout #main-content [data-public-detail-layout] :is(.lc-detail-breadcrumb,.lc-detail-summary) {color:var(--lc-dark-muted);}
+.dark body.public-layout #main-content [data-public-detail-layout] .lc-detail-breadcrumb a {color:var(--lc-dark-ink);}
+.dark body.public-layout #main-content [data-public-detail-layout] .lc-detail-shell::before {
+    background-color:var(--lc-dark-canvas);
+    box-shadow:0 0 0 100vmax var(--lc-dark-canvas);
+}
+/* Explicit article structure; no descendant background override inside
+   authored article HTML or any featured image/video. */
+.dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-action,.lc-detail-nav,.lc-article-list,#article-body,.lc-detail-body > div:not(.detail-cover):not(.lc-detail-secondary) > div > section,.lc-detail-secondary > div[class~="dark:bg-[#19395a]"]) {
+    background-color:var(--lc-dark-surface);
+    border-color:var(--lc-dark-line);
+    color:var(--lc-dark-ink);
+}
+.dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-body h2,.lc-detail-action h2,.lc-article-list h2,.lc-article-list a,.lc-detail-nav a) {color:var(--lc-dark-ink);}
+.dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-body p,.lc-detail-body .rich-public-content,.lc-article-list p,#article-body > div.text-slate-500) {color:var(--lc-dark-muted);}
+.dark body.public-layout #main-content .lc-detail-page--article :is(#article-body > section,#article-body > div.text-slate-500,.lc-article-list li + li,.lc-detail-action [class*="border-white/"]) {border-color:var(--lc-dark-line);}
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-secondary nav a {
+    background-color:var(--lc-dark-soft);
+    border-color:var(--lc-dark-line);
+    color:var(--lc-dark-ink);
+}
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-secondary nav a:hover {border-color:var(--lc-dark-primary);color:var(--lc-dark-primary);}
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-secondary a[class~="text-[#a67829]"] {color:var(--lc-dark-primary);}
+.dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-action a[class~="bg-[#efbe62]"],.lc-detail-secondary > a[class~="bg-[#113862]"]) {
+    background-color:var(--lc-dark-primary);
+    border-color:var(--lc-dark-primary);
+    color:var(--lc-dark-on-primary);
+}
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-action a[class~="border-[#d9b464]"] {
+    color:var(--lc-dark-primary);
+    border-color:var(--lc-dark-line);
+}
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-action a[class~="border-[#d9b464]"]:hover {background-color:var(--lc-dark-soft);}
+.dark body.public-layout #main-content [data-public-detail-layout] .lc-detail-action .public-share__panel {
+    background-color:var(--lc-dark-surface);
+    border-color:var(--lc-dark-line);
+    color:var(--lc-dark-ink);
+}
+.dark body.public-layout #main-content [data-public-detail-layout] .lc-detail-action .public-share__panel :is(a,button):hover {background-color:var(--lc-dark-soft);}
+.dark body.public-layout #main-content [data-public-detail-layout] .detail-cover-placeholder {
+    background-color:var(--lc-dark-soft);
+    color:var(--lc-dark-ink);
+    border-color:var(--lc-dark-line);
+}
+/* Shared page sections and related cards outside the detail component.
+   Apply to actual native learning components, not arbitrary user HTML. */
+.dark body.public-layout #main-content > [data-learning-section-tone] {
+    color:var(--lc-dark-ink);
+    border-color:var(--lc-dark-line);
+}
+.dark body.public-layout #main-content > [data-learning-section-tone] > div > div:first-child :is(h2,h3) {color:var(--lc-dark-ink);}
+.dark body.public-layout #main-content > [data-learning-section-tone] > div > div:first-child p:not(.uppercase) {color:var(--lc-dark-muted);}
+.dark body.public-layout #main-content > [data-learning-section-tone] > div > div:first-child :is(p.uppercase,a) {color:var(--lc-dark-primary);border-color:var(--lc-dark-line);}
+.dark body.public-layout #main-content :is([data-learning-section-tone],.lc-detail-related) .premium-card:not(.ui17-grid > *) {
+    background-color:var(--lc-dark-surface);
+    border-color:var(--lc-dark-line);
+    color:var(--lc-dark-ink);
+}
+.dark body.public-layout #main-content :is([data-learning-section-tone],.lc-detail-related) .premium-card :is(h3,h3 a) {color:var(--lc-dark-ink);}
+.dark body.public-layout #main-content :is([data-learning-section-tone],.lc-detail-related) .premium-card p:not(.uppercase) {color:var(--lc-dark-muted);}
+.dark body.public-layout #main-content :is([data-learning-section-tone],.lc-detail-related) .premium-card :is(p.uppercase,.premium-corner-icon,strong) {color:var(--lc-dark-primary);}
+.dark body.public-layout #main-content :is([data-learning-section-tone],.lc-detail-related) .premium-card > div:last-child {border-color:var(--lc-dark-line);}
+.dark body.public-layout #main-content :is([data-learning-section-tone],.lc-detail-related) .premium-card > div:last-child > span {color:var(--lc-dark-muted);}
+.dark body.public-layout #main-content > [data-learning-section-tone] :is(div,article,section,aside)[class~="dark:bg-[#183657]"],
+.dark body.public-layout #main-content > [data-learning-section-tone] :is(div,article,section,aside)[class~="dark:bg-[#193757]"] {
+    background-color:var(--lc-dark-surface);
+    border-color:var(--lc-dark-line);
+    color:var(--lc-dark-ink);
+}

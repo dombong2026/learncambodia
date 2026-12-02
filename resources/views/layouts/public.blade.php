@@ -91,6 +91,10 @@
     @if(($refinePublicFrame || $catalogHero || $__env->hasSection('public_not_found')) && !request()->routeIs('home', 'articles.show', 'library.reader'))
         <link rel="stylesheet" href="{{ asset('css/public-surface-palette.css') }}?v=1">
     @endif
+    {{-- UI.18.2: dark paint only for public detail and native shared sections. --}}
+    @if($usePublicFrame && !request()->routeIs('home', 'library.reader', 'specialized-exams.attempts.*'))
+        <link rel="stylesheet" href="{{ asset('css/public-dark-detail-palette.css') }}?v=1">
+    @endif
 </head>
 @php
     $typography = \App\Support\Appearance::approved('typography');
