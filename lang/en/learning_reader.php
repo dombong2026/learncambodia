@@ -19,4 +19,5 @@ return [
     'correct_answer' => 'Correct answer',
     'explanation' => 'Explanation',
     'unanswered' => 'Unanswered',
+    'reference' => 'Reference',
 ];

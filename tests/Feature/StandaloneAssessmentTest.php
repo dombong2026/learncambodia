@@ -88,6 +88,54 @@ final class StandaloneAssessmentTest extends TestCase
         $this->actingAs($student)->get($show)->assertSee('87% scored')->assertSee('Clear writing.')->assertSee('Milestone earned: Quiz passed');
     }
 
+    public function test_enhanced_exam_feedback_is_private_until_check_and_preserves_locked_answer(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create();
+        $other = User::factory()->create();
+        $type = ExamType::create(['name' => 'Detailed feedback', 'kind' => 'exam']);
+        $question = [
+            'format' => 'choice', 'prompt' => 'Pick the best answer', 'points' => 1,
+            'a' => 'First', 'b' => 'Second', 'c' => 'Third', 'd' => 'Fourth', 'correct' => 'd',
+            'feedback' => 'General learning note', 'feedback_a' => 'Wrong reason A',
+            'feedback_b' => 'Wrong reason B', 'feedback_c' => 'Wrong reason C',
+            'feedback_d' => 'Correct reason D', 'feedback_reference' => 'Official reference',
+        ];
+        $this->actingAs($admin)->post(route('admin.exams.store'), [
+            'title' => 'Detailed feedback exam', 'exam_type_id' => $type->id,
+            'time_limit' => 120, 'passing_percent' => 80, 'attempt_limit' => 2,
+            'published' => 1, 'live_feedback' => 1, 'pricing' => ['model' => 'free'],
+            'questions_payload' => json_encode([$question], JSON_THROW_ON_ERROR),
+        ])->assertSessionHasNoErrors();
+        $exam = CourseExam::sole();
+        $this->assertSame('Wrong reason B', $exam->questions[0]['feedback_b']);
+        $this->assertSame('Official reference', $exam->questions[0]['feedback_reference']);
+        $this->actingAs($student)->post(route('account.assessment-attempts.start', $exam))->assertRedirect();
+        $attempt = ExamAttempt::sole();
+        $show = route('account.assessment-attempts.show', $attempt);
+        $feedback = route('account.assessment-attempts.feedback', $attempt);
+        $this->get($show)->assertOk()->assertDontSee('Wrong reason B')->assertDontSee('Correct reason D')
+            ->assertDontSee('Official reference')->assertDontSee('General learning note');
+        $this->actingAs($other)->postJson($feedback, ['question' => 0, 'answer' => 'b'])->assertNotFound();
+        $expected = [
+            'correct' => false, 'feedback' => 'General learning note', 'answer' => 'b',
+            'choice_feedback' => [
+                'selected_key' => 'b', 'selected_answer' => 'B. Second', 'selected_feedback' => 'Wrong reason B',
+                'correct_key' => 'd', 'correct_answer' => 'D. Fourth', 'correct_feedback' => 'Correct reason D',
+                'reference' => 'Official reference',
+            ],
+        ];
+        $this->actingAs($student)->postJson($feedback, ['question' => 0, 'answer' => 'b'])
+            ->assertOk()->assertExactJson($expected);
+        $this->postJson($feedback, ['question' => 0, 'answer' => 'd'])->assertOk()->assertExactJson($expected);
+        $this->get($show)->assertOk()->assertSee('Wrong reason B')->assertSee('Correct reason D')
+            ->assertDontSee('Wrong reason A')->assertDontSee('Wrong reason C');
+        $this->post(route('account.assessment-attempts.submit', $attempt), ['answers' => [0 => 'd']])->assertRedirect($show);
+        $this->assertSame('b', $attempt->fresh()->answers[0]);
+        $this->assertEquals(0, $attempt->fresh()->score);
+        $this->get($show)->assertOk()->assertSee('Wrong reason B')->assertSee('Correct reason D')->assertSee('Official reference');
+    }
+
     public function test_standalone_exam_pricing_and_access_require_verification(): void
     {
         $admin = User::factory()->create(['role' => 'superadmin']);

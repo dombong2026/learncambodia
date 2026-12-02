@@ -19,4 +19,5 @@ return [
     'correct_answer' => 'ចម្លើយត្រឹមត្រូវ',
     'explanation' => 'សេចក្ដីពន្យល់',
     'unanswered' => 'មិនបានឆ្លើយ',
+    'reference' => 'ឯកសារយោង',
 ];

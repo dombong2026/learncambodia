@@ -1,0 +1,2008 @@
+{
+  "exam_id": 233,
+  "public_id": 720152,
+  "title": "កម្រងវិញ្ញាសា វប្បធម៌ទូទៅ",
+  "featured_media_id": 429,
+  "questions": [
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបាវចនានៃយុទ្ធសាស្ត្របញ្ចកោណ-ដំណាក់កាលទី១ មានអ្វីខ្លះ? (What is the motto of the Pentagonal Strategy – Phase I?)",
+        "a": "កំណើន ការងារ សមធម៌ និងប្រសិទ្ធភាព (Growth, Employment, Equity, and Efficiency)",
+        "b": "មនុស្ស ផ្លូវ ទឹក ភ្លើង និងបច្ចេកវិទ្យា (People, Roads, Water, Electricity, and Technology)",
+        "c": "សន្តិភាព ស្ថិរភាព វិបុលភាព សមធម៌ និងយុត្តិធម៌ (Peace, Stability, Prosperity, Equity, and Justice)",
+        "d": "កំណើន ការងារ សមធម៌ ប្រសិទ្ធភាព និងចីរភាព (Growth, Employment, Equity, Efficiency, and Sustainability)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "បាវចនាថ្មីបន្ថែមចីរភាពទៅលើបាវចនាចាស់ទាំងបួន។ (The new motto adds sustainability to the four earlier elements.)"
+      },
+      "feedback": {
+        "feedback_a": "នេះជាបាវចនាចតុកោណដែលមិនមានចីរភាព។ (This is the Rectangular Strategy motto, missing sustainability.)",
+        "feedback_b": "នេះជាអាទិភាពគន្លឹះទាំងប្រាំ មិនមែនបាវចនា។ (These are the five priorities, not the motto.)",
+        "feedback_c": "ទាំងនេះជាគោលដៅទូលំទូលាយ មិនមែនបាវចនាផ្លូវការ។ (These are broader goals, not the formal motto.)",
+        "feedback_d": "បាវចនាថ្មីបន្ថែមចីរភាពទៅលើបាវចនាចាស់ទាំងបួន។ (The new motto adds sustainability to the four earlier elements.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "យុទ្ធសាស្ត្របញ្ចកោណ ដំណាក់កាលទី១ ត្រូវបានដាក់ចេញក្នុងឆ្នាំណា? (In which year was the Pentagonal Strategy Phase I launched?)",
+        "a": "២០២៣ (2023)",
+        "b": "២០១៨ (2018)",
+        "c": "២០១៣ (2013)",
+        "d": "២០០៨ (2008)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "យុទ្ធសាស្ត្រនេះត្រូវបានដាក់ចេញនៅខែសីហា ឆ្នាំ២០២៣។ (It was launched in August 2023.)"
+      },
+      "feedback": {
+        "feedback_a": "យុទ្ធសាស្ត្រនេះត្រូវបានដាក់ចេញនៅខែសីហា ឆ្នាំ២០២៣។ (It was launched in August 2023.)",
+        "feedback_b": "២០១៨ ជាឆ្នាំចេញយុទ្ធសាស្ត្រចតុកោណទី៤។ (2018 marks Rectangular Strategy Phase IV.)",
+        "feedback_c": "២០១៣ ជាឆ្នាំចាប់ផ្តើមចតុកោណទី៣។ (2013 marks Rectangular Strategy Phase III.)",
+        "feedback_d": "២០០៨ ជាឆ្នាំចាប់ផ្តើមចតុកោណទី២។ (2008 marks Rectangular Strategy Phase II.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "យុទ្ធសាស្ត្របញ្ចកោណ ដំណាក់កាលទី១ ជាយុទ្ធសាស្ត្ររបស់រាជរដ្ឋាភិបាលនីតិកាលទីប៉ុន្មាន? (Which legislative term does Phase I serve?)",
+        "a": "នីតិកាលទី៦ (Sixth legislature)",
+        "b": "នីតិកាលទី៥ (Fifth legislature)",
+        "c": "នីតិកាលទី៤ (Fourth legislature)",
+        "d": "នីតិកាលទី៧ (Seventh legislature)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "វាជារបៀបវារៈសេដ្ឋកិច្ចសង្គមរបស់រាជរដ្ឋាភិបាលនីតិកាលទី៧។ (It is the seventh legislature's socioeconomic policy agenda.)"
+      },
+      "feedback": {
+        "feedback_a": "នីតិកាលទី៦ អនុវត្តចតុកោណទី៤។ (The sixth legislature used Rectangular Phase IV.)",
+        "feedback_b": "នីតិកាលទី៥ ស្របនឹងចតុកោណទី៣។ (The fifth corresponds to Rectangular Phase III.)",
+        "feedback_c": "នីតិកាលទី៤ ស្របនឹងចតុកោណទី២។ (The fourth corresponds to Rectangular Phase II.)",
+        "feedback_d": "វាជារបៀបវារៈសេដ្ឋកិច្ចសង្គមរបស់រាជរដ្ឋាភិបាលនីតិកាលទី៧។ (It is the seventh legislature's socioeconomic policy agenda.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើចក្ខុវិស័យកម្ពុជាដែលយុទ្ធសាស្ត្របញ្ចកោណត្រៀមគ្រឹះសម្រេច មានគោលដៅឆ្នាំណា? (Which vision year does the strategy lay the foundation for?)",
+        "a": "២០៣៥ (2035)",
+        "b": "២០៤០ (2040)",
+        "c": "២០៥០ (2050)",
+        "d": "២០៦០ (2060)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "គោលដៅរយៈពេលវែងគឺចក្ខុវិស័យកម្ពុជា ២០៥០។ (The long-term horizon is Cambodia Vision 2050.)"
+      },
+      "feedback": {
+        "feedback_a": "២០៣៥ ជាឆ្នាំគោលដៅនៃក្របខណ្ឌឌីជីថល មិនមែនចក្ខុវិស័យនេះ។ (2035 is the digital-policy horizon, not this vision.)",
+        "feedback_b": "២០៤០ មិនមែនឆ្នាំគោលដៅដែលយុទ្ធសាស្ត្រកំណត់ទេ។ (2040 is not the strategy's stated vision year.)",
+        "feedback_c": "គោលដៅរយៈពេលវែងគឺចក្ខុវិស័យកម្ពុជា ២០៥០។ (The long-term horizon is Cambodia Vision 2050.)",
+        "feedback_d": "២០៦០ យូរជាងចក្ខុវិស័យ២០៥០ដែលបានកំណត់។ (2060 exceeds the stated 2050 horizon.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអ្វីជាស្នូលនៃយុទ្ធសាស្ត្របញ្ចកោណ? (What is the core of the Pentagonal Strategy?)",
+        "a": "ការពង្រីកវិស័យទេសចរណ៍ (Tourism expansion)",
+        "b": "ការអភិវឌ្ឍកសិកម្មតែប៉ុណ្ណោះ (Agriculture alone)",
+        "c": "ការកែទម្រង់ និងការពង្រឹងអភិបាលកិច្ច (Governance reform and strengthening)",
+        "d": "ការកាត់បន្ថយពាណិជ្ជកម្ម (Trade reduction)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ស្នូលផ្តោតលើសមត្ថភាព និងប្រសិទ្ធភាពអភិបាលកិច្ច។ (The core addresses governance capacity and effectiveness.)"
+      },
+      "feedback": {
+        "feedback_a": "ទេសចរណ៍ជាវិស័យសេដ្ឋកិច្ច មិនមែនស្នូលអភិបាលកិច្ច។ (Tourism is an economic sector, not the governance core.)",
+        "feedback_b": "កសិកម្មគ្រាន់តែជាផ្នែកមួយនៃការអភិវឌ្ឍ។ (Agriculture is only one part of development.)",
+        "feedback_c": "ស្នូលផ្តោតលើសមត្ថភាព និងប្រសិទ្ធភាពអភិបាលកិច្ច។ (The core addresses governance capacity and effectiveness.)",
+        "feedback_d": "ការកាត់បន្ថយពាណិជ្ជកម្មមិនមែនគោលដៅស្នូលនៃការកែទម្រង់ទេ។ (Reducing trade is not the central governance reform.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអាទិភាពគន្លឹះទាំង៥ នៃយុទ្ធសាស្ត្របញ្ចកោណមានអ្វីខ្លះ? (What are the five key priorities?)",
+        "a": "មនុស្ស ដីធ្លី ព្រៃឈើ រ៉ែ និងសមុទ្រ (People, land, forests, minerals, sea)",
+        "b": "មនុស្ស ផ្លូវ ទឹក ភ្លើង និងបច្ចេកវិទ្យា (People, roads, water, electricity, technology)",
+        "c": "ថវិកា ពន្ធ ធនាគារ ឥណទាន និងបំណុល (Budget, tax, banks, credit, debt)",
+        "d": "សុខាភិបាល កសិកម្ម ពាណិជ្ជកម្ម ទេសចរណ៍ និងកីឡា (Health, agriculture, trade, tourism, sports)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "អាទិភាពទាំងនេះខុសពីបាវចនាទាំងប្រាំ។ (These priorities are distinct from the five elements of the motto.)"
+      },
+      "feedback": {
+        "feedback_a": "បញ្ជីនេះផ្តោតលើធនធានធម្មជាតិ ហើយខ្វះហេដ្ឋារចនាសម្ព័ន្ធនិងបច្ចេកវិទ្យា។ (This natural-resource list omits infrastructure and technology.)",
+        "feedback_b": "អាទិភាពទាំងនេះខុសពីបាវចនាទាំងប្រាំ។ (These priorities are distinct from the five elements of the motto.)",
+        "feedback_c": "ទាំងនេះជាឧបករណ៍ហិរញ្ញវត្ថុ មិនមែនអាទិភាពគន្លឹះទាំងប្រាំ។ (These are financial instruments, not the five priorities.)",
+        "feedback_d": "ទាំងនេះជាវិស័យសកម្មភាព មិនមែនបញ្ជីអាទិភាពផ្លូវការ។ (These are activity sectors, not the official priority list.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបញ្ចកោណទី១ ផ្តោតលើអ្វី? (What is the focus of Pentagon 1?)",
+        "a": "ការអភិវឌ្ឍមូលធនមនុស្ស (Human capital development)",
+        "b": "សេដ្ឋកិច្ចឌីជីថល (Digital economy)",
+        "c": "ការបង្កើនភាពប្រកួតប្រជែង (Competitiveness enhancement)",
+        "d": "ការអភិវឌ្ឍវិស័យឯកជន (Private sector development)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "បញ្ចកោណទី១ គ្របដណ្តប់ការអប់រំ ជំនាញ និងសុខភាព។ (Pentagon 1 covers education, skills and health.)"
+      },
+      "feedback": {
+        "feedback_a": "បញ្ចកោណទី១ គ្របដណ្តប់ការអប់រំ ជំនាញ និងសុខភាព។ (Pentagon 1 covers education, skills and health.)",
+        "feedback_b": "សេដ្ឋកិច្ចឌីជីថលស្ថិតក្រោមបញ្ចកោណទី៥។ (Digital economy belongs to Pentagon 5.)",
+        "feedback_c": "ភាពប្រកួតប្រជែងជាប្រធានបទបញ្ចកោណទី២។ (Competitiveness is the theme of Pentagon 2.)",
+        "feedback_d": "វិស័យឯកជនជាប្រធានបទបញ្ចកោណទី៣។ (Private-sector development is Pentagon 3.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបញ្ចកោណទី២ មានប្រធានបទអ្វី? (What is the theme of Pentagon 2?)",
+        "a": "ការអភិវឌ្ឍមូលធនមនុស្ស (Human capital development)",
+        "b": "ការអភិវឌ្ឍសង្គមឌីជីថល (Digital society development)",
+        "c": "ការអភិវឌ្ឍប្រកបដោយបរិយាបន្ន (Inclusive development)",
+        "d": "ពិពិធកម្មសេដ្ឋកិច្ច និងការបង្កើនភាពប្រកួតប្រជែង (Economic diversification and competitiveness enhancement)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "បញ្ចកោណទី២ ពង្រីកប្រភពកំណើន និងសមត្ថភាពប្រកួតប្រជែង។ (Pentagon 2 broadens growth sources and competitiveness.)"
+      },
+      "feedback": {
+        "feedback_a": "មូលធនមនុស្សជាបញ្ចកោណទី១។ (Human capital is Pentagon 1.)",
+        "feedback_b": "សង្គមឌីជីថលជាផ្នែកបញ្ចកោណទី៥។ (Digital society is part of Pentagon 5.)",
+        "feedback_c": "បរិយាបន្នជាផ្នែកសំខាន់នៃបញ្ចកោណទី៤។ (Inclusion is central to Pentagon 4.)",
+        "feedback_d": "បញ្ចកោណទី២ ពង្រីកប្រភពកំណើន និងសមត្ថភាពប្រកួតប្រជែង។ (Pentagon 2 broadens growth sources and competitiveness.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបញ្ចកោណទី៣ ផ្តោតលើអ្វី? (What is the focus of Pentagon 3?)",
+        "a": "ការអភិវឌ្ឍមូលធនមនុស្ស (Human capital development)",
+        "b": "ការកែទម្រង់ប្រព័ន្ធថវិកា (Budget reform)",
+        "c": "ការគ្រប់គ្រងទីក្រុងតែប៉ុណ្ណោះ (Urban management alone)",
+        "d": "ការអភិវឌ្ឍវិស័យឯកជន និងការងារ (Private sector development and employment)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "បញ្ចកោណទី៣ ផ្តោតលើសហគ្រាស និងឱកាសការងារ។ (Pentagon 3 focuses on enterprises and employment opportunities.)"
+      },
+      "feedback": {
+        "feedback_a": "មូលធនមនុស្សជាប្រធានបទទី១ មិនមែនទី៣។ (Human capital is Pentagon 1, not 3.)",
+        "feedback_b": "ការកែទម្រង់ថវិកាជាកិច្ចការអភិបាលកិច្ច មិនមែនចំណងជើងបញ្ចកោណទី៣។ (Budget reform is a governance task, not Pentagon 3's theme.)",
+        "feedback_c": "ការគ្រប់គ្រងទីក្រុងមានវិសាលភាពតូចជាងការអភិវឌ្ឍសហគ្រាសនិងការងារ។ (Urban management is narrower than enterprise and employment development.)",
+        "feedback_d": "បញ្ចកោណទី៣ ផ្តោតលើសហគ្រាស និងឱកាសការងារ។ (Pentagon 3 focuses on enterprises and employment opportunities.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបញ្ចកោណទី៤ មានប្រធានបទអ្វី? (What is the theme of Pentagon 4?)",
+        "a": "ការអភិវឌ្ឍសេដ្ឋកិច្ចឌីជីថល (Digital economy development)",
+        "b": "ការអភិវឌ្ឍវិស័យឯកជន (Private sector development)",
+        "c": "ការអភិវឌ្ឍប្រកបដោយភាពធន់ ចីរភាព និងបរិយាបន្ន (Resilient, sustainable and inclusive development)",
+        "d": "ការបង្កើនចំណូលពន្ធតែប៉ុណ្ណោះ (Tax revenue alone)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "បញ្ចកោណទី៤ ភ្ជាប់ការអភិវឌ្ឍជាមួយភាពធន់ បរិស្ថាន និងបរិយាបន្ន។ (Pentagon 4 links development with resilience, environment and inclusion.)"
+      },
+      "feedback": {
+        "feedback_a": "សេដ្ឋកិច្ចឌីជីថលជាប្រធានបទទី៥។ (Digital economy is Pentagon 5.)",
+        "feedback_b": "វិស័យឯកជននិងការងារជាប្រធានបទទី៣។ (Private sector and employment are Pentagon 3.)",
+        "feedback_c": "បញ្ចកោណទី៤ ភ្ជាប់ការអភិវឌ្ឍជាមួយភាពធន់ បរិស្ថាន និងបរិយាបន្ន។ (Pentagon 4 links development with resilience, environment and inclusion.)",
+        "feedback_d": "ចំណូលពន្ធគ្រាន់តែជាធាតុហិរញ្ញវត្ថុ មិនគ្របដណ្តប់ចីរភាពនិងបរិយាបន្ន។ (Tax revenue alone does not encompass sustainability and inclusion.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបញ្ចកោណទី៥ ផ្តោតលើអ្វី? (What is the focus of Pentagon 5?)",
+        "a": "ការអភិវឌ្ឍមូលធនមនុស្ស (Human capital development)",
+        "b": "ការអភិវឌ្ឍសេដ្ឋកិច្ច និងសង្គមឌីជីថល (Digital economy and society development)",
+        "c": "ការពង្រីកដីកសិកម្ម (Farmland expansion)",
+        "d": "ការអភិវឌ្ឍទីផ្សារការងារ (Labor market development)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "បញ្ចកោណទី៥ គាំទ្របរិវត្តកម្មឌីជីថលទូទាំងសេដ្ឋកិច្ច និងសង្គម។ (Pentagon 5 supports digital transformation across the economy and society.)"
+      },
+      "feedback": {
+        "feedback_a": "មូលធនមនុស្សស្ថិតក្នុងបញ្ចកោណទី១។ (Human capital is Pentagon 1.)",
+        "feedback_b": "បញ្ចកោណទី៥ គាំទ្របរិវត្តកម្មឌីជីថលទូទាំងសេដ្ឋកិច្ច និងសង្គម។ (Pentagon 5 supports digital transformation across the economy and society.)",
+        "feedback_c": "ការពង្រីកដីកសិកម្មមិនតំណាងឱ្យបរិវត្តកម្មឌីជីថលទេ។ (Expanding farmland is not digital transformation.)",
+        "feedback_d": "ទីផ្សារការងារពាក់ព័ន្ធជាពិសេសបញ្ចកោណទី៣។ (Labor-market development relates particularly to Pentagon 3.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការបណ្តុះបណ្តាលវិជ្ជាជីវៈទាក់ទងដោយផ្ទាល់នឹងបញ្ចកោណណា? (Which pentagon most directly concerns vocational skills development?)",
+        "a": "បញ្ចកោណទី១ (Pentagon 1)",
+        "b": "បញ្ចកោណទី២ (Pentagon 2)",
+        "c": "បញ្ចកោណទី៤ (Pentagon 4)",
+        "d": "បញ្ចកោណទី៥ (Pentagon 5)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ជំនាញវិជ្ជាជីវៈជាផ្នែកសំខាន់នៃមូលធនមនុស្ស។ (Vocational skills are central to human capital.)"
+      },
+      "feedback": {
+        "feedback_a": "ជំនាញវិជ្ជាជីវៈជាផ្នែកសំខាន់នៃមូលធនមនុស្ស។ (Vocational skills are central to human capital.)",
+        "feedback_b": "បញ្ចកោណទី២ ផ្តោតលើពិពិធកម្មនិងភាពប្រកួតប្រជែង។ (Pentagon 2 focuses on diversification and competitiveness.)",
+        "feedback_c": "បញ្ចកោណទី៤ ផ្តោតលើចីរភាពនិងភាពធន់។ (Pentagon 4 concerns sustainability and resilience.)",
+        "feedback_d": "បញ្ចកោណទី៥ ផ្តោតលើបរិវត្តកម្មឌីជីថល។ (Pentagon 5 concerns digital transformation.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការធ្វើពិពិធកម្មប្រភពកំណើនមានគោលបំណងអ្វី? (Why diversify sources of growth?)",
+        "a": "កាត់បន្ថយការពឹងផ្អែកលើវិស័យតិចតួច (Reduce reliance on a narrow range of sectors)",
+        "b": "បិទវិស័យថ្មីៗ (Close new sectors)",
+        "c": "កាត់បន្ថយផលិតភាព (Reduce productivity)",
+        "d": "លុបការវិនិយោគឯកជន (Eliminate private investment)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ពិពិធកម្មជួយសេដ្ឋកិច្ចទប់ទល់នឹងវិបត្តិតាមវិស័យ។ (Diversification improves resilience to sector-specific shocks.)"
+      },
+      "feedback": {
+        "feedback_a": "ពិពិធកម្មជួយសេដ្ឋកិច្ចទប់ទល់នឹងវិបត្តិតាមវិស័យ។ (Diversification improves resilience to sector-specific shocks.)",
+        "feedback_b": "ការបិទវិស័យថ្មីធ្វើឱ្យមូលដ្ឋានកំណើនកាន់តែចង្អៀត។ (Closing new sectors narrows the growth base.)",
+        "feedback_c": "ការកាត់បន្ថយផលិតភាពធ្វើឱ្យសមត្ថភាពប្រកួតប្រជែងចុះខ្សោយ។ (Lower productivity weakens competitiveness.)",
+        "feedback_d": "ការលុបការវិនិយោគរារាំងប្រភពកំណើនថ្មី។ (Eliminating investment obstructs new growth sources.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "ក្នុងយុទ្ធសាស្ត្របញ្ចកោណ កំណើនបៃតងពាក់ព័ន្ធជាចម្បងនឹងបញ្ចកោណណា? (Which pentagon most directly addresses green growth?)",
+        "a": "បញ្ចកោណទី១ (Pentagon 1)",
+        "b": "បញ្ចកោណទី៣ (Pentagon 3)",
+        "c": "បញ្ចកោណទី៥ (Pentagon 5)",
+        "d": "បញ្ចកោណទី៤ (Pentagon 4)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "កំណើនបៃតងរួមចំណែកដល់ចីរភាពបរិស្ថាន។ (Green growth contributes to environmental sustainability.)"
+      },
+      "feedback": {
+        "feedback_a": "បញ្ចកោណទី១ ផ្តោតលើមូលធនមនុស្ស។ (Pentagon 1 concerns human capital.)",
+        "feedback_b": "បញ្ចកោណទី៣ ផ្តោតលើវិស័យឯកជននិងការងារ។ (Pentagon 3 concerns enterprise and employment.)",
+        "feedback_c": "បញ្ចកោណទី៥ ផ្តោតលើឌីជីថល មិនមែនចីរភាពបរិស្ថានជាចម្បង។ (Pentagon 5 primarily concerns digital transformation, not environmental sustainability.)",
+        "feedback_d": "កំណើនបៃតងរួមចំណែកដល់ចីរភាពបរិស្ថាន។ (Green growth contributes to environmental sustainability.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើចក្ខុវិស័យកម្ពុជា ២០៥០ មានគោលដៅស្ថានភាពចំណូលកម្រិតណា? (What income status is targeted by Cambodia Vision 2050?)",
+        "a": "ប្រទេសមានចំណូលទាប (Low-income country)",
+        "b": "ប្រទេសមានចំណូលមធ្យមកម្រិតទាប (Lower-middle-income country)",
+        "c": "ប្រទេសមានចំណូលខ្ពស់ (High-income country)",
+        "d": "ប្រទេសគ្មានពាណិជ្ជកម្ម (Country without trade)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ចក្ខុវិស័យ២០៥០ មានមហិច្ឆតាឈានទៅជាប្រទេសចំណូលខ្ពស់។ (The vision aims for high-income status by 2050.)"
+      },
+      "feedback": {
+        "feedback_a": "ចំណូលទាបផ្ទុយនឹងមហិច្ឆតាអភិវឌ្ឍរយៈពេលវែង។ (Low-income status is contrary to the long-term ambition.)",
+        "feedback_b": "ចំណូលមធ្យមកម្រិតទាបមិនមែនគោលដៅចុងក្រោយឆ្នាំ២០៥០។ (Lower-middle income is not the final 2050 target.)",
+        "feedback_c": "ចក្ខុវិស័យ២០៥០ មានមហិច្ឆតាឈានទៅជាប្រទេសចំណូលខ្ពស់។ (The vision aims for high-income status by 2050.)",
+        "feedback_d": "ចក្ខុវិស័យនេះមិនសំដៅលុបពាណិជ្ជកម្មទេ។ (The vision does not seek a trade-free country.)",
+        "feedback_reference": "Pentagonal Strategy – Phase I (2023) | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបាវចនានៃយុទ្ធសាស្ត្រចតុកោណមានអ្វីខ្លះ? (What is the motto of the Rectangular Strategy?)",
+        "a": "កំណើន ការងារ សមធម៌ និងចីរភាព (Growth, Employment, Equity and Sustainability)",
+        "b": "កំណើន ការងារ សមធម៌ និងប្រសិទ្ធភាព (Growth, Employment, Equity and Efficiency)",
+        "c": "សន្តិភាព យុត្តិធម៌ សាមគ្គីភាព និងសេរីភាព (Peace, Justice, Solidarity and Freedom)",
+        "d": "មនុស្ស ផ្លូវ ទឹក និងភ្លើង (People, Roads, Water and Electricity)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "យុទ្ធសាស្ត្រចតុកោណមានបាវចនាបួន មិនទាន់បន្ថែមចីរភាពទេ។ (The Rectangular Strategy had four motto elements, before sustainability was added.)"
+      },
+      "feedback": {
+        "feedback_a": "ចីរភាពត្រូវបានបន្ថែមក្នុងយុទ្ធសាស្ត្របញ្ចកោណ មិនជំនួសប្រសិទ្ធភាពទេ។ (Sustainability was added in the Pentagonal Strategy, not substituted for efficiency.)",
+        "feedback_b": "យុទ្ធសាស្ត្រចតុកោណមានបាវចនាបួន មិនទាន់បន្ថែមចីរភាពទេ។ (The Rectangular Strategy had four motto elements, before sustainability was added.)",
+        "feedback_c": "ពាក្យទាំងនេះមិនមែនបាវចនាសេដ្ឋកិច្ចសង្គមផ្លូវការ។ (These words are not the formal socioeconomic motto.)",
+        "feedback_d": "នេះជាអាទិភាពអភិវឌ្ឍន៍បួន មិនមែនបាវចនា។ (These are development priorities, not the motto.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "យុទ្ធសាស្ត្រចតុកោណ ដំណាក់កាលទី៤ ត្រូវបានដាក់ចេញនៅឆ្នាំណា? (When was Rectangular Strategy Phase IV introduced?)",
+        "a": "២០២៣ (2023)",
+        "b": "២០១៨ (2018)",
+        "c": "២០០៤ (2004)",
+        "d": "២០១៣ (2013)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី៤ ត្រូវបានដាក់ចេញនៅខែកញ្ញា ឆ្នាំ២០១៨។ (Phase IV was introduced in September 2018.)"
+      },
+      "feedback": {
+        "feedback_a": "២០២៣ ជាឆ្នាំចាប់ផ្តើមបញ្ចកោណទី១។ (2023 marks Pentagonal Phase I.)",
+        "feedback_b": "ដំណាក់កាលទី៤ ត្រូវបានដាក់ចេញនៅខែកញ្ញា ឆ្នាំ២០១៨។ (Phase IV was introduced in September 2018.)",
+        "feedback_c": "២០០៤ ជាឆ្នាំចាប់ផ្តើមចតុកោណទី១។ (2004 marks Rectangular Phase I.)",
+        "feedback_d": "២០១៣ ជាឆ្នាំចតុកោណទី៣។ (2013 marks Rectangular Phase III.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើយុទ្ធសាស្ត្រចតុកោណមានប៉ុន្មានដំណាក់កាលមុនយុទ្ធសាស្ត្របញ្ចកោណ? (How many Rectangular Strategy phases preceded the Pentagonal Strategy?)",
+        "a": "៤ (Four)",
+        "b": "២ (Two)",
+        "c": "៣ (Three)",
+        "d": "៥ (Five)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី១ ដល់ទី៤ ត្រូវបានអនុវត្តមុនយុទ្ធសាស្ត្របញ្ចកោណ។ (Phases I–IV preceded the Pentagonal Strategy.)"
+      },
+      "feedback": {
+        "feedback_a": "ដំណាក់កាលទី១ ដល់ទី៤ ត្រូវបានអនុវត្តមុនយុទ្ធសាស្ត្របញ្ចកោណ។ (Phases I–IV preceded the Pentagonal Strategy.)",
+        "feedback_b": "ពីរដំណាក់កាលរាប់មិនគ្រប់ដំណាក់កាលទី៣ និងទី៤។ (Two phases omit Phases III and IV.)",
+        "feedback_c": "បីដំណាក់កាលមិនរាប់ទី៤ ដែលបានអនុវត្តពីឆ្នាំ២០១៨។ (Three omit Phase IV, introduced in 2018.)",
+        "feedback_d": "ដំណាក់កាលបន្ទាប់គឺបញ្ចកោណទី១ មិនមែនចតុកោណទី៥។ (The successor is Pentagonal Phase I, not Rectangular Phase V.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើយុទ្ធសាស្ត្រចតុកោណ ដំណាក់កាលទី៤ ស្ថិតក្នុងនីតិកាលទីប៉ុន្មាន? (Which legislature implemented Rectangular Strategy Phase IV?)",
+        "a": "ទី៧ (Seventh)",
+        "b": "ទី៤ (Fourth)",
+        "c": "ទី៣ (Third)",
+        "d": "ទី៦ (Sixth)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី៤ ស្របនឹងរាជរដ្ឋាភិបាលនីតិកាលទី៦។ (Phase IV corresponded to the sixth legislature.)"
+      },
+      "feedback": {
+        "feedback_a": "នីតិកាលទី៧ ដាក់ចេញបញ្ចកោណទី១។ (The seventh legislature launched Pentagonal Phase I.)",
+        "feedback_b": "នីតិកាលទី៤ ស្របនឹងចតុកោណទី២។ (The fourth corresponds to Rectangular Phase II.)",
+        "feedback_c": "នីតិកាលទី៣ ស្របនឹងចតុកោណទី១។ (The third corresponds to Rectangular Phase I.)",
+        "feedback_d": "ដំណាក់កាលទី៤ ស្របនឹងរាជរដ្ឋាភិបាលនីតិកាលទី៦។ (Phase IV corresponded to the sixth legislature.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើស្នូលនៃយុទ្ធសាស្ត្រចតុកោណគឺអ្វី? (What is at the core of the Rectangular Strategy?)",
+        "a": "ឯកជនភាវូបនីយកម្មទាំងស្រុង (Complete privatization)",
+        "b": "ពាណិជ្ជកម្មតែប៉ុណ្ណោះ (Trade alone)",
+        "c": "អភិបាលកិច្ចល្អ (Good governance)",
+        "d": "ការបង្កើនបំណុល (Increasing debt)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "អភិបាលកិច្ចល្អជាមូលដ្ឋាននៃការអនុវត្តយុទ្ធសាស្ត្រ។ (Good governance underpins strategy implementation.)"
+      },
+      "feedback": {
+        "feedback_a": "ឯកជនភាវូបនីយកម្មទាំងស្រុងមិនមែនស្នូលគ្រប់គ្រងរដ្ឋទេ។ (Complete privatization is not the governance core.)",
+        "feedback_b": "ពាណិជ្ជកម្មគ្រាន់តែជាផ្នែកនៃសេដ្ឋកិច្ច។ (Trade is just one part of the economy.)",
+        "feedback_c": "អភិបាលកិច្ចល្អជាមូលដ្ឋាននៃការអនុវត្តយុទ្ធសាស្ត្រ។ (Good governance underpins strategy implementation.)",
+        "feedback_d": "បំណុលជាបញ្ហាគ្រប់គ្រងហិរញ្ញវត្ថុ មិនមែនមូលដ្ឋាននៃយុទ្ធសាស្ត្រ។ (Debt is a financial-management issue, not the strategic foundation.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើចតុកោណណាមួយនៃដំណាក់កាលទី៤ ផ្តោតលើការអប់រំ និងសមត្ថភាពប្រជាជន? (Which Phase IV rectangle concerns education and people's capabilities?)",
+        "a": "ការអភិវឌ្ឍទីផ្សារការងារ (Labor market development)",
+        "b": "ពិពិធកម្មសេដ្ឋកិច្ច (Economic diversification)",
+        "c": "ការអភិវឌ្ឍធនធានមនុស្ស (Human resource development)",
+        "d": "ការគ្រប់គ្រងបរិស្ថាន (Environmental management)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ការអប់រំ និងជំនាញកសាងធនធានមនុស្ស។ (Education and skills develop human resources.)"
+      },
+      "feedback": {
+        "feedback_a": "ទីផ្សារការងារផ្តោតលើឱកាសការងារ មិនមែនការកសាងជំនាញជាចម្បង។ (Labor markets concern employment rather than primarily building capabilities.)",
+        "feedback_b": "ពិពិធកម្មផ្តោតលើប្រភពកំណើននិងផលិតកម្ម។ (Diversification concerns growth sources and production.)",
+        "feedback_c": "ការអប់រំ និងជំនាញកសាងធនធានមនុស្ស។ (Education and skills develop human resources.)",
+        "feedback_d": "ការគ្រប់គ្រងបរិស្ថានផ្តោតលើធនធាននិងចីរភាព។ (Environmental management concerns resources and sustainability.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការបង្កើនភាពប្រកួតប្រជែង និងពិពិធកម្មសេដ្ឋកិច្ចក្នុងដំណាក់កាលទី៤ មានគោលដៅអ្វី? (What is the aim of diversification and competitiveness in Phase IV?)",
+        "a": "ពឹងផ្អែកលើផលិតផលតែមួយ (Rely on a single product)",
+        "b": "ពង្រឹងផលិតភាព និងប្រភពកំណើន (Strengthen productivity and sources of growth)",
+        "c": "រារាំងការវិនិយោគ (Restrict investment)",
+        "d": "កាត់បន្ថយជំនាញ (Reduce skills)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ពិពិធកម្មនិងផលិតភាពជួយបង្កើនសមត្ថភាពប្រកួតប្រជែង។ (Diversification and productivity enhance competitiveness.)"
+      },
+      "feedback": {
+        "feedback_a": "ផលិតផលតែមួយបង្កើនការពឹងផ្អែក ផ្ទុយនឹងពិពិធកម្ម។ (A single product increases dependence, contrary to diversification.)",
+        "feedback_b": "ពិពិធកម្មនិងផលិតភាពជួយបង្កើនសមត្ថភាពប្រកួតប្រជែង។ (Diversification and productivity enhance competitiveness.)",
+        "feedback_c": "ការរារាំងវិនិយោគកម្រិតការបង្កើតវិស័យថ្មី។ (Restricting investment limits the emergence of new sectors.)",
+        "feedback_d": "ការកាត់បន្ថយជំនាញធ្វើឱ្យផលិតភាពនិងភាពប្រកួតប្រជែងថយចុះ។ (Reducing skills weakens productivity and competitiveness.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការលើកកម្ពស់វិស័យឯកជន និងទីផ្សារការងារក្នុងដំណាក់កាលទី៤ មានលទ្ធផលរំពឹងទុកអ្វី? (What outcome is expected from private-sector and labor-market development?)",
+        "a": "ឱកាសការងារកាន់តែច្រើន (More employment opportunities)",
+        "b": "ការលុបសហគ្រាសធុនតូច (Elimination of small enterprises)",
+        "c": "ការបិទទីផ្សារ (Market closure)",
+        "d": "ការកាត់បន្ថយផលិតកម្មដោយចេតនា (Deliberate production cuts)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ការរីកចម្រើនសហគ្រាសអាចបង្កើតការងារ។ (Enterprise growth can create jobs.)"
+      },
+      "feedback": {
+        "feedback_a": "ការរីកចម្រើនសហគ្រាសអាចបង្កើតការងារ។ (Enterprise growth can create jobs.)",
+        "feedback_b": "ការលុបសហគ្រាសតូចៗបាត់បង់ប្រភពការងារ។ (Eliminating small firms removes employment opportunities.)",
+        "feedback_c": "ការបិទទីផ្សារកម្រិតការរីកចម្រើនអាជីវកម្ម។ (Market closure limits business growth.)",
+        "feedback_d": "ការកាត់បន្ថយផលិតកម្មអាចបន្ថយតម្រូវការកម្លាំងពលកម្ម។ (Production cuts can reduce labor demand.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការអភិវឌ្ឍប្រកបដោយចីរភាព និងបរិយាបន្នក្នុងយុទ្ធសាស្ត្រចតុកោណទី៤ សំដៅលើអ្វី? (What does sustainable and inclusive development in Phase IV mean?)",
+        "a": "កំណើនសម្រាប់ក្រុមតូចមួយ (Growth for a small group)",
+        "b": "ការប្រើធនធានដោយគ្មានដែនកំណត់ (Unlimited resource use)",
+        "c": "ការមិនគិតពីជនងាយរងគ្រោះ (Ignoring vulnerable people)",
+        "d": "ការអភិវឌ្ឍដែលគិតពីមនុស្ស និងបរិស្ថាន (Development that considers people and the environment)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ចីរភាព និងបរិយាបន្នគិតពីអត្ថប្រយោជន៍រយៈពេលវែង និងការចូលរួមទូលំទូលាយ។ (They emphasize long-term benefits and broad participation.)"
+      },
+      "feedback": {
+        "feedback_a": "កំណើនសម្រាប់ក្រុមតូចផ្ទុយនឹងបរិយាបន្ន។ (Growth for a small group contradicts inclusion.)",
+        "feedback_b": "ការប្រើធនធានគ្មានដែនកំណត់មិនធានាចីរភាព។ (Unlimited resource use undermines sustainability.)",
+        "feedback_c": "ការមិនគិតពីជនងាយរងគ្រោះផ្ទុយនឹងការចូលរួមរបស់មនុស្សគ្រប់ក្រុម។ (Ignoring vulnerable groups contradicts inclusion.)",
+        "feedback_d": "ចីរភាព និងបរិយាបន្នគិតពីអត្ថប្រយោជន៍រយៈពេលវែង និងការចូលរួមទូលំទូលាយ។ (They emphasize long-term benefits and broad participation.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើយុទ្ធសាស្ត្រណាបន្តពីយុទ្ធសាស្ត្រចតុកោណ ដំណាក់កាលទី៤? (Which strategy succeeded Rectangular Strategy Phase IV?)",
+        "a": "យុទ្ធសាស្ត្រត្រីកោណ (Triangular Strategy)",
+        "b": "យុទ្ធសាស្ត្រចតុកោណ ដំណាក់កាលទី១ (Rectangular Strategy Phase I)",
+        "c": "ធម្មនុញ្ញអាស៊ាន (ASEAN Charter)",
+        "d": "យុទ្ធសាស្ត្របញ្ចកោណ ដំណាក់កាលទី១ (Pentagonal Strategy Phase I)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "យុទ្ធសាស្ត្របញ្ចកោណបានបន្តពីសមិទ្ធផលនៃយុទ្ធសាស្ត្រចតុកោណ។ (The Pentagonal Strategy builds on its predecessor's achievements.)"
+      },
+      "feedback": {
+        "feedback_a": "យុទ្ធសាស្ត្រត្រីកោណមានមុនចតុកោណ មិនមែនជាអ្នកបន្តទី៤។ (The Triangular Strategy preceded the Rectangular Strategy.)",
+        "feedback_b": "ចតុកោណទី១ ជាដំណាក់កាលដំបូង មិនមែនអ្នកបន្តទី៤។ (Phase I preceded Phase IV.)",
+        "feedback_c": "ធម្មនុញ្ញអាស៊ានជាក្របខណ្ឌតំបន់ មិនមែនយុទ្ធសាស្ត្រជាតិស្នងបន្ត។ (The ASEAN Charter is regional, not the successor national strategy.)",
+        "feedback_d": "យុទ្ធសាស្ត្របញ្ចកោណបានបន្តពីសមិទ្ធផលនៃយុទ្ធសាស្ត្រចតុកោណ។ (The Pentagonal Strategy builds on its predecessor's achievements.)",
+        "feedback_reference": "Rectangular Strategy – Phase IV (2018) | https://cdc-crdb.gov.kh/en/national_strategy.php"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "កម្មវិធីកែទម្រង់ការគ្រប់គ្រងហិរញ្ញវត្ថុសាធារណៈកម្ពុជា ចាប់ផ្តើមនៅឆ្នាំណា? (When was Cambodia's PFMRP launched?)",
+        "a": "១៩៩៣ (1993)",
+        "b": "២០១៥ (2015)",
+        "c": "២០០៤ (2004)",
+        "d": "២០២៣ (2023)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "រាជរដ្ឋាភិបាលបានចាប់ផ្តើមកម្មវិធីនៅខែធ្នូ ឆ្នាំ២០០៤។ (The government launched the program in December 2004.)"
+      },
+      "feedback": {
+        "feedback_a": "១៩៩៣ ជាឆ្នាំរដ្ឋធម្មនុញ្ញបច្ចុប្បន្ន មិនមែនឆ្នាំចាប់ផ្តើម PFMRP។ (1993 marks the current Constitution, not PFMRP's launch.)",
+        "feedback_b": "២០១៥ ជាចុងដំណាក់កាលទី២ មិនមែនការចាប់ផ្តើមកម្មវិធី។ (2015 ended Stage 2, not the program's launch.)",
+        "feedback_c": "រាជរដ្ឋាភិបាលបានចាប់ផ្តើមកម្មវិធីនៅខែធ្នូ ឆ្នាំ២០០៤។ (The government launched the program in December 2004.)",
+        "feedback_d": "២០២៣ ជាឆ្នាំបើកដំណាក់កាលទី៤។ (2023 launched Stage 4.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើកម្មវិធីកែទម្រង់ការគ្រប់គ្រងហិរញ្ញវត្ថុសាធារណៈមានប៉ុន្មានដំណាក់កាល? (How many stages does the PFMRP have?)",
+        "a": "២ (Two)",
+        "b": "៤ (Four)",
+        "c": "៥ (Five)",
+        "d": "៦ (Six)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "កម្មវិធីរៀបចំជាដំណាក់កាលបួនបន្តគ្នា។ (The program is organized into four successive stages.)"
+      },
+      "feedback": {
+        "feedback_a": "ពីរដំណាក់កាលមិនរាប់ការភ្ជាប់ថវិកានឹងគោលនយោបាយ និងសមិទ្ធកម្ម។ (Two omit the budget-policy and performance stages.)",
+        "feedback_b": "កម្មវិធីរៀបចំជាដំណាក់កាលបួនបន្តគ្នា។ (The program is organized into four successive stages.)",
+        "feedback_c": "កម្មវិធីផ្លូវការបែងចែកជាបួន មិនមានដំណាក់កាលទី៥ក្នុងផែនការនេះ។ (The stated program has four stages, not a fifth.)",
+        "feedback_d": "ប្រាំមួយលើសចំនួនដំណាក់កាលដែលបានកំណត់។ (Six exceeds the defined number of stages.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើដំណាក់កាលទី១ នៃ PFMRP ផ្តោតលើអ្វី? (What is the focus of PFMRP Stage 1?)",
+        "a": "ភាពជឿទុកចិត្តនៃថវិកា (Budget credibility)",
+        "b": "គណនេយ្យភាពហិរញ្ញវត្ថុ (Financial accountability)",
+        "c": "ការផ្សារភ្ជាប់ថវិកាទៅនឹងគោលនយោបាយ (Budget-policy linkage)",
+        "d": "គណនេយ្យភាពសមិទ្ធកម្ម (Performance accountability)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី១ ពង្រឹងភាពអាចព្យាករបាននៃការអនុវត្តថវិកា។ (Stage 1 strengthens predictability in budget execution.)"
+      },
+      "feedback": {
+        "feedback_a": "ដំណាក់កាលទី១ ពង្រឹងភាពអាចព្យាករបាននៃការអនុវត្តថវិកា។ (Stage 1 strengthens predictability in budget execution.)",
+        "feedback_b": "គណនេយ្យភាពហិរញ្ញវត្ថុជាគោលដៅដំណាក់កាលទី២។ (Financial accountability is Stage 2.)",
+        "feedback_c": "ការភ្ជាប់ថវិកានឹងគោលនយោបាយជាដំណាក់កាលទី៣។ (Budget-policy linkage is Stage 3.)",
+        "feedback_d": "គណនេយ្យភាពសមិទ្ធកម្មជាដំណាក់កាលទី៤។ (Performance accountability is Stage 4.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើដំណាក់កាលទី២ នៃ PFMRP ផ្តោតលើអ្វី? (What is the focus of PFMRP Stage 2?)",
+        "a": "គណនេយ្យភាពហិរញ្ញវត្ថុ (Financial accountability)",
+        "b": "ភាពជឿទុកចិត្តនៃថវិកា (Budget credibility)",
+        "c": "គណនេយ្យភាពសមិទ្ធកម្ម (Performance accountability)",
+        "d": "ការផ្សារភ្ជាប់ថវិកាទៅនឹងគោលនយោបាយ (Budget-policy linkage)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី២ ពង្រឹងការទទួលខុសត្រូវចំពោះការប្រើប្រាស់ធនធាន។ (Stage 2 strengthens accountability for resource use.)"
+      },
+      "feedback": {
+        "feedback_a": "ដំណាក់កាលទី២ ពង្រឹងការទទួលខុសត្រូវចំពោះការប្រើប្រាស់ធនធាន។ (Stage 2 strengthens accountability for resource use.)",
+        "feedback_b": "ភាពជឿទុកចិត្តនៃថវិកាជាដំណាក់កាលទី១។ (Budget credibility is Stage 1.)",
+        "feedback_c": "គណនេយ្យភាពសមិទ្ធកម្មជាដំណាក់កាលទី៤។ (Performance accountability is Stage 4.)",
+        "feedback_d": "ការភ្ជាប់ថវិកានឹងគោលនយោបាយជាដំណាក់កាលទី៣។ (Budget-policy linkage is Stage 3.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើដំណាក់កាលទី៣ នៃ PFMRP ផ្តោតលើអ្វី? (What is the focus of PFMRP Stage 3?)",
+        "a": "ភាពជឿទុកចិត្តនៃថវិកា (Budget credibility)",
+        "b": "គណនេយ្យភាពសមិទ្ធកម្ម (Performance accountability)",
+        "c": "គណនេយ្យភាពហិរញ្ញវត្ថុ (Financial accountability)",
+        "d": "ការផ្សារភ្ជាប់ថវិកាទៅនឹងគោលនយោបាយ (Budget-policy linkage)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី៣ ភ្ជាប់ការបែងចែកថវិកាជាមួយអាទិភាពគោលនយោបាយ។ (Stage 3 connects funding allocations to policy priorities.)"
+      },
+      "feedback": {
+        "feedback_a": "ភាពជឿទុកចិត្តនៃថវិកាជាដំណាក់កាលទី១។ (Budget credibility is Stage 1.)",
+        "feedback_b": "គណនេយ្យភាពសមិទ្ធកម្មជាដំណាក់កាលទី៤។ (Performance accountability is Stage 4.)",
+        "feedback_c": "គណនេយ្យភាពហិរញ្ញវត្ថុជាដំណាក់កាលទី២។ (Financial accountability is Stage 2.)",
+        "feedback_d": "ដំណាក់កាលទី៣ ភ្ជាប់ការបែងចែកថវិកាជាមួយអាទិភាពគោលនយោបាយ។ (Stage 3 connects funding allocations to policy priorities.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើដំណាក់កាលទី៤ នៃ PFMRP ផ្តោតលើអ្វី? (What is the focus of PFMRP Stage 4?)",
+        "a": "ភាពជឿទុកចិត្តនៃថវិកា (Budget credibility)",
+        "b": "គណនេយ្យភាពហិរញ្ញវត្ថុ (Financial accountability)",
+        "c": "គណនេយ្យភាពសមិទ្ធកម្ម (Performance accountability)",
+        "d": "ការផ្សារភ្ជាប់ថវិកាទៅនឹងគោលនយោបាយ (Budget-policy linkage)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី៤ ផ្តោតលើលទ្ធផល និងការទទួលខុសត្រូវចំពោះសមិទ្ធកម្ម។ (Stage 4 emphasizes results and accountability for performance.)"
+      },
+      "feedback": {
+        "feedback_a": "ភាពជឿទុកចិត្តនៃថវិកាជាដំណាក់កាលទី១។ (Budget credibility is Stage 1.)",
+        "feedback_b": "គណនេយ្យភាពហិរញ្ញវត្ថុជាដំណាក់កាលទី២។ (Financial accountability is Stage 2.)",
+        "feedback_c": "ដំណាក់កាលទី៤ ផ្តោតលើលទ្ធផល និងការទទួលខុសត្រូវចំពោះសមិទ្ធកម្ម។ (Stage 4 emphasizes results and accountability for performance.)",
+        "feedback_d": "ការភ្ជាប់ថវិកានឹងគោលនយោបាយជាដំណាក់កាលទី៣។ (Budget-policy linkage is Stage 3.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើរយៈពេលផ្លូវការដែលបានប្រកាសសម្រាប់ដំណាក់កាលទី៤ នៃ PFMRP គឺអ្វី? (What is the announced period for PFMRP Stage 4?)",
+        "a": "២០១៦–២០២២ (2016–2022)",
+        "b": "២០២៣–២០២៧ (2023–2027)",
+        "c": "២០០៩–២០១៥ (2009–2015)",
+        "d": "២០០៤–២០០៨ (2004–2008)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ការប្រកាសដំណាក់កាលទី៤ ក្នុងឆ្នាំ២០២៣ កំណត់រយៈពេលដល់ឆ្នាំ២០២៧។ (The 2023 launch announced a period ending in 2027.)"
+      },
+      "feedback": {
+        "feedback_a": "២០១៦–២០២២ ជារយៈពេលដំណាក់កាលទី៣ តាមការប្រកាសឆ្នាំ២០២៣។ (2016–2022 was Stage 3 in the 2023 launch report.)",
+        "feedback_b": "ការប្រកាសដំណាក់កាលទី៤ ក្នុងឆ្នាំ២០២៣ កំណត់រយៈពេលដល់ឆ្នាំ២០២៧។ (The 2023 launch announced a period ending in 2027.)",
+        "feedback_c": "២០០៩–២០១៥ ជាដំណាក់កាលទី២។ (2009–2015 was Stage 2.)",
+        "feedback_d": "២០០៤–២០០៨ ជាដំណាក់កាលទី១។ (2004–2008 was Stage 1.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើដំណាក់កាលទី២ នៃ PFMRP អនុវត្តក្នុងរយៈពេលណា? (What was the period of PFMRP Stage 2?)",
+        "a": "២០០៤–២០០៨ (2004–2008)",
+        "b": "២០០៩–២០១៥ (2009–2015)",
+        "c": "២០១៦–២០២២ (2016–2022)",
+        "d": "២០២៣–២០២៧ (2023–2027)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ដំណាក់កាលទី២ ពង្រឹងគណនេយ្យភាពហិរញ្ញវត្ថុក្នុងរយៈពេលនេះ។ (Financial accountability was strengthened during this period.)"
+      },
+      "feedback": {
+        "feedback_a": "២០០៤–២០០៨ ជាដំណាក់កាលទី១។ (2004–2008 was Stage 1.)",
+        "feedback_b": "ដំណាក់កាលទី២ ពង្រឹងគណនេយ្យភាពហិរញ្ញវត្ថុក្នុងរយៈពេលនេះ។ (Financial accountability was strengthened during this period.)",
+        "feedback_c": "២០១៦–២០២២ ជាដំណាក់កាលទី៣ តាមការប្រកាសឆ្នាំ២០២៣។ (2016–2022 was Stage 3 in the 2023 launch report.)",
+        "feedback_d": "២០២៣–២០២៧ ជារយៈពេលដំណាក់កាលទី៤។ (2023–2027 is the announced Stage 4 period.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើដំណាក់កាលទី៣ មានរយៈពេលប៉ុន្មានតាមការប្រកាសបើកដំណាក់កាលទី៤ ឆ្នាំ២០២៣? (What period was reported for Stage 3 at the 2023 Stage 4 launch?)",
+        "a": "២០១៦–២០២២ (2016–2022)",
+        "b": "២០០៩–២០១៥ (2009–2015)",
+        "c": "២០២៣–២០២៧ (2023–2027)",
+        "d": "២០០៤–២០០៨ (2004–2008)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "របាយការណ៍ប្រកាសឆ្នាំ២០២៣ កំណត់ដំណាក់កាលទី៣ ពីឆ្នាំ២០១៦ ដល់២០២២។ (The 2023 launch report identifies Stage 3 as 2016–2022.)"
+      },
+      "feedback": {
+        "feedback_a": "របាយការណ៍ប្រកាសឆ្នាំ២០២៣ កំណត់ដំណាក់កាលទី៣ ពីឆ្នាំ២០១៦ ដល់២០២២។ (The 2023 launch report identifies Stage 3 as 2016–2022.)",
+        "feedback_b": "២០០៩–២០១៥ ជាដំណាក់កាលទី២។ (2009–2015 was Stage 2.)",
+        "feedback_c": "២០២៣–២០២៧ ជាដំណាក់កាលទី៤។ (2023–2027 is the announced Stage 4 period.)",
+        "feedback_d": "២០០៤–២០០៨ ជាដំណាក់កាលទី១។ (2004–2008 was Stage 1.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្រសួងណាមានតួនាទីស្នូលក្នុងការដឹកនាំកម្មវិធី PFMRP? (Which ministry leads PFMRP coordination?)",
+        "a": "ក្រសួងទេសចរណ៍ (Ministry of Tourism)",
+        "b": "ក្រសួងបរិស្ថាន (Ministry of Environment)",
+        "c": "ក្រសួងវប្បធម៌ និងវិចិត្រសិល្បៈ (Ministry of Culture and Fine Arts)",
+        "d": "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ (Ministry of Economy and Finance)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ សម្របសម្រួលការកែទម្រង់ថវិកានិងហិរញ្ញវត្ថុ។ (MEF coordinates budget and financial reforms.)"
+      },
+      "feedback": {
+        "feedback_a": "ក្រសួងទេសចរណ៍គ្រប់គ្រងវិស័យទេសចរណ៍ មិនដឹកនាំការកែទម្រង់ថវិកាជាតិ។ (Tourism oversees its sector, not national budget reform.)",
+        "feedback_b": "ក្រសួងបរិស្ថានផ្តោតលើបរិស្ថាន មិនមែនជាស្ថាប័នស្នូល PFMRP។ (Environment oversees its sector, not PFMRP coordination.)",
+        "feedback_c": "ក្រសួងវប្បធម៌មានភារកិច្ចផ្នែកវប្បធម៌ មិនមែនសម្របសម្រួលការកែទម្រង់ហិរញ្ញវត្ថុ។ (Culture handles cultural affairs, not financial reform coordination.)",
+        "feedback_d": "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ សម្របសម្រួលការកែទម្រង់ថវិកានិងហិរញ្ញវត្ថុ។ (MEF coordinates budget and financial reforms.)",
+        "feedback_reference": "PFMRP Stage 4 launch (2023) | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើ FMIS មានន័យដូចម្តេច? (What does FMIS stand for?)",
+        "a": "ប្រព័ន្ធព័ត៌មានគ្រប់គ្រងជលផល (Fisheries Management Information System)",
+        "b": "ប្រព័ន្ធព័ត៌មានវាស់វែងទីផ្សារ (Financial Market Index System)",
+        "c": "ប្រព័ន្ធព័ត៌មានគ្រប់គ្រងហិរញ្ញវត្ថុ (Financial Management Information System)",
+        "d": "ប្រព័ន្ធព័ត៌មានអន្តោប្រវេសន៍ (Foreign Migration Information System)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "FMIS គាំទ្រការកត់ត្រា និងការគ្រប់គ្រងប្រតិបត្តិការហិរញ្ញវត្ថុសាធារណៈ។ (FMIS supports recording and managing public financial transactions.)"
+      },
+      "feedback": {
+        "feedback_a": "F ក្នុង FMIS សំដៅហិរញ្ញវត្ថុ មិនមែនជលផល។ (F means financial, not fisheries.)",
+        "feedback_b": "FMIS ជាប្រព័ន្ធគ្រប់គ្រងហិរញ្ញវត្ថុ មិនមែនសន្ទស្សន៍ទីផ្សារ។ (FMIS is a management system, not a market index.)",
+        "feedback_c": "FMIS គាំទ្រការកត់ត្រា និងការគ្រប់គ្រងប្រតិបត្តិការហិរញ្ញវត្ថុសាធារណៈ។ (FMIS supports recording and managing public financial transactions.)",
+        "feedback_d": "FMIS មិនមែនប្រព័ន្ធព័ត៌មានអន្តោប្រវេសន៍ទេ។ (FMIS is not an immigration information system.)",
+        "feedback_reference": "FMIS official FAQ | https://fmis.gov.kh/en/faq-about-fmis"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើថវិកាកម្មវិធីមានលក្ខណៈសំខាន់អ្វី? (What is a key feature of program budgeting?)",
+        "a": "ចំណាយដោយគ្មានគោលដៅ (Spends without objectives)",
+        "b": "បង្ហាញតែឈ្មោះបុគ្គលិក (Lists staff names only)",
+        "c": "ភ្ជាប់ចំណាយនឹងកម្មវិធី និងលទ្ធផល (Links spending to programs and results)",
+        "d": "លុបការតាមដានចំណាយ (Eliminates expenditure monitoring)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ថវិកាកម្មវិធីជួយបង្ហាញទំនាក់ទំនងរវាងធនធាន និងគោលដៅ។ (Program budgeting connects resources with objectives.)"
+      },
+      "feedback": {
+        "feedback_a": "ការចំណាយគ្មានគោលដៅផ្ទុយនឹងថវិកាកម្មវិធី។ (Spending without objectives contradicts program budgeting.)",
+        "feedback_b": "ឈ្មោះបុគ្គលិកមិនបង្ហាញទំនាក់ទំនងធនធាននិងលទ្ធផល។ (Staff lists do not link resources to outcomes.)",
+        "feedback_c": "ថវិកាកម្មវិធីជួយបង្ហាញទំនាក់ទំនងរវាងធនធាន និងគោលដៅ។ (Program budgeting connects resources with objectives.)",
+        "feedback_d": "ការតាមដានចំណាយនៅតែចាំបាច់ដើម្បីវាស់លទ្ធផល។ (Expenditure monitoring remains necessary to assess results.)",
+        "feedback_reference": "Public Financial Management Reform Program | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើលទ្ធកម្មសាធារណៈដែលមានតម្លាភាពគួរផ្អែកលើអ្វី? (What should transparent public procurement rely on?)",
+        "a": "ទំនាក់ទំនងផ្ទាល់ខ្លួន (Personal connections)",
+        "b": "នីតិវិធីច្បាស់លាស់ និងការប្រកួតប្រជែងសមស្រប (Clear procedures and appropriate competition)",
+        "c": "ការជ្រើសរើសដោយគ្មានលក្ខណៈវិនិច្ឆ័យ (Selection without criteria)",
+        "d": "ការលាក់ឯកសារទាំងអស់ (Concealing all records)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "តម្លាភាពនិងការប្រកួតប្រជែងជួយកាត់បន្ថយហានិភ័យ និងបង្កើនតម្លៃសម្រាប់ប្រាក់។ (Transparency and competition reduce risks and improve value for money.)"
+      },
+      "feedback": {
+        "feedback_a": "ទំនាក់ទំនងផ្ទាល់ខ្លួនអាចបង្កទំនាស់ផលប្រយោជន៍។ (Personal connections can create conflicts of interest.)",
+        "feedback_b": "តម្លាភាពនិងការប្រកួតប្រជែងជួយកាត់បន្ថយហានិភ័យ និងបង្កើនតម្លៃសម្រាប់ប្រាក់។ (Transparency and competition reduce risks and improve value for money.)",
+        "feedback_c": "គ្មានលក្ខណៈវិនិច្ឆ័យមិនអាចវាយតម្លៃបេក្ខជនដោយស្មើភាព។ (Without criteria, bidders cannot be assessed fairly.)",
+        "feedback_d": "ការលាក់ឯកសាររារាំងការត្រួតពិនិត្យ និងគណនេយ្យភាព។ (Concealing records obstructs oversight and accountability.)",
+        "feedback_reference": "Public Financial Management Reform Program | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសវនកម្មផ្ទៃក្នុងមានគោលបំណងអ្វី? (What is a purpose of internal audit?)",
+        "a": "វាយតម្លៃការត្រួតពិនិត្យ និងហានិភ័យ (Evaluate controls and risks)",
+        "b": "អនុម័តចំណាយទាំងអស់ដោយស្វ័យប្រវត្តិ (Automatically approve every expense)",
+        "c": "លុបរបាយការណ៍ហិរញ្ញវត្ថុ (Delete financial reports)",
+        "d": "ជំនួសការអនុវត្តថវិកា (Replace budget execution)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "សវនកម្មផ្ទៃក្នុងជួយពង្រឹងប្រព័ន្ធត្រួតពិនិត្យ និងអភិបាលកិច្ច។ (Internal audit helps strengthen controls and governance.)"
+      },
+      "feedback": {
+        "feedback_a": "សវនកម្មផ្ទៃក្នុងជួយពង្រឹងប្រព័ន្ធត្រួតពិនិត្យ និងអភិបាលកិច្ច។ (Internal audit helps strengthen controls and governance.)",
+        "feedback_b": "សវនកម្មវាយតម្លៃការត្រួតពិនិត្យ មិនមែនអនុម័តចំណាយជំនួសអ្នកគ្រប់គ្រង។ (Audit evaluates controls, not approves spending for management.)",
+        "feedback_c": "ការលុបរបាយការណ៍បាត់បង់ភស្តុតាងសវនកម្ម។ (Deleting reports destroys audit evidence.)",
+        "feedback_d": "ការអនុវត្តថវិកាជាភារកិច្ចគ្រប់គ្រង ខណៈសវនកម្មវាយតម្លៃប្រព័ន្ធ។ (Budget execution is management's task; audit evaluates the system.)",
+        "feedback_reference": "Public Financial Management Reform Program | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសូចនាករសមិទ្ធកម្មមានប្រយោជន៍អ្វីក្នុងថវិកាសាធារណៈ? (Why are performance indicators useful in public budgeting?)",
+        "a": "ជំនួសឯកសារចំណាយទាំងអស់ (Replace all expenditure records)",
+        "b": "ធានាថាគ្មានហានិភ័យ (Guarantee zero risk)",
+        "c": "កំណត់ពន្ធដោយគ្មានច្បាប់ (Set taxes without law)",
+        "d": "វាស់វែងការសម្រេចគោលដៅ (Measure achievement against objectives)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "សូចនាករជួយវាយតម្លៃលទ្ធផលនៃការប្រើប្រាស់ធនធាន។ (Indicators help assess the results of resource use.)"
+      },
+      "feedback": {
+        "feedback_a": "សូចនាករបំពេញបន្ថែម មិនជំនួសឯកសារចំណាយទេ។ (Indicators complement, not replace, expenditure records.)",
+        "feedback_b": "សូចនាករជួយវាស់លទ្ធផល ប៉ុន្តែមិនធានាគ្មានហានិភ័យ។ (Indicators measure results but cannot eliminate all risk.)",
+        "feedback_c": "ពន្ធត្រូវមានមូលដ្ឋានច្បាប់ មិនកំណត់ដោយសូចនាករទេ។ (Taxes require a legal basis, not performance indicators.)",
+        "feedback_d": "សូចនាករជួយវាយតម្លៃលទ្ធផលនៃការប្រើប្រាស់ធនធាន។ (Indicators help assess the results of resource use.)",
+        "feedback_reference": "Public Financial Management Reform Program | https://www.information.gov.kh/articles/99930"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "រដ្ឋធម្មនុញ្ញកម្ពុជាបច្ចុប្បន្នត្រូវបានប្រកាសឱ្យប្រើនៅថ្ងៃណា? (When was Cambodia's present Constitution promulgated?)",
+        "a": "៩ វិច្ឆិកា ១៩៥៣ (9 November 1953)",
+        "b": "២៣ តុលា ១៩៩១ (23 October 1991)",
+        "c": "៧ មករា ១៩៧៩ (7 January 1979)",
+        "d": "២៤ កញ្ញា ១៩៩៣ (24 September 1993)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ថ្ងៃទី២៤ កញ្ញា ឆ្នាំ១៩៩៣ ជាថ្ងៃប្រកាសឱ្យប្រើរដ្ឋធម្មនុញ្ញ។ (The Constitution was promulgated on 24 September 1993.)"
+      },
+      "feedback": {
+        "feedback_a": "៩ វិច្ឆិកា ១៩៥៣ ជាថ្ងៃឯករាជ្យជាតិ។ (9 November 1953 is Independence Day.)",
+        "feedback_b": "២៣ តុលា ១៩៩១ ជាថ្ងៃកិច្ចព្រមព្រៀងសន្តិភាពទីក្រុងប៉ារីស។ (23 October 1991 marks the Paris Peace Agreements.)",
+        "feedback_c": "៧ មករា ១៩៧៩ មុនការប្រកាសរដ្ឋធម្មនុញ្ញឆ្នាំ១៩៩៣។ (7 January 1979 predates the 1993 Constitution.)",
+        "feedback_d": "ថ្ងៃទី២៤ កញ្ញា ឆ្នាំ១៩៩៣ ជាថ្ងៃប្រកាសឱ្យប្រើរដ្ឋធម្មនុញ្ញ។ (The Constitution was promulgated on 24 September 1993.)",
+        "feedback_reference": "Constitution of Cambodia | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើច្បាប់កំពូលរបស់ព្រះរាជាណាចក្រកម្ពុជាគឺអ្វី? (What is the supreme law of Cambodia?)",
+        "a": "អនុក្រឹត្យ (Sub-decree)",
+        "b": "ប្រកាសក្រសួង (Ministerial proclamation)",
+        "c": "រដ្ឋធម្មនុញ្ញ (Constitution)",
+        "d": "សារាចរ (Circular)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ច្បាប់ និងលិខិតបទដ្ឋានគតិយុត្តត្រូវស្របនឹងរដ្ឋធម្មនុញ្ញ។ (Laws and regulations must conform to the Constitution.)"
+      },
+      "feedback": {
+        "feedback_a": "អនុក្រឹត្យត្រូវស្របច្បាប់និងរដ្ឋធម្មនុញ្ញ។ (Sub-decrees must conform to laws and the Constitution.)",
+        "feedback_b": "ប្រកាសក្រសួងមានវិសាលភាពក្រោមច្បាប់កំពូល។ (Ministerial proclamations are subordinate to the supreme law.)",
+        "feedback_c": "ច្បាប់ និងលិខិតបទដ្ឋានគតិយុត្តត្រូវស្របនឹងរដ្ឋធម្មនុញ្ញ។ (Laws and regulations must conform to the Constitution.)",
+        "feedback_d": "សារាចរជាលិខិតណែនាំរដ្ឋបាល មិនមែនច្បាប់កំពូល។ (Circulars provide administrative guidance, not supreme law.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 150 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើមាត្រា១ កំណត់របបនយោបាយកម្ពុជាដូចម្តេច? (How does Article 1 characterize Cambodia's political system?)",
+        "a": "សាធារណរដ្ឋប្រធានាធិបតី (Presidential republic)",
+        "b": "រាជានិយមអាស្រ័យរដ្ឋធម្មនុញ្ញ និងប្រជាធិបតេយ្យសេរីពហុបក្ស (Constitutional monarchy and liberal multiparty democracy)",
+        "c": "រាជានិយមផ្តាច់ការ (Absolute monarchy)",
+        "d": "សហព័ន្ធរដ្ឋឯករាជ្យ (Federation of independent states)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "មាត្រា១ កំណត់ព្រះរាជាណាចក្រ និងគោលការណ៍ប្រជាធិបតេយ្យសេរីពហុបក្ស។ (Article 1 establishes a kingdom governed under constitutional and liberal pluralist principles.)"
+      },
+      "feedback": {
+        "feedback_a": "កម្ពុជាមានព្រះមហាក្សត្រ មិនមែនប្រធានាធិបតីជាប្រមុខរដ្ឋ។ (Cambodia has a monarch, not a president as head of state.)",
+        "feedback_b": "មាត្រា១ កំណត់ព្រះរាជាណាចក្រ និងគោលការណ៍ប្រជាធិបតេយ្យសេរីពហុបក្ស។ (Article 1 establishes a kingdom governed under constitutional and liberal pluralist principles.)",
+        "feedback_c": "ព្រះមហាក្សត្រគ្រងរាជ្យក្រោមរដ្ឋធម្មនុញ្ញ មិនកាន់អំណាចដាច់ខាត។ (The King reigns constitutionally, not with absolute authority.)",
+        "feedback_d": "រដ្ឋធម្មនុញ្ញកំណត់ព្រះរាជាណាចក្រឯករាជ្យ មិនមែនសហព័ន្ធនៃរដ្ឋឯករាជ្យ។ (The Constitution establishes an independent kingdom, not a federation of states.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 1 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបាវចនាជាតិនៅមាត្រា៤ មានអ្វីខ្លះ? (What is the national motto under Article 4?)",
+        "a": "ជាតិ សាសនា ព្រះមហាក្សត្រ (Nation, Religion, King)",
+        "b": "សន្តិភាព ការងារ យុត្តិធម៌ (Peace, Work, Justice)",
+        "c": "សេរីភាព សមភាព ភាតរភាព (Liberty, Equality, Fraternity)",
+        "d": "ឯកភាព សាមគ្គីភាព វឌ្ឍនភាព (Unity, Solidarity, Progress)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "បាវចនាជាតិនេះត្រូវបានចែងក្នុងមាត្រា៤។ (This national motto is established in Article 4.)"
+      },
+      "feedback": {
+        "feedback_a": "បាវចនាជាតិនេះត្រូវបានចែងក្នុងមាត្រា៤។ (This national motto is established in Article 4.)",
+        "feedback_b": "ពាក្យទាំងនេះមិនមែនបាវចនាដែលមាត្រា៤ ចែង។ (These terms are not the motto in Article 4.)",
+        "feedback_c": "នេះមិនមែនបាវចនាជាតិកម្ពុជាដែលរដ្ឋធម្មនុញ្ញកំណត់ទេ។ (This is not Cambodia's constitutional national motto.)",
+        "feedback_d": "ពាក្យទាំងនេះសំដៅគុណតម្លៃទូទៅ មិនមែនបាវចនាមាត្រា៤។ (These are general values, not the Article 4 motto.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 4 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើមាត្រា៥ ចែងអំពីភាសានិងអក្សរផ្លូវការណា? (Which official language and script does Article 5 establish?)",
+        "a": "ភាសាខ្មែរ និងអក្សរខ្មែរ (Khmer language and script)",
+        "b": "ភាសាអង់គ្លេស និងអក្សរឡាតាំង (English and Latin script)",
+        "c": "ភាសាបារាំង និងអក្សរឡាតាំង (French and Latin script)",
+        "d": "ភាសាពីរជាផ្លូវការ (Two official languages)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ភាសា និងអក្សរផ្លូវការគឺខ្មែរ។ (The official language and script are Khmer.)"
+      },
+      "feedback": {
+        "feedback_a": "ភាសា និងអក្សរផ្លូវការគឺខ្មែរ។ (The official language and script are Khmer.)",
+        "feedback_b": "អង់គ្លេសអាចប្រើសម្រាប់ទំនាក់ទំនង ប៉ុន្តែមិនមែនភាសាផ្លូវការតាមមាត្រា៥។ (English may be used for communication but is not the Article 5 official language.)",
+        "feedback_c": "បារាំងមិនត្រូវបានមាត្រា៥ កំណត់ជាភាសានិងអក្សរផ្លូវការ។ (French is not the language or script designated by Article 5.)",
+        "feedback_d": "មាត្រា៥ កំណត់ភាសានិងអក្សរខ្មែរ មិនមែនភាសាផ្លូវការពីរ។ (Article 5 designates Khmer, not two official languages.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 5 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើមាត្រា៦ កំណត់រាជធានីកម្ពុជានៅទីណា? (Which city is the capital under Article 6?)",
+        "a": "បាត់ដំបង (Battambang)",
+        "b": "សៀមរាប (Siem Reap)",
+        "c": "កំពង់ចាម (Kampong Cham)",
+        "d": "ភ្នំពេញ (Phnom Penh)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "រដ្ឋធម្មនុញ្ញកំណត់ភ្នំពេញជារាជធានី។ (The Constitution designates Phnom Penh as the capital.)"
+      },
+      "feedback": {
+        "feedback_a": "បាត់ដំបងជាខេត្ត មិនមែនរាជធានីតាមមាត្រា៦។ (Battambang is a province, not the Article 6 capital.)",
+        "feedback_b": "សៀមរាបជាខេត្ត មិនមែនរាជធានី។ (Siem Reap is a province, not the capital.)",
+        "feedback_c": "កំពង់ចាមជាខេត្ត មិនមែនរាជធានីដែលរដ្ឋធម្មនុញ្ញកំណត់។ (Kampong Cham is a province, not the constitutional capital.)",
+        "feedback_d": "រដ្ឋធម្មនុញ្ញកំណត់ភ្នំពេញជារាជធានី។ (The Constitution designates Phnom Penh as the capital.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 6 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើគោលការណ៍ស្តីពីព្រះមហាក្សត្រក្នុងមាត្រា៧ គឺអ្វី? (What principle regarding the King is set out in Article 7?)",
+        "a": "ព្រះមហាក្សត្រដឹកនាំក្រសួងទាំងអស់ (The King heads all ministries)",
+        "b": "ព្រះមហាក្សត្រជាប្រធានតុលាការ (The King heads the courts)",
+        "c": "ព្រះមហាក្សត្រទ្រង់គ្រងរាជ្យ តែមិនកាន់អំណាច (The King reigns but does not govern)",
+        "d": "ព្រះមហាក្សត្រជាប្រធានគណបក្ស (The King heads a political party)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "មាត្រា៧ បែងចែកតួនាទីព្រះមហាក្សត្រពីការគ្រប់គ្រងរដ្ឋាភិបាល។ (Article 7 distinguishes reigning from governing.)"
+      },
+      "feedback": {
+        "feedback_a": "ការគ្រប់គ្រងក្រសួងជាភារកិច្ចនីតិប្រតិបត្តិ មិនមែនការគ្រងរាជ្យ។ (Ministry administration is executive work, not reigning.)",
+        "feedback_b": "មាត្រា៧ មិនតែងតាំងព្រះមហាក្សត្រជាប្រធានតុលាការ។ (Article 7 does not make the King head of the courts.)",
+        "feedback_c": "មាត្រា៧ បែងចែកតួនាទីព្រះមហាក្សត្រពីការគ្រប់គ្រងរដ្ឋាភិបាល។ (Article 7 distinguishes reigning from governing.)",
+        "feedback_d": "តួនាទីព្រះមហាក្សត្រមិនមែនការដឹកនាំគណបក្សនយោបាយ។ (The monarch's role is not party leadership.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 7 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើមាត្រា៣១ ធានាគោលការណ៍សំខាន់អ្វីចំពោះពលរដ្ឋខ្មែរ? (What principle does Article 31 guarantee to Khmer citizens?)",
+        "a": "សិទ្ធិពិសេសតាមទ្រព្យសម្បត្តិ (Privileges based on wealth)",
+        "b": "សមភាពចំពោះមុខច្បាប់ (Equality before the law)",
+        "c": "ការលើកលែងច្បាប់តាមមុខរបរ (Exemption by occupation)",
+        "d": "ការរើសអើងតាមភេទ (Discrimination by sex)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "មាត្រា៣១ ធានាសមភាព សិទ្ធិ សេរីភាព និងកាតព្វកិច្ចតាមច្បាប់។ (Article 31 guarantees legal equality, rights, freedoms and duties.)"
+      },
+      "feedback": {
+        "feedback_a": "ទ្រព្យសម្បត្តិមិនគួរបង្កសិទ្ធិពិសេសចំពោះមុខច្បាប់។ (Wealth does not create special legal privileges.)",
+        "feedback_b": "មាត្រា៣១ ធានាសមភាព សិទ្ធិ សេរីភាព និងកាតព្វកិច្ចតាមច្បាប់។ (Article 31 guarantees legal equality, rights, freedoms and duties.)",
+        "feedback_c": "មុខរបរមិនមែនមូលដ្ឋានលើកលែងកាតព្វកិច្ចចំពោះមុខច្បាប់។ (Occupation is not a basis for exemption from legal equality.)",
+        "feedback_d": "ការរើសអើងតាមភេទផ្ទុយនឹងសមភាពដែលមាត្រា៣១ ធានា។ (Sex discrimination contradicts Article 31's equality principle.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 31 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអាយុអប្បបរមាសម្រាប់ពលរដ្ឋខ្មែរមានសិទ្ធិបោះឆ្នោតគឺប៉ុន្មាន? (What is the minimum voting age for Khmer citizens?)",
+        "a": "១៦ ឆ្នាំ (16 years)",
+        "b": "១៨ ឆ្នាំ (18 years)",
+        "c": "២១ ឆ្នាំ (21 years)",
+        "d": "២៥ ឆ្នាំ (25 years)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "មាត្រា៣៤ កំណត់អាយុបោះឆ្នោតចាប់ពី១៨ឆ្នាំ។ (Article 34 establishes voting eligibility from age 18.)"
+      },
+      "feedback": {
+        "feedback_a": "១៦ឆ្នាំនៅក្រោមអាយុអប្បបរមាដែលមាត្រា៣៤ កំណត់។ (Age 16 is below Article 34's threshold.)",
+        "feedback_b": "មាត្រា៣៤ កំណត់អាយុបោះឆ្នោតចាប់ពី១៨ឆ្នាំ។ (Article 34 establishes voting eligibility from age 18.)",
+        "feedback_c": "២១ឆ្នាំមិនមែនអាយុចាប់ផ្តើមសិទ្ធិបោះឆ្នោត។ (Age 21 is not the voting threshold.)",
+        "feedback_d": "២៥ឆ្នាំជាអាយុអប្បបរមាសម្រាប់បេក្ខជនតំណាងរាស្ត្រ មិនមែនអ្នកបោះឆ្នោត។ (Age 25 is the Assembly candidacy threshold, not the voting age.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 34 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើមាត្រា៥១ ចែងថាអំណាចទាំងអស់ជារបស់អ្នកណា? (According to Article 51, to whom does all power belong?)",
+        "a": "ប្រជាពលរដ្ឋ (The people)",
+        "b": "ក្រសួងមួយ (One ministry)",
+        "c": "វិស័យឯកជន (The private sector)",
+        "d": "តុលាការតែប៉ុណ្ណោះ (The courts alone)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "អំណាចជារបស់ប្រជាពលរដ្ឋ ដែលអនុវត្តតាមស្ថាប័នរដ្ឋធម្មនុញ្ញ។ (Power belongs to the people and is exercised through constitutional institutions.)"
+      },
+      "feedback": {
+        "feedback_a": "អំណាចជារបស់ប្រជាពលរដ្ឋ ដែលអនុវត្តតាមស្ថាប័នរដ្ឋធម្មនុញ្ញ។ (Power belongs to the people and is exercised through constitutional institutions.)",
+        "feedback_b": "ក្រសួងប្រើអំណាចតាមច្បាប់ ប៉ុន្តែមិនមែនម្ចាស់អំណាចទាំងអស់។ (A ministry exercises lawful powers but is not the source of all power.)",
+        "feedback_c": "វិស័យឯកជនមិនមែនម្ចាស់អំណាចរដ្ឋធម្មនុញ្ញ។ (The private sector is not the constitutional source of state power.)",
+        "feedback_d": "តុលាការអនុវត្តអំណាចតុលាការ មិនមែនអំណាចទាំងអស់។ (Courts exercise judicial power, not all powers.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 51 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអំណាចរដ្ឋត្រូវបែងចែកជាបីប្រភេទអ្វីខ្លះ? (What are the three branches of state power?)",
+        "a": "នគរបាល យោធា និងរដ្ឋបាល (Police, military and administration)",
+        "b": "សេដ្ឋកិច្ច សង្គម និងវប្បធម៌ (Economic, social and cultural)",
+        "c": "នីតិប្បញ្ញត្តិ នីតិប្រតិបត្តិ និងតុលាការ (Legislative, executive and judicial)",
+        "d": "ជាតិ ខេត្ត និងឃុំ (National, provincial and commune)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "មាត្រា៥១ ចែងពីការបែងចែកអំណាចទាំងបី។ (Article 51 provides for separation of the three powers.)"
+      },
+      "feedback": {
+        "feedback_a": "នគរបាលនិងយោធាជាស្ថាប័នអនុវត្តមុខងារ មិនមែនសាខាអំណាចទាំងបី។ (Police and military are functional institutions, not the three branches.)",
+        "feedback_b": "សេដ្ឋកិច្ច សង្គម និងវប្បធម៌ជាវិស័យគោលនយោបាយ។ (Economic, social and cultural affairs are policy domains.)",
+        "feedback_c": "មាត្រា៥១ ចែងពីការបែងចែកអំណាចទាំងបី។ (Article 51 provides for separation of the three powers.)",
+        "feedback_d": "ជាតិ ខេត្ត ឃុំជាកម្រិតរដ្ឋបាល មិនមែនការបែងចែកអំណាច។ (National, provincial and commune are administrative levels.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 51 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើស្ថាប័នណាអនុវត្តអំណាចនីតិប្រតិបត្តិ? (Which institution exercises executive power?)",
+        "a": "រដ្ឋសភា (National Assembly)",
+        "b": "រាជរដ្ឋាភិបាល (Royal Government)",
+        "c": "ព្រឹទ្ធសភា (Senate)",
+        "d": "ក្រុមប្រឹក្សាធម្មនុញ្ញ (Constitutional Council)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "រាជរដ្ឋាភិបាលទទួលបន្ទុកការអនុវត្តគោលនយោបាយ និងច្បាប់។ (The government implements policies and laws.)"
+      },
+      "feedback": {
+        "feedback_a": "រដ្ឋសភាអនុវត្តមុខងារនីតិប្បញ្ញត្តិ។ (The National Assembly exercises legislative functions.)",
+        "feedback_b": "រាជរដ្ឋាភិបាលទទួលបន្ទុកការអនុវត្តគោលនយោបាយ និងច្បាប់។ (The government implements policies and laws.)",
+        "feedback_c": "ព្រឹទ្ធសភាមានតួនាទីនីតិប្បញ្ញត្តិ មិនមែនដឹកនាំនីតិប្រតិបត្តិ។ (The Senate has legislative, not executive, functions.)",
+        "feedback_d": "ក្រុមប្រឹក្សាធម្មនុញ្ញត្រួតពិនិត្យធម្មនុញ្ញភាព មិនមែនអនុវត្តគោលនយោបាយរដ្ឋាភិបាល។ (The Council reviews constitutionality, not government policy execution.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 118–127 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើស្ថាប័ននីតិប្បញ្ញត្តិកម្ពុជាមានសភាអ្វីខ្លះ? (Which chambers constitute Cambodia's legislature?)",
+        "a": "រដ្ឋសភា និងគណៈរដ្ឋមន្ត្រី (National Assembly and Cabinet)",
+        "b": "រដ្ឋសភា និងព្រឹទ្ធសភា (National Assembly and Senate)",
+        "c": "ព្រឹទ្ធសភា និងតុលាការកំពូល (Senate and Supreme Court)",
+        "d": "រដ្ឋសភា និងក្រុមប្រឹក្សាធម្មនុញ្ញ (National Assembly and Constitutional Council)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ប្រព័ន្ធសភាកម្ពុជាមានសភាពីរ។ (Cambodia has a bicameral legislature.)"
+      },
+      "feedback": {
+        "feedback_a": "គណៈរដ្ឋមន្ត្រីជាផ្នែកនីតិប្រតិបត្តិ មិនមែនសភាទីពីរ។ (The Cabinet is executive, not a second chamber.)",
+        "feedback_b": "ប្រព័ន្ធសភាកម្ពុជាមានសភាពីរ។ (Cambodia has a bicameral legislature.)",
+        "feedback_c": "តុលាការកំពូលជាស្ថាប័នតុលាការ មិនមែនសភា។ (The Supreme Court belongs to the judiciary.)",
+        "feedback_d": "ក្រុមប្រឹក្សាធម្មនុញ្ញមិនមែនសភាទីពីរ។ (The Constitutional Council is not a legislative chamber.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 51; Chapters VII–IX | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអាណត្តិធម្មតារបស់រដ្ឋសភាមានរយៈពេលប៉ុន្មានឆ្នាំ? (How long is the ordinary National Assembly term?)",
+        "a": "៥ ឆ្នាំ (5 years)",
+        "b": "៣ ឆ្នាំ (3 years)",
+        "c": "៤ ឆ្នាំ (4 years)",
+        "d": "៦ ឆ្នាំ (6 years)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "មាត្រា៧៨ កំណត់អាណត្តិធម្មតារបស់រដ្ឋសភាចំនួន៥ឆ្នាំ។ (Article 78 establishes a normal five-year term.)"
+      },
+      "feedback": {
+        "feedback_a": "មាត្រា៧៨ កំណត់អាណត្តិធម្មតារបស់រដ្ឋសភាចំនួន៥ឆ្នាំ។ (Article 78 establishes a normal five-year term.)",
+        "feedback_b": "៣ឆ្នាំខ្លីជាងអាណត្តិធម្មតាតាមមាត្រា៧៨។ (Three years is shorter than Article 78's normal term.)",
+        "feedback_c": "៤ឆ្នាំមិនមែនរយៈពេលអាណត្តិដែលរដ្ឋធម្មនុញ្ញកំណត់។ (Four years is not the constitutional term.)",
+        "feedback_d": "៦ឆ្នាំជាអាណត្តិធម្មតារបស់ព្រឹទ្ធសភា មិនមែនរដ្ឋសភា។ (Six years is the ordinary Senate term, not the Assembly term.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 78 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអាយុអប្បបរមារបស់បេក្ខជនតំណាងរាស្ត្រគឺប៉ុន្មាន? (What is the minimum age for a National Assembly candidate?)",
+        "a": "១៨ ឆ្នាំ (18 years)",
+        "b": "២០ ឆ្នាំ (20 years)",
+        "c": "៤០ ឆ្នាំ (40 years)",
+        "d": "២៥ ឆ្នាំ (25 years)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "មាត្រា៣៤ កំណត់អាយុយ៉ាងតិច២៥ឆ្នាំសម្រាប់បេក្ខជនតំណាងរាស្ត្រ។ (Article 34 sets a minimum age of 25 for Assembly candidates.)"
+      },
+      "feedback": {
+        "feedback_a": "១៨ឆ្នាំជាអាយុបោះឆ្នោត មិនមែនអាយុឈរឈ្មោះតំណាងរាស្ត្រ។ (18 is the voting age, not the candidacy age.)",
+        "feedback_b": "២០ឆ្នាំនៅក្រោមអាយុអប្បបរមាតាមមាត្រា៣៤។ (20 is below Article 34's minimum.)",
+        "feedback_c": "៤០ឆ្នាំខ្ពស់ជាងកម្រិតអប្បបរមាសម្រាប់តំណាងរាស្ត្រ។ (40 exceeds the minimum for Assembly candidacy.)",
+        "feedback_d": "មាត្រា៣៤ កំណត់អាយុយ៉ាងតិច២៥ឆ្នាំសម្រាប់បេក្ខជនតំណាងរាស្ត្រ។ (Article 34 sets a minimum age of 25 for Assembly candidates.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 34 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើស្ថាប័នណាមានភារកិច្ចពិនិត្យធម្មនុញ្ញភាពនៃច្បាប់? (Which body reviews the constitutionality of laws?)",
+        "a": "ក្រសួងមហាផ្ទៃ (Ministry of Interior)",
+        "b": "គណៈកម្មាធិការជាតិរៀបចំការបោះឆ្នោត (National Election Committee)",
+        "c": "ក្រុមប្រឹក្សាធម្មនុញ្ញ (Constitutional Council)",
+        "d": "ធនាគារជាតិនៃកម្ពុជា (National Bank of Cambodia)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ក្រុមប្រឹក្សាធម្មនុញ្ញធានាការគោរពរដ្ឋធម្មនុញ្ញក្នុងដែនសមត្ថកិច្ចរបស់ខ្លួន។ (The Council safeguards constitutional compliance within its jurisdiction.)"
+      },
+      "feedback": {
+        "feedback_a": "ក្រសួងមហាផ្ទៃមានភារកិច្ចនីតិប្រតិបត្តិ មិនមែនពិនិត្យធម្មនុញ្ញភាព។ (Interior performs executive functions, not constitutional review.)",
+        "feedback_b": "គ.ជ.ប. រៀបចំការបោះឆ្នោត មិនមែនពិនិត្យធម្មនុញ្ញភាពច្បាប់។ (The NEC administers elections, not constitutional review of laws.)",
+        "feedback_c": "ក្រុមប្រឹក្សាធម្មនុញ្ញធានាការគោរពរដ្ឋធម្មនុញ្ញក្នុងដែនសមត្ថកិច្ចរបស់ខ្លួន។ (The Council safeguards constitutional compliance within its jurisdiction.)",
+        "feedback_d": "ធនាគារជាតិមានភារកិច្ចរូបិយវត្ថុ មិនមែនបកស្រាយរដ្ឋធម្មនុញ្ញ។ (The central bank handles monetary affairs, not constitutional interpretation.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 136; 140–142 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្រុមប្រឹក្សាធម្មនុញ្ញមានសមាជិកប៉ុន្មានរូប? (How many members does the Constitutional Council have?)",
+        "a": "៥ រូប (5 members)",
+        "b": "៧ រូប (7 members)",
+        "c": "៩ រូប (9 members)",
+        "d": "១១ រូប (11 members)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "មាត្រា១៣៧ កំណត់សមាជិកក្រុមប្រឹក្សាចំនួន៩រូប។ (Article 137 specifies nine members.)"
+      },
+      "feedback": {
+        "feedback_a": "៥រូបមិនស្របរចនាសម្ព័ន្ធតែងតាំងបីក្រុម មួយក្រុមបីរូប។ (Five does not match the three groups of three appointees.)",
+        "feedback_b": "៧រូបមិនស្របចំនួនដែលមាត្រា១៣៧ កំណត់។ (Seven is inconsistent with Article 137.)",
+        "feedback_c": "មាត្រា១៣៧ កំណត់សមាជិកក្រុមប្រឹក្សាចំនួន៩រូប។ (Article 137 specifies nine members.)",
+        "feedback_d": "១១រូបលើសចំនួនសមាជិកដែលមាត្រា១៣៧ កំណត់។ (Eleven exceeds the Article 137 membership.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 137 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើមាត្រា១២៨ ចែងពីលក្ខណៈសំខាន់អ្វីនៃអំណាចតុលាការ? (What key characteristic of judicial power is established by Article 128?)",
+        "a": "ការស្ថិតក្រោមក្រុមហ៊ុន (Corporate control)",
+        "b": "ឯករាជ្យភាព (Independence)",
+        "c": "ការស្ថិតក្រោមគណបក្ស (Party control)",
+        "d": "ការអនុវត្តដោយរដ្ឋសភាផ្ទាល់ (Direct exercise by the Assembly)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ឯករាជ្យភាពតុលាការគាំទ្រការអនុវត្តយុត្តិធម៌។ (Judicial independence supports the administration of justice.)"
+      },
+      "feedback": {
+        "feedback_a": "ក្រុមហ៊ុនមិនមានអំណាចគ្រប់គ្រងការសម្រេចរបស់តុលាការ។ (Companies do not constitutionally control judicial decisions.)",
+        "feedback_b": "ឯករាជ្យភាពតុលាការគាំទ្រការអនុវត្តយុត្តិធម៌។ (Judicial independence supports the administration of justice.)",
+        "feedback_c": "ការគ្រប់គ្រងដោយគណបក្សផ្ទុយនឹងឯករាជ្យភាពតុលាការ។ (Party control contradicts judicial independence.)",
+        "feedback_d": "រដ្ឋសភាជាអំណាចនីតិប្បញ្ញត្តិ មិនអនុវត្តអំណាចតុលាការ។ (The legislature does not exercise judicial power.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 128 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសាសនារបស់រដ្ឋតាមមាត្រា៤៣ គឺសាសនាអ្វី? (What is the state religion under Article 43?)",
+        "a": "ព្រះពុទ្ធសាសនា (Buddhism)",
+        "b": "សាសនាគ្រិស្ត (Christianity)",
+        "c": "សាសនាឥស្លាម (Islam)",
+        "d": "សាសនាព្រហ្មញ្ញ (Hinduism)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "មាត្រា៤៣ ចែងពីព្រះពុទ្ធសាសនាជាសាសនារបស់រដ្ឋ និងធានាសេរីភាពជំនឿតាមលក្ខខណ្ឌរដ្ឋធម្មនុញ្ញ។ (Article 43 establishes Buddhism as the state religion and protects freedom of belief under constitutional conditions.)"
+      },
+      "feedback": {
+        "feedback_a": "មាត្រា៤៣ ចែងពីព្រះពុទ្ធសាសនាជាសាសនារបស់រដ្ឋ និងធានាសេរីភាពជំនឿតាមលក្ខខណ្ឌរដ្ឋធម្មនុញ្ញ។ (Article 43 establishes Buddhism as the state religion and protects freedom of belief under constitutional conditions.)",
+        "feedback_b": "សាសនាគ្រិស្តជាជំនឿមួយ ប៉ុន្តែមិនមែនសាសនារដ្ឋតាមមាត្រា៤៣។ (Christianity is a faith but not the state religion designated by Article 43.)",
+        "feedback_c": "សាសនាឥស្លាមអាចគោរពតាមសេរីភាពជំនឿ ប៉ុន្តែមិនមែនសាសនារដ្ឋ។ (Islam may be practiced under religious freedom but is not the state religion.)",
+        "feedback_d": "សាសនាព្រហ្មញ្ញមិនមែនសាសនារដ្ឋដែលរដ្ឋធម្មនុញ្ញកំណត់។ (Hinduism is not the constitutionally designated state religion.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 43 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើរដ្ឋធម្មនុញ្ញមាត្រា៤៨ សំដៅការពារសិទ្ធិរបស់ក្រុមណា? (Whose rights are specifically protected under Article 48?)",
+        "a": "សហគ្រាសបរទេស (Foreign enterprises)",
+        "b": "តំណាងរាស្ត្រតែប៉ុណ្ណោះ (Legislators only)",
+        "c": "ម្ចាស់ធនាគារតែប៉ុណ្ណោះ (Bank owners only)",
+        "d": "កុមារ (Children)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "មាត្រា៤៨ យោងទៅការការពារសិទ្ធិកុមារ រួមទាំងការអប់រំ និងការការពារពីការកេងប្រវ័ញ្ច។ (Article 48 protects children's rights, including education and protection from exploitation.)"
+      },
+      "feedback": {
+        "feedback_a": "មាត្រា៤៨ ផ្តោតលើសិទ្ធិកុមារ មិនមែនការពារសហគ្រាសបរទេស។ (Article 48 addresses children, not foreign enterprises.)",
+        "feedback_b": "មាត្រានេះការពារកុមារ មិនកំណត់សិទ្ធិពិសេសសម្រាប់តំណាងរាស្ត្រ។ (This article protects children, not special legislative privileges.)",
+        "feedback_c": "ម្ចាស់ធនាគារមិនមែនក្រុមដែលមាត្រា៤៨ ផ្តោតការពារជាក់លាក់។ (Bank owners are not the group specifically protected by Article 48.)",
+        "feedback_d": "មាត្រា៤៨ យោងទៅការការពារសិទ្ធិកុមារ រួមទាំងការអប់រំ និងការការពារពីការកេងប្រវ័ញ្ច។ (Article 48 protects children's rights, including education and protection from exploitation.)",
+        "feedback_reference": "Constitution of Cambodia — Article(s) 48 | https://pressocm.gov.kh/en/archives/9539"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើផែនការសកម្មភាពអនុវត្តវិធានការគន្លឹះកែទម្រង់រដ្ឋបាលសាធារណៈដែលបានប្រកាសឆ្នាំ២០២៤ មានរយៈពេលណា? (What period does the public administration reform action plan launched in 2024 cover?)",
+        "a": "២០២១–២០២៥ (2021–2025)",
+        "b": "២០២៣–២០២៧ (2023–2027)",
+        "c": "២០២៥–២០៣៥ (2025–2035)",
+        "d": "២០២៤–២០២៨ (2024–2028)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ផែនការសកម្មភាពកំណត់វិធានការសម្រាប់ឆ្នាំ២០២៤ ដល់២០២៨។ (The action plan covers 2024 through 2028.)"
+      },
+      "feedback": {
+        "feedback_a": "២០២១–២០២៥ មិនមែនរយៈពេលផែនការសកម្មភាពដែលបើកឆ្នាំ២០២៤។ (2021–2025 is not the period of the 2024 action plan.)",
+        "feedback_b": "២០២៣–២០២៧ ជារយៈពេល PFMRP ដំណាក់កាលទី៤។ (2023–2027 is the announced PFMRP Stage 4 period.)",
+        "feedback_c": "២០២៥–២០៣៥ មិនត្រូវនឹងផែនការកែទម្រង់រដ្ឋបាលដែលបានប្រកាស។ (2025–2035 does not match the announced administration plan.)",
+        "feedback_d": "ផែនការសកម្មភាពកំណត់វិធានការសម្រាប់ឆ្នាំ២០២៤ ដល់២០២៨។ (The action plan covers 2024 through 2028.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើរាជរដ្ឋាភិបាលនីតិកាលទី៧ កំណត់វិធានការគន្លឹះកែទម្រង់រដ្ឋបាលសាធារណៈចំនួនប៉ុន្មាន? (How many key public administration reform measures were identified for the seventh legislature?)",
+        "a": "២ (Two)",
+        "b": "៤ (Four)",
+        "c": "៣ (Three)",
+        "d": "៥ (Five)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "វិធានការទាំងបីពាក់ព័ន្ធការជ្រើសរើស សមត្ថភាពស្ថាប័ន និងប្រព័ន្ធលើកទឹកចិត្ត។ (The measures address recruitment, institutional capability and incentives.)"
+      },
+      "feedback": {
+        "feedback_a": "ពីរមិនរាប់គ្រប់ការជ្រើសរើស ស្ថាប័ន និងលើកទឹកចិត្ត។ (Two omits one of recruitment, institutions and incentives.)",
+        "feedback_b": "បួនលើសចំនួនវិធានការគន្លឹះនៃផែនការនេះ។ (Four exceeds the number of key measures in this plan.)",
+        "feedback_c": "វិធានការទាំងបីពាក់ព័ន្ធការជ្រើសរើស សមត្ថភាពស្ថាប័ន និងប្រព័ន្ធលើកទឹកចិត្ត។ (The measures address recruitment, institutional capability and incentives.)",
+        "feedback_d": "ប្រាំមិនមែនចំនួនវិធានការគន្លឹះសម្រាប់កំណែទម្រង់រដ្ឋបាលទេ។ (Five is not the number of these administration reform measures.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើវិធានការគន្លឹះទី១ នៃការកែទម្រង់រដ្ឋបាលសាធារណៈ ផ្តោតលើអ្វី? (What is the first key public administration reform measure?)",
+        "a": "កែប្រែរូបិយប័ណ្ណជាតិ (Change the national currency)",
+        "b": "កែលម្អប្រព័ន្ធជ្រើសរើសមន្ត្រីរាជការ (Improve civil service recruitment)",
+        "c": "ពង្រីកចំនួនសភា (Increase the number of chambers)",
+        "d": "កំណត់ពន្ធនាំចេញថ្មី (Introduce new export duties)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ការជ្រើសរើសផ្អែកលើសមត្ថភាពជួយបង្កើនគុណភាពមន្ត្រី។ (Merit-based recruitment improves civil service quality.)"
+      },
+      "feedback": {
+        "feedback_a": "ការប្តូររូបិយប័ណ្ណជាបញ្ហារូបិយវត្ថុ មិនមែនការជ្រើសរើសមន្ត្រី។ (Currency changes concern monetary policy, not recruitment.)",
+        "feedback_b": "ការជ្រើសរើសផ្អែកលើសមត្ថភាពជួយបង្កើនគុណភាពមន្ត្រី។ (Merit-based recruitment improves civil service quality.)",
+        "feedback_c": "ចំនួនសភាជាបញ្ហារចនាសម្ព័ន្ធនីតិប្បញ្ញត្តិ។ (The number of chambers concerns the legislature.)",
+        "feedback_d": "ពន្ធនាំចេញជាវិធានការពាណិជ្ជកម្មនិងហិរញ្ញវត្ថុ។ (Export duties are trade and fiscal measures.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើវិធានការគន្លឹះទី២ នៃការកែទម្រង់រដ្ឋបាលសាធារណៈ ផ្តោតលើអ្វី? (What is the second key reform measure?)",
+        "a": "ពង្រឹងសមត្ថភាព និងទំនើបកម្មស្ថាប័ន (Strengthen capacity and modernize institutions)",
+        "b": "កាត់បន្ថយការបណ្តុះបណ្តាល (Reduce training)",
+        "c": "បិទសេវាសាធារណៈ (Close public services)",
+        "d": "ជំនួសរដ្ឋបាលដោយវិស័យឯកជនទាំងស្រុង (Fully replace administration with private firms)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ការពង្រឹងស្ថាប័នមានគោលដៅកែលម្អគុណភាពការងារ និងសេវា។ (Institutional strengthening aims to improve work and service quality.)"
+      },
+      "feedback": {
+        "feedback_a": "ការពង្រឹងស្ថាប័នមានគោលដៅកែលម្អគុណភាពការងារ និងសេវា។ (Institutional strengthening aims to improve work and service quality.)",
+        "feedback_b": "ការកាត់បន្ថយការបណ្តុះបណ្តាលអាចធ្វើឱ្យសមត្ថភាពថយចុះ។ (Less training can weaken institutional capacity.)",
+        "feedback_c": "ការបិទសេវាផ្ទុយនឹងការកែលម្អគុណភាពសេវាសាធារណៈ។ (Closing services contradicts service-quality improvement.)",
+        "feedback_d": "ទំនើបកម្មស្ថាប័នមិនមានន័យថាលុបរដ្ឋបាលជំនួសដោយឯកជនទាំងស្រុង។ (Modernization does not mean replacing the administration entirely.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើវិធានការគន្លឹះទី៣ នៃការកែទម្រង់រដ្ឋបាលសាធារណៈ ផ្តោតលើអ្វី? (What is the third key reform measure?)",
+        "a": "ប្រព័ន្ធលើកទឹកចិត្តផ្អែកលើសមិទ្ធកម្ម (Performance-based incentive system)",
+        "b": "លុបការវាយតម្លៃការងារ (Abolish work evaluation)",
+        "c": "ផ្តល់រង្វាន់តាមទំនាក់ទំនងផ្ទាល់ខ្លួន (Reward personal connections)",
+        "d": "ហាមការអភិវឌ្ឍជំនាញ (Prohibit skill development)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ការលើកទឹកចិត្តភ្ជាប់ជាមួយលទ្ធផលការងារ និងសូចនាករច្បាស់លាស់។ (Incentives are linked to performance and clear indicators.)"
+      },
+      "feedback": {
+        "feedback_a": "ការលើកទឹកចិត្តភ្ជាប់ជាមួយលទ្ធផលការងារ និងសូចនាករច្បាស់លាស់។ (Incentives are linked to performance and clear indicators.)",
+        "feedback_b": "គ្មានការវាយតម្លៃ មិនអាចភ្ជាប់រង្វាន់នឹងសមិទ្ធកម្ម។ (Without evaluation, rewards cannot be linked to performance.)",
+        "feedback_c": "ទំនាក់ទំនងផ្ទាល់ខ្លួនផ្ទុយនឹងគោលការណ៍សមិទ្ធកម្ម។ (Personal connections contradict performance-based incentives.)",
+        "feedback_d": "ការអភិវឌ្ឍជំនាញជួយលើកកម្ពស់សមិទ្ធកម្ម មិនគួរហាមឃាត់។ (Skill development supports performance rather than being prohibited.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្រសួងណាមានតួនាទីសំខាន់ក្នុងការសម្របសម្រួលការកែទម្រង់មន្ត្រីរាជការ? (Which ministry has a central role in coordinating civil service reform?)",
+        "a": "ក្រសួងការបរទេស (Ministry of Foreign Affairs)",
+        "b": "ក្រសួងទេសចរណ៍ (Ministry of Tourism)",
+        "c": "ក្រសួងពាណិជ្ជកម្ម (Ministry of Commerce)",
+        "d": "ក្រសួងមុខងារសាធារណៈ (Ministry of Civil Service)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ក្រសួងមុខងារសាធារណៈសម្របសម្រួលការកែទម្រង់ ប៉ុន្តែស្ថាប័នទាំងអស់មានភារកិច្ចចូលរួម។ (The Ministry coordinates reform, while all institutions share implementation responsibility.)"
+      },
+      "feedback": {
+        "feedback_a": "ក្រសួងការបរទេសដឹកនាំទំនាក់ទំនងអន្តរជាតិ មិនមែនការកែទម្រង់មន្ត្រីជាស្នូល។ (Foreign Affairs leads international relations, not civil-service reform.)",
+        "feedback_b": "ក្រសួងទេសចរណ៍ផ្តោតលើវិស័យទេសចរណ៍។ (Tourism focuses on tourism-sector administration.)",
+        "feedback_c": "ក្រសួងពាណិជ្ជកម្មផ្តោតលើពាណិជ្ជកម្ម មិនមែនការសម្របសម្រួលមន្ត្រីទូទៅ។ (Commerce oversees trade, not overall civil-service reform.)",
+        "feedback_d": "ក្រសួងមុខងារសាធារណៈសម្របសម្រួលការកែទម្រង់ ប៉ុន្តែស្ថាប័នទាំងអស់មានភារកិច្ចចូលរួម។ (The Ministry coordinates reform, while all institutions share implementation responsibility.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការជ្រើសរើសមន្ត្រីតាមគោលការណ៍គុណាធិបតេយ្យ មានន័យដូចម្តេច? (What does merit-based civil service recruitment mean?)",
+        "a": "ជ្រើសរើសតាមសាច់ញាតិ (Select by kinship)",
+        "b": "ជ្រើសរើសតាមការបង់ប្រាក់ក្រៅផ្លូវការ (Select through informal payments)",
+        "c": "ជ្រើសរើសតាមសមត្ថភាព និងលក្ខណៈវិនិច្ឆ័យត្រឹមត្រូវ (Select by competence and fair criteria)",
+        "d": "ជ្រើសរើសដោយមិនវាយតម្លៃ (Select without assessment)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "គុណាធិបតេយ្យគាំទ្រឱកាសស្មើគ្នា និងគុណភាពសេវាសាធារណៈ។ (Merit supports equal opportunity and service quality.)"
+      },
+      "feedback": {
+        "feedback_a": "សាច់ញាតិមិនបញ្ជាក់សមត្ថភាព និងអាចបង្កការលម្អៀង។ (Kinship does not establish competence and can create bias.)",
+        "feedback_b": "ការបង់ប្រាក់ក្រៅផ្លូវការផ្ទុយនឹងការជ្រើសរើសដោយស្មើភាព។ (Informal payments contradict fair recruitment.)",
+        "feedback_c": "គុណាធិបតេយ្យគាំទ្រឱកាសស្មើគ្នា និងគុណភាពសេវាសាធារណៈ។ (Merit supports equal opportunity and service quality.)",
+        "feedback_d": "គ្មានការវាយតម្លៃ មិនអាចបញ្ជាក់សមត្ថភាពបេក្ខជន។ (Without assessment, candidate competence cannot be established.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើវិមជ្ឈការមានន័យដូចម្តេចក្នុងរដ្ឋបាលសាធារណៈ? (What does decentralization mean in public administration?)",
+        "a": "ប្រមូលសិទ្ធិសម្រេចទាំងអស់នៅថ្នាក់កណ្តាល (Concentrate all decisions centrally)",
+        "b": "ផ្ទេរមុខងារ និងសិទ្ធិសម្រេចចិត្តទៅរដ្ឋបាលមូលដ្ឋានតាមច្បាប់ (Transfer functions and decision-making authority to local administrations under law)",
+        "c": "លុបរដ្ឋបាលមូលដ្ឋាន (Abolish local administration)",
+        "d": "បញ្ឈប់ការផ្តល់សេវា (Stop service provision)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "វិមជ្ឈការជួយឱ្យការសម្រេចចិត្ត និងសេវាកាន់តែជិតប្រជាជន។ (Decentralization brings decisions and services closer to citizens.)"
+      },
+      "feedback": {
+        "feedback_a": "ការប្រមូលអំណាចនៅកណ្តាលគឺមជ្ឈការ ផ្ទុយនឹងវិមជ្ឈការ។ (Concentrating authority centrally is centralization.)",
+        "feedback_b": "វិមជ្ឈការជួយឱ្យការសម្រេចចិត្ត និងសេវាកាន់តែជិតប្រជាជន។ (Decentralization brings decisions and services closer to citizens.)",
+        "feedback_c": "ការលុបរដ្ឋបាលមូលដ្ឋានផ្ទុយនឹងការផ្ទេរមុខងារទៅមូលដ្ឋាន។ (Abolishing local administrations contradicts transferring functions locally.)",
+        "feedback_d": "វិមជ្ឈការសំដៅធ្វើឱ្យសេវាជិតប្រជាជន មិនមែនបញ្ឈប់សេវា។ (Decentralization brings services closer rather than stopping them.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើវិសហមជ្ឈការខុសពីវិមជ្ឈការយ៉ាងដូចម្តេច? (How does deconcentration differ from decentralization?)",
+        "a": "បង្កើតប្រទេសថ្មី (Creates a new country)",
+        "b": "ចែកចាយភារកិច្ចក្នុងឋានានុក្រមរដ្ឋបាលកណ្តាល (Redistributes duties within the central administrative hierarchy)",
+        "c": "លុបការទទួលខុសត្រូវថ្នាក់កណ្តាលទាំងស្រុង (Removes all central responsibility)",
+        "d": "ផ្ទេរមុខងារទៅក្រុមហ៊ុនជានិច្ច (Always transfers functions to companies)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "វិសហមជ្ឈការផ្ទេរភារកិច្ចទៅអង្គភាពតាមដែនដី ដោយរក្សាទំនាក់ទំនងឋានានុក្រម។ (Deconcentration delegates duties to territorial units while retaining hierarchical links.)"
+      },
+      "feedback": {
+        "feedback_a": "វិសហមជ្ឈការមិនបង្កើតអធិបតេយ្យភាព ឬប្រទេសថ្មី។ (Deconcentration does not create a new sovereign country.)",
+        "feedback_b": "វិសហមជ្ឈការផ្ទេរភារកិច្ចទៅអង្គភាពតាមដែនដី ដោយរក្សាទំនាក់ទំនងឋានានុក្រម។ (Deconcentration delegates duties to territorial units while retaining hierarchical links.)",
+        "feedback_c": "ឋានានុក្រមកណ្តាលនៅតែទទួលខុសត្រូវចំពោះភារកិច្ចដែលបានប្រគល់។ (The central hierarchy retains responsibility for delegated duties.)",
+        "feedback_d": "ការផ្ទេរទៅក្រុមហ៊ុនជាការរៀបចំផ្សេង មិនមែននិយមន័យវិសហមជ្ឈការ។ (Outsourcing to firms is a different arrangement.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើច្រកចេញចូលតែមួយមានគោលបំណងអ្វី? (What is the purpose of a one-window service mechanism?)",
+        "a": "សម្រួលការទទួលសេវាសាធារណៈនៅច្រកតែមួយ (Simplify access to public services through one point)",
+        "b": "បង្កើនចំនួនកន្លែងដែលត្រូវទៅ (Increase the number of offices to visit)",
+        "c": "លាក់នីតិវិធីសេវា (Hide service procedures)",
+        "d": "លុបសិទ្ធិទទួលសេវា (Remove service eligibility)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ច្រកតែមួយអាចកាត់បន្ថយពេលវេលា និងភាពស្មុគស្មាញសម្រាប់អ្នកប្រើសេវា។ (One-window services can reduce time and complexity for users.)"
+      },
+      "feedback": {
+        "feedback_a": "ច្រកតែមួយអាចកាត់បន្ថយពេលវេលា និងភាពស្មុគស្មាញសម្រាប់អ្នកប្រើសេវា។ (One-window services can reduce time and complexity for users.)",
+        "feedback_b": "ការទៅការិយាល័យច្រើនបង្កើនភាពស្មុគស្មាញ។ (More office visits increase complexity.)",
+        "feedback_c": "ការលាក់នីតិវិធីផ្ទុយនឹងសេវាដែលងាយប្រើនិងមានតម្លាភាព។ (Hidden procedures undermine accessibility and transparency.)",
+        "feedback_d": "ច្រកតែមួយសម្រួលការទទួលសេវា មិនលុបសិទ្ធិទទួលសេវា។ (One-window service simplifies access, not eligibility.)",
+        "feedback_reference": "Public Administration Reform Action Plan 2024–2028 | https://www.information.gov.kh/articles/132720"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្របខណ្ឌគោលនយោបាយសេដ្ឋកិច្ច និងសង្គមឌីជីថលកម្ពុជា មានរយៈពេលណា? (What is the period of Cambodia's Digital Economy and Society Policy Framework?)",
+        "a": "២០២២–២០៣៥ (2022–2035)",
+        "b": "២០២៣–២០២៨ (2023–2028)",
+        "c": "២០២៤–២០៣០ (2024–2030)",
+        "d": "២០២១–២០៣៥ (2021–2035)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ក្របខណ្ឌនេះកំណត់ទិសដៅបរិវត្តកម្មឌីជីថលរយៈពេល១៥ឆ្នាំ។ (The framework sets a 15-year digital transformation direction.)"
+      },
+      "feedback": {
+        "feedback_a": "២០២២–២០៣៥ ជារយៈពេលគោលនយោបាយរដ្ឋាភិបាលឌីជីថល។ (2022–2035 is the Digital Government Policy period.)",
+        "feedback_b": "២០២៣–២០២៨ ស្របរយៈពេលកម្មវិធីនយោបាយនីតិកាលទី៧។ (2023–2028 corresponds to the seventh-legislature platform.)",
+        "feedback_c": "២០២៤–២០៣០ មិនត្រូវនឹងរយៈពេល១៥ឆ្នាំរបស់ក្របខណ្ឌឌីជីថល។ (2024–2030 does not match the 15-year framework.)",
+        "feedback_d": "ក្របខណ្ឌនេះកំណត់ទិសដៅបរិវត្តកម្មឌីជីថលរយៈពេល១៥ឆ្នាំ។ (The framework sets a 15-year digital transformation direction.)",
+        "feedback_reference": "Digital policy publications | https://dgc.gov.kh/en/publication"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើគោលនយោបាយរដ្ឋាភិបាលឌីជីថលកម្ពុជា មានរយៈពេលណា? (What is the period of Cambodia's Digital Government Policy?)",
+        "a": "២០២១–២០៣៥ (2021–2035)",
+        "b": "២០១៨–២០២៥ (2018–2025)",
+        "c": "២០២២–២០៣៥ (2022–2035)",
+        "d": "២០២៤–២០៣០ (2024–2030)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "គោលនយោបាយឆ្នាំ២០២២–២០៣៥ ផ្តោតលើការផ្លាស់ប្តូររដ្ឋាភិបាលតាមបច្ចេកវិទ្យា។ (The 2022–2035 policy focuses on digital transformation of government.)"
+      },
+      "feedback": {
+        "feedback_a": "២០២១–២០៣៥ ជាក្របខណ្ឌសេដ្ឋកិច្ចនិងសង្គមឌីជីថលទូលំទូលាយជាង។ (2021–2035 is the broader Digital Economy and Society Framework.)",
+        "feedback_b": "២០១៨–២០២៥ មិនមែនរយៈពេលគោលនយោបាយរដ្ឋាភិបាលឌីជីថល។ (2018–2025 is not the Digital Government Policy period.)",
+        "feedback_c": "គោលនយោបាយឆ្នាំ២០២២–២០៣៥ ផ្តោតលើការផ្លាស់ប្តូររដ្ឋាភិបាលតាមបច្ចេកវិទ្យា។ (The 2022–2035 policy focuses on digital transformation of government.)",
+        "feedback_d": "២០២៤–២០៣០ មិនត្រូវនឹងឯកសារផ្លូវការដែលបញ្ចប់ឆ្នាំ២០៣៥។ (2024–2030 does not match the policy ending in 2035.)",
+        "feedback_reference": "Digital policy publications | https://dgc.gov.kh/en/publication"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើរដ្ឋាភិបាលឌីជីថលមានគោលបំណងសំខាន់អ្វី? (What is a major objective of digital government?)",
+        "a": "បង្កើនការបំពេញឯកសារដោយដៃ (Increase manual paperwork)",
+        "b": "បិទការចូលប្រើព័ត៌មានសាធារណៈទាំងអស់ (Block all public information access)",
+        "c": "កែលម្អសេវាសាធារណៈ និងទំនុកចិត្តប្រជាពលរដ្ឋ (Improve public services and citizens' trust)",
+        "d": "ជំនួសការការពារទិន្នន័យដោយការផ្សព្វផ្សាយទាំងស្រុង (Replace data protection with total disclosure)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "បច្ចេកវិទ្យាគួរជួយឱ្យសេវាងាយស្រួល និងមានប្រសិទ្ធភាព។ (Technology should improve accessibility and efficiency of services.)"
+      },
+      "feedback": {
+        "feedback_a": "ឯកសារដោយដៃកាន់តែច្រើនផ្ទុយនឹងការសម្រួលឌីជីថល។ (More manual paperwork contradicts digital simplification.)",
+        "feedback_b": "ការបិទព័ត៌មានទាំងអស់ធ្វើឱ្យសេវាមិនងាយចូលប្រើ។ (Blocking all information undermines accessibility.)",
+        "feedback_c": "បច្ចេកវិទ្យាគួរជួយឱ្យសេវាងាយស្រួល និងមានប្រសិទ្ធភាព។ (Technology should improve accessibility and efficiency of services.)",
+        "feedback_d": "ការបើកទិន្នន័យដោយគ្មានការការពារអាចប៉ះពាល់ឯកជនភាពនិងទំនុកចិត្ត។ (Unrestricted disclosure undermines privacy and trust.)",
+        "feedback_reference": "Digital policy publications | https://dgc.gov.kh/en/publication"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្របខណ្ឌគោលនយោបាយជាតិគាំពារសង្គមដែលបានធ្វើបច្ចុប្បន្នភាពមានរយៈពេលណា? (What is the period of the updated National Social Protection Policy Framework?)",
+        "a": "២០១៦–២០២០ (2016–2020)",
+        "b": "២០២៤–២០៣៥ (2024–2035)",
+        "c": "២០២២–២០២៥ (2022–2025)",
+        "d": "២០២៣–២០២៧ (2023–2027)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ក្របខណ្ឌ២០២៤–២០៣៥ កំណត់ទិសដៅប្រព័ន្ធគាំពារសង្គមរយៈពេលវែង។ (The 2024–2035 framework sets long-term social protection directions.)"
+      },
+      "feedback": {
+        "feedback_a": "២០១៦–២០២០ មុនក្របខណ្ឌដែលបានធ្វើបច្ចុប្បន្នភាព។ (2016–2020 predates the updated framework.)",
+        "feedback_b": "ក្របខណ្ឌ២០២៤–២០៣៥ កំណត់ទិសដៅប្រព័ន្ធគាំពារសង្គមរយៈពេលវែង។ (The 2024–2035 framework sets long-term social protection directions.)",
+        "feedback_c": "២០២២–២០២៥ ខ្លីជាងក្របខណ្ឌរយៈពេលវែងថ្មី។ (2022–2025 is shorter than the updated long-term framework.)",
+        "feedback_d": "២០២៣–២០២៧ ជារយៈពេល PFMRP ដំណាក់កាលទី៤ មិនមែនគាំពារសង្គម។ (2023–2027 is PFMRP Stage 4, not the social protection framework.)",
+        "feedback_reference": "National Social Protection Policy Framework 2024–2035 | https://digitalsp.gov.kh/en/document/national-sp-policy-framework-2024-2035"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើគោលបំណងសំខាន់របស់ប្រព័ន្ធគាំពារសង្គមគឺអ្វី? (What is a main purpose of social protection?)",
+        "a": "កាត់បន្ថយភាពងាយរងគ្រោះ និងគាំទ្រសុខុមាលភាព (Reduce vulnerability and support well-being)",
+        "b": "ជំនួសប្រព័ន្ធអប់រំទាំងមូល (Replace the education system)",
+        "c": "ផ្តល់សេវាសម្រាប់អ្នកមានតែប៉ុណ្ណោះ (Serve only wealthy people)",
+        "d": "បង្កើនហានិភ័យគ្រួសារ (Increase household risks)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "គាំពារសង្គមជួយប្រជាជនទប់ទល់នឹងហានិភ័យ និងការលំបាក។ (Social protection helps people cope with risks and hardship.)"
+      },
+      "feedback": {
+        "feedback_a": "គាំពារសង្គមជួយប្រជាជនទប់ទល់នឹងហានិភ័យ និងការលំបាក។ (Social protection helps people cope with risks and hardship.)",
+        "feedback_b": "គាំពារសង្គមបំពេញបន្ថែមការអប់រំ មិនជំនួសប្រព័ន្ធអប់រំ។ (Social protection complements rather than replaces education.)",
+        "feedback_c": "ការផ្តល់តែអ្នកមានមិនឆ្លើយតបតម្រូវការជនងាយរងគ្រោះ។ (Serving only the wealthy neglects vulnerable populations.)",
+        "feedback_d": "ការបង្កើនហានិភ័យផ្ទុយនឹងគោលបំណងការពារគ្រួសារ។ (Increasing risk contradicts the objective of protecting households.)",
+        "feedback_reference": "National Social Protection Policy Framework 2024–2035 | https://digitalsp.gov.kh/en/document/national-sp-policy-framework-2024-2035"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្របខណ្ឌគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាពកម្ពុជា (CSDGs) មានរយៈពេលណា? (What period does the Cambodian Sustainable Development Goals framework cover?)",
+        "a": "២០២១–២០៣៥ (2021–2035)",
+        "b": "២០២៣–២០៥០ (2023–2050)",
+        "c": "២០១០–២០២០ (2010–2020)",
+        "d": "២០១៦–២០៣០ (2016–2030)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "កម្ពុជាបានសម្របគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាពទៅនឹងបរិបទជាតិរហូតដល់ឆ្នាំ២០៣០។ (Cambodia localized the sustainable development agenda through 2030.)"
+      },
+      "feedback": {
+        "feedback_a": "២០២១–២០៣៥ ជាក្របខណ្ឌឌីជីថល មិនមែន CSDGs។ (2021–2035 is the digital framework, not CSDGs.)",
+        "feedback_b": "២០២៣–២០៥០ ច្រឡំចក្ខុវិស័យជាតិ២០៥០ជាមួយគោលដៅចីរភាព២០៣០។ (2023–2050 confuses national Vision 2050 with the 2030 sustainable-development agenda.)",
+        "feedback_c": "២០១០–២០២០ មុនរយៈពេល CSDGs ដែលកំណត់ដល់២០៣០។ (2010–2020 predates the CSDG horizon ending in 2030.)",
+        "feedback_d": "កម្ពុជាបានសម្របគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាពទៅនឹងបរិបទជាតិរហូតដល់ឆ្នាំ២០៣០។ (Cambodia localized the sustainable development agenda through 2030.)",
+        "feedback_reference": "Ministry of Planning | https://mop.gov.kh/en/general-department-of-planning/"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើកម្មវិធីនយោបាយរាជរដ្ឋាភិបាលនីតិកាលទី៧ សម្រាប់ការកសាង និងការការពារមាតុភូមិ មានរយៈពេលណា? (What period does the seventh-legislature political platform for nation building and defense cover?)",
+        "a": "២០១៨–២០២៣ (2018–2023)",
+        "b": "២០២៤–២០៣៥ (2024–2035)",
+        "c": "២០២៣–២០២៧ (2023–2027)",
+        "d": "២០២៣–២០២៨ (2023–2028)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "កម្មវិធីនយោបាយនីតិកាលទី៧ កំណត់រយៈពេល២០២៣–២០២៨។ (The seventh-legislature political platform covers 2023–2028.)"
+      },
+      "feedback": {
+        "feedback_a": "២០១៨–២០២៣ ជារយៈពេលនីតិកាលទី៦។ (2018–2023 corresponds to the sixth legislature.)",
+        "feedback_b": "២០២៤–២០៣៥ ជាក្របខណ្ឌគាំពារសង្គមថ្មី មិនមែនកម្មវិធីនីតិកាលទី៧។ (2024–2035 is the updated social protection framework.)",
+        "feedback_c": "២០២៣–២០២៧ ជារយៈពេល PFMRP ទី៤ មិនមែនកម្មវិធីនយោបាយប្រាំឆ្នាំ។ (2023–2027 is PFMRP Stage 4, not the five-year political platform.)",
+        "feedback_d": "កម្មវិធីនយោបាយនីតិកាលទី៧ កំណត់រយៈពេល២០២៣–២០២៨។ (The seventh-legislature political platform covers 2023–2028.)",
+        "feedback_reference": "Political Platform of the Seventh Legislature; Pentagonal Strategy | https://www.information.gov.kh/articles/111673"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើគោលនយោបាយសាធារណៈមានតួនាទីសំខាន់អ្វី? (What is a key function of public policy?)",
+        "a": "លុបការទទួលខុសត្រូវរបស់ស្ថាប័ន (Remove institutional responsibility)",
+        "b": "ធានាថាគ្រប់គម្រោងជោគជ័យដោយស្វ័យប្រវត្តិ (Automatically guarantee project success)",
+        "c": "កំណត់ទិសដៅដោះស្រាយបញ្ហាសាធារណៈ (Set directions for addressing public problems)",
+        "d": "ជំនួសច្បាប់ទាំងអស់ (Replace all laws)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "គោលនយោបាយកំណត់គោលដៅ និងវិធានការឆ្លើយតបនឹងតម្រូវការសាធារណៈ។ (Policy sets objectives and measures to address public needs.)"
+      },
+      "feedback": {
+        "feedback_a": "គោលនយោបាយកំណត់ភារកិច្ចនិងការទទួលខុសត្រូវ មិនលុបចោល។ (Policy establishes responsibilities rather than removing them.)",
+        "feedback_b": "ជោគជ័យអាស្រ័យលើធនធាននិងការអនុវត្ត មិនអាចធានាដោយស្វ័យប្រវត្តិ។ (Success depends on implementation and resources, not automatic guarantees.)",
+        "feedback_c": "គោលនយោបាយកំណត់គោលដៅ និងវិធានការឆ្លើយតបនឹងតម្រូវការសាធារណៈ។ (Policy sets objectives and measures to address public needs.)",
+        "feedback_d": "គោលនយោបាយត្រូវអនុវត្តក្នុងក្របខណ្ឌច្បាប់ មិនជំនួសច្បាប់ទាំងអស់។ (Policy operates within the legal framework, not in place of all laws.)",
+        "feedback_reference": "Public policy — conceptual review / ការរំលឹកគោលគំនិតគោលនយោបាយសាធារណៈ"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការតាមដាន និងវាយតម្លៃគោលនយោបាយមានគោលបំណងអ្វី? (Why monitor and evaluate public policy?)",
+        "a": "លាក់លទ្ធផលមិនល្អ (Hide unfavorable results)",
+        "b": "វាស់វែងវឌ្ឍនភាព និងកែលម្អការអនុវត្ត (Measure progress and improve implementation)",
+        "c": "បញ្ឈប់ការប្រមូលទិន្នន័យ (Stop data collection)",
+        "d": "លុបគោលដៅដើមដោយស្វ័យប្រវត្តិ (Automatically delete original objectives)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ការតាមដានផ្តល់ទិន្នន័យវឌ្ឍនភាព ខណៈការវាយតម្លៃពិនិត្យលទ្ធផលនិងប្រសិទ្ធភាព។ (Monitoring tracks progress, while evaluation assesses outcomes and effectiveness.)"
+      },
+      "feedback": {
+        "feedback_a": "ការលាក់លទ្ធផលរារាំងការរៀនសូត្រ និងគណនេយ្យភាព។ (Hiding results obstructs learning and accountability.)",
+        "feedback_b": "ការតាមដានផ្តល់ទិន្នន័យវឌ្ឍនភាព ខណៈការវាយតម្លៃពិនិត្យលទ្ធផលនិងប្រសិទ្ធភាព។ (Monitoring tracks progress, while evaluation assesses outcomes and effectiveness.)",
+        "feedback_c": "គ្មានទិន្នន័យ មិនអាចវាស់វែងវឌ្ឍនភាពនិងលទ្ធផល។ (Without data, progress and outcomes cannot be measured.)",
+        "feedback_d": "ការវាយតម្លៃអាចណែនាំការកែសម្រួល មិនលុបគោលដៅដោយស្វ័យប្រវត្តិ។ (Evaluation may inform revisions, not automatically erase objectives.)",
+        "feedback_reference": "Public policy — conceptual review / ការរំលឹកគោលគំនិតគោលនយោបាយសាធារណៈ"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើការពិគ្រោះយោបល់ជាមួយភាគីពាក់ព័ន្ធជួយដល់គោលនយោបាយយ៉ាងដូចម្តេច? (How does stakeholder consultation improve policy?)",
+        "a": "ជួយស្វែងយល់តម្រូវការ និងបញ្ហានៃការអនុវត្ត (Identifies needs and implementation challenges)",
+        "b": "ជំនួសទិន្នន័យ និងការវិភាគទាំងអស់ (Replaces all data and analysis)",
+        "c": "ធានាការឯកភាព១០០ភាគរយ (Guarantees 100 percent agreement)",
+        "d": "ដកប្រជាពលរដ្ឋចេញពីការសម្រេចចិត្ត (Excludes citizens from decisions)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ការពិគ្រោះយោបល់ជួយឱ្យអ្នករៀបចំគោលនយោបាយយល់ពីទស្សនៈផ្សេងៗ។ (Consultation helps policymakers understand different perspectives.)"
+      },
+      "feedback": {
+        "feedback_a": "ការពិគ្រោះយោបល់ជួយឱ្យអ្នករៀបចំគោលនយោបាយយល់ពីទស្សនៈផ្សេងៗ។ (Consultation helps policymakers understand different perspectives.)",
+        "feedback_b": "ការពិគ្រោះយោបល់បំពេញបន្ថែមភស្តុតាង មិនជំនួសទិន្នន័យទាំងអស់។ (Consultation complements evidence, not replaces all data.)",
+        "feedback_c": "ការស្តាប់ទស្សនៈផ្សេងៗមិនធានាថាគ្រប់គ្នាយល់ព្រម។ (Hearing different views does not guarantee unanimous agreement.)",
+        "feedback_d": "ការពិគ្រោះយោបល់ពង្រីកការចូលរួម មិនដកប្រជាពលរដ្ឋចេញ។ (Consultation expands participation rather than excluding citizens.)",
+        "feedback_reference": "Public policy — conceptual review / ការរំលឹកគោលគំនិតគោលនយោបាយសាធារណៈ"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអក្សរកាត់ ASEAN មានន័យដូចម្តេច? (What does ASEAN stand for?)",
+        "a": "សមាគមប្រជាជាតិអាស៊ីអាគ្នេយ៍ (Association of Southeast Asian Nations)",
+        "b": "សមាគមប្រជាជាតិអាស៊ីខាងកើត (Association of East Asian Nations)",
+        "c": "សហភាពសេដ្ឋកិច្ចអាស៊ីខាងត្បូង (South Asian Economic Union)",
+        "d": "សម្ព័ន្ធប្រជាជាតិអាស៊ីប៉ាស៊ីហ្វិក (Asia-Pacific Nations Alliance)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "អាស៊ានជាសមាគមសហប្រតិបត្តិការរបស់ប្រទេសនៅអាស៊ីអាគ្នេយ៍។ (ASEAN is a regional cooperation association in Southeast Asia.)"
+      },
+      "feedback": {
+        "feedback_a": "អាស៊ានជាសមាគមសហប្រតិបត្តិការរបស់ប្រទេសនៅអាស៊ីអាគ្នេយ៍។ (ASEAN is a regional cooperation association in Southeast Asia.)",
+        "feedback_b": "ASEAN សំដៅអាស៊ីអាគ្នេយ៍ មិនមែនអាស៊ីខាងកើត។ (ASEAN refers to Southeast Asia, not East Asia.)",
+        "feedback_c": "អាស៊ីខាងត្បូងជាតំបន់ខុសគ្នា និងមិនមែនពាក្យពេញ ASEAN។ (South Asia is a different region and not the expansion of ASEAN.)",
+        "feedback_d": "អាស៊ីប៉ាស៊ីហ្វិកមានវិសាលភាពទូលំទូលាយជាងឈ្មោះផ្លូវការអាស៊ាន។ (Asia-Pacific is broader than ASEAN's official name.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអាស៊ានត្រូវបានបង្កើតនៅថ្ងៃខែឆ្នាំណា? (When was ASEAN founded?)",
+        "a": "៣០ មេសា ១៩៩៩ (30 April 1999)",
+        "b": "១៥ ធ្នូ ២០០៨ (15 December 2008)",
+        "c": "២៦ តុលា ២០២៥ (26 October 2025)",
+        "d": "៨ សីហា ១៩៦៧ (8 August 1967)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "អាស៊ានកើតឡើងតាមសេចក្តីប្រកាសបាងកក នៅថ្ងៃទី៨ សីហា ១៩៦៧។ (ASEAN was founded through the Bangkok Declaration on that date.)"
+      },
+      "feedback": {
+        "feedback_a": "៣០ មេសា ១៩៩៩ ជាថ្ងៃកម្ពុជាចូលអាស៊ាន។ (30 April 1999 marks Cambodia's accession.)",
+        "feedback_b": "១៥ ធ្នូ ២០០៨ ជាថ្ងៃធម្មនុញ្ញអាស៊ានចូលជាធរមាន។ (15 December 2008 marks the Charter's entry into force.)",
+        "feedback_c": "២៦ តុលា ២០២៥ ជាថ្ងៃទីម័រ-ឡេស្តេចូលអាស៊ាន។ (26 October 2025 marks Timor-Leste's accession.)",
+        "feedback_d": "អាស៊ានកើតឡើងតាមសេចក្តីប្រកាសបាងកក នៅថ្ងៃទី៨ សីហា ១៩៦៧។ (ASEAN was founded through the Bangkok Declaration on that date.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើអាស៊ានត្រូវបានបង្កើតនៅទីក្រុងណា? (In which city was ASEAN founded?)",
+        "a": "ហ្សាការតា (Jakarta)",
+        "b": "ម៉ានីល (Manila)",
+        "c": "បាងកក (Bangkok)",
+        "d": "គូឡាឡាំពួរ (Kuala Lumpur)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "សេចក្តីប្រកាសបង្កើតអាស៊ានត្រូវបានចុះហត្ថលេខានៅបាងកក។ (The founding declaration was signed in Bangkok.)"
+      },
+      "feedback": {
+        "feedback_a": "ហ្សាការតាជាទីតាំងលេខាធិការដ្ឋាន មិនមែនទីកន្លែងបង្កើតអាស៊ាន។ (Jakarta hosts the Secretariat, not the founding event.)",
+        "feedback_b": "ម៉ានីលជារាជធានីហ្វីលីពីន មិនមែនទីកន្លែងចុះហត្ថលេខាឆ្នាំ១៩៦៧។ (Manila is the Philippine capital, not the 1967 signing location.)",
+        "feedback_c": "សេចក្តីប្រកាសបង្កើតអាស៊ានត្រូវបានចុះហត្ថលេខានៅបាងកក។ (The founding declaration was signed in Bangkok.)",
+        "feedback_d": "គូឡាឡាំពួរមិនមែនទីកន្លែងចុះហត្ថលេខាសេចក្តីប្រកាសបាងកក។ (Kuala Lumpur was not the Bangkok Declaration's signing site.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើក្រុមប្រទេសណាជាសមាជិកស្ថាបនិកអាស៊ាន? (Which group comprises ASEAN's founding members?)",
+        "a": "កម្ពុជា ថៃ វៀតណាម ឡាវ និងមីយ៉ាន់ម៉ា (Cambodia, Thailand, Vietnam, Laos and Myanmar)",
+        "b": "ឥណ្ឌូណេស៊ី ម៉ាឡេស៊ី ហ្វីលីពីន សិង្ហបុរី និងថៃ (Indonesia, Malaysia, Philippines, Singapore and Thailand)",
+        "c": "ប្រ៊ុយណេ ម៉ាឡេស៊ី សិង្ហបុរី វៀតណាម និងកម្ពុជា (Brunei, Malaysia, Singapore, Vietnam and Cambodia)",
+        "d": "ឥណ្ឌូណេស៊ី កម្ពុជា ឡាវ ថៃ និងទីម័រខាងកើត (Indonesia, Cambodia, Laos, Thailand and Timor-Leste)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ប្រទេសទាំងប្រាំបានចុះហត្ថលេខាលើសេចក្តីប្រកាសបាងកកឆ្នាំ១៩៦៧។ (These five signed the 1967 Bangkok Declaration.)"
+      },
+      "feedback": {
+        "feedback_a": "កម្ពុជា វៀតណាម ឡាវ និងមីយ៉ាន់ម៉ា ចូលក្រោយឆ្នាំ១៩៦៧។ (Cambodia, Vietnam, Laos and Myanmar joined after 1967.)",
+        "feedback_b": "ប្រទេសទាំងប្រាំបានចុះហត្ថលេខាលើសេចក្តីប្រកាសបាងកកឆ្នាំ១៩៦៧។ (These five signed the 1967 Bangkok Declaration.)",
+        "feedback_c": "ប្រ៊ុយណេ វៀតណាម និងកម្ពុជា មិនមែនសមាជិកស្ថាបនិក។ (Brunei, Vietnam and Cambodia were later entrants.)",
+        "feedback_d": "កម្ពុជា ឡាវ និងទីម័រ-ឡេស្តេ ចូលក្រោយការបង្កើត។ (Cambodia, Laos and Timor-Leste joined after the founding.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើកម្ពុជាចូលជាសមាជិកអាស៊ាននៅថ្ងៃណា? (When did Cambodia join ASEAN?)",
+        "a": "៨ សីហា ១៩៦៧ (8 August 1967)",
+        "b": "៣០ មេសា ១៩៩៩ (30 April 1999)",
+        "c": "២៨ កក្កដា ១៩៩៥ (28 July 1995)",
+        "d": "២៣ កក្កដា ១៩៩៧ (23 July 1997)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "កម្ពុជាបានចូលជាសមាជិកអាស៊ាននៅថ្ងៃទី៣០ មេសា ឆ្នាំ១៩៩៩។ (Cambodia joined ASEAN on 30 April 1999.)"
+      },
+      "feedback": {
+        "feedback_a": "៨ សីហា ១៩៦៧ ជាថ្ងៃបង្កើតអាស៊ាន មិនមែនកម្ពុជាចូល។ (8 August 1967 is ASEAN's founding date.)",
+        "feedback_b": "កម្ពុជាបានចូលជាសមាជិកអាស៊ាននៅថ្ងៃទី៣០ មេសា ឆ្នាំ១៩៩៩។ (Cambodia joined ASEAN on 30 April 1999.)",
+        "feedback_c": "២៨ កក្កដា ១៩៩៥ ជាថ្ងៃវៀតណាមចូល។ (28 July 1995 marks Vietnam's accession.)",
+        "feedback_d": "២៣ កក្កដា ១៩៩៧ ជាថ្ងៃឡាវ និងមីយ៉ាន់ម៉ាចូល។ (23 July 1997 marks Laos and Myanmar's accession.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើកម្ពុជាជាសមាជិកទីប៉ុន្មានរបស់អាស៊ាននៅពេលចូលជាសមាជិក? (What was Cambodia's membership order upon accession to ASEAN?)",
+        "a": "ទី១០ (Tenth)",
+        "b": "ទី៧ (Seventh)",
+        "c": "ទី៨ (Eighth)",
+        "d": "ទី១១ (Eleventh)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "កម្ពុជាជាសមាជិកទី១០ នៅឆ្នាំ១៩៩៩។ (Cambodia became the tenth member in 1999.)"
+      },
+      "feedback": {
+        "feedback_a": "កម្ពុជាជាសមាជិកទី១០ នៅឆ្នាំ១៩៩៩។ (Cambodia became the tenth member in 1999.)",
+        "feedback_b": "សមាជិកទី៧ គឺវៀតណាម ដែលចូលឆ្នាំ១៩៩៥។ (Vietnam was the seventh member, joining in 1995.)",
+        "feedback_c": "ទី៨ ស្ថិតក្នុងក្រុមប្រទេសដែលចូលឆ្នាំ១៩៩៧ មុនកម្ពុជា។ (The eighth accession occurred in the 1997 expansion before Cambodia.)",
+        "feedback_d": "ទី១១ គឺទីម័រ-ឡេស្តេ ដែលចូលឆ្នាំ២០២៥។ (Timor-Leste was the eleventh member in 2025.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើប្រទេសណាបានចូលជាសមាជិកទី១១ របស់អាស៊ាននៅឆ្នាំ២០២៥? (Which country became ASEAN's eleventh member in 2025?)",
+        "a": "ប៉ាពួញូហ្គីណេ (Papua New Guinea)",
+        "b": "បង់ក្លាដែស (Bangladesh)",
+        "c": "ស្រីលង្កា (Sri Lanka)",
+        "d": "ទីម័រ-ឡេស្តេ (Timor-Leste)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "ទីម័រ-ឡេស្តេ ចូលជាសមាជិកនៅថ្ងៃទី២៦ តុលា ឆ្នាំ២០២៥។ (Timor-Leste joined on 26 October 2025.)"
+      },
+      "feedback": {
+        "feedback_a": "ប៉ាពួញូហ្គីណេមិនមែនប្រទេសដែលបានចូលជាសមាជិកទី១១។ (Papua New Guinea did not become the eleventh member.)",
+        "feedback_b": "បង់ក្លាដែសស្ថិតនៅអាស៊ីខាងត្បូង មិនមែនសមាជិកថ្មីនេះ។ (Bangladesh is in South Asia and is not the new member.)",
+        "feedback_c": "ស្រីលង្កាស្ថិតនៅអាស៊ីខាងត្បូង មិនមែនប្រទេសដែលអាស៊ានទទួលចូលឆ្នាំ២០២៥។ (Sri Lanka is in South Asia and was not ASEAN's 2025 entrant.)",
+        "feedback_d": "ទីម័រ-ឡេស្តេ ចូលជាសមាជិកនៅថ្ងៃទី២៦ តុលា ឆ្នាំ២០២៥។ (Timor-Leste joined on 26 October 2025.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "គិតត្រឹមថ្ងៃទី២ ធ្នូ ២០២៦ តើអាស៊ានមានសមាជិកប៉ុន្មានប្រទេស? (As of 2 December 2026, how many ASEAN member states are there?)",
+        "a": "១០ (Ten)",
+        "b": "៩ (Nine)",
+        "c": "១១ (Eleven)",
+        "d": "១២ (Twelve)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ចំនួនសមាជិកកើនពី១០ទៅ១១ ក្រោយទីម័រ-ឡេស្តេចូលជាសមាជិក។ (Membership increased from ten to eleven after Timor-Leste's accession.)"
+      },
+      "feedback": {
+        "feedback_a": "១០ ជាចំនួនមុនទីម័រ-ឡេស្តេចូលឆ្នាំ២០២៥។ (Ten was the membership before Timor-Leste joined in 2025.)",
+        "feedback_b": "៩ ជាចំនួនមុនកម្ពុជាចូលឆ្នាំ១៩៩៩។ (Nine was the membership before Cambodia joined in 1999.)",
+        "feedback_c": "ចំនួនសមាជិកកើនពី១០ទៅ១១ ក្រោយទីម័រ-ឡេស្តេចូលជាសមាជិក។ (Membership increased from ten to eleven after Timor-Leste's accession.)",
+        "feedback_d": "១២ មិនត្រូវនឹងចំនួនប្រទេសសមាជិកដែលអាស៊ានបញ្ជាក់នៅពេលនេះ។ (Twelve does not match the current official membership.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើលេខាធិការដ្ឋានអាស៊ានស្ថិតនៅទីក្រុងណា? (Where is the ASEAN Secretariat located?)",
+        "a": "ភ្នំពេញ ប្រទេសកម្ពុជា (Phnom Penh, Cambodia)",
+        "b": "បាងកក ប្រទេសថៃ (Bangkok, Thailand)",
+        "c": "ហ្សាការតា ប្រទេសឥណ្ឌូណេស៊ី (Jakarta, Indonesia)",
+        "d": "ម៉ានីល ប្រទេសហ្វីលីពីន (Manila, Philippines)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "លេខាធិការដ្ឋានអាស៊ានមានមូលដ្ឋាននៅហ្សាការតា។ (The ASEAN Secretariat is based in Jakarta.)"
+      },
+      "feedback": {
+        "feedback_a": "ភ្នំពេញជារាជធានីកម្ពុជា មិនមែនទីតាំងលេខាធិការដ្ឋានអាស៊ាន។ (Phnom Penh is Cambodia's capital, not the Secretariat's headquarters.)",
+        "feedback_b": "បាងកកជាទីកន្លែងបង្កើតអាស៊ាន មិនមែនលេខាធិការដ្ឋាន។ (Bangkok is ASEAN's birthplace, not its Secretariat's headquarters.)",
+        "feedback_c": "លេខាធិការដ្ឋានអាស៊ានមានមូលដ្ឋាននៅហ្សាការតា។ (The ASEAN Secretariat is based in Jakarta.)",
+        "feedback_d": "ម៉ានីលជារាជធានីហ្វីលីពីន មិនមែនទីតាំងលេខាធិការដ្ឋាន។ (Manila is the Philippine capital, not the Secretariat's headquarters.)",
+        "feedback_reference": "About ASEAN | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើធម្មនុញ្ញអាស៊ានចូលជាធរមាននៅថ្ងៃណា? (When did the ASEAN Charter enter into force?)",
+        "a": "៨ សីហា ១៩៦៧ (8 August 1967)",
+        "b": "១៥ ធ្នូ ២០០៨ (15 December 2008)",
+        "c": "៣១ ធ្នូ ២០១៥ (31 December 2015)",
+        "d": "៣០ មេសា ១៩៩៩ (30 April 1999)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ធម្មនុញ្ញបានផ្តល់ក្របខណ្ឌច្បាប់ និងស្ថាប័នដល់អាស៊ានចាប់ពីថ្ងៃនោះ។ (The Charter provided ASEAN with a legal and institutional framework from that date.)"
+      },
+      "feedback": {
+        "feedback_a": "៨ សីហា ១៩៦៧ ជាថ្ងៃបង្កើតអាស៊ាន។ (8 August 1967 marks ASEAN's establishment.)",
+        "feedback_b": "ធម្មនុញ្ញបានផ្តល់ក្របខណ្ឌច្បាប់ និងស្ថាប័នដល់អាស៊ានចាប់ពីថ្ងៃនោះ។ (The Charter provided ASEAN with a legal and institutional framework from that date.)",
+        "feedback_c": "៣១ ធ្នូ ២០១៥ ជាថ្ងៃបង្កើតសហគមន៍អាស៊ាន មិនមែនថ្ងៃធម្មនុញ្ញចូលជាធរមាន។ (31 December 2015 marks the Community's establishment.)",
+        "feedback_d": "៣០ មេសា ១៩៩៩ ជាថ្ងៃកម្ពុជាចូលអាស៊ាន។ (30 April 1999 marks Cambodia's accession.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើភាសាការងាររបស់អាស៊ានជាភាសាអ្វី? (What is ASEAN's working language?)",
+        "a": "ភាសាអង់គ្លេស (English)",
+        "b": "ភាសាម៉ាឡេ (Malay)",
+        "c": "ភាសាចិន (Chinese)",
+        "d": "ភាសាបារាំង (French)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "មាត្រា៣៤ នៃធម្មនុញ្ញអាស៊ានកំណត់ភាសាអង់គ្លេសជាភាសាការងារ។ (Article 34 of the Charter designates English as the working language.)"
+      },
+      "feedback": {
+        "feedback_a": "មាត្រា៣៤ នៃធម្មនុញ្ញអាស៊ានកំណត់ភាសាអង់គ្លេសជាភាសាការងារ។ (Article 34 of the Charter designates English as the working language.)",
+        "feedback_b": "ភាសាម៉ាឡេប្រើនៅប្រទេសសមាជិកខ្លះ ប៉ុន្តែមិនមែនភាសាការងារតាមមាត្រា៣៤។ (Malay is used in some member states but is not the Article 34 working language.)",
+        "feedback_c": "ភាសាចិនមិនត្រូវបានធម្មនុញ្ញកំណត់ជាភាសាការងារ។ (Chinese is not the working language designated by the Charter.)",
+        "feedback_d": "ភាសាបារាំងមិនមែនភាសាការងាររបស់អាស៊ានតាមធម្មនុញ្ញ។ (French is not ASEAN's Charter-designated working language.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើបាវចនាអាស៊ានមានអ្វីខ្លះ? (What is ASEAN's motto?)",
+        "a": "ប្រជាជាតិមួយ រូបិយប័ណ្ណមួយ រដ្ឋាភិបាលមួយ (One Nation, One Currency, One Government)",
+        "b": "សន្តិភាពមួយ សភាមួយ ច្បាប់មួយ (One Peace, One Parliament, One Law)",
+        "c": "ទីផ្សារមួយ ភាសាមួយ ទង់មួយ (One Market, One Language, One Flag)",
+        "d": "ចក្ខុវិស័យមួយ អត្តសញ្ញាណមួយ សហគមន៍មួយ (One Vision, One Identity, One Community)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "បាវចនាអាស៊ានបង្ហាញពីចក្ខុវិស័យរួម អត្តសញ្ញាណ និងសហគមន៍រួម។ (The motto expresses shared vision, identity and community.)"
+      },
+      "feedback": {
+        "feedback_a": "អាស៊ានមិនមែនរដ្ឋតែមួយ ឬមានរូបិយប័ណ្ណនិងរដ្ឋាភិបាលរួមតែមួយ។ (ASEAN is not a single state with one currency and government.)",
+        "feedback_b": "នេះមិនមែនបាវចនាដែលធម្មនុញ្ញអាស៊ានកំណត់។ (This is not the motto established by the ASEAN Charter.)",
+        "feedback_c": "ការរួមបញ្ចូលទីផ្សារមិនមានន័យថាអាស៊ានមានភាសាតែមួយទេ។ (Market integration does not imply one common language.)",
+        "feedback_d": "បាវចនាអាស៊ានបង្ហាញពីចក្ខុវិស័យរួម អត្តសញ្ញាណ និងសហគមន៍រួម។ (The motto expresses shared vision, identity and community.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសហគមន៍អាស៊ានមានសសរស្តម្ភចំនួនប៉ុន្មាន? (How many pillars form the ASEAN Community?)",
+        "a": "២ (Two)",
+        "b": "៤ (Four)",
+        "c": "៥ (Five)",
+        "d": "៣ (Three)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "សសរស្តម្ភទាំងបីគឺនយោបាយ-សន្តិសុខ សេដ្ឋកិច្ច និងសង្គម-វប្បធម៌។ (The three pillars are political-security, economic and socio-cultural.)"
+      },
+      "feedback": {
+        "feedback_a": "ពីរសសរស្តម្ភមិនរាប់គ្រប់នយោបាយ-សន្តិសុខ សេដ្ឋកិច្ច និងសង្គម-វប្បធម៌។ (Two omits one of the three community pillars.)",
+        "feedback_b": "បួនលើសរចនាសម្ព័ន្ធសហគមន៍ផ្លូវការ។ (Four exceeds the official community structure.)",
+        "feedback_c": "ប្រាំមិនត្រូវនឹងការបែងចែកជាសសរស្តម្ភទាំងបី។ (Five does not match the three-pillar structure.)",
+        "feedback_d": "សសរស្តម្ភទាំងបីគឺនយោបាយ-សន្តិសុខ សេដ្ឋកិច្ច និងសង្គម-វប្បធម៌។ (The three pillars are political-security, economic and socio-cultural.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសហគមន៍នយោបាយ-សន្តិសុខអាស៊ាន (APSC) ផ្តោតជាចម្បងលើអ្វី? (What is the primary focus of the ASEAN Political-Security Community?)",
+        "a": "ការប្រកួតកីឡាតែប៉ុណ្ណោះ (Sports competitions only)",
+        "b": "ការគ្រប់គ្រងធនាគារជាតិទាំងអស់ (Control of all central banks)",
+        "c": "សន្តិភាព សន្តិសុខ និងកិច្ចសហប្រតិបត្តិការនយោបាយ (Peace, security and political cooperation)",
+        "d": "ការប្រមូលពន្ធរួមទាំងស្រុង (Fully unified tax collection)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "APSC គាំទ្រតំបន់មានសន្តិភាព និងស្ថិរភាព។ (APSC supports a peaceful and stable region.)"
+      },
+      "feedback": {
+        "feedback_a": "កីឡាពាក់ព័ន្ធកិច្ចសហប្រតិបត្តិការសង្គម-វប្បធម៌ មិនមែនស្នូល APSC។ (Sports relate to socio-cultural cooperation, not APSC's core.)",
+        "feedback_b": "ការគ្រប់គ្រងធនាគារជាតិមិនមែនភារកិច្ចនយោបាយ-សន្តិសុខអាស៊ាន។ (Controlling central banks is not APSC's mandate.)",
+        "feedback_c": "APSC គាំទ្រតំបន់មានសន្តិភាព និងស្ថិរភាព។ (APSC supports a peaceful and stable region.)",
+        "feedback_d": "ការប្រមូលពន្ធរួមមិនមែនគោលដៅស្នូល APSC។ (Unified tax collection is not APSC's purpose.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសហគមន៍សេដ្ឋកិច្ចអាស៊ាន (AEC) មានគោលដៅសំខាន់អ្វី? (What is a main objective of the ASEAN Economic Community?)",
+        "a": "ការបិទពាណិជ្ជកម្មរវាងសមាជិក (End trade among members)",
+        "b": "សមាហរណកម្មសេដ្ឋកិច្ចតំបន់ (Regional economic integration)",
+        "c": "ការលុបវិស័យឯកជន (Abolish private enterprise)",
+        "d": "ការបង្កើតរដ្ឋាភិបាលតែមួយ (Establish one government)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "AEC ជួយសម្រួលពាណិជ្ជកម្ម និងការតភ្ជាប់សេដ្ឋកិច្ចតំបន់។ (AEC supports trade facilitation and economic connectivity.)"
+      },
+      "feedback": {
+        "feedback_a": "ការបិទពាណិជ្ជកម្មផ្ទុយនឹងសមាហរណកម្មសេដ្ឋកិច្ច។ (Ending trade contradicts economic integration.)",
+        "feedback_b": "AEC ជួយសម្រួលពាណិជ្ជកម្ម និងការតភ្ជាប់សេដ្ឋកិច្ចតំបន់។ (AEC supports trade facilitation and economic connectivity.)",
+        "feedback_c": "សហគ្រាសឯកជនរួមចំណែកក្នុងការតភ្ជាប់ទីផ្សារ មិនមែនត្រូវលុបចោល។ (Private enterprise contributes to market connectivity, not abolition.)",
+        "feedback_d": "AEC ជាសហគមន៍សេដ្ឋកិច្ច មិនមែនរដ្ឋាភិបាលរួមតែមួយ។ (AEC is an economic community, not one regional government.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសហគមន៍សង្គម-វប្បធម៌អាស៊ាន (ASCC) ផ្តោតសំខាន់លើអ្វី? (What is the main focus of the ASEAN Socio-Cultural Community?)",
+        "a": "សុខុមាលភាពប្រជាជន និងកិច្ចសហប្រតិបត្តិការសង្គម-វប្បធម៌ (People's well-being and socio-cultural cooperation)",
+        "b": "អត្រាពន្ធគយតែប៉ុណ្ណោះ (Customs tariffs only)",
+        "c": "ការបញ្ជាកងទ័ពរួម (Joint military command)",
+        "d": "ការផ្លាស់ប្តូរព្រំដែន (Changing national borders)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "ASCC គាំទ្រការអភិវឌ្ឍមនុស្ស បរិស្ថាន និងសង្គមប្រកបដោយបរិយាបន្ន។ (ASCC supports human development, environmental cooperation and inclusion.)"
+      },
+      "feedback": {
+        "feedback_a": "ASCC គាំទ្រការអភិវឌ្ឍមនុស្ស បរិស្ថាន និងសង្គមប្រកបដោយបរិយាបន្ន។ (ASCC supports human development, environmental cooperation and inclusion.)",
+        "feedback_b": "ពន្ធគយពាក់ព័ន្ធសសរស្តម្ភសេដ្ឋកិច្ច ជាងសុខុមាលភាពសង្គម។ (Customs tariffs relate more directly to the economic pillar.)",
+        "feedback_c": "ការបញ្ជាកងទ័ពមិនមែនគោលដៅសង្គម-វប្បធម៌។ (Military command is not a socio-cultural objective.)",
+        "feedback_d": "ការផ្លាស់ប្តូរព្រំដែនមិនមែនគោលដៅសុខុមាលភាពនិងកិច្ចសហប្រតិបត្តិការ។ (Changing borders is not a welfare or cooperation goal.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើសហគមន៍អាស៊ានត្រូវបានបង្កើតជាផ្លូវការនៅឆ្នាំណា? (In which year was the ASEAN Community formally established?)",
+        "a": "២០១៥ (2015)",
+        "b": "១៩៦៧ (1967)",
+        "c": "១៩៩៩ (1999)",
+        "d": "២០០៨ (2008)",
+        "correct": "a",
+        "points": "1",
+        "feedback": "សហគមន៍អាស៊ានត្រូវបានបង្កើតនៅឆ្នាំ២០១៥ ដោយមានសសរស្តម្ភបី។ (The ASEAN Community was established in 2015 around three pillars.)"
+      },
+      "feedback": {
+        "feedback_a": "សហគមន៍អាស៊ានត្រូវបានបង្កើតនៅឆ្នាំ២០១៥ ដោយមានសសរស្តម្ភបី។ (The ASEAN Community was established in 2015 around three pillars.)",
+        "feedback_b": "១៩៦៧ ជាឆ្នាំបង្កើតអាស៊ានជាសមាគម មិនមែនសហគមន៍ផ្លូវការ។ (1967 marks ASEAN's founding as an association.)",
+        "feedback_c": "១៩៩៩ ជាឆ្នាំកម្ពុជាចូលអាស៊ាន។ (1999 marks Cambodia's accession.)",
+        "feedback_d": "២០០៨ ជាឆ្នាំធម្មនុញ្ញអាស៊ានចូលជាធរមាន។ (2008 marks the Charter's entry into force.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើគោលការណ៍មូលដ្ឋានសម្រាប់ការសម្រេចចិត្តរបស់អាស៊ានគឺអ្វី? (What is ASEAN's basic decision-making principle?)",
+        "a": "ការសម្រេចដោយប្រទេសធំបំផុត (Decision by the largest country)",
+        "b": "ការសម្រេចដោយលេខាធិការដ្ឋានតែមួយ (Decision by the Secretariat alone)",
+        "c": "ការសម្រេចដោយប្រទេសក្រៅតំបន់ (Decision by external countries)",
+        "d": "ការពិគ្រោះយោបល់ និងកុងសង់ស៊ីស (Consultation and consensus)",
+        "correct": "d",
+        "points": "1",
+        "feedback": "មាត្រា២០ នៃធម្មនុញ្ញអាស៊ានកំណត់ការពិគ្រោះយោបល់ និងកុងសង់ស៊ីសជាគោលការណ៍មូលដ្ឋាន។ (Article 20 establishes consultation and consensus as the basic principle.)"
+      },
+      "feedback": {
+        "feedback_a": "ទំហំប្រទេសមិនផ្តល់សិទ្ធិសម្រេចចិត្តតែម្នាក់ឯងតាមមាត្រា២០។ (Country size does not confer unilateral decision-making under Article 20.)",
+        "feedback_b": "លេខាធិការដ្ឋានគាំទ្រការសម្របសម្រួល មិនសម្រេចចិត្តជំនួសរដ្ឋសមាជិកទាំងអស់។ (The Secretariat facilitates cooperation, not decisions for all members.)",
+        "feedback_c": "ប្រទេសក្រៅតំបន់មិនមែនជាអ្នកសម្រេចចិត្តជំនួសសមាជិកអាស៊ាន។ (External countries do not decide on behalf of ASEAN members.)",
+        "feedback_d": "មាត្រា២០ នៃធម្មនុញ្ញអាស៊ានកំណត់ការពិគ្រោះយោបល់ និងកុងសង់ស៊ីសជាគោលការណ៍មូលដ្ឋាន។ (Article 20 establishes consultation and consensus as the basic principle.)",
+        "feedback_reference": "ASEAN Charter and Community | https://asean.org/about-asean"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើប្រទេសណាជាប្រធានអាស៊ានក្នុងឆ្នាំ២០២៦? (Which country holds the ASEAN Chairmanship in 2026?)",
+        "a": "ម៉ាឡេស៊ី (Malaysia)",
+        "b": "កម្ពុជា (Cambodia)",
+        "c": "ហ្វីលីពីន (Philippines)",
+        "d": "សិង្ហបុរី (Singapore)",
+        "correct": "c",
+        "points": "1",
+        "feedback": "ហ្វីលីពីនកាន់តំណែងប្រធានអាស៊ានឆ្នាំ២០២៦ បន្តពីម៉ាឡេស៊ីឆ្នាំ២០២៥។ (The Philippines holds the 2026 Chairmanship after Malaysia in 2025.)"
+      },
+      "feedback": {
+        "feedback_a": "ម៉ាឡេស៊ីជាប្រធានអាស៊ានឆ្នាំ២០២៥ មុនហ្វីលីពីន។ (Malaysia chaired ASEAN in 2025.)",
+        "feedback_b": "កម្ពុជាជាប្រធានអាស៊ានឆ្នាំ២០២២ មិនមែន២០២៦។ (Cambodia chaired ASEAN in 2022, not 2026.)",
+        "feedback_c": "ហ្វីលីពីនកាន់តំណែងប្រធានអាស៊ានឆ្នាំ២០២៦ បន្តពីម៉ាឡេស៊ីឆ្នាំ២០២៥។ (The Philippines holds the 2026 Chairmanship after Malaysia in 2025.)",
+        "feedback_d": "សិង្ហបុរីចូលកាន់តំណែងប្រធាននៅថ្ងៃទី១ មករា ២០២៧។ (Singapore assumes the chair on 1 January 2027.)",
+        "feedback_reference": "ASEAN Chairmanship 2026 | https://asean.org/asean-chairmanship-2026-philippines/"
+      }
+    },
+    {
+      "identity": {
+        "format": "choice",
+        "prompt": "តើចក្ខុវិស័យសហគមន៍អាស៊ានដែលបានអនុម័តនៅកិច្ចប្រជុំកំពូលលើកទី៤៦ ឆ្នាំ២០២៥ មានគោលដៅឆ្នាំណា? (What is the target year of the ASEAN Community Vision adopted at the 46th Summit in 2025?)",
+        "a": "២០២៥ (2025)",
+        "b": "២០៤៥ (2045)",
+        "c": "២០៣០ (2030)",
+        "d": "២០៥០ (2050)",
+        "correct": "b",
+        "points": "1",
+        "feedback": "ចក្ខុវិស័យអាស៊ាន២០៤៥ ត្រូវបានអនុម័តនៅគូឡាឡាំពួរ ថ្ងៃទី២៦ ឧសភា ២០២៥។ (ASEAN Community Vision 2045 was adopted in Kuala Lumpur on 26 May 2025.)"
+      },
+      "feedback": {
+        "feedback_a": "២០២៥ ជាឆ្នាំអនុម័ត មិនមែនឆ្នាំគោលដៅនៃចក្ខុវិស័យថ្មី។ (2025 is the adoption year, not the new vision horizon.)",
+        "feedback_b": "ចក្ខុវិស័យអាស៊ាន២០៤៥ ត្រូវបានអនុម័តនៅគូឡាឡាំពួរ ថ្ងៃទី២៦ ឧសភា ២០២៥។ (ASEAN Community Vision 2045 was adopted in Kuala Lumpur on 26 May 2025.)",
+        "feedback_c": "២០៣០ ជាឆ្នាំគោលដៅ SDGs មិនមែនឆ្នាំចក្ខុវិស័យសហគមន៍អាស៊ានថ្មី។ (2030 is the SDG horizon, not the new ASEAN Community Vision.)",
+        "feedback_d": "២០៥០ ជាចក្ខុវិស័យរយៈពេលវែងកម្ពុជា មិនមែនចក្ខុវិស័យអាស៊ាននេះ។ (2050 is Cambodia's long-term vision, not this ASEAN vision.)",
+        "feedback_reference": "ASEAN Community Vision 2045 | https://asean.org/asean-community-vision-2045-resilient-innovative-dynamic-and-people-centred-asean/"
+      }
+    }
+  ]
+}

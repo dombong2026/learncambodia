@@ -45,6 +45,15 @@ final class AssessmentQuestions
                 throw ValidationException::withMessages(["questions.$index.correct" => $message]);
             }
             $question['format'] = $format;
+            foreach (['a', 'b', 'c', 'd'] as $letter) {
+                if (!in_array($format, self::CHOICES, true) || !in_array($letter, $options, true)
+                    || blank($question['feedback_'.$letter] ?? null)) {
+                    unset($question['feedback_'.$letter]);
+                }
+            }
+            if (!in_array($format, self::CHOICES, true) || blank($question['feedback_reference'] ?? null)) {
+                unset($question['feedback_reference']);
+            }
             if ($format !== 'listening') {
                 unset($question['media_id']);
             }
@@ -69,6 +78,48 @@ final class AssessmentQuestions
         }
 
         return $format === 'order' ? str_replace(' ', '', $key) === $answer : $answer !== '' && $key === $answer;
+    }
+
+    /**
+     * A review of a single choice question. Only call this for authorized, locked
+     * answers or completed attempts for which answer feedback is allowed.
+     */
+    public static function hasChoiceFeedback(array $question): bool
+    {
+        if (!in_array($question['format'] ?? 'choice', self::CHOICES, true)) {
+            return false;
+        }
+        foreach (['feedback_a', 'feedback_b', 'feedback_c', 'feedback_d', 'feedback_reference'] as $field) {
+            if (filled($question[$field] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function choiceFeedback(array $question, string $answer): ?array
+    {
+        if (!self::hasChoiceFeedback($question)) {
+            return null;
+        }
+        $key = $question['correct'] ?? '';
+        if (!in_array($question['format'] ?? 'choice', self::CHOICES, true)
+            || !in_array($key, ['a', 'b', 'c', 'd'], true) || blank($question[$key] ?? null)) {
+            return null;
+        }
+        $selected = in_array($answer, ['a', 'b', 'c', 'd'], true) && filled($question[$answer] ?? null)
+            ? $answer : null;
+
+        return [
+            'selected_key' => $selected,
+            'selected_answer' => $selected ? strtoupper($selected).'. '.$question[$selected] : null,
+            'selected_feedback' => $selected && $selected !== $key ? ($question['feedback_'.$selected] ?? null) : null,
+            'correct_key' => $key,
+            'correct_answer' => strtoupper($key).'. '.$question[$key],
+            'correct_feedback' => $question['feedback_'.$key] ?? null,
+            'reference' => $question['feedback_reference'] ?? null,
+        ];
     }
 
     public static function result(array $snapshot, array $answers, array $awards = []): array
