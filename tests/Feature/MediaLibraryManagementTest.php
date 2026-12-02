@@ -70,6 +70,35 @@ final class MediaLibraryManagementTest extends TestCase
         Storage::disk('local')->assertMissing($current->path);
     }
 
+    public function test_sequential_library_uploads_preserve_successful_files_and_reject_invalid_files(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        $first = $this->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->image('batch-first.png'),
+        ])->assertCreated()->json('id');
+        $this->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->create('invalid.txt', 1, 'text/plain'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('file');
+        $second = $this->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->image('batch-second.jpg'),
+        ])->assertCreated()->json('id');
+
+        $this->assertNotSame($first, $second);
+        $this->assertDatabaseCount('editor_media', 2);
+        foreach ([$first, $second] as $id) {
+            $media = EditorMedia::findOrFail($id);
+            $this->assertSame('library', $media->context);
+            $this->assertEquals($admin->id, $media->uploaded_by);
+            Storage::disk('local')->assertExists($media->path);
+        }
+        $this->actingAs(User::factory()->create(['role' => 'student']))
+            ->postJson('/dashboard/media-library', ['file' => UploadedFile::fake()->image('denied.png')])
+            ->assertForbidden();
+        $this->assertDatabaseCount('editor_media', 2);
+    }
+
     public function test_delete_protects_live_entries_and_historical_policy_files(): void
     {
         Storage::fake('local');

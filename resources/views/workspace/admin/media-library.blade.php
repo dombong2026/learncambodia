@@ -111,18 +111,34 @@
         </div>
     </dialog>
 
-    <dialog id="media-upload" class="library-dialog" aria-labelledby="media-upload-title">
+    <dialog id="media-upload" class="library-dialog library-upload-dialog" aria-labelledby="media-upload-title">
         <div class="library-dialog-heading">
             <h2 id="media-upload-title">Upload media</h2>
             <button type="button" class="library-icon-button" data-library-close aria-label="Close upload"><x-media-library-icon name="close" /></button>
         </div>
-        <form method="POST" action="{{ route('admin.media-library.store', [], false) }}" enctype="multipart/form-data" class="library-dialog-form" data-library-submit>
+        <form method="POST" action="{{ route('admin.media-library.store', [], false) }}" enctype="multipart/form-data" class="library-dialog-form" data-library-bulk-upload>
             @csrf
-            <label for="library-upload-file">Image or video</label>
+            <label for="library-upload-file" class="library-upload-label">Image or video</label>
             <input type="file" id="library-upload-file" name="file" required accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm">
+            <div data-upload-enhanced hidden>
+                <div class="library-dropzone" data-upload-dropzone>
+                    <span class="library-dropzone-icon"><x-media-library-icon name="upload" /></span>
+                    <strong>Drag &amp; drop files here</strong>
+                    <span class="library-meta">or choose multiple images and videos</span>
+                    <button type="button" class="library-button" data-upload-browse>Browse files</button>
+                    <small>JPG, PNG, GIF, WebP, MP4, WebM · Up to 50 MB each · 50 files per batch</small>
+                </div>
+                <div class="library-upload-queue-heading">
+                    <strong data-upload-count>0 files selected</strong>
+                    <button type="button" class="library-upload-clear" data-upload-clear disabled>Clear pending</button>
+                </div>
+                <ul class="library-upload-queue" data-upload-queue aria-label="Upload queue"></ul>
+                <div class="library-upload-summary" data-upload-summary role="status" aria-live="polite"></div>
+                <p class="library-meta" data-upload-notice role="status" aria-live="polite"></p>
+            </div>
             <div class="library-form-actions">
-                <button type="button" class="library-button" data-library-close>Cancel</button>
-                <button type="submit" class="library-primary"><x-media-library-icon name="upload" /> Upload</button>
+                <button type="button" class="library-button" data-library-close data-upload-close>Cancel</button>
+                <button type="submit" class="library-primary"><x-media-library-icon name="upload" /> <span data-upload-submit-label>Upload</span></button>
             </div>
         </form>
     </dialog>
