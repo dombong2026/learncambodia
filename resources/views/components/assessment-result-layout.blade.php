@@ -83,7 +83,7 @@
                             @else
                                 <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
                             @endif
-                            @if(filled($feedback))
+                            @if(filled($feedback) && $feedback !== ($choiceReview['correct_feedback'] ?? null))
                                 <p class="assessment-result-response"><strong>{{ __('specialized_exam.feedback') }}</strong> {{ $feedback }}</p>
                             @endif
                         </div>

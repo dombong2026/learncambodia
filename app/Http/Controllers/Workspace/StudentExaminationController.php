@@ -309,11 +309,14 @@ final class StudentExaminationController extends Controller
                 $locked->update(['answers' => $answers]);
             }
 
+            $choiceFeedback = AssessmentQuestions::choiceFeedback($question, $answers[$data['question']]);
+            $generalFeedback = $question['feedback'] ?? null;
+
             return response()->json([
                 'correct' => AssessmentQuestions::correct($question, $answers[$data['question']]),
-                'feedback' => $question['feedback'] ?? null,
+                'feedback' => $generalFeedback === ($choiceFeedback['correct_feedback'] ?? null) ? null : $generalFeedback,
                 'answer' => $answers[$data['question']],
-                'choice_feedback' => AssessmentQuestions::choiceFeedback($question, $answers[$data['question']]),
+                'choice_feedback' => $choiceFeedback,
             ]);
         });
     }

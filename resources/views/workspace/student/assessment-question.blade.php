@@ -78,7 +78,7 @@
         @if($editable)
             <button type="button" data-exam-check class="rounded-lg border px-3 py-1.5 text-sm font-semibold">{{ __('learning_reader.check') }}</button>
         @endif
-        <p data-exam-feedback class="text-sm whitespace-pre-wrap" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $question['feedback'] ?? '' }}@endif</p>
+        <p data-exam-feedback class="text-sm whitespace-pre-wrap" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ ($question['feedback'] ?? null) === ($choiceReview['correct_feedback'] ?? null) ? '' : ($question['feedback'] ?? '') }}@endif</p>
         @if($isChoice)
             @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
         @endif
