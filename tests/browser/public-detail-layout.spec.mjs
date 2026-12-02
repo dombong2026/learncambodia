@@ -800,3 +800,123 @@ test('UI17C public page canvases follow the real chrome palette even without an 
         }
     }
 });
+
+test('UI17D public search filters and pagination inherit the chrome palette without changing control geometry', async ({page},info) => {
+    test.setTimeout(120_000);
+    const desktop=info.project.name==='desktop-chromium';
+    const paths=desktop?['/assessments/quizzes','/assessments/exams','/exam-catalog','/courses','/articles','/authors','/instructors','/students','/library']:['/assessments/quizzes','/assessments/exams','/courses','/library'];
+    const allSkins=['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    for(const path of paths) {
+        expect((await page.goto(path+'?lang=en'))?.status()).toBe(200);
+        await expect(page.locator('link[href*="public-control-palette.css?v=1"]')).toHaveCount(1);
+        const hasSkinCss=await page.locator('link[href*="website-skins.css"]').count();
+        if(!hasSkinCss) {
+            const style=await page.addStyleTag({url:'/css/website-skins.css'});
+            await style.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-control-palette.css"]')));
+        }
+        const assessment=path.startsWith('/assessments/');
+        if(assessment) {
+            await expect(page.locator('#assessment-search')).toBeVisible();
+            await page.locator('.assessment-catalog-filters summary').click();
+            await expect(page.locator('.assessment-filter-panel select').first()).toBeVisible();
+        }
+        await page.mouse.move(0,0);
+        await page.evaluate(() => document.fonts.ready);
+        const modes=desktop&&path==='/assessments/quizzes'?[null,...allSkins]:[null,'natural-premium'];
+        for(const skin of modes) for(const dark of [false,true]) {
+            const actual=await page.evaluate(async ({skin,dark,assessment})=>{
+                if(skin) document.body.dataset.websiteSkin=skin;
+                else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                const main=document.querySelector('#main-content');
+                const header=document.querySelector('.public-site-header');
+                const sheet=document.querySelector('link[href*="public-control-palette.css"]').sheet;
+                const probe=document.createElement('span');header.append(probe);
+                const palette={};
+                for(const token of ['surface','ink','primary','button-ink','line','soft','muted']) {
+                    probe.style.color='var(--lc-chrome-'+token+')';
+                    palette[token]=getComputedStyle(probe).color;
+                }
+                probe.remove();
+                const forms=[...main.querySelectorAll('form[method="get" i]:is([role="search"],:has(input[type="search"]))')];
+                const fields=forms.flatMap(form=>[...form.querySelectorAll('input[type="search"],input[type="text"],select')]);
+                const submits=forms.flatMap(form=>[...form.querySelectorAll('button[type="submit"]')]);
+                const summary=main.querySelector('.assessment-catalog-filters summary');
+                const panel=main.querySelector('.assessment-filter-panel');
+                // Exercise the existing pagination markup even when the isolated seed has one page.
+                // These DOM-only fixtures are removed after measurement and never change server data.
+                const fixture=document.createElement('div');
+                fixture.innerHTML='<nav class="assessment-catalog-pagination"><a class="assessment-catalog-pagination__button" href="?page=2">2</a><span class="assessment-catalog-pagination__button" aria-current="page">1</span><span class="assessment-catalog-pagination__button" aria-disabled="true">Previous</span></nav><div class="article-pagination"><nav role="navigation"><a href="?page=2" rel="next">Next</a><span aria-current="page"><span>1</span></span><span class="cursor-not-allowed">Previous</span></nav></div><nav class="lc-library-pages"><a class="lc-lib-button" rel="next" href="?page=2">Next</a><input class="lc-lib-page-field" type="number" value="1"></nav>';
+                main.append(fixture);
+                const nodes=[...new Set([...fields,...submits,...(summary?[summary]:[]),...(panel?[panel]:[]),...fixture.querySelectorAll('a,input,span'),...main.querySelectorAll('.assessment-catalog-pagination__button,.quiz-catalog-pagination__button,.article-pagination nav a,.category-article-pagination nav a,.lc-library-pages :is(.lc-lib-button,.lc-lib-page-field)')])];
+                const geometry=()=>nodes.map(el=>{
+                    const s=getComputedStyle(el),r=el.getBoundingClientRect();
+                    return [r.width,r.height,s.padding,s.margin,s.borderWidth,s.borderRadius,s.fontSize,s.fontWeight,s.display,s.position];
+                });
+                // UI17B intentionally animates link background/color/border for 180ms.
+                // Reading styles in the same task as a stylesheet toggle captures
+                // the old/interpolated paint, not the resolved palette. Wait for the
+                // actual CSS transitions on measured controls, preserving motion.
+                const settle=async()=>{
+                    for(const el of nodes) {
+                        const style=getComputedStyle(el);
+                        void style.backgroundColor;void style.color;void style.borderTopColor;
+                    }
+                    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                    const transitions=[...new Set(nodes.flatMap(el=>el.getAnimations()))]
+                        .filter(animation=>typeof animation.transitionProperty==='string');
+                    await Promise.allSettled(transitions.map(animation=>animation.finished));
+                };
+                let before,after;
+                try {
+                    sheet.disabled=true;
+                    await settle();
+                    before=geometry();
+                } finally {
+                    sheet.disabled=false;
+                }
+                await settle();
+                after=geometry();
+                const read=el=>{const s=getComputedStyle(el);return {bg:s.backgroundColor,ink:s.color,border:s.borderTopColor,tag:el.tagName,classes:el.className,hovered:el.matches(':hover')}};
+                const neutral=submits.filter(el=>el.closest('.assessment-filter-search'));
+                const primary=submits.filter(el=>!el.closest('.assessment-filter-search'));
+                // Use real pagination if present; small QA fixtures may fit on one page.
+                const pagers=[...main.querySelectorAll('.assessment-catalog-pagination__button,.quiz-catalog-pagination__button')];
+                const ordinary=pagers.filter(el=>!el.hasAttribute('aria-current')&&!el.hasAttribute('aria-disabled'));
+                const current=pagers.filter(el=>el.getAttribute('aria-current')==='page');
+                const pagination={ordinary:[...fixture.querySelectorAll('.article-pagination a,.lc-library-pages a,.lc-lib-page-field')].map(read),current:read(fixture.querySelector('.article-pagination [aria-current="page"] > span')),disabled:read(fixture.querySelector('.cursor-not-allowed'))};
+                const result={palette,fields:fields.map(read),primary:primary.map(read),neutral:neutral.map(read),
+                    summary:summary?read(summary):null,panel:panel?read(panel):null,
+                    ordinary:ordinary.map(read),current:current.map(read),pagination,sameGeometry:JSON.stringify(before)===JSON.stringify(after)};
+                fixture.remove();
+                return result;
+            },{skin,dark,assessment});
+            const label=path+' '+String(skin)+' '+dark;
+            expect(actual.fields.length,label+' real controls').toBeGreaterThan(0);
+            expect(actual.primary.length+actual.neutral.length,label+' real submit').toBeGreaterThan(0);
+            expect(actual.sameGeometry,label+' geometry').toBe(true);
+            for(const field of actual.fields) {
+                expect(field.bg,label+' field surface').toBe(actual.palette.surface);
+                expect(field.ink,label+' field foreground').toBe(actual.palette.ink);
+                expect(field.border,label+' field border').toBe(actual.palette.line);
+            }
+            for(const button of actual.primary) {
+                expect(button.bg,label+' action surface').toBe(actual.palette.primary);
+                expect(button.ink,label+' action foreground').toBe(actual.palette['button-ink']);
+            }
+            if(assessment) {
+                expect(actual.neutral.length).toBe(1);
+                expect(actual.neutral[0].bg,label+' toolbar action').toBe(actual.palette.surface);
+                expect(actual.neutral[0].ink,label+' toolbar ink').toBe(actual.palette.primary);
+                expect(actual.summary.ink,label+' filter trigger').toBe(actual.palette.primary);
+                expect(actual.panel.bg,label+' filter panel').toBe(actual.palette.soft);
+            }
+            for(const pager of actual.ordinary) expect(pager.bg,label+' pagination '+pager.classes+' hovered='+pager.hovered).toBe(actual.palette.surface);
+            for(const pager of actual.current) expect(pager.bg,label+' active pagination').toBe(actual.palette.primary);
+            for(const pager of actual.pagination.ordinary) expect(pager.bg,label+' generic pagination '+pager.classes+' hovered='+pager.hovered).toBe(actual.palette.surface);
+            expect(actual.pagination.current.bg,label+' generic active pagination').toBe(actual.palette.primary);
+            expect(actual.pagination.current.ink,label+' generic active foreground').toBe(actual.palette['button-ink']);
+            expect(actual.pagination.disabled.bg,label+' disabled pagination').toBe(actual.palette.soft);
+        }
+    }
+});
