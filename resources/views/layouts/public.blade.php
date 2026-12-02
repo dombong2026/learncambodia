@@ -85,6 +85,7 @@
     @if($__env->hasSection('ui17_cards') && !request()->routeIs('courses.show', 'assessments.show', 'public.exams.*', 'public.quizzes.*', 'specialized-exams.*', 'learning.exam.show'))
         <link rel="stylesheet" href="{{ asset('css/global-premium-cards.css') }}?v=1">
     @endif
+    <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=1">
 </head>
 @php
     $typography = \App\Support\Appearance::approved('typography');

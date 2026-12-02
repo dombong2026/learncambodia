@@ -1,0 +1,120 @@
+/* UI.17B: final palette and interaction layer; no grid, sizing, spacing, typography,
+   positioning, media, markup structure or business logic changes. Legacy skin mode is retained. */
+body {
+    --lc-link-hover: #194d9a;
+    --lc-link-motion: 180ms ease;
+}
+.dark body { --lc-link-hover: #b5d8ff; }
+body[data-website-skin] { --lc-link-hover: color-mix(in srgb,var(--ws-primary) 82%,var(--ws-ink)); }
+body > footer, body[data-auth-body] .auth-modal > header {
+    --lc-link-hover: color-mix(in srgb,#fff 70%,var(--ws-accent,#f2c674));
+}
+/* Keep default editorial link affordances and focus outlines; remove underlines only
+   while hovering an interactive link, including group-hover headings and descendants.
+   Do not replace the existing filled-button foreground or semantic status colors. */
+body a:any-link:hover, body a:any-link:hover :is(h2,h3,h4,[class*="group-hover:underline"],[class*="hover:underline"]),
+body .lc-detail-control:hover, body .lc-lib-button:hover { text-decoration:none !important; }
+body a:any-link:not([aria-disabled="true"]):not([class*="bg-"]):not([class*="button"]):not([class*="btn"]):not(.premium-card,.article-tile,.lc-lib-card,.sr-tile,.sr-button,.sr-course-action,.lc-placement-primary,.article-hero-link,.fl-primary,.specialized-exam-action):not(:has(> img,> svg:only-child)) {
+    transition-property:color,background-color,border-color,box-shadow,transform,translate,opacity,filter;
+    transition-duration:180ms; transition-timing-function:ease;
+}
+body a:any-link:not([aria-disabled="true"]):not([aria-current]):not([class*="bg-"]):not([class*="button"]):not([class*="btn"]):not(.premium-card,.article-tile,.lc-lib-card,.sr-tile,.sr-button,.sr-course-action,.lc-placement-primary,.article-hero-link,.fl-primary,.specialized-exam-action):not(:has(> img,> svg:only-child)):hover {
+    color:var(--lc-link-hover) !important;
+}
+body a:any-link :is(h2,h3,h4,[class*="group-hover:underline"]) { transition:color var(--lc-link-motion); }
+body a:any-link:not([aria-disabled="true"]):hover :is(h2,h3,h4,[class*="group-hover:underline"]) { color:var(--lc-link-hover) !important; }
+body a:any-link:focus-visible { outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+    body a:any-link,body a:any-link :is(h2,h3,h4,[class*="group-hover:underline"]) { transition-duration:0s !important; }
+}
+/* Public catalog canvas. This late adapter retains the existing wave geometry,
+   but removes hard-coded blue background paint from the catalog and its bands. */
+body[data-website-skin].public-layout #main-content { background-color:var(--ws-bg); color:var(--ws-ink); }
+body[data-website-skin][data-public-catalog-hero] #main-content > :is(.assessment-catalog-hero,[data-skin-hero]) {
+    background-color:var(--ws-bg);
+    background-image:
+        radial-gradient(ellipse 112% 180% at 12% -72%,transparent 65%,color-mix(in srgb,var(--ws-accent) 20%,transparent) 65.2%,transparent 66.3%),
+        radial-gradient(ellipse 110% 170% at 4% -63%,transparent 64%,color-mix(in srgb,var(--ws-accent) 25%,transparent) 64.2%,transparent 73%),
+        radial-gradient(ellipse at 78% 82%,color-mix(in srgb,var(--ws-primary) 18%,var(--ws-bg)),transparent 70%);
+    color:var(--ws-ink);
+}
+body[data-website-skin][data-public-catalog-hero] #main-content > :is(.assessment-catalog-hero,[data-skin-hero]) :is(h1,h2,strong) { color:var(--ws-ink); }
+body[data-website-skin][data-public-catalog-hero] #main-content > :is(.assessment-catalog-hero,[data-skin-hero]) p:not(.uppercase) { color:var(--ws-muted); }
+body[data-website-skin] #main-content [data-learning-section-tone] { background-color:var(--ws-bg); border-color:var(--ws-line); color:var(--ws-ink); }
+body[data-website-skin] #main-content [data-learning-section-tone]:is([data-learning-section-tone="mist"],[data-learning-section-tone="navy"],[data-learning-section-tone="gold"]) { background-color:var(--ws-soft); }
+body[data-website-skin] #main-content [data-learning-section-tone] > div > div:first-child :is(h2,h3) { color:var(--ws-ink); }
+body[data-website-skin] #main-content [data-learning-section-tone] > div > div:first-child p { color:var(--ws-muted); }
+body[data-website-skin] #main-content [data-learning-section-tone] > div > div:first-child p.uppercase,
+body[data-website-skin] #main-content [data-learning-section-tone] > div > div:first-child > a { color:var(--ws-primary); border-color:var(--ws-line); }
+body[data-website-skin] #main-content [data-learning-section-tone] nav a { color:var(--ws-ink); }
+body[data-website-skin] #main-content [data-learning-section-tone] nav a[aria-current] { color:var(--ws-primary); }
+body[data-website-skin] #main-content [data-learning-section-tone] details:not(.assessment-catalog-filters details) { background-color:var(--ws-surface); border-color:var(--ws-line); color:var(--ws-ink); }
+body[data-website-skin] #main-content [data-learning-section-tone] details:not(.assessment-catalog-filters details) > p { color:var(--ws-muted); }
+body[data-website-skin] #main-content [data-learning-section-tone] form[role="search"] input[type="search"] { background-color:var(--ws-surface); border-color:var(--ws-line); color:var(--ws-ink); }
+body[data-website-skin] #main-content [data-learning-section-tone] form[role="search"] button[type="submit"] { background-color:var(--ws-primary); border-color:var(--ws-primary); color:var(--ws-button-ink); }
+body[data-website-skin] #main-content .assessment-catalog-filters { --filter-surface:var(--ws-soft); --filter-ink:var(--ws-ink); --filter-border:var(--ws-line); --filter-control:var(--ws-surface); }
+body[data-website-skin] #main-content .assessment-catalog-pagination { --pager-bg:var(--ws-surface); --pager-border:var(--ws-line); --pager-ink:var(--ws-ink); --pager-muted:var(--ws-muted); --pager-active-bg:var(--ws-primary); --pager-active-ink:var(--ws-button-ink); }
+/* Protected single pages: paint and link states only; related grid and all
+   accepted detail layout rules remain untouched. */
+body[data-website-skin].public-layout #main-content :is(.lc-detail-page,.specialized-exam--detail,.lc-detail-related) { background-color:var(--ws-bg); color:var(--ws-ink); border-color:var(--ws-line); }
+body[data-website-skin].public-layout #main-content .lc-detail-related .premium-card { background-color:var(--ws-surface); border-color:var(--ws-line); color:var(--ws-ink); }
+body[data-website-skin].public-layout #main-content .lc-detail-related :is(h2,h3,h3 a) { color:var(--ws-ink); }
+body[data-website-skin].public-layout #main-content .lc-detail-related .premium-card > div:last-child { border-color:var(--ws-line); }
+body[data-website-skin].public-layout #main-content .lc-detail-related .premium-card > div:last-child > span { color:var(--ws-muted); }
+body[data-website-skin].public-layout #main-content .lc-detail-related .premium-card > div:last-child > strong,
+body[data-website-skin].public-layout #main-content .lc-detail-related .premium-card > p.uppercase { color:var(--ws-primary); }
+/* Existing reusable surfaces, preserving their own shapes and status semantics. */
+body[data-website-skin] .lc-library {
+    --lc-lib-page:var(--ws-bg); --lc-lib-surface:var(--ws-surface);
+    --lc-lib-tint:var(--ws-soft); --lc-lib-border:var(--ws-line);
+    --lc-lib-ink:var(--ws-ink); --lc-lib-muted:var(--ws-muted);
+    --lc-lib-accent:var(--ws-primary); --lc-lib-action:var(--ws-primary); --lc-lib-on-action:var(--ws-button-ink);
+}
+body[data-website-skin] .specialized-exam {
+    --exam-background:var(--ws-bg); --exam-surface:var(--ws-surface);
+    --exam-text:var(--ws-ink); --exam-muted:var(--ws-muted);
+    --exam-border:var(--ws-line); --exam-accent:var(--ws-primary);
+}
+body[data-website-skin] .assessment-result {
+    --result-card:var(--ws-surface); --result-border:var(--ws-line);
+    --result-text:var(--ws-ink); --result-muted:var(--ws-muted); --result-number:var(--ws-soft);
+}
+body[data-website-skin] #main-content .ui17-grid > :is(.premium-card,[data-skin-card],.article-tile) :is(p.uppercase,.article-tile-action) { color:var(--ws-primary); }
+body[data-website-skin] #main-content .ui17-grid > :is(.premium-card,[data-skin-card],.article-tile) > .premium-card-content:last-child { border-color:var(--ws-line); }
+/* Workspace: reuse the selected skin in the existing glass composition.
+   Keep the performance hero's intentional high contrast and all semantic controls. */
+body[data-workspace-body][data-website-skin] {
+    --ws-border:var(--ws-line); --ws-divider:var(--ws-line); --ws-hover:var(--ws-soft); --ws-input:var(--ws-surface);
+    --unified-canvas-color:var(--ws-bg);
+    --unified-canvas:radial-gradient(ellipse at 8% 0%,var(--ws-soft),transparent 49%),radial-gradient(ellipse at 88% 13%,color-mix(in srgb,var(--ws-primary) 12%,transparent),transparent 58%),linear-gradient(145deg,var(--ws-bg),var(--ws-soft),var(--ws-bg));
+    --unified-sidebar:radial-gradient(ellipse at 3% 0%,var(--ws-soft),transparent 50%),linear-gradient(148deg,var(--ws-surface),var(--ws-soft));
+    --unified-header:color-mix(in srgb,var(--ws-surface) 88%,transparent); --unified-header-edge:var(--ws-line);
+    --unified-card-fill:color-mix(in srgb,var(--ws-surface) 90%,transparent); --unified-card-edge:var(--ws-line);
+    --unified-card-shadow:0 8px 22px color-mix(in srgb,var(--ws-ink) 9%,transparent);
+    --unified-reflection:linear-gradient(121deg,transparent 31%,color-mix(in srgb,var(--ws-primary) 12%,transparent) 49%,transparent 65%);
+    --unified-card-rim:radial-gradient(ellipse at 9% 0%,var(--ws-soft),transparent 48%),radial-gradient(ellipse at 96% 100%,var(--ws-soft),transparent 60%);
+    --unified-card-wash:linear-gradient(153deg,var(--ws-surface),transparent 62%,var(--ws-soft));
+    background:var(--unified-canvas) var(--ws-bg) !important;
+    background-attachment:fixed !important;
+}
+body[data-workspace-body][data-website-skin] [data-glass-sidebar] {
+    --glass-ink:var(--ws-ink); --glass-muted:var(--ws-muted); --glass-icon:var(--ws-primary);
+    --glass-accent:var(--ws-primary); --glass-section:var(--ws-primary);
+    --glass-selected-ink:var(--ws-button-ink); --glass-selected-edge:var(--ws-line);
+    --glass-divider:var(--ws-line); --glass-border:var(--ws-line); --glass-focus:var(--ws-primary);
+    --glass-hover:linear-gradient(125deg,var(--ws-surface),var(--ws-soft));
+    --glass-active:linear-gradient(125deg,var(--ws-primary),var(--ws-primary));
+}
+body[data-workspace-body][data-website-skin] [data-workspace-content] :is(.workspace-panel,.premium-card:not(.premium-card-on-navy),.learning-dashboard-panel):not(.learning-dashboard-navy,.learning-dashboard-navy *) {
+    color:var(--ws-ink); border-color:var(--ws-line); background-color:var(--ws-surface);
+}
+body[data-workspace-body][data-website-skin] [data-workspace-content] :is(.workspace-panel,.premium-card:not(.premium-card-on-navy),.learning-dashboard-panel):not(.learning-dashboard-navy,.learning-dashboard-navy *) > :is(h2,h3) { color:var(--ws-ink); }
+body[data-workspace-body][data-website-skin] [data-workspace-content] .premium-card:not(.premium-card-on-navy) > p:not([class*="text-red"]):not([class*="text-green"]) { color:var(--ws-muted); }
+body.focused-learning[data-website-skin] {
+    --fl-bg:var(--ws-bg); --fl-panel:var(--ws-surface); --fl-fill:var(--ws-soft);
+    --fl-muted:var(--ws-muted); --fl-ink:var(--ws-ink); --fl-line:var(--ws-line);
+    --fl-accent:var(--ws-primary); --fl-active:var(--ws-soft); --fl-primary:var(--ws-primary);
+    --fl-primary-hover:color-mix(in srgb,var(--ws-primary) 85%,var(--ws-ink)); --fl-gold:var(--ws-accent);
+    background:radial-gradient(ellipse at 20% 0,var(--fl-active),transparent 64rem),var(--fl-bg) !important;
+}
+body.focused-learning[data-website-skin] .fl-primary { color:var(--ws-button-ink); }

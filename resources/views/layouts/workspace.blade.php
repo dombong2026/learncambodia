@@ -1,3 +1,4 @@
+@php $websiteSkin = \App\Support\WebsiteSkinState::active(); @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -22,9 +23,11 @@
     <link rel="stylesheet" href="{{ asset('css/workspace-glass-sidebar.css') }}?v=3">
     <link rel="stylesheet" href="{{ asset('css/workspace-unified-glass.css') }}?v=3">
     <script defer src="{{ asset('js/workspace-glass-sidebar.js') }}?v=2"></script>
+    @if($websiteSkin)<link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">@endif
+    <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=1">
 </head>
 @php $role = auth()->user()->isAdministrator() ? 'admin' : auth()->user()->role; @endphp
-<body data-workspace-body @if(session('category_navigation_changed')) data-category-navigation-changed @endif class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif data-workspace-body @if(session('category_navigation_changed')) data-category-navigation-changed @endif class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <a href="#workspace-main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-slate-900">Skip to main content</a>
     <div data-workspace class="workspace-shell min-h-screen">
         <div data-sidebar-overlay hidden class="fixed inset-0 z-40 bg-slate-950/60 lg:hidden"></div>

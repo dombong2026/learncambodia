@@ -1,3 +1,4 @@
+@php $websiteSkin = \App\Support\WebsiteSkinState::active(); @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -13,8 +14,10 @@
     @stack('focused-scripts')
     <link rel="stylesheet" href="{{ asset('css/focused-learning.css') }}?v=4">
     <script defer src="{{ asset('js/focused-learning.js') }}?v=1"></script>
+    @if($websiteSkin)<link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">@endif
+    <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=1">
 </head>
-<body class="focused-learning antialiased">
+<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif class="focused-learning antialiased">
     <a class="fl-skip" href="#lesson-main">{{ __('ui.skip_content') }}</a>
     <main data-learning-reader id="lesson-main" class="fl-shell max-w-[1600px] @yield('focused-layout-class')">
 @include('partials.learning-reader-toolbar')
