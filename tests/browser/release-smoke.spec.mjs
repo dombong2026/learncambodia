@@ -121,13 +121,28 @@ test('locale remains in the URL while switching pages, not redirected to home', 
   await page.goto('/courses?lang=en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.locator('button[aria-controls="locale-menu"]').click();
-  await page.locator('#locale-menu button[name="locale"][value="km"]').click();
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'load' }),
+    page.locator('#locale-menu button[name="locale"][value="km"]').click()
+  ]);
   await expect(page).toHaveURL(/\/courses\?lang=km/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'km');
+  // Match the actual 1024px CSS breakpoint, not a transient isVisible()
+  // snapshot while the newly navigated page is loading its styles.
+  await page.waitForLoadState('load');
+  await page.evaluate(() => document.fonts.ready);
   const primary = page.locator('[data-header-primary-links]');
   const menu = page.locator('#header-category-menu');
-  const wide = await primary.isVisible();
-  if (!wide) await page.locator('[data-header-category-trigger]').click();
+  const wide = await page.evaluate(() => matchMedia('(min-width: 1024px)').matches);
+  if (wide) {
+    await expect(primary).toBeVisible();
+  } else {
+    await expect(primary).toBeHidden();
+    const trigger = page.locator('[data-header-category-trigger]');
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeVisible();
+  }
   const articles = (wide ? primary : menu).locator('[data-header-destination="articles.index"]');
   await expect(articles).toBeVisible();
   await articles.click();
