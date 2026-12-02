@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('canonical', e($article->publicUrl()))
 @section('title',$article->seo_title ?: $article->title)
 @section('meta_description', $article->seo_description ?: ($article->summary ?: \Illuminate\Support\Str::limit($article->body, 155)))
@@ -86,14 +87,14 @@
     </div>
 </x-public-detail-layout>
 <x-learning-section :title="$a['engagement_heading']" eyebrow="Thoughtful learning" tone="white" subtitle="Public comments, invented likes, and external discussion groups are intentionally not enabled. Use verified support and actual learning resources.">
-    <div class="grid gap-5 md:grid-cols-3">
+    <div class="grid gap-5 md:grid-cols-3 ui17-grid">
         <x-learning-card :href="route('learning.reading')" title="Practice independent reading" description="Explore more reviewed texts and build a sustainable reading habit." icon="book-open"/>
         <x-learning-card :href="route('courses.index')" title="Apply what you read" description="Find an approved course with structured learning outcomes and optional practice." icon="graduation"/>
         <x-learning-card :href="route('information.show','contact')" title="Ask a question" description="Send a private inquiry to the authorized administrative review queue." icon="mail"/>
     </div>
 </x-learning-section>
 <x-learning-section :title="$a['cta_heading']" eyebrow="Learn Cambodia" tone="navy" :action-url="route('articles.index')" action-label="All educational articles" subtitle="Continue through real educational reading and approved learning opportunities.">
-    <div class="grid gap-5 sm:grid-cols-2">
+    <div class="grid gap-5 sm:grid-cols-2 ui17-grid ui17-grid--narrow">
         <x-learning-card :href="route('learning.library')" title="Library & study resources" description="Browse approved published materials." icon="library"/>
         <x-learning-card :href="route('learning.recommendations')" title="Learning pathways" description="Signed-in students can see relevant courses based on their own learning history." icon="compass"/>
     </div>

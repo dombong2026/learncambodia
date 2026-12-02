@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title', $kind==='instructor' ? __('people.instructors_title') : __('people.students_title'))
 @if($kind==='student')@section('robots','noindex,nofollow')@endif
 @section('content')
@@ -30,7 +31,7 @@
         @if(!$teaching && !config('public_profiles.students_enabled'))
             <div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900 dark:border-amber-900 dark:bg-[#392f27] dark:text-[#f5d99c]">{{ __('people.student_privacy_gate') }}</div>
         @endif
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-5 sm:grid-cols-2 ui17-grid ui17-grid--narrow">
             @forelse($profiles as $profile)
                 <x-public-person-card :profile="$profile" :kind="$kind" />
             @empty

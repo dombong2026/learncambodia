@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title', \App\Support\Appearance::value('categories','heading'))
 @section('meta_description', \App\Support\Appearance::value('categories','intro'))
 @section('content')
@@ -52,7 +53,7 @@
             </div>
             <a href="{{ route('categories.index', $directoryParams) }}#category-directory" class="rounded-xl border border-[#ddb569] px-5 py-3 text-sm font-bold text-[#0d315d] transition hover:border-[#b98827] hover:bg-[#fff4dc] dark:text-[#f3cc80] dark:hover:bg-[#213e5d]">{{ __('longpage.view_all_categories') }}</a>
         </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5 ui17-grid">
             @foreach(\App\Models\Category::GROUPS as $slug=>$label)
                 @php $icon = \App\Support\CategoryVisual::groupIcon($slug); @endphp
                 <a data-learning-focus-card href="{{ route('categories.index', array_merge($directoryParams, ['group' => $slug])) }}#category-directory" class="premium-card learning-focus-card group flex min-h-[258px] flex-col items-center rounded-3xl border border-slate-200 bg-[#f8fafc] px-5 py-6 text-center transition hover:-translate-y-0.5 hover:border-[#e2b867] hover:shadow-xl dark:border-slate-700 dark:bg-[#163456]">
@@ -89,7 +90,7 @@
         @if($query)
             <p class="mt-4 text-sm text-slate-500">{{ __('longpage.search_results') }} <strong>{{ $query }}</strong></p>
         @endif
-        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ui17-grid">
             @forelse($categories as $category)
                 <a href="{{ route('categories.show',$category) }}" class="premium-card group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-[#ddb15e] hover:shadow-xl dark:border-slate-700 dark:bg-[#132e52]">
                     <span class="premium-corner-icon" aria-hidden="true"><x-workspace-icon :name="\App\Support\CategoryVisual::iconFor($category)" /></span>
@@ -141,7 +142,7 @@
 <section class="bg-white py-16 dark:bg-[#0c2646]">
     <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         <div class="flex flex-wrap items-end justify-between gap-4"><h2 class="text-3xl font-black text-[#10335e] dark:text-white">{{ __('longpage.featured_educators') }}</h2><a href="{{ route('instructors.index') }}" class="font-bold text-[#a77725] hover:underline">{{ __('longpage.view_instructors') }}</a></div>
-        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ui17-grid">
             @forelse($featuredInstructors as $profile)
                 <x-public-person-card :profile="$profile" kind="instructor"/>
             @empty
@@ -156,7 +157,7 @@
 <section class="border-y border-slate-200 bg-[#f1f4f8] py-16 dark:border-slate-800 dark:bg-[#102c4c]">
     <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         <div class="flex flex-wrap items-end justify-between gap-4"><h2 class="text-3xl font-black text-[#10335e] dark:text-white">{{ __('longpage.study_resources') }}</h2><a href="{{ route('articles.index') }}" class="font-bold text-[#a77725] hover:underline">{{ __('longpage.view_resources') }}</a></div>
-        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ui17-grid">
             @forelse($articles as $article)
                 <a href="{{ route('articles.show',$article->getRouteKey()) }}" class="premium-card group flex flex-col rounded-3xl border border-slate-200 bg-white p-7 shadow-sm hover:border-[#dfb465] dark:border-slate-700 dark:bg-[#163656]">
                     <span class="premium-corner-icon" aria-hidden="true"><x-workspace-icon name="newspaper" /></span><p class="premium-card-content text-xs font-black uppercase tracking-[.14em] text-[#ac782a]">{{ __('longpage.approved_article') }}</p>

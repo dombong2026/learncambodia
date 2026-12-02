@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title', 'Digital Library')
 @push('public_styles')
     <link rel="stylesheet" href="{{ asset('css/student-library.css?v=1') }}">
@@ -60,7 +61,7 @@
             </aside>
             <section class="lc-catalog-results" id="collection" aria-label="Library results">
                 @if($items->isNotEmpty())
-                    <div class="lc-lib-grid">
+                    <div class="lc-lib-grid ui17-grid">
                         @foreach($items as $item)
                             <x-student-library-card :item="$item" :show-open-access="false" :show-author-avatar="true"/>
                         @endforeach

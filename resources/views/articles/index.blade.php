@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title', \App\Support\Appearance::value('blog', 'hero_heading'))
 @push('public_styles')
     <link rel="stylesheet" href="{{ asset('css/article-directory.css?v=20261121-2') }}">
@@ -42,7 +43,7 @@
             </div>
 
             @if($featured->isNotEmpty())
-                <div class="article-card-grid">
+                <div class="article-card-grid ui17-grid">
                     @foreach($featured as $article)
                         <x-article-directory-card :article="$article"/>
                     @endforeach
@@ -50,7 +51,7 @@
                 <h2 class="article-section-subhead">{{ $a['articles_heading'] }}</h2>
             @endif
 
-            <div class="article-card-grid">
+            <div class="article-card-grid ui17-grid">
                 @forelse($articles->getCollection()->skip($featured->count()) as $article)
                     <x-article-directory-card :article="$article"/>
                 @empty
@@ -64,7 +65,7 @@
     <section class="article-section article-section-alt">
         <div class="article-frame">
             <h2>{{ $a['resources_heading'] }}</h2>
-            <div class="article-card-grid">
+            <div class="article-card-grid ui17-grid">
                 <x-article-directory-card title="Reviewed courses" summary="Browse approved courses and their learning outlines."
                     :image="asset('images/home/courses.webp')" :href="route('courses.index')" action="Browse courses"/>
                 <x-article-directory-card title="CEFR learning levels" summary="See what learners can do at each level from A1 to C2."
@@ -97,7 +98,7 @@
     <section class="article-section article-section-alt">
         <div class="article-frame">
             <h2>{{ $a['cta_heading'] }}</h2>
-            <div class="article-card-grid">
+            <div class="article-card-grid ui17-grid">
                 <x-article-directory-card title="Reading and literacy" summary="Find reading resources and practical study habits."
                     :image="asset('images/courses/course-catalog-hero.webp')" :href="route('learning.reading')" action="Explore reading" :contain="true"/>
                 <x-article-directory-card title="Digital learning library" summary="Discover reviewed articles, course outlines and learning frameworks."

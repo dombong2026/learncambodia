@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title', __('frontend.courses_title'))
 @section('meta_description', __('frontend.courses_description'))
 
@@ -69,9 +70,9 @@
                     {{ trans_choice('frontend.catalog_count', $courses->total()) }}
                 </span>
             </div>
-            <div class="course-catalog-grid">
+            <div class="course-catalog-grid ui17-grid">
                 @forelse($courses as $course)
-                    <x-public-course-card :course="$course" :show-summary="false" />
+                    <x-public-course-card :course="$course" :show-corner-icon="false" :home-card="true" />
                 @empty
                     <div class="col-span-full">
                         <x-public-empty-state icon="book-open" :title="__('frontend.no_courses')" :href="route('courses.index')" :action="__('pages.clear')" />

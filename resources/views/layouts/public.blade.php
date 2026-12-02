@@ -81,6 +81,10 @@
     @if($catalogHero)
         <link rel="stylesheet" href="{{ asset('css/public-catalog-hero.css') }}?v=1">
     @endif
+    {{-- Explicitly opted-in discovery templates only; never load on protected learning details. --}}
+    @if($__env->hasSection('ui17_cards') && !request()->routeIs('courses.show', 'assessments.show', 'public.exams.*', 'public.quizzes.*', 'specialized-exams.*', 'learning.exam.show'))
+        <link rel="stylesheet" href="{{ asset('css/global-premium-cards.css') }}?v=1">
+    @endif
 </head>
 @php
     $typography = \App\Support\Appearance::approved('typography');

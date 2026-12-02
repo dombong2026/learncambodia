@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 
 @php
     $isQuiz = $kind === 'quiz';
@@ -35,7 +36,7 @@
             <a href="{{ route('learning.exams') }}">Course assessments</a>
         </nav>
         @include('learning.partials.assessment-catalog-filters')
-        <div class="assessment-catalog-grid">
+        <div class="assessment-catalog-grid ui17-grid">
             @forelse($items as $item)
                 @php($quote = \App\Support\CoursePricing::quote($item->pricing))
                 <x-learning-card :href="$item->publicUrl()" :title="$item->title" :icon="null"
