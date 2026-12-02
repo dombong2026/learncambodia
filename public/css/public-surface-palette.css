@@ -4,13 +4,13 @@
    or assessment runner routes. All selectors are scoped to main content.
    Use UI.17C/D tokens, with the exact existing Sunrise fallback. */
 body.public-layout #main-content {
-    --lc-surface:var(--lc-control-surface);
-    --lc-soft:var(--lc-control-soft);
-    --lc-ink:var(--lc-control-ink);
-    --lc-muted:var(--lc-control-muted);
-    --lc-line:var(--lc-control-line);
-    --lc-primary:var(--lc-control-primary);
-    --lc-on-primary:var(--lc-control-on-primary);
+    --lc-surface:var(--lc-control-surface,var(--ws-surface,#fff));
+    --lc-soft:var(--lc-control-soft,var(--ws-soft,#eef1e8));
+    --lc-ink:var(--lc-control-ink,var(--ws-ink,#263b32));
+    --lc-muted:var(--lc-control-muted,var(--ws-muted,#53675b));
+    --lc-line:var(--lc-control-line,var(--ws-line,#dedfd3));
+    --lc-primary:var(--lc-control-primary,var(--ws-primary,#315d48));
+    --lc-on-primary:var(--lc-control-on-primary,var(--ws-button-ink,#fff));
     --lc-band:var(--lc-page-band);
     --lc-band-ink:#f8faf5;
     --lc-band-muted:#e0e8df;
@@ -27,6 +27,19 @@ body.public-layout #main-content {
     --editorial-glow:color-mix(in srgb,var(--lc-primary) 16%,transparent);
     --editorial-wave:var(--ws-accent,var(--lc-primary));
     color:var(--lc-ink);
+}
+/* Keep this adapter independently valid if the earlier control layer is
+   disabled (e.g. regression comparison). An unresolved color token would
+   invalidate legacy border shorthands and alter computed border widths.
+   Use the same dark Sunrise fallbacks, not new layout declarations. */
+.dark body.public-layout #main-content {
+    --lc-surface:var(--lc-control-surface,var(--ws-surface,#22332b));
+    --lc-soft:var(--lc-control-soft,var(--ws-soft,#293c31));
+    --lc-ink:var(--lc-control-ink,var(--ws-ink,#f1f3e9));
+    --lc-muted:var(--lc-control-muted,var(--ws-muted,#c4d0c5));
+    --lc-line:var(--lc-control-line,var(--ws-line,#405248));
+    --lc-primary:var(--lc-control-primary,var(--ws-primary,#b5d6a8));
+    --lc-on-primary:var(--lc-control-on-primary,var(--ws-button-ink,#213b2c));
 }
 /* Independent component token families. Keep semantic success/warning/error
    colors, geometry, illustrations and authored content unchanged. */
