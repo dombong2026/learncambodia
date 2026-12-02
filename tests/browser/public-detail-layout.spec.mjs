@@ -708,3 +708,57 @@ test('UI17 public discovery card grids share approved responsive tracks and nati
         }
     }
 });
+
+test('UI17B catalog and protected related surfaces follow the skin without hover underlines', async ({page},info) => {
+    test.setTimeout(120_000);
+    const skins = info.project.name==='desktop-chromium'
+        ? ['natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit']
+        : ['natural-premium'];
+    for(const url of ['/assessments/quizzes','/assessments/exams','/exam-catalog','/courses']) {
+        expect((await page.goto(url+'?lang=en'))?.status()).toBe(200);
+        const layer=page.locator('link[href*="platform-skin-consistency.css"]');
+        await expect(layer).toHaveCount(1);
+        if(!(await page.locator('link[href*="website-skins.css"]').count())) {
+            const style=await page.addStyleTag({url:'/css/website-skins.css'});
+            await style.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="platform-skin-consistency.css"]')));
+        }
+        for(const skin of skins) for(const dark of [false,true]) {
+            const actual=await page.evaluate(({skin,dark})=>{
+                document.body.dataset.websiteSkin=skin;
+                document.documentElement.classList.toggle('dark',dark);
+                const probe=document.createElement('span');probe.style.color='var(--ws-bg)';document.body.append(probe);
+                const expected=getComputedStyle(probe).color;probe.remove();
+                const hero=document.querySelector('#main-content > :is(.assessment-catalog-hero,[data-skin-hero])');
+                const section=document.querySelector('#main-content [data-learning-section-tone="white"]');
+                return {expected,hero:getComputedStyle(hero).backgroundColor,section:section?getComputedStyle(section).backgroundColor:expected};
+            },{skin,dark});
+            expect(actual.hero,url+' '+skin).toBe(actual.expected);
+            expect(actual.section,url+' '+skin).toBe(actual.expected);
+        }
+    }
+    await openPublishedDetail(page,'specialized');
+    const layer=page.locator('link[href*="platform-skin-consistency.css"]');
+    await expect(layer).toHaveCount(1);
+    await expect(page.locator('link[href*="global-premium-cards.css"]')).toHaveCount(0);
+    if(!(await page.locator('link[href*="website-skins.css"]').count())) {
+        const style=await page.addStyleTag({url:'/css/website-skins.css'});
+        await style.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="platform-skin-consistency.css"]')));
+    }
+    await page.evaluate(()=>{document.body.dataset.websiteSkin='natural-premium';document.documentElement.classList.add('dark')});
+    const related=page.locator('.lc-detail-related').first();
+    await expect(related).toBeVisible();
+    const colors=await related.evaluate(el=>{
+        const probe=document.createElement('span');probe.style.color='var(--ws-bg)';document.body.append(probe);
+        const expected=getComputedStyle(probe).color;probe.remove();
+        return {actual:getComputedStyle(el).backgroundColor,expected};
+    });
+    expect(colors.actual).toBe(colors.expected);
+    if(await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
+        const card=related.locator('a.premium-card').first();
+        const title=card.locator('h3');
+        const before=await title.evaluate(el=>getComputedStyle(el).color);
+        await card.hover();
+        await expect(title).toHaveCSS('text-decoration-line','none');
+        await expect.poll(()=>title.evaluate(el=>getComputedStyle(el).color)).not.toBe(before);
+    }
+});
