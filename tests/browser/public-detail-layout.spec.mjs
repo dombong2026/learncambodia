@@ -821,9 +821,10 @@ test('UI17D public search filters and pagination inherit the chrome palette with
             await expect(page.locator('.assessment-filter-panel select').first()).toBeVisible();
         }
         await page.mouse.move(0,0);
+        await page.evaluate(() => document.fonts.ready);
         const modes=desktop&&path==='/assessments/quizzes'?[null,...allSkins]:[null,'natural-premium'];
         for(const skin of modes) for(const dark of [false,true]) {
-            const actual=await page.evaluate(({skin,dark,assessment})=>{
+            const actual=await page.evaluate(async ({skin,dark,assessment})=>{
                 if(skin) document.body.dataset.websiteSkin=skin;
                 else delete document.body.dataset.websiteSkin;
                 document.documentElement.classList.toggle('dark',dark);
@@ -847,14 +848,36 @@ test('UI17D public search filters and pagination inherit the chrome palette with
                 const fixture=document.createElement('div');
                 fixture.innerHTML='<nav class="assessment-catalog-pagination"><a class="assessment-catalog-pagination__button" href="?page=2">2</a><span class="assessment-catalog-pagination__button" aria-current="page">1</span><span class="assessment-catalog-pagination__button" aria-disabled="true">Previous</span></nav><div class="article-pagination"><nav role="navigation"><a href="?page=2" rel="next">Next</a><span aria-current="page"><span>1</span></span><span class="cursor-not-allowed">Previous</span></nav></div><nav class="lc-library-pages"><a class="lc-lib-button" rel="next" href="?page=2">Next</a><input class="lc-lib-page-field" type="number" value="1"></nav>';
                 main.append(fixture);
-                const nodes=[...fields,...submits,...(summary?[summary]:[]),...(panel?[panel]:[]),...fixture.querySelectorAll('a,input,span[aria-current="page"],span[aria-disabled="true"]')];
+                const nodes=[...new Set([...fields,...submits,...(summary?[summary]:[]),...(panel?[panel]:[]),...fixture.querySelectorAll('a,input,span'),...main.querySelectorAll('.assessment-catalog-pagination__button,.quiz-catalog-pagination__button,.article-pagination nav a,.category-article-pagination nav a,.lc-library-pages :is(.lc-lib-button,.lc-lib-page-field)')])];
                 const geometry=()=>nodes.map(el=>{
                     const s=getComputedStyle(el),r=el.getBoundingClientRect();
                     return [r.width,r.height,s.padding,s.margin,s.borderWidth,s.borderRadius,s.fontSize,s.fontWeight,s.display,s.position];
                 });
-                sheet.disabled=true;const before=geometry();
-                sheet.disabled=false;const after=geometry();
-                const read=el=>{const s=getComputedStyle(el);return {bg:s.backgroundColor,ink:s.color,border:s.borderTopColor}};
+                // UI17B intentionally animates link background/color/border for 180ms.
+                // Reading styles in the same task as a stylesheet toggle captures
+                // the old/interpolated paint, not the resolved palette. Wait for the
+                // actual CSS transitions on measured controls, preserving motion.
+                const settle=async()=>{
+                    for(const el of nodes) {
+                        const style=getComputedStyle(el);
+                        void style.backgroundColor;void style.color;void style.borderTopColor;
+                    }
+                    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                    const transitions=[...new Set(nodes.flatMap(el=>el.getAnimations()))]
+                        .filter(animation=>typeof animation.transitionProperty==='string');
+                    await Promise.allSettled(transitions.map(animation=>animation.finished));
+                };
+                let before,after;
+                try {
+                    sheet.disabled=true;
+                    await settle();
+                    before=geometry();
+                } finally {
+                    sheet.disabled=false;
+                }
+                await settle();
+                after=geometry();
+                const read=el=>{const s=getComputedStyle(el);return {bg:s.backgroundColor,ink:s.color,border:s.borderTopColor,tag:el.tagName,classes:el.className,hovered:el.matches(':hover')}};
                 const neutral=submits.filter(el=>el.closest('.assessment-filter-search'));
                 const primary=submits.filter(el=>!el.closest('.assessment-filter-search'));
                 // Use real pagination if present; small QA fixtures may fit on one page.
@@ -888,9 +911,9 @@ test('UI17D public search filters and pagination inherit the chrome palette with
                 expect(actual.summary.ink,label+' filter trigger').toBe(actual.palette.primary);
                 expect(actual.panel.bg,label+' filter panel').toBe(actual.palette.soft);
             }
-            for(const pager of actual.ordinary) expect(pager.bg,label+' pagination').toBe(actual.palette.surface);
+            for(const pager of actual.ordinary) expect(pager.bg,label+' pagination '+pager.classes+' hovered='+pager.hovered).toBe(actual.palette.surface);
             for(const pager of actual.current) expect(pager.bg,label+' active pagination').toBe(actual.palette.primary);
-            for(const pager of actual.pagination.ordinary) expect(pager.bg,label+' generic pagination').toBe(actual.palette.surface);
+            for(const pager of actual.pagination.ordinary) expect(pager.bg,label+' generic pagination '+pager.classes+' hovered='+pager.hovered).toBe(actual.palette.surface);
             expect(actual.pagination.current.bg,label+' generic active pagination').toBe(actual.palette.primary);
             expect(actual.pagination.current.ink,label+' generic active foreground').toBe(actual.palette['button-ink']);
             expect(actual.pagination.disabled.bg,label+' disabled pagination').toBe(actual.palette.soft);
