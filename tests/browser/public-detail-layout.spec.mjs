@@ -762,3 +762,41 @@ test('UI17B catalog and protected related surfaces follow the skin without hover
         await expect.poll(()=>title.evaluate(el=>getComputedStyle(el).color)).not.toBe(before);
     }
 });
+
+test('UI17C public page canvases follow the real chrome palette even without an enabled skin', async ({page},info) => {
+    test.setTimeout(120_000);
+    const paths = info.project.name==='desktop-chromium'
+        ? ['/assessments/quizzes','/assessments/exams','/exam-catalog','/courses','/categories','/articles','/authors','/instructors','/reading','/recommendations']
+        : ['/assessments/quizzes','/assessments/exams'];
+    for(const path of paths) {
+        expect((await page.goto(path+'?lang=en'))?.status()).toBe(200);
+        await expect(page.locator('link[href*="platform-skin-consistency.css?v=2"]')).toHaveCount(1);
+        const body=page.locator('body.public-layout');
+        await expect(body).toHaveCount(1);
+        const original=await body.getAttribute('data-website-skin');
+        const modes=original?[original,null]:[null];
+        for(const skin of modes) for(const dark of [false,true]) {
+            const actual=await page.evaluate(({skin,dark,path})=>{
+                if(skin) document.body.dataset.websiteSkin=skin;
+                else delete document.body.dataset.websiteSkin;
+                document.documentElement.classList.toggle('dark',dark);
+                const header=document.querySelector('.public-site-header');
+                const main=document.querySelector('#main-content');
+                const probe=document.createElement('span');
+                probe.style.color='var(--lc-chrome-bg)';
+                header.append(probe);
+                const expected=getComputedStyle(probe).color;probe.remove();
+                const whiteBands=[...main.querySelectorAll(':scope > section[data-learning-section-tone="white"]')];
+                const wrappers=[...main.querySelectorAll(':scope > :is(.article-landing,.lc-library,.lc-placement,.information-page)')];
+                const colors=[main,...whiteBands,...wrappers].map(el=>getComputedStyle(el).backgroundColor);
+                return {expected,colors,whiteBands:whiteBands.length,
+                    overflow:document.documentElement.scrollWidth>innerWidth+1};
+            },{skin,dark,path});
+            expect(actual.expected,path+' real chrome palette').not.toBe('rgba(0, 0, 0, 0)');
+            if(!skin) expect(actual.expected,path+' fallback').toBe(dark?'rgb(23, 37, 31)':'rgb(253, 251, 246)');
+            if(path.startsWith('/assessments/')||path==='/exam-catalog') expect(actual.whiteBands,path+' actual catalog body').toBeGreaterThan(0);
+            for(const color of actual.colors) expect(color,path+' '+String(skin)+' '+dark).toBe(actual.expected);
+            expect(actual.overflow,path).toBe(false);
+        }
+    }
+});

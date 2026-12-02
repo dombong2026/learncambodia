@@ -118,3 +118,60 @@ body.focused-learning[data-website-skin] {
     background:radial-gradient(ellipse at 20% 0,var(--fl-active),transparent 64rem),var(--fl-bg) !important;
 }
 body.focused-learning[data-website-skin] .fl-primary { color:var(--ws-button-ink); }
+
+/* UI.17C: public page CANVAS only.
+   The public chrome and approved Sunrise cards already use a warm/green
+   fallback when WebsiteSkinState resolves null (legacy mode). Match those
+   exact existing tokens; do not assign a skin, load skin layout rules in
+   legacy mode, or change hero, sidebar, header, footer or card styling.
+   A configured skin always takes precedence. */
+body.public-layout {
+    --lc-page-bg:var(--ws-bg,#fdfbf6);
+    --lc-page-soft:var(--ws-soft,#eef1e8);
+    --lc-page-band:var(--ws-footer,#243b30);
+}
+.dark body.public-layout {
+    --lc-page-bg:var(--ws-bg,#17251f);
+    --lc-page-soft:var(--ws-soft,#293c31);
+    --lc-page-band:var(--ws-footer,#22332b);
+}
+body.public-layout #main-content {
+    background-color:var(--lc-page-bg);
+}
+/* Direct page bands, not nested panels, cards, hero or navigation.
+   These selectors also work when no data-website-skin attribute exists. */
+body.public-layout #main-content > section[data-learning-section-tone="white"] {
+    background-color:var(--lc-page-bg);
+}
+body.public-layout #main-content > section[data-learning-section-tone]:is([data-learning-section-tone="mist"],[data-learning-section-tone="gold"]) {
+    background-color:var(--lc-page-soft);
+}
+/* Navy bands in legacy mode retain their existing light-on-dark text. */
+body.public-layout:not([data-website-skin]) #main-content > section[data-learning-section-tone="navy"] {
+    background-color:var(--lc-page-band);
+}
+/* Public editorial/discovery bands using old solid utility backgrounds.
+   Exclude learning detail pages and all gradient/hero sections. */
+body.public-layout[data-public-editorial-frame] #main-content > section:not([data-learning-section-tone]):not([data-skin-hero]):not([class*="hero"]):not([class*="bg-gradient-to-"]):is(.bg-white,.bg-slate-50,[class~="bg-[#f1f4f8]"],[class~="bg-[#f1f4f9]"],[class~="bg-[#f5f7fa]"],[class~="bg-[#f8fafc]"]) {
+    background-color:var(--lc-page-bg);
+}
+body.public-layout[data-public-editorial-frame]:not([data-website-skin]) #main-content > section:not([data-skin-hero]):not([class*="hero"]):not([class*="bg-gradient-to-"]):is([class~="bg-[#10335e]"],[class~="bg-[#10345f]"],[class~="bg-[#103760]"],[class~="bg-[#0d315e]"]) {
+    background-color:var(--lc-page-band);
+}
+/* Category-detail dark band was not mapped by the existing editorial layer.
+   Keep its light foreground, and use the selected skin's dark band. */
+body.public-layout[data-public-editorial-frame][data-website-skin] #main-content > section[class~="bg-[#0d315e]"]:not([data-skin-hero]):not([class*="hero"]):not([class*="bg-gradient-to-"]) {
+    background-color:var(--lc-page-band);
+}
+/* Known opaque public page wrappers that otherwise conceal the canvas.
+   Only their background paint changes; their descendants keep their styles. */
+body.public-layout #main-content > :is(.article-landing,.lc-library,.lc-placement,.information-page) {
+    background-color:var(--lc-page-bg);
+}
+body.public-layout #main-content > .article-landing > section.article-section-alt {
+    background-color:var(--lc-page-soft);
+}
+/* Related assessment/course section: preserve card appearance and geometry. */
+body.public-layout #main-content .lc-detail-related {
+    background-color:var(--lc-page-bg);
+}
