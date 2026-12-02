@@ -68,12 +68,12 @@
 .dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-body h2,.lc-detail-action h2,.lc-article-list h2,.lc-article-list a,.lc-detail-nav a) {color:var(--lc-dark-ink);}
 .dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-body p,.lc-detail-body .rich-public-content,.lc-article-list p,#article-body > div.text-slate-500) {color:var(--lc-dark-muted);}
 .dark body.public-layout #main-content .lc-detail-page--article :is(#article-body > section,#article-body > div.text-slate-500,.lc-article-list li + li,.lc-detail-action [class*="border-white/"]) {border-color:var(--lc-dark-line);}
-.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-secondary nav a {
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-body .lc-detail-secondary nav a[class~="bg-white"] {
     background-color:var(--lc-dark-soft);
     border-color:var(--lc-dark-line);
     color:var(--lc-dark-ink);
 }
-.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-secondary nav a:hover {border-color:var(--lc-dark-primary);color:var(--lc-dark-primary);}
+.dark body.public-layout #main-content .lc-detail-page--article .lc-detail-body .lc-detail-secondary nav a[class~="bg-white"]:hover {border-color:var(--lc-dark-primary);color:var(--lc-dark-primary);}
 .dark body.public-layout #main-content .lc-detail-page--article .lc-detail-secondary a[class~="text-[#a67829]"] {color:var(--lc-dark-primary);}
 .dark body.public-layout #main-content .lc-detail-page--article :is(.lc-detail-action a[class~="bg-[#efbe62]"],.lc-detail-secondary > a[class~="bg-[#113862]"]) {
     background-color:var(--lc-dark-primary);
