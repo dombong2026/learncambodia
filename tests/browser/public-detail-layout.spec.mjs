@@ -1006,3 +1006,60 @@ test('UI18 public surfaces follow every skin and preserve the accepted homepage 
         await expect(page.locator('link[href*="public-surface-palette.css"]')).toHaveCount(0);
     }
 });
+
+test('UI18.2 dark detail cards sidebars and hero inherit the actual skin including legacy fallback', async ({page},info) => {
+    test.setTimeout(180_000);
+    const desktop=info.project.name==='desktop-chromium';
+    const skins=[null,'natural-premium','sorya-sunrise','preah-forest','water-flow','emerald-jungle','golden-khemara','peaceful-jasmine','angkor-heritage','phumi-spirit'];
+    for(const kind of ['course','article','quiz','exam','specialized','course assessments']) {
+        await openPublishedDetail(page,kind);
+        await expect(page.locator('link[href*="public-dark-detail-palette.css?v=1"]')).toHaveCount(1);
+        if(!await page.locator('link[href*="website-skins.css"]').count()) {
+            const tag=await page.addStyleTag({url:'/css/website-skins.css'});
+            await tag.evaluate(el=>document.head.insertBefore(el,document.querySelector('link[href*="public-dark-detail-palette.css"]')));
+        }
+        await page.evaluate(()=>document.fonts.ready);
+        await page.mouse.move(0,0);
+        for(const skin of (desktop?skins:[null,'natural-premium'])) {
+            const result=await page.evaluate(async ({skin,kind})=>{
+                if(skin) document.body.dataset.websiteSkin=skin; else delete document.body.dataset.websiteSkin;
+                const root=document.querySelector('[data-public-detail-layout]');
+                const sheet=document.querySelector('link[href*="public-dark-detail-palette.css"]').sheet;
+                const selector=kind==='article'?'.lc-detail-action,.lc-detail-nav,.lc-article-list,#article-body,.lc-detail-body > div:not(.detail-cover):not(.lc-detail-secondary) > div > section,.lc-detail-secondary > div[class~="dark:bg-[#19395a]"]':'.lc-learning-main,.lc-detail-action';
+                const nodes=[...root.querySelectorAll(selector)];
+                const extras=[...root.querySelectorAll(kind==='article'?'.lc-detail-secondary nav a':'.course-outline-module summary')];
+                const media=[...root.querySelectorAll('.detail-cover img,.detail-cover video,.detail-cover iframe')];
+                const geometry=()=>[...nodes,...extras,...media].map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return [r.width,r.height,s.padding,s.margin,s.borderWidth,s.borderRadius,s.fontSize,s.display,s.position]});
+                const paint=()=>[...nodes,...extras,...media].map(el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.backgroundImage,s.color,s.borderTopColor]});
+                const settle=async()=>{for(const el of [...nodes,...extras])void getComputedStyle(el).backgroundColor;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await Promise.allSettled([...nodes,...extras].flatMap(el=>el.getAnimations()).filter(a=>typeof a.transitionProperty==='string').map(a=>a.finished));};
+                document.documentElement.classList.remove('dark');
+                let beforeLight,afterLight,beforeDark,afterDark;
+                try{sheet.disabled=true;await settle();beforeLight=JSON.stringify(paint());}
+                finally{sheet.disabled=false;}
+                await settle();afterLight=JSON.stringify(paint());
+                document.documentElement.classList.add('dark');
+                try{sheet.disabled=true;await settle();beforeDark=JSON.stringify(geometry());}
+                finally{sheet.disabled=false;}
+                await settle();afterDark=JSON.stringify(geometry());
+                const probe=document.createElement('span');root.append(probe);
+                const expected={};
+                for(const [key,value] of [['surface','var(--ws-surface,#22332b)'],['soft','var(--ws-soft,#293c31)'],['canvas','var(--ws-bg,#17251f)']]){
+                    probe.style.color=value;expected[key]=getComputedStyle(probe).color;
+                }
+                probe.remove();
+                const hero=getComputedStyle(root.querySelector('.lc-detail-shell'),'::before');
+                return {expected,actual:nodes.map(el=>getComputedStyle(el).backgroundColor),insets:extras.map(el=>getComputedStyle(el).backgroundColor),hero:hero.backgroundColor,
+                    unchangedLight:beforeLight===afterLight,unchangedGeometry:beforeDark===afterDark};
+            },{skin,kind});
+            const label=kind+' '+String(skin);
+            expect(result.actual.length,label+' real panels').toBeGreaterThanOrEqual(2);
+            for(const bg of result.actual) expect(bg,label+' dark surface').toBe(result.expected.surface);
+            for(const bg of result.insets) expect(bg,label+' dark inset').toBe(result.expected.soft);
+            expect(result.hero,label+' hero').toBe(result.expected.canvas);
+            expect(result.unchangedLight,label+' identical light paint').toBe(true);
+            expect(result.unchangedGeometry,label+' identical dark geometry').toBe(true);
+        }
+    }
+    await page.goto('/?lang=en');
+    await expect(page.locator('link[href*="public-dark-detail-palette.css"]')).toHaveCount(0);
+});
