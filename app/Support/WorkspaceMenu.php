@@ -22,6 +22,7 @@ final class WorkspaceMenu
                 ['appearance','Appearance','palette',['appearance']],
                 ['page-manager','Page Manager','files',['page-manager']],
                 ['post-manager','Post Manager','newspaper',['post-manager']],
+                ['social-media','Social Media Manager','megaphone',[]],
                 ['policy-center','Policy Center','shield',['policy-center']],
                 ['support-center','Support Center','headphones',['support-center']],
                 ['course-manager','Course Manager','book',['courses','category','course-appearance']],
@@ -83,10 +84,10 @@ final class WorkspaceMenu
                     'route' => 'admin.library.index', 'icon' => 'library-big', 'section_title' => 'Content',
                 ];
             }
-            if ($role === 'admin' && $key === 'content' && Route::has('admin.social-media.index')) {
+            if ($role === 'admin' && $key === 'social-media' && Route::has('admin.social-media.index')) {
                 $items[] = [
                     'key' => 'social-media', 'label' => 'Social Media Manager',
-                    'route' => 'admin.social-media.index', 'icon' => 'megaphone', 'section_title' => 'Content',
+                    'route' => 'admin.social-media.index', 'icon' => 'megaphone', 'section_title' => 'Social Media Manager',
                 ];
             }
             if ($role === 'student' && $key === 'learning' && Route::has('account.library.index')) {
