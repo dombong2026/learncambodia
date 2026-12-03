@@ -19,7 +19,7 @@ final class SocialPageOAuth
         $url = parse_url((string) ($c['redirect_uri'] ?? ''));
         return config('social-page-oauth.enabled') && !blank($c['client_id'] ?? null)
             && !blank($c['client_secret'] ?? null) && ($url['scheme'] ?? '') === 'https'
-            && !empty($url['host']) && !isset($url['user'], $url['pass'])
+            && !empty($url['host'])
             && !isset($url['user']) && !isset($url['pass']) && !isset($url['query']) && !isset($url['fragment'])
             && ($url['path'] ?? '') === '/dashboard/social-media/oauth/'.$provider.'/callback';
     }
