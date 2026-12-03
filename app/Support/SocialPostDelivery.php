@@ -70,12 +70,12 @@ final class SocialPostDelivery
         try {
             $this->provider->verify('linkedin',$page->page_id,$token);
             $state=$this->provider->linkedinVideoState($page->page_id,$token,$asset);
-        } catch (Throwable) { return 'processing'; }
+        } catch (Throwable) { $query()->update(['updated_at'=>now()]); return 'processing'; }
         if ($state==='failed') {
             $query()->update(['status'=>'rejected']);
             return 'rejected';
         }
-        if ($state!=='ready') return 'processing';
+        if ($state!=='ready') { $query()->update(['updated_at'=>now()]); return 'processing'; }
         $claimed=DB::transaction(function () use ($current,$page,$token,$asset): bool {
             $locked=SocialPublishingPost::lockForUpdate()->findOrFail($current->id);
             if ($locked->status!=='processing' || $locked->video_asset_id!==$asset || $locked->revision()!==$current->revision()) return false;
