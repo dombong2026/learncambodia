@@ -18,6 +18,9 @@ Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPubl
     Route::patch('/posts/{post}', 'update')->whereUlid('post')->middleware('throttle:20,1')->name('posts.update');
     Route::get('/posts/{post}/photo/{photo}', 'photo')->whereUlid('post')->whereNumber('photo')->name('posts.photo');
     Route::get('/posts/{post}/video', 'video')->whereUlid('post')->name('posts.video');
+    Route::delete('/posts/{post}', 'destroyDraft')->whereUlid('post')->middleware('throttle:10,1,social-delete')->name('posts.destroy');
+    Route::post('/posts/{post}/duplicate', 'duplicateDraft')->whereUlid('post')->middleware('throttle:10,1,social-duplicate')->name('posts.duplicate');
+    Route::patch('/posts/{post}/schedule', 'reschedule')->whereUlid('post')->middleware('throttle:10,1,social-reschedule')->name('posts.reschedule');
     Route::post('/posts/{post}/cancel', 'cancel')->whereUlid('post')->middleware('throttle:20,1,social-cancel')->name('posts.cancel');
     Route::post('/posts/{post}/publish', 'publish')->whereUlid('post')->middleware('throttle:6,1,social-publish')->name('posts.publish');
 });
