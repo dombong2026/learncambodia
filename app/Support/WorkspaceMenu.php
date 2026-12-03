@@ -83,6 +83,12 @@ final class WorkspaceMenu
                     'route' => 'admin.library.index', 'icon' => 'library-big', 'section_title' => 'Content',
                 ];
             }
+            if ($role === 'admin' && $key === 'content' && Route::has('admin.social-media.index')) {
+                $items[] = [
+                    'key' => 'social-media', 'label' => 'Social Media Manager',
+                    'route' => 'admin.social-media.index', 'icon' => 'megaphone', 'section_title' => 'Content',
+                ];
+            }
             if ($role === 'student' && $key === 'learning' && Route::has('account.library.index')) {
                 $items[] = [
                     'key' => 'my-library', 'label' => 'My Library',

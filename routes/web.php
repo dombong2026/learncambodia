@@ -303,6 +303,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('role:admin')->prefix('dashboard')->name('admin.')->group(function (): void {
         require __DIR__.'/admin-openai.php';
+        require __DIR__.'/admin-social-media.php';
         Route::prefix('system-settings')->name('system-settings.')->controller(AdminSystemSettingsController::class)->group(function (): void {
             Route::get('/player', [\App\Http\Controllers\Workspace\AdminPlayerSettingsController::class, 'edit'])->name('player.edit');
             Route::patch('/player', [\App\Http\Controllers\Workspace\AdminPlayerSettingsController::class, 'update'])->name('player.update');

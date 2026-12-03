@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+final class PagePublishing
+{
+    private function client(string $provider, string $token): PendingRequest
+    {
+        $client = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(20)->withOptions(['allow_redirects' => false]);
+        if ($provider === 'linkedin') {
+            $version = (string) config('social-publishing.linkedin_version');
+            if (!preg_match('/\A20[0-9]{2}(0[1-9]|1[0-2])\z/', $version)) throw new RuntimeException('Invalid API version.');
+            return $client->withHeaders(['Linkedin-Version' => $version, 'X-Restli-Protocol-Version' => '2.0.0']);
+        }
+        return $client;
+    }
+
+    private function facebook(): string
+    {
+        $version = (string) config('social-publishing.facebook_version');
+        if (!preg_match('/\Av[0-9]{1,3}\.[0-9]{1,2}\z/', $version)) throw new RuntimeException('Invalid API version.');
+        return 'https://graph.facebook.com/'.$version;
+    }
+
+    private function assertPage(string $provider, string $id): void
+    {
+        if (!in_array($provider, ['facebook', 'linkedin'], true) || !preg_match('/\A[1-9][0-9]{0,29}\z/', $id)) {
+            throw new RuntimeException('Invalid Page destination.');
+        }
+    }
+
+    public function verify(string $provider, string $id, string $token): string
+    {
+        $this->assertPage($provider, $id);
+        $http = $this->client($provider, $token);
+        if ($provider === 'facebook') {
+            // A member token resolves to the member, not this Page; category is a Page field.
+            $response = $http->get($this->facebook().'/me', ['fields' => 'id,name,category']);
+            if (!$response->successful() || (string) $response->json('id') !== $id || !is_string($response->json('category')) || blank($response->json('category')) || !is_string($response->json('name')) || blank($response->json('name'))) {
+                throw new RuntimeException('Page authorization not verified.');
+            }
+            return mb_substr($response->json('name'), 0, 255);
+        }
+        $urn = 'urn:li:organization:'.$id;
+        $authorized = false;
+        // Never follow a provider-supplied URL. Use a bounded, fixed-host finder.
+        for ($start = 0; $start < 500; $start += 50) {
+            $response = $http->get('https://api.linkedin.com/rest/organizationAcls', ['q' => 'roleAssignee', 'state' => 'APPROVED', 'start' => $start, 'count' => 50]);
+            if (!$response->successful() || !is_array($response->json('elements'))) break;
+            foreach ($response->json('elements') as $role) {
+                if (($role['organizationTarget'] ?? $role['organization'] ?? null) === $urn
+                    && ($role['state'] ?? null) === 'APPROVED'
+                    && in_array($role['role'] ?? null, ['ADMINISTRATOR', 'CONTENT_ADMINISTRATOR', 'CONTENT_ADMIN'], true)) {
+                    $authorized = true;
+                    break 2;
+                }
+            }
+            if (count($response->json('elements')) < 50) break;
+        }
+        if (!$authorized) throw new RuntimeException('Organization authorization not verified.');
+        $organization = $http->get('https://api.linkedin.com/rest/organizations/'.$id);
+        if (!$organization->successful() || (string) $organization->json('id') !== $id || !is_string($organization->json('localizedName')) || blank($organization->json('localizedName'))) {
+            throw new RuntimeException('Organization name not verified.');
+        }
+        return mb_substr($organization->json('localizedName'), 0, 255);
+    }
+
+    public function publish(string $provider, string $id, string $token, string $body): array
+    {
+        $this->assertPage($provider, $id);
+        if (!config('social-publishing.enabled')) throw new RuntimeException('Publishing disabled.');
+        $http = $this->client($provider, $token);
+        if ($provider === 'facebook') {
+            $response = $http->asForm()->post($this->facebook().'/'.$id.'/feed', ['message' => $body]);
+            $remote = $response->json('id');
+            if ($response->successful() && is_string($remote) && preg_match('/\A'.preg_quote($id, '/').'_[0-9]+\z/', $remote)) return ['published', $remote];
+        } else {
+            $response = $http->post('https://api.linkedin.com/rest/posts', [
+                'author' => 'urn:li:organization:'.$id,
+                'commentary' => $body, 'visibility' => 'PUBLIC',
+                'distribution' => ['feedDistribution' => 'MAIN_FEED', 'targetEntities' => [], 'thirdPartyDistributionChannels' => []],
+                'lifecycleState' => 'PUBLISHED', 'isReshareDisabledByAuthor' => false,
+            ]);
+            $remote = $response->header('x-restli-id');
+            if ($response->status() === 201 && is_string($remote) && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/', $remote)) return ['published', $remote];
+        }
+        // Do not expose provider bodies or blindly retry a potentially accepted post.
+        return [in_array($response->status(), [400, 401, 403, 404, 422], true) ? 'rejected' : 'uncertain', null];
+    }
+}
