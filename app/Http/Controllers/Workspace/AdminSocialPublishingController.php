@@ -155,6 +155,56 @@ final class AdminSocialPublishingController extends Controller
         return to_route('admin.social-media.posts.review',$post)->with('status',$status==='published'?'Page post published.':'Publication not confirmed. Check the Page before creating another post.');
     }
 
+    public function destroyDraft(Request $request, SocialPublishingPost $post): RedirectResponse
+    {
+        $this->confirmed($request);
+        $data=$request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64']]);
+        DB::transaction(function () use ($post,$data): void {
+            $locked=SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
+            abort_unless($locked->status==='draft' && hash_equals($locked->revision(),$data['revision']),409);
+            // Snapshots can be shared by other destinations and duplicated drafts.
+            // Retain them privately rather than deleting shared content.
+            $locked->delete();
+        },3);
+        return to_route('admin.social-media.index',['status'=>'draft'])->with('status','Draft deleted. No public post was removed.');
+    }
+
+    public function duplicateDraft(Request $request, SocialPublishingPost $post): RedirectResponse
+    {
+        $this->confirmed($request);
+        $copy=DB::transaction(function () use ($post,$request): SocialPublishingPost {
+            $locked=SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
+            abort_unless(in_array($locked->status,['draft','published','cancelled'],true),409,'Review the original publication outcome first.');
+            $page=SocialPublishingPage::lockForUpdate()->findOrFail($locked->social_publishing_page_id);
+            abort_unless($page->connected(),409,'Reconnect the destination Page first.');
+            return SocialPublishingPost::create([
+                'public_id'=>(string)Str::ulid(),'social_publishing_page_id'=>$page->id,
+                'body'=>$locked->body,'photos'=>$locked->photos,'video'=>$locked->video,
+                'created_by'=>$request->user()->id,'status'=>'draft',
+            ]);
+        },3);
+        return to_route('admin.social-media.posts.review',$copy)->with('status','Copied to a new draft. Nothing has been published.');
+    }
+
+    public function reschedule(Request $request, SocialPublishingPost $post): RedirectResponse
+    {
+        $this->confirmed($request);
+        abort_unless(config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'),403);
+        $data=$request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64'],'scheduled_at'=>['required','date_format:Y-m-d\TH:i'],'previous_schedule'=>['required','integer']]);
+        $when=Carbon::createFromFormat('Y-m-d\TH:i',$data['scheduled_at'],config('social-publishing.timezone'))->timezone(config('app.timezone'));
+        if ($when->lte(now()) || $when->gt(now()->addDays(90))) return back()->withErrors(['scheduled_at'=>'Choose a future time within 90 days.']);
+        DB::transaction(function () use ($post,$request,$data,$when): void {
+            $locked=SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
+            abort_unless($locked->status==='scheduled' && $locked->scheduled_at?->isFuture()
+                && $locked->scheduled_at->timestamp===(int)$data['previous_schedule']
+                && hash_equals($locked->revision(),$data['revision']),409,'Schedule changed or already processing.');
+            $page=SocialPublishingPage::lockForUpdate()->findOrFail($locked->social_publishing_page_id);
+            abort_unless($page->connected(),409,'Reconnect the destination Page first.');
+            $locked->update(['scheduled_at'=>$when,'published_by'=>$request->user()->id]);
+        },3);
+        return to_route('admin.social-media.posts.review',$post)->with('status','Publication rescheduled. Nothing has been published yet.');
+    }
+
     public function cancel(Request $request, SocialPublishingPost $post): RedirectResponse
     {
         $this->confirmed($request);
