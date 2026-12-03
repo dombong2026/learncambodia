@@ -114,9 +114,15 @@ final class SocialPublishingBatchTest extends TestCase
         ]);
         $this->post(route('admin.social-media.posts.cancel',$post))->assertRedirect();
         $this->assertSame('skipped',app(SocialPostDelivery::class)->resumeVideo($post));
-        $post->update(['status'=>'processing','attempted_at'=>now()->subDays(2)]);
-        $this->assertSame('rejected',app(SocialPostDelivery::class)->resumeVideo($post));
-        $this->assertSame('rejected',$post->fresh()->status);
+        $this->assertSame('cancelled',$post->fresh()->status);
+        $expired=SocialPublishingPost::create([
+            'public_id'=>(string)Str::ulid(),'social_publishing_page_id'=>$page->id,'body'=>'Expired video update',
+            'published_by'=>$user->id,'status'=>'processing','attempted_at'=>now()->subDays(2),
+            'video'=>['path'=>'private-expired-fixture'],'video_asset_id'=>'urn:li:video:expired',
+        ]);
+        $this->assertSame('rejected',app(SocialPostDelivery::class)->resumeVideo($expired));
+        $this->assertSame('rejected',$expired->fresh()->status);
+        $this->assertSame('cancelled',$post->fresh()->status);
         Http::assertNothingSent();
     }
 
