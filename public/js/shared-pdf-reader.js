@@ -12,6 +12,7 @@ class SharedPdfReader extends HTMLElement {
         this.native = this.find('native');
         this.fallback = this.find('fallback');
         this.sequence = 0;
+        this.renderVersion = 0;
         this.find('open')?.addEventListener('click', () => this.open());
         this.find('close')?.addEventListener('click', () => this.release());
         this.addEventListener('pdf-open', () => this.open());
@@ -45,6 +46,7 @@ class SharedPdfReader extends HTMLElement {
         this.fallback.hidden = true;
         this.fallback.removeAttribute('src');
         this.native.removeAttribute('href');
+        this.native.hidden=true;
         const canvas=this.stage.querySelector('canvas');
         canvas.width=canvas.height=1;
         this.find('text').textContent='';
@@ -59,9 +61,11 @@ class SharedPdfReader extends HTMLElement {
         this.panel.hidden=false;
         this.status.hidden=false;
         this.status.textContent='Opening PDF…';
+        this.native.hidden=false;
         if (this.expired()) { this.expire(); return; }
-        const source=new URL(this.dataset.source,location.href);
-        if(source.origin!==location.origin) {this.status.textContent='Document source is unavailable.';return;}
+        let source;
+        try { source=new URL(this.dataset.source,location.href); } catch { this.status.textContent='Document source is unavailable.';return; }
+        if(source.origin!==location.origin || !['https:','http:'].includes(source.protocol)) {this.status.textContent='Document source is unavailable.';return;}
         this.native.href=source.href;
         if(this.dataset.expires) this.deadline=setInterval(()=>{if(this.expired()) this.expire();},1000);
         let engine;
@@ -77,6 +81,7 @@ class SharedPdfReader extends HTMLElement {
         } catch {
             // Existing native same-origin reader remains usable when the local bundle is absent.
             if(sequence!==this.sequence) return;
+            if(this.expired()){this.expire();return;}
             this.status.textContent='Using your browser’s PDF reader. If it cannot display the document, choose Open PDF.';
             this.fallback.src=source.href;this.fallback.hidden=false;return;
         }
@@ -100,6 +105,7 @@ class SharedPdfReader extends HTMLElement {
         if(this.expired()){this.expire();return;}
         const version=++this.renderVersion, sequence=this.sequence;
         this.rendering?.cancel();
+        this.find('text').textContent='';
         this.find('page').textContent=this.page+' / '+this.pdf.numPages;
         this.find('zoom').textContent=this.zoom+'%';
         this.find('prev').disabled=this.page===1;

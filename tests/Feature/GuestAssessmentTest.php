@@ -150,7 +150,13 @@ final class GuestAssessmentTest extends TestCase
         $this->get(route('editor-media.show', ['media' => $other, 'preview' => 1]))->assertForbidden();
         $this->withSession(['guest_assessment_secret' => str_repeat('b',64)])->get($url)->assertForbidden();
         $this->withSession(['guest_assessment_secret' => $secret]);
-        $attempt->update(['expires_at' => now()->subSecond()]);
+        $exam->update(['guest_enabled' => false]);
+        $this->get($url)->assertForbidden();
+        $exam->update(['guest_enabled' => true]);
+        $this->get($url)->assertOk();
+        $attempt->update(['submitted_at' => now()]);
+        $this->get($url)->assertForbidden();
+        $attempt->update(['submitted_at' => null, 'expires_at' => now()->subSecond()]);
         $this->get($url)->assertForbidden();
     }
 

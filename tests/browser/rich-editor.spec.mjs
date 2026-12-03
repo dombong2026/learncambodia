@@ -781,6 +781,42 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(dialog).toBeHidden();
   });
 
+  test('media library accepts PDF and uses protected reader with native fallback', async ({ page }, info) => {
+    await page.goto('/dashboard/media-library?lang=en');
+    await expect(page.locator('[data-library][data-library-ready="true"]')).toBeVisible();
+    const file = 'library-reference-' + info.project.name + '-' + Date.now() + '.pdf';
+    // Force the documented fallback; the deployment-provisioned PDF engine
+    // is not bundled in this isolated repository fixture.
+    await page.route('**/library-pdf/6.5.438/pdf.js', route => route.abort());
+    await page.getByRole('button', {name:'Upload media'}).click();
+    const upload = page.getByRole('dialog', {name:'Upload media'});
+    await upload.getByLabel('Image or video').setInputFiles({name:file,mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')});
+    await expect(upload.getByText('Ready to upload',{exact:false})).toBeVisible();
+    await upload.getByRole('button',{name:'Upload',exact:true}).click();
+    await expect(upload.getByText('Media uploaded.',{exact:true})).toBeVisible();
+    await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),upload.getByRole('button',{name:'Done',exact:true}).click()]);
+    const search=page.getByRole('search');
+    await search.getByLabel('Title').fill(file);
+    await search.getByLabel('File type').selectOption('pdf');
+    await search.getByRole('button',{name:'Search'}).click();
+    const card=page.locator('[data-library-item]').filter({hasText:file});
+    await expect(card).toHaveAttribute('data-kind','pdf');
+    await expect(card.locator('.library-pdf-tile')).toBeVisible();
+    await expect(card.locator('img')).toHaveCount(0);
+    await card.getByRole('button',{name:'Preview '+file,exact:true}).click();
+    const preview=page.getByRole('dialog',{name:file});
+    const reader=preview.locator('lc-pdf-reader');
+    await expect(reader).toBeVisible();
+    await expect(reader.locator('[data-pdf-fallback]')).toHaveAttribute('src',/\/editor-media\/\d+\?preview=1$/);
+    const url=await reader.locator('[data-pdf-native]').getAttribute('href');
+    const response=await page.request.get(url);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('application/pdf');
+    await preview.getByRole('button',{name:'Close preview'}).click();
+    await expect(preview).toBeHidden();
+    await expect(reader.locator('[data-pdf-fallback]')).not.toHaveAttribute('src',/.+/);
+  });
+
   test('media video preview uses transparent speed and hides controls when inactive', async ({ page }, info) => {
     // Upload, search, preview, playback settings and the real idle period share this budget.
     test.setTimeout(90_000);

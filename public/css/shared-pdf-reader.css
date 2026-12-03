@@ -1,7 +1,7 @@
 .lc-shared-pdf {display:block;min-width:0;width:100%;color:inherit;margin-block:.5rem}
 .lc-shared-pdf[hidden],.lc-shared-pdf [hidden] {display:none!important}
-.lc-shared-pdf [data-pdf-panel] {border:1px solid var(--ws-line,#cbd5e1);border-radius:.75rem;overflow:hidden;background:var(--ws-surface,#fff)}
-.dark .lc-shared-pdf [data-pdf-panel] {border-color:var(--ws-line,#30445e);background:var(--ws-surface,#12243a)}
+.lc-shared-pdf [data-pdf-panel] {color:var(--ws-ink,#17253a);border:1px solid var(--ws-line,#cbd5e1);border-radius:.75rem;overflow:hidden;background:var(--ws-surface,#fff)}
+.dark .lc-shared-pdf [data-pdf-panel] {color:var(--ws-ink,#e3eaf4);border-color:var(--ws-line,#30445e);background:var(--ws-surface,#12243a)}
 .lc-pdf-toolbar,.lc-pdf-toolbar [data-pdf-controls] {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
 .lc-pdf-toolbar {padding:.65rem;border-bottom:1px solid var(--ws-line,#cbd5e1)}
 .lc-shared-pdf button,.lc-shared-pdf [data-pdf-native] {border:1px solid currentColor;border-radius:.45rem;padding:.35rem .65rem;min-height:2.25rem;font-size:.8rem;font-weight:650;color:inherit;background:transparent;cursor:pointer}
