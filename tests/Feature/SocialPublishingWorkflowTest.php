@@ -1,0 +1,112 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SocialPublishingPage;
+use App\Models\SocialPublishingPost;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class SocialPublishingWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function signInPublisher(): void
+    {
+        $this->actingAs(User::factory()->create(['role'=>'admin']))
+            ->withSession(['auth.password_confirmed_at'=>time()]);
+        config()->set('social-publishing.enabled',false);
+        config()->set('social-publishing.scheduler_enabled',false);
+        Http::preventStrayRequests();
+        Http::fake();
+    }
+
+    private function draft(string $provider='facebook',string $pageId='123'): SocialPublishingPost
+    {
+        $page=SocialPublishingPage::create(['provider'=>$provider,'page_id'=>$pageId,'name'=>'Test Page','access_token'=>'test','verified_at'=>now()]);
+        return SocialPublishingPost::create([
+            'public_id'=>(string)Str::ulid(),'social_publishing_page_id'=>$page->id,'body'=>'Learning update',
+            'created_by'=>auth()->id(),'status'=>'draft',
+        ]);
+    }
+
+    public function test_duplicate_copies_content_not_publication_state_and_draft_delete_preserves_original(): void
+    {
+        $this->signInPublisher();
+        $post=$this->draft();
+        $post->update(['status'=>'published','remote_id'=>'123_456','published_at'=>now(),'attempted_at'=>now(),'published_by'=>auth()->id()]);
+        $this->post(route('admin.social-media.posts.duplicate',$post))->assertRedirect();
+        $copy=SocialPublishingPost::where('id','!=',$post->id)->sole();
+        $this->assertSame('draft',$copy->status);
+        $this->assertSame($post->body,$copy->body);
+        $this->assertSame($post->social_publishing_page_id,$copy->social_publishing_page_id);
+        $this->assertNotSame($post->public_id,$copy->public_id);
+        foreach (['remote_id','attempted_at','published_at','published_by','scheduled_at'] as $field) $this->assertNull($copy->$field);
+        $this->delete(route('admin.social-media.posts.destroy',$copy),['revision'=>$copy->revision()])->assertSessionHasErrors('confirm');
+        $this->delete(route('admin.social-media.posts.destroy',$copy),['confirm'=>'1','revision'=>str_repeat('0',64)])->assertStatus(409);
+        $this->delete(route('admin.social-media.posts.destroy',$post),['confirm'=>'1','revision'=>$post->revision()])->assertStatus(409);
+        $this->delete(route('admin.social-media.posts.destroy',$copy),['confirm'=>'1','revision'=>$copy->revision()])->assertRedirect(route('admin.social-media.index',['status'=>'draft']));
+        $this->assertDatabaseMissing('social_publishing_posts',['id'=>$copy->id]);
+        $this->assertSame('published',$post->fresh()->status);
+        Http::assertNothingSent();
+    }
+
+    public function test_uncertain_post_cannot_be_duplicated_and_restricted_admin_cannot_manage_drafts(): void
+    {
+        $this->signInPublisher();
+        $post=$this->draft();
+        $post->update(['status'=>'uncertain']);
+        $this->post(route('admin.social-media.posts.duplicate',$post))->assertStatus(409);
+        $this->assertDatabaseCount('social_publishing_posts',1);
+        $this->actingAs(User::factory()->create(['role'=>'admin','admin_permissions'=>['media']]));
+        $this->post(route('admin.social-media.posts.duplicate',$post))->assertForbidden();
+        $this->delete(route('admin.social-media.posts.destroy',$post),['confirm'=>'1','revision'=>$post->revision()])->assertForbidden();
+        Http::assertNothingSent();
+    }
+
+    public function test_reschedule_requires_confirmation_current_revision_and_future_schedule(): void
+    {
+        $this->signInPublisher();
+        $post=$this->draft();
+        $post->update(['status'=>'scheduled','scheduled_at'=>now()->addHour()->startOfMinute(),'published_by'=>auth()->id()]);
+        $post->refresh();
+        $url=route('admin.social-media.posts.reschedule',$post);
+        $data=['confirm'=>'1','revision'=>$post->revision(),'previous_schedule'=>$post->scheduled_at->timestamp,
+            'scheduled_at'=>now()->addHours(2)->timezone('Asia/Phnom_Penh')->format('Y-m-d\TH:i')];
+        $this->patch($url,$data)->assertForbidden();
+        config()->set('social-publishing.enabled',true);
+        config()->set('social-publishing.scheduler_enabled',true);
+        $this->patch($url,array_diff_key($data,['confirm'=>1]))->assertSessionHasErrors('confirm');
+        $this->patch($url,array_replace($data,['scheduled_at'=>now()->subHour()->timezone('Asia/Phnom_Penh')->format('Y-m-d\TH:i')]))->assertSessionHasErrors('scheduled_at');
+        $this->patch($url,array_replace($data,['revision'=>str_repeat('0',64)]))->assertStatus(409);
+        $this->patch($url,$data)->assertRedirect(route('admin.social-media.posts.review',$post));
+        $this->assertSame($data['scheduled_at'],$post->fresh()->scheduled_at->timezone('Asia/Phnom_Penh')->format('Y-m-d\TH:i'));
+        $this->patch($url,$data)->assertStatus(409);
+        $this->assertSame('scheduled',$post->fresh()->status);
+        $this->assertNull($post->fresh()->remote_id);
+        Http::assertNothingSent();
+    }
+
+    public function test_published_urls_are_provider_specific_and_only_confirmed_publications_are_linked(): void
+    {
+        $this->signInPublisher();
+        $facebook=$this->draft();
+        $this->assertNull($facebook->publishedUrl());
+        $facebook->update(['status'=>'published','remote_id'=>'123_456']);
+        $this->assertSame('https://www.facebook.com/123/posts/456',$facebook->publishedUrl());
+        $this->get(route('admin.social-media.posts.review',$facebook))->assertOk()->assertSee('View published post');
+        $facebook->update(['remote_id'=>'999_456']);
+        $this->assertNull($facebook->publishedUrl());
+        $facebook->update(['remote_id'=>'https://example.invalid']);
+        $this->assertNull($facebook->publishedUrl());
+        $linkedin=$this->draft('linkedin','789');
+        $linkedin->update(['status'=>'published','remote_id'=>'urn:li:share:456']);
+        $this->assertSame('https://www.linkedin.com/feed/update/urn%3Ali%3Ashare%3A456/',$linkedin->publishedUrl());
+        $linkedin->update(['status'=>'uncertain']);
+        $this->assertNull($linkedin->publishedUrl());
+        Http::assertNothingSent();
+    }
+}
