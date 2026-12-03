@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LibraryItem;
+use App\Models\LibraryAudioTrack;
 use App\Models\LibraryLoan;
 use App\Support\LibraryFiles;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,7 @@ final class LibraryController extends Controller
         $student = LibraryItem::isStudent($request->user());
         $loan = $this->currentLoan($request, $item);
         $canAccess = $item->hasAccess($request->user(), $loan);
+        $item->load('audioTracks');
         $saved = $student && $item->savedBy()->whereKey($request->user()->id)->exists();
         $available = $item->access === 'loan' ? max(0, $item->copies - $item->loans()->active()->count()) : null;
 
@@ -60,6 +62,8 @@ final class LibraryController extends Controller
             'back' => route('library.show', $item),
             'download' => $item->canDownload() ? route('library.download', $item) : null,
             'accessUntil' => $loan?->due_at->toIso8601String(),
+            'tracks' => $item->audioTracks()->get(),
+            'trackRoute' => 'library.audio',
         ]);
     }
 
@@ -69,6 +73,16 @@ final class LibraryController extends Controller
         abort_unless($item->hasAccess($request->user(), $this->currentLoan($request, $item)), 403);
 
         return LibraryFiles::response($request, $item->file, inline: true);
+    }
+
+    public function audio(Request $request, LibraryItem $item, int $track): Response
+    {
+        abort_unless($this->published($item)->format() === 'PDF', 404);
+        abort_unless($item->hasAccess($request->user(), $this->currentLoan($request, $item)), 403);
+        $media = $item->audioTracks()->with('media')->findOrFail($track)->media;
+        abort_unless($media->context === 'student-library' && in_array($media->mime, LibraryAudioTrack::MIMES, true), 404);
+
+        return LibraryFiles::response($request, $media, inline: true);
     }
 
     public function download(Request $request, LibraryItem $item): Response

@@ -10,6 +10,7 @@ Route::prefix('library/{item}')->where(['item' => '[0-7][0-9A-HJKMNP-TV-Z]{25}']
     Route::get('/', 'show')->name('show');
     Route::get('/read', 'reader')->name('reader');
     Route::get('/content', 'content')->name('content');
+    Route::get('/audio/{track}', 'audio')->whereNumber('track')->name('audio');
     Route::get('/download', 'download')->name('download');
     Route::get('/cover', 'cover')->name('cover');
 });
@@ -33,4 +34,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard/library')->name('ad
         Route::patch('/{item}', 'update')->whereUlid('item')->middleware('throttle:12,1')->name('update');
         Route::get('/{item}/preview', 'reader')->whereUlid('item')->name('preview');
         Route::get('/{item}/file', 'file')->whereUlid('item')->name('file');
+        Route::get('/{item}/audio/{track}', 'audio')->whereUlid('item')->whereNumber('track')->name('audio');
+        Route::post('/{item}/audio', 'storeAudio')->whereUlid('item')->middleware('throttle:12,1')->name('audio.store');
+        Route::delete('/{item}/audio/{track}', 'removeAudio')->whereUlid('item')->whereNumber('track')->middleware('throttle:30,1')->name('audio.remove');
     });

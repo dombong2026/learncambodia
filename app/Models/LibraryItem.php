@@ -27,11 +27,11 @@ final class LibraryItem extends Model
 
     public const READABLE = ['application/pdf', 'text/plain'];
 
-    protected $fillable = ['title', 'author', 'topic', 'description', 'kind', 'access', 'status', 'allow_download', 'loan_days', 'copies'];
+    protected $fillable = ['title', 'author', 'topic', 'description', 'kind', 'access', 'status', 'allow_download', 'loan_days', 'copies', 'language', 'page_count', 'reader_sections'];
 
     protected function casts(): array
     {
-        return ['allow_download' => 'boolean'];
+        return ['allow_download' => 'boolean', 'reader_sections' => 'array', 'page_count' => 'integer'];
     }
 
     public function getRouteKeyName(): string
@@ -47,6 +47,11 @@ final class LibraryItem extends Model
     public function cover(): BelongsTo
     {
         return $this->belongsTo(EditorMedia::class, 'cover_id');
+    }
+
+    public function audioTracks(): HasMany
+    {
+        return $this->hasMany(LibraryAudioTrack::class)->orderBy('lesson')->orderBy('position');
     }
 
     public function loans(): HasMany

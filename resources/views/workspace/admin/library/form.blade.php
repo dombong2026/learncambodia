@@ -31,6 +31,12 @@
                         @endforeach
                     </select>
                 </label>
+                <label>Language<input name="language" value="{{ old('language', $item->language) }}" maxlength="100"></label>
+                <label>PDF page count (optional)<input type="number" name="page_count" min="1" max="10000" value="{{ old('page_count', $item->page_count) }}"></label>
+                <label class="lc-lib-wide">PDF contents (optional)
+                    <textarea name="reader_sections" rows="6" maxlength="12000" placeholder="1 | Introduction&#10;12 | Lesson 01">{{ old('reader_sections', collect($item->reader_sections ?? [])->map(fn ($section) => $section['page'].' | '.$section['title'])->implode("\n")) }}</textarea>
+                    <small>Enter one page | chapter title per line. The reader uses PDF bookmarks if no chapters are configured.</small>
+                </label>
                 <label class="lc-lib-wide">Description<textarea name="description" rows="5" maxlength="5000">{{ old('description', $item->description) }}</textarea></label>
             </div>
         </section>
@@ -86,6 +92,32 @@
             @if($item->status === 'published')<a class="lc-lib-button" href="{{ route('library.show', $item) }}">View published item</a>@endif
         </div>
     </form>
+    @if($item->exists && $item->format() === 'PDF')
+        <section class="lc-lib-admin-panel mt-4">
+            <h2>PDF audio lessons</h2>
+            <p class="lc-lib-muted">Optional audio tracks, grouped by lesson number. Audio follows this item's publication and access settings.</p>
+            <form method="post" enctype="multipart/form-data" action="{{ route('admin.library.audio.store', $item) }}" class="lc-lib-fields">
+                @csrf
+                <label>Lesson number<input type="number" name="lesson" min="1" max="999" required value="{{ old('lesson', 1) }}"></label>
+                <label>Track number<input type="number" name="position" min="1" max="999" required value="{{ old('position', 1) }}"></label>
+                <label>Track title<input name="title" maxlength="180" required></label>
+                <label>Audio file<input type="file" name="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm" required><small>MP3, WAV, Ogg, M4A or WebM. Maximum 40 MB.</small></label>
+                <div><button class="lc-lib-button lc-lib-button--primary" type="submit">Add audio track</button></div>
+            </form>
+            @foreach($item->audioTracks->groupBy('lesson') as $lesson => $tracks)
+                <h3 class="mt-4 font-bold">Lesson {{ str_pad($lesson, 2, '0', STR_PAD_LEFT) }}</h3>
+                @foreach($tracks as $track)
+                    <div class="lc-lib-actions mt-2">
+                        <span>{{ $track->position }}. {{ $track->title }}</span>
+                        <audio controls preload="none" src="{{ route('admin.library.audio', [$item, $track]) }}"></audio>
+                        <form method="post" action="{{ route('admin.library.audio.remove', [$item, $track]) }}">@csrf @method('DELETE')
+                            <button type="submit" class="lc-lib-button">Remove track</button>
+                        </form>
+                    </div>
+                @endforeach
+            @endforeach
+        </section>
+    @endif
 </div>
 <script type="module" src="{{ asset('js/student-library-admin.js?v=1') }}"></script>
 @endsection
