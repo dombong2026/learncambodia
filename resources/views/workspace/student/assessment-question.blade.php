@@ -9,6 +9,9 @@
         default => array_filter(collect($question)->only('a','b','c','d')->all(), 'filled'),
     };
     $scored = \App\Support\AssessmentQuestions::scored($question);
+    $isGuest = $guestAttempt ?? false;
+    $eraPractice = (int) $attempt->exam?->public_id === 351997;
+    $showFeedback = $isGuest ? ($guestFeedbackAllowed ?? false) && $format === 'choice' : ($attempt->snapshot['live_feedback'] ?? false);
 @endphp
 <fieldset data-attempt-question="{{ $index }}" @if(!$editable) data-answer-locked @endif class="workspace-panel space-y-3 p-5">
     <legend class="max-w-full break-words px-2 font-bold">{{ $index + 1 }}. {{ $question['prompt'] }}</legend>
@@ -69,10 +72,10 @@
             data-choose="{{ __('learning_reader.choose') }}" data-checking="{{ __('learning_reader.checking') }}"
             data-error="{{ __('learning_reader.error') }}" data-locked="{{ __('learning_reader.locked') }}"></span>
     @endif
-    @if(($attempt->snapshot['live_feedback'] ?? false) && $scored && !\App\Support\AssessmentQuestions::manual($question))
+    @if($showFeedback && $scored && !\App\Support\AssessmentQuestions::manual($question))
         @if($editable)
-            <button type="button" data-exam-check class="rounded-lg border px-3 py-1.5 text-sm font-semibold">{{ __('learning_reader.check') }}</button>
+            <button type="button" data-exam-check class="rounded-lg border px-3 py-1.5 text-sm font-semibold">{{ __($eraPractice ? 'learning_reader.check_now' : 'learning_reader.check') }}</button>
         @endif
-        <p data-exam-feedback class="text-sm" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $question['feedback'] ?? '' }}@endif</p>
+        <p data-exam-feedback class="text-sm" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $eraPractice && $format === 'choice' ? \App\Support\GuestAssessment::practiceFeedbackText($question) : ($question['feedback'] ?? '') }}@endif</p>
     @endif
 </fieldset>

@@ -8,6 +8,7 @@ return [
     'points' => ':count 分',
     'unscored' => '此题不计分',
     'check' => '检查答案',
+    'check_now' => '立即检查',
     'correct' => '正确。',
     'incorrect' => '不正确。',
     'choose' => '请先选择或输入答案。',

@@ -171,6 +171,8 @@ Route::middleware('guest')->prefix('guest-assessments')->name('guest-assessments
         ->middleware('throttle:60,1,guest-assessment-show')->whereNumber('attempt')->name('show');
     Route::post('/attempts/{attempt}', [GuestAssessmentController::class, 'submit'])
         ->middleware('throttle:6,1,guest-assessment-submit')->block(10, 10)->whereNumber('attempt')->name('submit');
+    Route::post('/attempts/{attempt}/feedback', [GuestAssessmentController::class, 'feedback'])
+        ->middleware('throttle:90,1,guest-assessment-feedback')->whereNumber('attempt')->name('feedback');
     Route::get('/attempts/{attempt}/audio/{media}', [GuestAssessmentController::class, 'audio'])
         ->middleware('throttle:120,1,guest-assessment-audio')->whereNumber('attempt')->whereNumber('media')->name('audio');
 });

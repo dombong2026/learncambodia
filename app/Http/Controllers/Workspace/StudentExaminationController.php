@@ -311,7 +311,9 @@ final class StudentExaminationController extends Controller
 
             return response()->json([
                 'correct' => AssessmentQuestions::correct($question, $answers[$data['question']]),
-                'feedback' => $question['feedback'] ?? null,
+                 'feedback' => (int) $locked->exam?->public_id === 351997 && ($question['format'] ?? 'choice') === 'choice'
+                    ? \App\Support\GuestAssessment::practiceFeedbackText($question)
+                    : ($question['feedback'] ?? null),
                 'answer' => $answers[$data['question']],
             ]);
         });

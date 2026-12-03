@@ -8,6 +8,7 @@ return [
     'points' => '{1} :count point|[2,*] :count points',
     'unscored' => 'Unscored response',
     'check' => 'Check answer',
+    'check_now' => 'Check Now',
     'correct' => 'Correct.',
     'incorrect' => 'Incorrect.',
     'choose' => 'Choose or enter an answer first.',
