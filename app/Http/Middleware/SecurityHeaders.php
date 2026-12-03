@@ -33,7 +33,8 @@ final class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=86400');
         }
 
-        if ($certificateVerification || $request->is('invite/*', 'specialized-exams/*')) {
+        // OAuth callbacks and Page selection must never disclose authorization URLs.
+        if ($certificateVerification || $request->is('invite/*', 'specialized-exams/*', 'dashboard/social-media/oauth/*')) {
             $response->headers->set('Referrer-Policy', 'no-referrer');
         }
 
