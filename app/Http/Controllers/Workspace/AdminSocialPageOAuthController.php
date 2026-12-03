@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers\Workspace;
+
+use App\Http\Controllers\Controller;
+use App\Models\SocialPublishingPage;
+use App\Support\PagePublishing;
+use App\Support\SocialPageOAuth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+final class AdminSocialPageOAuthController extends Controller
+{
+    private const FLOW = 'social-page-oauth.flow';
+    private const PICK = 'social-page-oauth.pick';
+
+    private function confirmed(Request $request): void
+    {
+        abort_unless($request->user()->isActiveAccount()
+            && time() - (int)$request->session()->get('auth.password_confirmed_at',0) < (int)config('auth.password_timeout',10800),403);
+    }
+
+    private function fail()
+    {
+        return to_route('admin.social-media.connect')->withErrors(['connection'=>'Page authorization could not be completed. Please reconnect and check provider permissions.'])
+            ->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
+    }
+
+    private function clearPick(Request $request): void
+    {
+        if ($key=$request->session()->pull(self::PICK)) Cache::forget($key);
+    }
+
+    public function start(Request $request, string $provider, SocialPageOAuth $oauth)
+    {
+        $this->confirmed($request);
+        abort_unless(SocialPageOAuth::available($provider),404);
+        $this->clearPick($request);
+        $state=bin2hex(random_bytes(32));
+        $request->session()->put(self::FLOW,['state'=>$state,'provider'=>$provider,'user'=>(string)$request->user()->id,'expires'=>now()->addMinutes(10)->timestamp]);
+        try { $url=$oauth->authorizationUrl($provider,$state); }
+        catch (Throwable) { $request->session()->forget(self::FLOW); return $this->fail(); }
+        return redirect()->away($url)->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
+    }
+
+    public function callback(Request $request, string $provider, SocialPageOAuth $oauth)
+    {
+        $this->confirmed($request);
+        abort_unless(SocialPageOAuth::available($provider),404);
+        $flow=$request->session()->pull(self::FLOW);
+        $state=$request->query('state');
+        $code=$request->query('code');
+        if (!is_array($flow) || $flow['provider']!==$provider || $flow['user']!==(string)$request->user()->id
+            || $flow['expires']<=now()->timestamp || !is_string($state) || !hash_equals($flow['state'],$state)
+            || $request->has('error') || !is_string($code) || !preg_match('/\A[\x21-\x7E]{1,4096}\z/',$code)) return $this->fail();
+        try {
+            $pages=$oauth->discover($provider,$code);
+            if (!$pages) return $this->fail();
+            $key='social-page-oauth:'.bin2hex(random_bytes(32));
+            $pending=['provider'=>$provider,'user'=>(string)$request->user()->id,'expires'=>now()->addMinutes(10)->timestamp,'pages'=>$pages];
+            Cache::put($key,Crypt::encryptString(json_encode($pending,JSON_THROW_ON_ERROR)),now()->addMinutes(10));
+            $this->clearPick($request);
+            $request->session()->put(self::PICK,$key);
+        } catch (Throwable) { return $this->fail(); }
+        return to_route('admin.social-media.oauth.choose')->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
+    }
+
+    private function pending(Request $request, bool $consume=false): ?array
+    {
+        $key=$consume ? $request->session()->pull(self::PICK) : $request->session()->get(self::PICK);
+        if (!is_string($key)) return null;
+        try {
+            $encrypted=$consume ? Cache::pull($key) : Cache::get($key);
+            if (!is_string($encrypted)) return null;
+            $data=json_decode(Crypt::decryptString($encrypted),true,512,JSON_THROW_ON_ERROR);
+            if ($data['user']!==(string)$request->user()->id || $data['expires']<=now()->timestamp
+                || !SocialPageOAuth::available($data['provider'])) return null;
+            return $data;
+        } catch (Throwable) { return null; }
+    }
+
+    public function choose(Request $request)
+    {
+        $this->confirmed($request);
+        $data=$this->pending($request);
+        if (!$data) return $this->fail();
+        $pages=array_map(fn($page)=>['id'=>$page['id'],'name'=>$page['name']],$data['pages']);
+        return response()->view('workspace.admin.social-media.oauth-choose',['provider'=>$data['provider'],'pages'=>$pages])
+            ->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
+    }
+
+    public function save(Request $request, PagePublishing $publishing)
+    {
+        $this->confirmed($request);
+        $validated=$request->validate(['page_ids'=>['required','array','min:1','max:10'],'page_ids.*'=>['required','string','distinct','regex:/\A[1-9][0-9]{0,29}\z/']]);
+        $data=$this->pending($request,true);
+        if (!$data) return $this->fail();
+        $selected=array_values(array_filter($data['pages'],fn($page)=>in_array($page['id'],$validated['page_ids'],true)));
+        if (count($selected)!==count($validated['page_ids'])) return $this->fail();
+        try {
+            foreach ($selected as &$page) {
+                if ($page['expires_at']!==null && $page['expires_at']<=now()->timestamp) return $this->fail();
+                $page['name']=$publishing->verify($data['provider'],$page['id'],$page['token']);
+            }
+            unset($page);
+            DB::transaction(function () use ($selected,$data,$request): void {
+                foreach ($selected as $page) {
+                    SocialPublishingPage::updateOrCreate(['provider'=>$data['provider'],'page_id'=>$page['id']],[
+                        'name'=>$page['name'],'access_token'=>$page['token'],'verified_at'=>now(),'connected_by'=>$request->user()->id,
+                        'token_expires_at'=>$page['expires_at']===null ? null : now()->setTimestamp($page['expires_at']),
+                    ]);
+                }
+            },3);
+        } catch (Throwable) { return $this->fail(); }
+        return to_route('admin.social-media.index')->with('status',count($selected).' Page connection(s) verified. Nothing has been published.');
+    }
+}
