@@ -56,7 +56,7 @@ final class AdminSocialPublishingController extends Controller
         try {
             $name = $provider->verify($data['provider'], $data['page_id'], $data['password']);
             SocialPublishingPage::updateOrCreate(['provider' => $data['provider'], 'page_id' => $data['page_id']], [
-                'name' => $name, 'access_token' => $data['password'], 'verified_at' => now(), 'connected_by' => $request->user()->id,
+                'name' => $name, 'access_token' => $data['password'], 'verified_at' => now(), 'connected_by' => $request->user()->id, 'token_expires_at' => null,
             ]);
         } catch (Throwable) {
             return to_route('admin.social-media.connect')->withErrors(['connection' => 'Page verification failed. Check the Page ID, token and provider permissions.']);
@@ -69,7 +69,7 @@ final class AdminSocialPublishingController extends Controller
         $this->confirmed($request);
         DB::transaction(function () use ($page): void {
             $locked = SocialPublishingPage::lockForUpdate()->findOrFail($page->id);
-            $locked->update(['access_token' => null, 'verified_at' => null]);
+            $locked->update(['access_token' => null, 'verified_at' => null, 'token_expires_at' => null]);
         });
         return to_route('admin.social-media.index')->with('status', 'Page disconnected. Publication history retained.');
     }
