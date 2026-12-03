@@ -869,8 +869,23 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toBe('application/pdf');
     await preview.getByRole('button',{name:'Close preview'}).click();
-    await expect(preview).toBeHidden();
-    await expect(reader.locator('[data-pdf-fallback]')).not.toHaveAttribute('src',/.+/);
+    // Accessible dialog locators exclude closed dialogs. Inspect the retained DOM
+    // directly to prove that closure releases all document sources.
+    const closedDialog=page.locator('dialog#media-preview');
+    const closedReader=closedDialog.locator('lc-pdf-reader');
+    await expect(closedDialog).toHaveCount(1);
+    await expect(closedDialog).toBeHidden();
+    await expect(closedReader).toHaveCount(1);
+    await expect(closedReader).toBeHidden();
+    await expect(closedReader.locator('[data-pdf-fallback]')).toHaveCount(1);
+    await expect.poll(()=>closedReader.locator('[data-pdf-fallback]').getAttribute('src')).toBeNull();
+    await expect.poll(()=>closedReader.getAttribute('data-source')).toBeNull();
+    await expect.poll(()=>closedReader.locator('[data-pdf-native]').getAttribute('href')).toBeNull();
+    await card.getByRole('button',{name:'Preview '+file,exact:true}).click();
+    await expect(reader.locator('[data-pdf-fallback]')).toHaveAttribute('src',/\/editor-media\/\d+\?preview=1$/);
+    await preview.getByRole('button',{name:'Close preview'}).click();
+    await expect(closedDialog).toBeHidden();
+    await expect.poll(()=>closedReader.locator('[data-pdf-fallback]').getAttribute('src')).toBeNull();
   });
 
   test('media video preview uses transparent speed and hides controls when inactive', async ({ page }, info) => {
