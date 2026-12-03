@@ -32,7 +32,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function index(Request $request): View
     {
-        $status = $request->validate(['status' => ['nullable', 'in:draft,scheduled,publishing,published,rejected,uncertain,cancelled']])['status'] ?? '';
+        $status = $request->validate(['status' => ['nullable', 'in:draft,scheduled,processing,publishing,published,rejected,uncertain,cancelled']])['status'] ?? '';
         $pages = SocialPublishingPage::query()->orderBy('provider')->orderBy('name')->get();
         $posts = SocialPublishingPost::with('page')->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(15)->withQueryString();
         $counts = SocialPublishingPost::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -190,7 +190,7 @@ final class AdminSocialPublishingController extends Controller
             return to_route('admin.social-media.posts.review',$post)->with('status','Post scheduled. Nothing has been published yet.');
         }
         $status = $delivery->deliver($post,$request->user(),$data['revision']);
-        return to_route('admin.social-media.posts.review',$post)->with('status',$status==='published'?'Page post published.':'Publication not confirmed. Check the Page before creating another post.');
+        return to_route('admin.social-media.posts.review',$post)->with('status',match($status) {'published'=>'Page post published.','processing'=>'Video uploaded. Waiting for provider processing.','default'=>'Publication not confirmed. Check the Page before creating another post.'});
     }
 
     public function destroyDraft(Request $request, SocialPublishingPost $post): RedirectResponse
@@ -243,10 +243,24 @@ final class AdminSocialPublishingController extends Controller
         return to_route('admin.social-media.posts.review',$post)->with('status','Publication rescheduled. Nothing has been published yet.');
     }
 
+    public function checkVideo(Request $request, SocialPublishingPost $post, SocialPostDelivery $delivery): RedirectResponse
+    {
+        $this->confirmed($request);
+        abort_unless(config('social-publishing.enabled'),403);
+        abort_unless($post->video && in_array($post->status,['processing','uncertain'],true),409);
+        $status=$post->status==='processing' ? $delivery->resumeVideo($post) : $delivery->checkFacebookVideo($post);
+        return to_route('admin.social-media.posts.review',$post)->with('status',match($status) {
+            'published'=>'Video publication confirmed.',
+            'processing'=>'Provider is still processing the video.',
+            'rejected'=>'Video processing stopped. Review the details before creating another draft.',
+            default=>'Publication is not yet confirmed. No duplicate post was submitted.',
+        });
+    }
+
     public function cancel(Request $request, SocialPublishingPost $post): RedirectResponse
     {
         $this->confirmed($request);
-        abort_unless(SocialPublishingPost::whereKey($post->id)->where('status','scheduled')->update(['status'=>'cancelled'])===1,409);
+        abort_unless(SocialPublishingPost::whereKey($post->id)->whereIn('status',['scheduled','processing'])->update(['status'=>'cancelled'])===1,409);
         return to_route('admin.social-media.posts.review',$post)->with('status','Scheduled post cancelled.');
     }
 }
