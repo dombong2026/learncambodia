@@ -3,7 +3,7 @@
 @section('heading', 'Social Media Manager')
 @section('description', 'Create and publish updates to authorized Facebook and LinkedIn Pages only.')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
 @endpush
 @section('heading_action')
     <a class="sm-button sm-primary" href="{{ route('admin.social-media.connect') }}"><x-workspace-icon name="link" /> Connect Page</a>
@@ -48,7 +48,7 @@
             <div class="sm-heading"><h2>Connected Pages</h2><a href="{{ route('admin.social-media.connect') }}" class="sm-link">Manage connections</a></div>
             @forelse($pages as $page)
                 <div class="sm-page">
-                    <span class="sm-provider" aria-label="{{ ucfirst($page->provider) }}">{{ $page->provider === 'facebook' ? 'f' : 'in' }}</span>
+                    <span class="sm-provider" data-provider="{{ $page->provider }}" aria-label="{{ ucfirst($page->provider) }}">{{ $page->provider === 'facebook' ? 'f' : 'in' }}</span>
                     <div class="sm-page-info"><strong>{{ $page->name }}</strong><small>{{ ucfirst($page->provider) }} Page · {{ $page->page_id }}</small><small>{{ $page->connected() ? 'Verified connection' : ($page->token_expires_at?->isPast() ? 'Connection expired' : 'Disconnected') }}</small></div>
                     @if($page->connected())
                         <form action="{{ route('admin.social-media.pages.disconnect',$page) }}" method="post">@csrf @method('DELETE')
