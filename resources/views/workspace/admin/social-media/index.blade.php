@@ -49,7 +49,7 @@
             @forelse($pages as $page)
                 <div class="sm-page">
                     <span class="sm-provider" aria-label="{{ ucfirst($page->provider) }}">{{ $page->provider === 'facebook' ? 'f' : 'in' }}</span>
-                    <div class="sm-page-info"><strong>{{ $page->name }}</strong><small>{{ ucfirst($page->provider) }} Page · {{ $page->page_id }}</small><small>{{ $page->connected() ? 'Verified connection' : 'Disconnected' }}</small></div>
+                    <div class="sm-page-info"><strong>{{ $page->name }}</strong><small>{{ ucfirst($page->provider) }} Page · {{ $page->page_id }}</small><small>{{ $page->connected() ? 'Verified connection' : ($page->token_expires_at?->isPast() ? 'Connection expired' : 'Disconnected') }}</small></div>
                     @if($page->connected())
                         <form action="{{ route('admin.social-media.pages.disconnect',$page) }}" method="post">@csrf @method('DELETE')
                             <button type="submit" class="sm-button">Disconnect</button>
