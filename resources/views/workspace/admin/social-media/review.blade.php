@@ -29,6 +29,7 @@
             <div class="sm-preview">
                 <div class="sm-page"><span class="sm-provider" data-provider="{{ $post->page->provider }}">{{ $post->page->provider === 'facebook' ? 'f' : 'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ ucfirst($post->page->provider) }} Page · Public</small></div></div>
                 <p class="sm-post-body">{{ $post->body }}</p>
+                @if($post->video)<video class="sm-video-preview" controls playsinline preload="metadata" src="{{ route('admin.social-media.posts.video',$post) }}"></video>@endif
                 @if($post->photos)<div class="sm-preview-photos">@foreach($post->photos as $i=>$photo)<img src="{{ route('admin.social-media.posts.photo',[$post,$i]) }}" alt="Attached photo {{ $i+1 }}">@endforeach</div>@endif
             </div>
             <p class="sm-muted">Preview is approximate. The platform controls final appearance.</p>
