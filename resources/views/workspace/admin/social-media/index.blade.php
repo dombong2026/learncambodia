@@ -21,7 +21,7 @@
     <div class="sm-columns">
         <section class="sm-panel">
             <div class="sm-heading"><h2>Compose post</h2><span>Page only</span></div>
-            <p class="sm-muted">Write a text update or include a link in the message. Review the destination before publishing.</p>
+            <p class="sm-muted">Write an update, add photos or a video, then review your selected Pages.</p>
             @if($pages->contains(fn ($page) => $page->connected()))
                 <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form">@csrf
                     <fieldset class="sm-destinations"><legend>Publish to Pages</legend>
@@ -37,6 +37,10 @@
                                 <label class="sm-media-choice"><img src="{{ route('editor-media.show',$image) }}" alt="" loading="lazy"><span><input type="checkbox" name="media_ids[]" value="{{ $image->id }}"> {{ $image->original_name }}</span></label>
                             @endforeach
                         </div></details>
+                    @endif
+                    <label>Video (optional)<input type="file" name="video" accept="video/mp4"><small>One MP4 up to 20 MB, instead of photos.</small></label>
+                    @if($videos->isNotEmpty())
+                        <label>Or select a video from Media Library<select name="video_media_id"><option value="">No video selected</option>@foreach($videos as $clip)<option value="{{ $clip->id }}" @selected((string)old('video_media_id') === (string)$clip->id)>{{ $clip->original_name }}</option>@endforeach</select></label>
                     @endif
                     <div class="sm-actions"><small>Maximum 3,000 characters. Nothing is sent when saving a draft.</small><button type="submit" class="sm-button sm-primary">Save and review</button></div>
                 </form>
