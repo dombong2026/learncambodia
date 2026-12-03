@@ -23,6 +23,7 @@ Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPubl
     Route::delete('/posts/{post}', 'destroyDraft')->whereUlid('post')->middleware('throttle:10,1,social-delete')->name('posts.destroy');
     Route::post('/posts/{post}/duplicate', 'duplicateDraft')->whereUlid('post')->middleware('throttle:10,1,social-duplicate')->name('posts.duplicate');
     Route::patch('/posts/{post}/schedule', 'reschedule')->whereUlid('post')->middleware('throttle:10,1,social-reschedule')->name('posts.reschedule');
+    Route::post('/posts/{post}/check-video', 'checkVideo')->whereUlid('post')->middleware('throttle:6,1,social-video-check')->name('posts.check-video');
     Route::post('/posts/{post}/cancel', 'cancel')->whereUlid('post')->middleware('throttle:20,1,social-cancel')->name('posts.cancel');
     Route::post('/posts/{post}/publish', 'publish')->whereUlid('post')->middleware('throttle:6,1,social-publish')->name('posts.publish');
 });
