@@ -40,7 +40,7 @@ final class SocialPageOAuthTest extends TestCase
         return $query['state'];
     }
 
-    private function callback(string $provider,string $state)
+    private function completePageOAuthCallback(string $provider,string $state)
     {
         return $this->get(route('admin.social-media.oauth.callback',[$provider,'state'=>$state,'code'=>'test-code']));
     }
@@ -57,7 +57,7 @@ final class SocialPageOAuthTest extends TestCase
             'https://graph.facebook.com/*/me?*'=>Http::response(['id'=>'123','name'=>'Learning Page','category'=>'Education']),
         ]);
         $state=$this->begin('facebook');
-        $this->callback('facebook',$state)->assertRedirect(route('admin.social-media.oauth.choose'));
+        $this->completePageOAuthCallback('facebook',$state)->assertRedirect(route('admin.social-media.oauth.choose'));
         $this->assertDatabaseCount('social_publishing_pages',0);
         $this->get(route('admin.social-media.oauth.choose'))->assertOk()->assertSee('Learning Page')
             ->assertDontSee('Read only Page')->assertDontSee('page-token')->assertHeader('Referrer-Policy','no-referrer');
@@ -87,7 +87,7 @@ final class SocialPageOAuthTest extends TestCase
             ]]),
             'https://api.linkedin.com/rest/organizations/789'=>Http::response(['id'=>789,'localizedName'=>'Learning Organization']),
         ]);
-        $this->callback('linkedin',$this->begin('linkedin'))->assertRedirect(route('admin.social-media.oauth.choose'));
+        $this->completePageOAuthCallback('linkedin',$this->begin('linkedin'))->assertRedirect(route('admin.social-media.oauth.choose'));
         $this->get(route('admin.social-media.oauth.choose'))->assertOk()->assertSee('Learning Organization')->assertDontSee('org-token');
         $this->post(route('admin.social-media.oauth.save'),['page_ids'=>['789']])->assertRedirect(route('admin.social-media.index'));
         $page=SocialPublishingPage::sole();
@@ -106,11 +106,11 @@ final class SocialPageOAuthTest extends TestCase
         $this->administrator();
         Http::fake();
         $state=$this->begin('facebook');
-        $this->callback('facebook',str_repeat('0',64))->assertSessionHasErrors('connection');
-        $this->callback('facebook',$state)->assertSessionHasErrors('connection');
+        $this->completePageOAuthCallback('facebook',str_repeat('0',64))->assertSessionHasErrors('connection');
+        $this->completePageOAuthCallback('facebook',$state)->assertSessionHasErrors('connection');
         $state=$this->begin('linkedin');
         $this->travel(11)->minutes();
-        $this->callback('linkedin',$state)->assertSessionHasErrors('connection');
+        $this->completePageOAuthCallback('linkedin',$state)->assertSessionHasErrors('connection');
         $this->travelBack();
         config()->set('social-page-oauth.enabled',false);
         $this->post(route('admin.social-media.oauth.start','facebook'))->assertNotFound();
@@ -128,7 +128,7 @@ final class SocialPageOAuthTest extends TestCase
             ]]),
             'https://api.linkedin.com/rest/organizations/789'=>Http::response(['id'=>789,'localizedName'=>'Learning Organization']),
         ]);
-        $this->callback('linkedin',$this->begin('linkedin'))->assertRedirect(route('admin.social-media.oauth.choose'));
+        $this->completePageOAuthCallback('linkedin',$this->begin('linkedin'))->assertRedirect(route('admin.social-media.oauth.choose'));
         $this->post(route('admin.social-media.oauth.save'),['page_ids'=>['999']])->assertSessionHasErrors('connection');
         $this->assertDatabaseCount('social_publishing_pages',0);
         Http::assertSentCount(3);
