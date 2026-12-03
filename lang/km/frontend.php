@@ -47,4 +47,13 @@ return [
     'request_enrollment' => 'ស្នើសុំចុះឈ្មោះ',
     'enrollment_requested' => 'ស្ថានភាពចុះឈ្មោះ',
     'view_my_enrollments' => 'មើលការចុះឈ្មោះរបស់ខ្ញុំ',
+    'global_search_heading' => 'ស្វែងរកធនធានសិក្សាទាំងអស់',
+    'global_search_placeholder' => 'ស្វែងរកវគ្គសិក្សា ការប្រឡង កម្រងសំណួរ និងអត្ថបទ',
+    'global_search_label' => 'ស្វែងរក',
+    'global_search_empty_course' => 'មិនមានវគ្គសិក្សាដែលត្រូវនឹងការស្វែងរកនេះទេ។',
+    'global_search_empty_exam' => 'មិនមានវិញ្ញាសាប្រឡងដែលត្រូវនឹងការស្វែងរកនេះទេ។',
+    'global_search_empty_quiz' => 'មិនមានកម្រងសំណួរដែលត្រូវនឹងការស្វែងរកនេះទេ។',
+    'global_search_empty_article' => 'មិនមានអត្ថបទដែលត្រូវនឹងការស្វែងរកនេះទេ។',
+    'global_search_view_exam' => 'មើលវិញ្ញាសាប្រឡង',
+    'global_search_view_quiz' => 'មើលកម្រងសំណួរ',
 ];

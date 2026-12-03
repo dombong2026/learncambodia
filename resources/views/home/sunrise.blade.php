@@ -49,8 +49,8 @@
                 </div>
                 <form class="sr-search" action="{{ route('public.search') }}" method="GET" role="search">
                     <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
-                    <label for="sunrise-search" class="sr-only">{{ __('ui.search') }}</label>
-                    <input id="sunrise-search" name="q" type="search" maxlength="200" placeholder="{{ __('ui.search') }}">
+                    <label for="sunrise-search" class="sr-only">{{ __('frontend.global_search_label') }}</label>
+                    <input id="sunrise-search" name="q" type="search" maxlength="200" placeholder="{{ __('frontend.global_search_placeholder') }}">
                     <button type="submit">{{ __('pages.search') }}</button>
                 </form>
             </div>

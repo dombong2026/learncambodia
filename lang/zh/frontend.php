@@ -47,4 +47,13 @@ return [
     'request_enrollment' => '申请入学',
     'enrollment_requested' => '入学申请状态',
     'view_my_enrollments' => '查看我的入学申请',
+    'global_search_heading' => '搜索所有学习资源',
+    'global_search_placeholder' => '搜索课程、考试、测验和文章',
+    'global_search_label' => '搜索',
+    'global_search_empty_course' => '没有符合搜索条件的课程。',
+    'global_search_empty_exam' => '没有符合搜索条件的考试。',
+    'global_search_empty_quiz' => '没有符合搜索条件的测验。',
+    'global_search_empty_article' => '没有符合搜索条件的文章。',
+    'global_search_view_exam' => '查看考试',
+    'global_search_view_quiz' => '查看测验',
 ];
