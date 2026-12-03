@@ -76,6 +76,6 @@
         @if($editable)
             <button type="button" data-exam-check class="rounded-lg border px-3 py-1.5 text-sm font-semibold">{{ __($eraPractice ? 'learning_reader.check_now' : 'learning_reader.check') }}</button>
         @endif
-        <p data-exam-feedback class="text-sm" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $isGuest ? \App\Support\GuestAssessment::practiceFeedbackText($question) : ($question['feedback'] ?? '') }}@endif</p>
+        <p data-exam-feedback class="text-sm" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $eraPractice && $format === 'choice' ? \App\Support\GuestAssessment::practiceFeedbackText($question) : ($question['feedback'] ?? '') }}@endif</p>
     @endif
 </fieldset>
