@@ -43,9 +43,6 @@
                 @endif
 
                 <div class="lc-lib-actions">
-                    @if($canAccess && $item->readable())
-                        <a class="sr-only focus:not-sr-only" href="{{ route('library.reader', $item) }}">Read online</a>
-                    @endif
                     @if($canAccess && $item->canDownload())
                         <a class="lc-lib-button {{ $item->readable() ? '' : 'lc-lib-button--primary' }}" href="{{ route('library.download', $item) }}">Download {{ $item->format() }}</a>
                     @endif

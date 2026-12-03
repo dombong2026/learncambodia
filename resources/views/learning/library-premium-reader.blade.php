@@ -33,10 +33,10 @@
                 </details>
             @endforeach
         </aside>
-        <main class="lc-book-stage" data-stage tabindex="0" aria-label="PDF reading area">
+        <div role="region" class="lc-book-stage" data-stage tabindex="0" aria-label="PDF reading area">
             <p data-status role="status">Opening PDF…</p>
             <div data-pages></div>
-        </main>
+        </div>
     </div>
     @if($groups->isNotEmpty())
         <footer class="lc-book-player" data-player>
