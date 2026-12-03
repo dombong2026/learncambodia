@@ -23,6 +23,23 @@
                 @if($post->published_at)<p class="sm-muted">Published: {{ $post->published_at->format('d M Y, H:i') }}</p>@endif
                 @if(in_array($post->status,['publishing','uncertain','rejected'],true))<p class="sm-notice">Check the destination Page before creating another post. This attempt will not be retried automatically.</p>@endif
             @endif
+            @if(in_array($post->status,['draft','published','cancelled'],true) && $post->page->connected())
+                <form method="post" action="{{ route('admin.social-media.posts.duplicate',$post) }}" class="sm-form">@csrf
+                    <button class="sm-button" type="submit">Duplicate as draft</button>
+                </form>
+            @endif
+            @if($post->status === 'draft')
+                <details class="sm-form"><summary>Delete draft</summary>
+                    <form method="post" action="{{ route('admin.social-media.posts.destroy',$post) }}" class="sm-form">@csrf @method('DELETE')
+                        <input type="hidden" name="revision" value="{{ $post->revision() }}">
+                        <label class="sm-check"><input type="checkbox" name="confirm" value="1" required> Delete this unpublished draft.</label>
+                        <button type="submit" class="sm-button">Delete draft</button>
+                    </form>
+                </details>
+            @endif
+            @if($publishedUrl=$post->publishedUrl())
+                <a class="sm-button" href="{{ $publishedUrl }}" target="_blank" rel="noopener noreferrer">View published post</a>
+            @endif
         </section>
         <section class="sm-panel">
             <h2>Publication preview</h2>
@@ -42,6 +59,17 @@
                 </form>
             @elseif($post->status === 'scheduled')
                 <p class="sm-notice">Scheduled for {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia time).</p>
+                @if($post->scheduled_at->isFuture() && $post->page->connected() && config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'))
+                    <details class="sm-form"><summary>Reschedule</summary>
+                        <form method="post" action="{{ route('admin.social-media.posts.reschedule',$post) }}" class="sm-form">@csrf @method('PATCH')
+                            <input type="hidden" name="revision" value="{{ $post->revision() }}">
+                            <input type="hidden" name="previous_schedule" value="{{ $post->scheduled_at->timestamp }}">
+                            <label>New date and time (Cambodia)<input type="datetime-local" name="scheduled_at" required value="{{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('Y-m-d\TH:i') }}"></label>
+                            <label class="sm-check"><input type="checkbox" name="confirm" value="1" required> Confirm new publication time.</label>
+                            <button class="sm-button sm-primary" type="submit">Save new schedule</button>
+                        </form>
+                    </details>
+                @endif
                 <form method="post" action="{{ route('admin.social-media.posts.cancel',$post) }}">@csrf<button type="submit" class="sm-button">Cancel scheduled post</button></form>
             @elseif($post->status === 'draft')
                 <p class="sm-notice">Publishing unavailable until enabled and the Page is connected.</p>
