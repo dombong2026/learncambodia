@@ -122,4 +122,30 @@ final class PublicContentRecencyTest extends TestCase
         $this->get(route('public.search', ['q' => 'Zebra']))->assertOk()
             ->assertSee($recentCourse->title)->assertSee($recentArticle->title);
     }
+
+    public function test_global_search_uses_shared_skin_grid_and_localized_content_labels(): void
+    {
+        $exam = $this->assessment('exam', 'Discovery exam', true);
+        $quiz = $this->assessment('quiz', 'Discovery quiz', true);
+
+        $this->get(route('public.search', ['q' => 'Discovery', 'lang' => 'en']))
+            ->assertOk()
+            ->assertSee('Search all learning resources')
+            ->assertSee('Search courses, exams, quizzes and articles')
+            ->assertSee('data-public-frame', false)
+            ->assertSee('data-public-search-grid="exam"', false)
+            ->assertSee('ui17-grid assessment-catalog-grid', false)
+            ->assertSee('No courses match this search.')
+            ->assertSee('No articles match this search.')
+            ->assertSee('View exam')->assertSee('View quiz')
+            ->assertSee($exam->publicUrl())->assertSee($quiz->publicUrl());
+
+        foreach (['en', 'km', 'zh'] as $locale) {
+            $response = $this->get(route('public.search', ['q' => 'not-a-real-resource-xyz', 'lang' => $locale]));
+            $response->assertOk()->assertSee(__('frontend.global_search_heading'));
+            foreach (['course', 'exam', 'quiz', 'article'] as $kind) {
+                $response->assertSee(__('frontend.global_search_empty_'.$kind));
+            }
+        }
+    }
 }
