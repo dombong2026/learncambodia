@@ -2,8 +2,13 @@
 
 use App\Http\Controllers\Workspace\AdminSocialPublishingController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Workspace\AdminSocialPageOAuthController;
 
 Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPublishingController::class)->group(function (): void {
+    Route::post('/oauth/{provider}/start', [AdminSocialPageOAuthController::class,'start'])->whereIn('provider',['facebook','linkedin'])->middleware('throttle:6,1,social-oauth-start')->name('oauth.start');
+    Route::get('/oauth/{provider}/callback', [AdminSocialPageOAuthController::class,'callback'])->whereIn('provider',['facebook','linkedin'])->middleware('throttle:10,1,social-oauth-callback')->name('oauth.callback');
+    Route::get('/oauth/choose', [AdminSocialPageOAuthController::class,'choose'])->name('oauth.choose');
+    Route::post('/oauth/choose', [AdminSocialPageOAuthController::class,'save'])->middleware('throttle:6,1,social-oauth-save')->name('oauth.save');
     Route::get('/', 'index')->name('index');
     Route::get('/pages/connect', 'connectForm')->middleware('password.confirm')->name('connect');
     Route::post('/pages', 'connect')->middleware('throttle:6,1,social-connect')->name('pages.store');
