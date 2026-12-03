@@ -1,7 +1,7 @@
 @extends('layouts.workspace')
 @section('title','Connect a social Page')
 @section('heading','Connect a social Page')
-@section('description','Use an approved Page publishing token. Sign-in integrations remain separate.')
+@section('description','Connect authorized Pages. Sign-in integrations remain separate.')
 @push('workspace_styles')
     <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=1">
 @endpush
@@ -11,13 +11,26 @@
     @include('workspace.admin.social-media.status')
     <div class="sm-columns">
         <section class="sm-panel">
-            <h2>Verify Page ownership and access</h2>
+            <h2>Connect a Page</h2>
+            @php($native = collect(['facebook','linkedin'])->filter(fn ($provider) => \App\Support\SocialPageOAuth::available($provider)))
+            @foreach($native as $provider)
+                <form method="post" action="{{ route('admin.social-media.oauth.start',$provider) }}" class="sm-form">@csrf
+                    <button class="sm-button sm-primary" type="submit">Connect with {{ ucfirst($provider) }}</button>
+                </form>
+            @endforeach
+            @if($native->isEmpty())
+                <p class="sm-muted">Native connection is not configured. Use an approved Page publishing token below.</p>
+            @endif
+            <details @if($native->isEmpty()) open @endif>
+            <summary>Manual Page connection</summary>
+            <p class="sm-muted">Verify Page ownership and access using a publishing token.</p>
             <form method="post" action="{{ route('admin.social-media.pages.store') }}" class="sm-form" autocomplete="off">@csrf
                 <label>Platform<select name="provider" required><option value="facebook">Facebook Page</option><option value="linkedin">LinkedIn organization Page</option></select></label>
                 <label>Numeric Page or organization ID<input name="page_id" inputmode="numeric" pattern="[1-9][0-9]{0,29}" required maxlength="30"></label>
                 <label>Publishing access token<input name="password" type="password" required autocomplete="new-password" maxlength="8192"><small>Stored encrypted. Never displayed again.</small></label>
                 <button class="sm-button sm-primary" type="submit">Verify and connect Page</button>
             </form>
+            </details>
         </section>
         <aside class="sm-panel">
             <h2>Required permissions</h2>
