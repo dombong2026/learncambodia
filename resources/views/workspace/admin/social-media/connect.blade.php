@@ -3,7 +3,7 @@
 @section('heading','Connect a social Page')
 @section('description','Connect authorized Pages. Sign-in integrations remain separate.')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
 @endpush
 @section('content')
 <div class="sm-manager">
@@ -13,11 +13,13 @@
         <section class="sm-panel">
             <h2>Connect a Page</h2>
             @php($native = collect(['facebook','linkedin'])->filter(fn ($provider) => \App\Support\SocialPageOAuth::available($provider)))
+            <div class="sm-connect-options">
             @foreach($native as $provider)
                 <form method="post" action="{{ route('admin.social-media.oauth.start',$provider) }}" class="sm-form">@csrf
-                    <button class="sm-button sm-primary" type="submit">Connect with {{ ucfirst($provider) }}</button>
+                    <button class="sm-button" type="submit"><span class="sm-provider" data-provider="{{ $provider }}" aria-hidden="true">{{ $provider === 'facebook' ? 'f' : 'in' }}</span> Connect with {{ ucfirst($provider) }}</button>
                 </form>
             @endforeach
+            </div>
             @if($native->isEmpty())
                 <p class="sm-muted">Native connection is not configured. Use an approved Page publishing token below.</p>
             @endif
