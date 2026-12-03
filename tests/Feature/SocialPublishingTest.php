@@ -139,7 +139,9 @@ final class SocialPublishingTest extends TestCase
         }
         $this->delete(route('admin.social-media.pages.disconnect',$page))->assertRedirect();
         // Reconnect locally to exercise cancellation and due processing without live OAuth.
-        $page->update(['access_token'=>'test','verified_at'=>now()]);
+        $this->assertFalse($page->fresh()->connected());
+        $page->refresh()->update(['access_token'=>'test','verified_at'=>now()]);
+        $this->assertTrue($page->fresh()->connected());
         $this->post(route('admin.social-media.posts.cancel',$posts[0]))->assertRedirect();
         $this->assertSame('cancelled',$posts[0]->fresh()->status);
         $this->artisan('social-media:publish-due')->assertExitCode(0);
