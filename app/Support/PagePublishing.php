@@ -92,13 +92,86 @@ final class PagePublishing
         throw new RuntimeException('Image not ready.');
     }
 
-    public function publish(string $provider, string $id, string $token, string $body, array $photos = []): array
+    private function linkedInVideo(string $id, string $token, string $bytes): ?string
+    {
+        $owner='urn:li:organization:'.$id;
+        $size=strlen($bytes);
+        $init=$this->client('linkedin',$token)->post('https://api.linkedin.com/rest/videos?action=initializeUpload',[
+            'initializeUploadRequest'=>['owner'=>$owner,'fileSizeBytes'=>$size,'uploadCaptions'=>false,'uploadThumbnail'=>false],
+        ]);
+        $urn=$init->json('value.video'); $instructions=$init->json('value.uploadInstructions'); $uploadToken=$init->json('value.uploadToken');
+        if (!$init->successful() || !is_string($urn) || !preg_match('/\Aurn:li:video:[A-Za-z0-9_-]+\z/',$urn)
+            || !is_array($instructions) || !$instructions || count($instructions)>32 || !is_string($uploadToken) || strlen($uploadToken)>8192) throw new RuntimeException('Video initialization failed.');
+        $next=0; $parts=[];
+        // Validate the complete ordered partition before uploading any bytes.
+        foreach ($instructions as $instruction) {
+            $first=$instruction['firstByte']??null; $last=$instruction['lastByte']??null; $url=$instruction['uploadUrl']??null;
+            $parsed=is_string($url)?parse_url($url):false;
+            if (!is_int($first)||!is_int($last)||$first!==$next||$last<$first||$last>=$size
+                || !$parsed || ($parsed['scheme']??'')!=='https'||($parsed['host']??'')!=='www.linkedin.com'
+                || isset($parsed['user'])||isset($parsed['pass'])||isset($parsed['port'])||isset($parsed['fragment'])
+                || !str_starts_with($parsed['path']??'','/dms-uploads/') || strlen($url)>8192) throw new RuntimeException('Invalid video upload instructions.');
+            $next=$last+1;
+        }
+        if ($next!==$size) throw new RuntimeException('Incomplete video partition.');
+        foreach ($instructions as $instruction) {
+            // Signed upload URLs require no member bearer token.
+            $upload=Http::connectTimeout(5)->timeout(30)->withOptions(['allow_redirects'=>false])
+                ->withBody(substr($bytes,$instruction['firstByte'],$instruction['lastByte']-$instruction['firstByte']+1),'application/octet-stream')
+                ->put($instruction['uploadUrl']);
+            $etag=trim((string)$upload->header('ETag'),'"');
+            if (!$upload->successful() || !preg_match('/\A[\x21-\x7E]{1,2048}\z/',$etag)) throw new RuntimeException('Video part upload failed.');
+            $parts[]=$etag;
+        }
+        $final=$this->client('linkedin',$token)->post('https://api.linkedin.com/rest/videos?action=finalizeUpload',[
+            'finalizeUploadRequest'=>['video'=>$urn,'uploadToken'=>$uploadToken,'uploadedPartIds'=>$parts],
+        ]);
+        if (!$final->successful()) throw new RuntimeException('Video finalization failed.');
+        // No public post is attempted until the video is ready. Bounded wait;
+        // a processing timeout is a pre-publication rejection, not an automatic retry.
+        for ($i=0;$i<5;$i++) {
+            $asset=$this->client('linkedin',$token)->get('https://api.linkedin.com/rest/videos/'.rawurlencode($urn));
+            if ($asset->successful() && $asset->json('owner')===$owner && $asset->json('status')==='AVAILABLE') return $urn;
+            if (!$asset->successful() || $asset->json('status')==='PROCESSING_FAILED') break;
+            if ($i<4 && !app()->environment('testing')) sleep(2);
+        }
+        return null;
+    }
+
+    private function facebookVideo(string $id,string $token,string $body,string $bytes): array
+    {
+        // This call may publish: never repeat it after an ambiguous response.
+        $response=$this->client('facebook',$token)->timeout(90)
+            ->attach('source',$bytes,'video.mp4',['Content-Type'=>'video/mp4'])
+            ->post(str_replace('graph.facebook.com','graph-video.facebook.com',$this->facebook()).'/'.$id.'/videos',['description'=>$body,'published'=>'true']);
+        $remote=$response->json('id');
+        if ($response->successful() && is_string($remote) && preg_match('/\A[0-9]{1,30}\z/',$remote)) {
+            // Upload receipt alone does not establish that transcoding/publication succeeded.
+            try {
+                $status=$this->client('facebook',$token)->get($this->facebook().'/'.$remote,['fields'=>'id,published,status']);
+                if ($status->successful() && (string)$status->json('id')===$remote && $status->json('published')===true && $status->json('status.video_status')==='ready') return ['published',$remote];
+            } catch (\Throwable) {}
+            return ['uncertain',$remote];
+        }
+        return [in_array($response->status(),[400,401,403,404,422],true)?'rejected':'uncertain',null];
+    }
+
+    public function publish(string $provider, string $id, string $token, string $body, array $photos = [], ?array $video = null): array
     {
         $this->assertPage($provider, $id);
         if (!config('social-publishing.enabled')) throw new RuntimeException('Publishing disabled.');
         $http = $this->client($provider, $token);
         if (count($photos)>4) throw new RuntimeException('Too many photos.');
-        $images = [];
+        $images = []; $videoUrn = null;
+        if ($video !== null) {
+            if ($photos) return ['rejected',null];
+            try { $bytes=app(SocialPostVideo::class)->bytes($video); }
+            catch (\Throwable) { return ['rejected',null]; }
+            if ($provider==='facebook') return $this->facebookVideo($id,$token,$body,$bytes);
+            try { $videoUrn=$this->linkedInVideo($id,$token,$bytes); }
+            catch (\Throwable) { return ['rejected',null]; }
+            if ($videoUrn===null) return ['rejected',null];
+        }
         try {
             foreach ($photos as $photo) {
                 $bytes = app(SocialPostPhotos::class)->bytes($photo);
@@ -125,7 +198,8 @@ final class PagePublishing
                 'distribution' => ['feedDistribution' => 'MAIN_FEED', 'targetEntities' => [], 'thirdPartyDistributionChannels' => []],
                 'lifecycleState' => 'PUBLISHED', 'isReshareDisabledByAuthor' => false,
             ];
-            if (count($images) === 1) $payload['content'] = ['media'=>['id'=>$images[0]]];
+            if ($videoUrn !== null) $payload['content'] = ['media'=>['id'=>$videoUrn]];
+            elseif (count($images) === 1) $payload['content'] = ['media'=>['id'=>$images[0]]];
             elseif ($images) $payload['content'] = ['multiImage'=>['images'=>array_map(fn ($id)=>['id'=>$id],$images)]];
             $response = $http->post('https://api.linkedin.com/rest/posts', $payload);
             $remote = $response->header('x-restli-id');
