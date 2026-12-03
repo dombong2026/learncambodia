@@ -203,6 +203,7 @@
                 <section class="specialized-exam-card">
                     <h2>{{ __('specialized_exam.instructions') }}</h2>
                     <x-lesson-content :lesson="(object) ['content_html' => $attempt->snapshot['instructions_html'], 'content' => '']" />
+                    <x-assessment-pdf-resources :attempt="$attempt" />
                 </section>
             @endif
             @php

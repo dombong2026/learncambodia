@@ -35,6 +35,7 @@
         <section class="rounded-2xl border bg-white p-5 dark:bg-slate-900">
             <h2 class="font-bold">Instructions</h2>
             <p class="mt-2 whitespace-pre-wrap break-words">{{ html_entity_decode(strip_tags($attempt->snapshot['instructions_html'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</p>
+            <x-assessment-pdf-resources :attempt="$attempt" />
             <p class="mt-3">Time remaining: <output data-exam-countdown data-expires="{{ $attempt->expires_at->getTimestamp() }}" class="font-bold tabular-nums"></output></p>
         </section>
         <form data-exam-attempt method="post" action="{{ route('guest-assessments.submit', $attempt) }}" class="mt-5 space-y-4">

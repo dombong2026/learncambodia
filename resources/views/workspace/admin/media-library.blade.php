@@ -34,6 +34,7 @@
                 <option value="">All files</option>
                 <option value="image" @selected($kind === 'image')>Images</option>
                 <option value="video" @selected($kind === 'video')>Videos</option>
+                <option value="pdf" @selected($kind === 'pdf')>PDF documents</option>
             </select>
         </div>
         <button type="submit" class="library-button">Search</button>
@@ -52,11 +53,12 @@
             @foreach($items as $item)
                 @php
                     $isVideo = str_starts_with($item->mime, 'video/');
-                    $url = route('editor-media.show', $item, false);
+                    $isPdf = $item->mime === 'application/pdf';
+                    $url = route('editor-media.show', $isPdf ? ['media' => $item, 'preview' => 1] : $item, false);
                 @endphp
                 <article class="library-card" data-library-item
                     data-title="{{ $item->original_name }}" data-src="{{ $url }}"
-                    data-kind="{{ $isVideo ? 'video' : 'image' }}"
+                    data-kind="{{ $isPdf ? 'pdf' : ($isVideo ? 'video' : 'image') }}"
                     data-format="{{ strtoupper(substr(strrchr($item->mime, '/'), 1)) }}"
                     data-size="{{ \Illuminate\Support\Number::fileSize($item->size, 1) }}"
                     data-update="{{ route('admin.media-library.update', $item, false) }}"
@@ -66,6 +68,8 @@
                         <span class="library-thumb">
                             @if($isVideo)
                                 <video src="{{ $url }}#t=0.001" preload="metadata" muted playsinline aria-hidden="true"></video>
+                            @elseif($isPdf)
+                                <span class="library-pdf-tile" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5h17l9 9v29H11z"/><path d="M28 5v10h9M17 23h14M17 29h14M17 35h10"/></svg><strong>PDF</strong></span>
                             @else
                                 <img src="{{ $url }}" alt="" loading="lazy" decoding="async">
                             @endif
@@ -104,6 +108,7 @@
         <div class="library-preview-stage">
             <img alt="" hidden data-preview-image>
             <x-featured-video compact label="Media preview" />
+            <x-pdf-reader dynamic />
             <p hidden data-preview-error>This file could not be previewed.</p>
         </div>
     </dialog>
@@ -115,15 +120,15 @@
         </div>
         <form method="POST" action="{{ route('admin.media-library.store', [], false) }}" enctype="multipart/form-data" class="library-dialog-form" data-library-bulk-upload>
             @csrf
-            <label for="library-upload-file" class="library-upload-label">Image or video</label>
-            <input type="file" id="library-upload-file" name="file" required accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm">
+            <label for="library-upload-file" class="library-upload-label">Image or video or PDF</label>
+            <input type="file" id="library-upload-file" name="file" required accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf">
             <div data-upload-enhanced hidden>
                 <div class="library-dropzone" data-upload-dropzone>
                     <span class="library-dropzone-icon"><x-media-library-icon name="upload" /></span>
                     <strong>Drag &amp; drop files here</strong>
-                    <span class="library-meta">or choose multiple images and videos</span>
+                    <span class="library-meta">or choose multiple images, videos and PDFs</span>
                     <button type="button" class="library-button" data-upload-browse>Browse files</button>
-                    <small>JPG, PNG, GIF, WebP, MP4, WebM · Up to 50 MB each · 50 files per batch</small>
+                    <small>JPG, PNG, GIF, WebP, MP4, WebM, PDF · Up to 50 MB each · 50 files per batch</small>
                 </div>
                 <div class="library-upload-queue-heading">
                     <strong data-upload-count>0 files selected</strong>

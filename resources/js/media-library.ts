@@ -8,6 +8,7 @@ if (library) {
     const search = content.querySelector<HTMLFormElement>('form[role="search"]')!;
     const preview = content.querySelector<HTMLDialogElement>('#media-preview')!;
     const picture = preview.querySelector<HTMLImageElement>('[data-preview-image]')!;
+    const pdfReader = preview.querySelector<HTMLElement>('lc-pdf-reader')!;
     const player = preview.querySelector<HTMLElement>('[data-compact-video]')!;
     const video = player.querySelector('video')!;
     const previewError = preview.querySelector<HTMLElement>('[data-preview-error]')!;
@@ -48,6 +49,8 @@ if (library) {
     }).observe(content);
     function resetPreview(): void {
         player.hidden = true;
+        pdfReader.hidden = true;
+        pdfReader.removeAttribute('data-source');
         delete player.dataset.controlsActive;
         video.pause();
         video.playbackRate = 1;
@@ -79,11 +82,14 @@ if (library) {
             if (label) label.textContent = title ?? '';
             if (id === 'media-preview') {
                 dialog.querySelector<HTMLElement>('[data-library-meta]')!.textContent = format + ' · ' + size;
-                picture.hidden = kind === 'video';
+                picture.hidden = kind !== 'image';
                 player.hidden = kind !== 'video';
+                pdfReader.hidden = kind !== 'pdf';
                 if (kind === 'video') {
                     video.setAttribute('aria-label', title ?? 'Video preview');
                     video.src = src!;
+                } else if (kind === 'pdf') {
+                    pdfReader.dataset.source = src!;
                 } else {
                     picture.alt = title ?? '';
                     picture.src = src!;
@@ -95,12 +101,15 @@ if (library) {
                 if (id === 'media-edit') {
                     (form.elements.namedItem('title') as HTMLInputElement).value = title ?? '';
                     (form.elements.namedItem('replacement') as HTMLInputElement).accept = kind === 'video'
-                        ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/gif,image/webp';
+                        ? 'video/mp4,video/webm' : kind === 'pdf' ? 'application/pdf' : 'image/jpeg,image/png,image/gif,image/webp';
                 }
             }
         }
 
         dialog.showModal();
+        if (id === 'media-preview' && !pdfReader.hidden) {
+            pdfReader.dispatchEvent(new Event('pdf-open'));
+        }
         if (id === 'media-preview' && !player.hidden) {
             player.dispatchEvent(new Event('previewopen'));
         }

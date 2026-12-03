@@ -126,6 +126,34 @@ final class GuestAssessmentTest extends TestCase
         $this->assertDatabaseCount('exam_attempts', 1);
     }
 
+    public function test_guest_pdf_preview_requires_active_owned_snapshot_and_enabled_exam(): void
+    {
+        config()->set(['guest-assessment.rehearsal' => true, 'filesystems.managed' => 'local']);
+        $disk = Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $disk->put('editor-media/reference.pdf', "%PDF-1.4\n%%EOF");
+        $file = EditorMedia::create(['context' => 'exam', 'uploaded_by' => $admin->id,
+            'mime' => 'application/pdf', 'path' => 'editor-media/reference.pdf', 'original_name' => 'reference.pdf', 'size' => 14]);
+        $other = $file->replicate();
+        $other->original_name = 'unrelated.pdf';
+        $other->save();
+        $html = '<p><a href="/editor-media/'.$file->id.'" data-resource="file">Read reference</a></p>';
+        $exam = $this->assessment(['instructions_html' => $html]);
+        $exam->media()->attach([$file->id, $other->id]);
+        $url = route('editor-media.show', ['media' => $file, 'preview' => 1]);
+        $secret = str_repeat('a', 64);
+        $this->withSession(['guest_assessment_secret' => $secret])->get($url)->assertForbidden();
+        $this->post(route('guest-assessments.start', $exam))->assertRedirect();
+        $attempt = ExamAttempt::sole();
+        $this->get(route('guest-assessments.show', $attempt))->assertOk()->assertSee('Read PDF');
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get(route('editor-media.show', ['media' => $other, 'preview' => 1]))->assertForbidden();
+        $this->withSession(['guest_assessment_secret' => str_repeat('b',64)])->get($url)->assertForbidden();
+        $this->withSession(['guest_assessment_secret' => $secret]);
+        $attempt->update(['expires_at' => now()->subSecond()]);
+        $this->get($url)->assertForbidden();
+    }
+
     public function test_expired_attempt_counts_and_access_is_revocable(): void
     {
         config()->set('guest-assessment.rehearsal', true);

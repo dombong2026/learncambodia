@@ -21,6 +21,16 @@ final class CourseResource extends Model
     {
         $file = $this->media;
 
+        // Both callers have already authorized the course/resource relationship.
+        if ($file->mime === 'application/pdf' && $request->boolean('preview')) {
+            $request->attributes->set('lessonPdfPreview', true);
+            return ManagedFiles::response($request, $file->path, [
+                'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline',
+                'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
+                'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'self'",
+            ], seekable: true);
+        }
+
         return ManagedFiles::response($request, $file->path, [
             'Content-Type' => $file->mime,
             'Cache-Control' => 'private, no-store',

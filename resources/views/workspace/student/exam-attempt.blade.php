@@ -57,6 +57,7 @@
             </p>
             @if($attempt->snapshot['instructions_html'])
                 <x-lesson-content :lesson="(object) ['content_html'=>$attempt->snapshot['instructions_html'], 'content'=>'']" class="mt-4" />
+                <x-assessment-pdf-resources :attempt="$attempt" />
             @endif
         </section>
         @php($aiListeningMedia = \App\Support\AssessmentQuestions::aiListeningMedia($attempt->snapshot['questions']))
