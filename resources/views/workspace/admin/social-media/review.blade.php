@@ -2,7 +2,7 @@
 @section('title','Review Page post')
 @section('heading','Review Page post')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
 @endpush
 @section('content')
 <div class="sm-manager">
@@ -27,7 +27,7 @@
         <section class="sm-panel">
             <h2>Publication preview</h2>
             <div class="sm-preview">
-                <div class="sm-page"><span class="sm-provider">{{ $post->page->provider === 'facebook' ? 'f' : 'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ ucfirst($post->page->provider) }} Page · Public</small></div></div>
+                <div class="sm-page"><span class="sm-provider" data-provider="{{ $post->page->provider }}">{{ $post->page->provider === 'facebook' ? 'f' : 'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ ucfirst($post->page->provider) }} Page · Public</small></div></div>
                 <p class="sm-post-body">{{ $post->body }}</p>
                 @if($post->photos)<div class="sm-preview-photos">@foreach($post->photos as $i=>$photo)<img src="{{ route('admin.social-media.posts.photo',[$post,$i]) }}" alt="Attached photo {{ $i+1 }}">@endforeach</div>@endif
             </div>
