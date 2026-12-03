@@ -144,4 +144,5 @@ async function open(){
 }
 if(Number.isFinite(expires))deadline=setInterval(check,1000);
 window.addEventListener('pagehide',()=>release('Reader closed.'),{once:true});
+window.addEventListener('pageshow',event=>{if(event.persisted&&closed)location.reload();});
 open();

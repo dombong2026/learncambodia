@@ -781,6 +781,62 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(dialog).toBeHidden();
   });
 
+  test('premium library reader supports chapters, continuous pages and audio', async ({ page }, info) => {
+    await page.goto('/dashboard/library/create?lang=en');
+    const form=page.locator('[data-library-form]');
+    await form.locator('[name="title"]').fill('Reader QA '+info.project.name+' '+Date.now());
+    await form.locator('[name="language"]').fill('English');
+    await form.locator('[name="page_count"]').fill('3');
+    await form.locator('[name="reader_sections"]').fill('1 | Introduction\n2 | Lesson 01');
+    await form.locator('[name="description"]').fill('A reader acceptance fixture.');
+    await form.locator('[name="file"]').setInputFiles({name:'reader.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')});
+    await form.locator('[name="status"]').selectOption('published');
+    await form.locator('[name="access"]').selectOption('open');
+    await form.getByRole('button',{name:'Save library item'}).click();
+    await expect(page).toHaveURL(/\/dashboard\/library\/[0-7][0-9A-HJKMNP-TV-Z]{25}\/edit/);
+    const wave=Buffer.alloc(16044);wave.write('RIFF',0);wave.writeUInt32LE(16036,4);wave.write('WAVEfmt ',8);wave.writeUInt32LE(16,16);wave.writeUInt16LE(1,20);wave.writeUInt16LE(1,22);wave.writeUInt32LE(8000,24);wave.writeUInt32LE(16000,28);wave.writeUInt16LE(2,32);wave.writeUInt16LE(16,34);wave.write('data',36);wave.writeUInt32LE(16000,40);
+    const audioForm=page.locator('form[action$="/audio"]');
+    for(const n of [1,2]){
+      await audioForm.locator('[name="position"]').fill(String(n));
+      await audioForm.locator('[name="title"]').fill('Track '+n);
+      await audioForm.locator('[name="audio"]').setInputFiles({name:'track-'+n+'.wav',mimeType:'audio/wav',buffer:wave});
+      await audioForm.getByRole('button',{name:'Add audio track'}).click();
+      await expect(audioForm.locator('[name="title"]')).toHaveValue('');
+      await expect(page.locator('audio').nth(n-1)).toHaveAttribute('src', /\/audio\/\d+$/);
+    }
+    await page.route('**/library-pdf/6.5.438/pdf.js', route=>route.fulfill({contentType:'text/javascript',body:
+      'export const GlobalWorkerOptions={};export function getDocument(){return {destroy:async()=>{},promise:Promise.resolve({numPages:3,getOutline:async()=>[],getPage:async n=>({getViewport:({scale})=>({width:595*scale,height:842*scale}),render:({canvas})=>{const c=canvas.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,canvas.width,canvas.height);return {promise:Promise.resolve(),cancel(){}}},getTextContent:async()=>({items:[{str:"Page "+n}]})})})}}'
+    }));
+    await page.getByRole('link',{name:'View published item'}).click();
+    await expect(page.getByText("What's inside",{exact:true})).toBeVisible();
+    await expect(page.getByText('2 tracks')).toBeVisible();
+    await page.getByRole('link',{name:'Read now',exact:true}).click();
+    const reader=page.locator('[data-book-reader]');
+    await expect(reader.locator('[data-total]')).toHaveText('/ 3');
+    await expect(reader.locator('.lc-book-page')).toHaveCount(3);
+    await expect(reader.locator('canvas[aria-label="Page 1 of 3"]')).toBeVisible();
+    const contents=reader.locator('[data-contents]');
+    if(await contents.getAttribute('aria-expanded')==='false')await contents.click();
+    await reader.locator('[data-jump="2"]').click();
+    await expect(reader.locator('[data-page]')).toHaveValue('2');
+    await contents.click();
+    await expect(reader.locator('#book-contents')).toBeHidden();
+    await reader.getByRole('button',{name:'Zoom in',exact:true}).click();
+    await expect(reader.locator('[data-zoom]')).toHaveText('125%');
+    await reader.getByRole('button',{name:'Fit width',exact:true}).click();
+    await expect(reader.locator('[data-zoom]')).toHaveText('100%');
+    await reader.locator('[data-track-next]').click();
+    await expect(reader.locator('[data-track-label]')).toHaveText('Lesson 01 · Track 2');
+    await reader.locator('[data-speed]').selectOption('1.5');
+    await expect.poll(()=>reader.locator('audio').evaluate(el=>el.playbackRate)).toBe(1.5);
+    await reader.locator('[data-repeat]').click();
+    await expect(reader.locator('[data-repeat]')).toHaveAttribute('aria-pressed','true');
+    for(const dark of [false,true]){
+      await page.evaluate(value=>document.documentElement.classList.toggle('dark',value),dark);
+      expect(await reader.evaluate(el=>{const r=el.getBoundingClientRect();return r.width<=innerWidth+1&&r.height<=innerHeight+1&&el.scrollWidth<=el.clientWidth+2;})).toBe(true);
+    }
+  });
+
   test('media library accepts PDF and uses protected reader with native fallback', async ({ page }, info) => {
     await page.goto('/dashboard/media-library?lang=en');
     await expect(page.locator('[data-library][data-library-ready="true"]')).toBeVisible();

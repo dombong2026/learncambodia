@@ -45,7 +45,7 @@
             <button type="button" data-track-next aria-label="Next track">›</button>
             <label>Speed <select data-speed><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
             <button type="button" data-repeat aria-pressed="false">Repeat</button>
-            <audio data-audio controls preload="none" controlsList="nodownload"></audio>
+            <audio data-audio controls preload="none" controlsList="nodownload" aria-label="Lesson audio"></audio>
             <span role="status" data-audio-status></span>
         </footer>
     @endif
