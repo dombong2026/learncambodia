@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Course;
 use App\Models\ContentEntry;
 use App\Models\CourseExam;
 use App\Models\ExamType;
@@ -83,5 +85,41 @@ final class PublicContentRecencyTest extends TestCase
             ->assertOk()->assertSee($exam->title);
         $this->get(route('articles.index'))->assertOk()->assertSee($article->title)->assertDontSee($future->title);
         $this->assertStringContainsString('no-store', $this->get(route('home'))->headers->get('Cache-Control'));
+    }
+
+    public function test_courses_and_articles_use_publication_time_instead_of_creation_order(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['code' => 'RECENCY', 'slug' => 'recency',
+            'name' => 'Recency', 'group' => 'english-courses', 'description' => 'Recency test',
+            'is_published' => true, 'sort_order' => 1]);
+
+        $courseFields = ['category_id' => $category->id, 'summary' => 'Course summary',
+            'description' => 'Course description', 'delivery_mode' => 'online',
+            'created_by' => $admin->id, 'status' => 'published'];
+        $recentCourse = Course::create(['title' => 'Zebra newest course', 'slug' => 'zebra-newest-course',
+            'published_at' => now()] + $courseFields);
+        $oldCourse = Course::create(['title' => 'Alpha older course', 'slug' => 'alpha-older-course',
+            'published_at' => now()->subDay()] + $courseFields);
+        $draftCourse = Course::create(['title' => 'Unpublished course fixture', 'slug' => 'unpublished-course-fixture',
+            'status' => 'draft', 'published_at' => null] + $courseFields);
+
+        $articleFields = ['type' => 'post', 'summary' => 'Article summary', 'body' => 'Article body',
+            'status' => 'published', 'created_by' => $admin->id, 'updated_by' => $admin->id];
+        $recentArticle = ContentEntry::create(['title' => 'Zebra newest article', 'slug' => 'zebra-newest-article',
+            'published_at' => now()] + $articleFields);
+        $oldArticle = ContentEntry::create(['title' => 'Alpha older article', 'slug' => 'alpha-older-article',
+            'published_at' => now()->subDay()] + $articleFields);
+        $draftArticle = ContentEntry::create(['title' => 'Unpublished article fixture', 'slug' => 'unpublished-article-fixture',
+            'status' => 'draft', 'published_at' => null] + $articleFields);
+
+        $this->get(route('courses.index'))->assertOk()->assertSeeInOrder([$recentCourse->title, $oldCourse->title])
+            ->assertDontSee($draftCourse->title);
+        $this->get(route('articles.index'))->assertOk()->assertSeeInOrder([$recentArticle->title, $oldArticle->title])
+            ->assertDontSee($draftArticle->title);
+        $this->get(route('home'))->assertOk()->assertSee($recentCourse->title)->assertSee($recentArticle->title)
+            ->assertDontSee($draftCourse->title)->assertDontSee($draftArticle->title);
+        $this->get(route('public.search', ['q' => 'Zebra']))->assertOk()
+            ->assertSee($recentCourse->title)->assertSee($recentArticle->title);
     }
 }
