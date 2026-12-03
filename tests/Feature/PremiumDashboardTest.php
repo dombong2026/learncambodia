@@ -71,7 +71,10 @@ class PremiumDashboardTest extends TestCase
     public function test_admin_sidebar_separates_page_content_from_appearance_controls(): void
     {
         $groups = collect(WorkspaceMenu::groups('admin'))->keyBy('key');
-        $this->assertSame(['Home', 'About', 'Contact', 'Media Library', 'Library Manager', 'Social Media Manager'], array_column($groups['content']['items'], 'label'));
+        $this->assertSame(['Home', 'About', 'Contact', 'Media Library', 'Library Manager'], array_column($groups['content']['items'], 'label'));
+        $this->assertSame(['Social Media Manager'], array_column($groups['social-media']['items'], 'label'));
+        $keys = $groups->keys()->all();
+        $this->assertSame(array_search('post-manager', $keys) + 1, array_search('social-media', $keys));
         $this->assertSame(['Appearance Overview', 'Header', 'Menu', 'Footer', 'Typography', 'Authentication'],
             array_column($groups['appearance']['items'], 'label'));
         $this->assertSame('admin.appearance.edit', WorkspaceMenu::find('admin', 'appearance', 'home')['route']);
