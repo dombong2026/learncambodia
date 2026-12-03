@@ -10,6 +10,7 @@ use App\Support\AssessmentQuestions;
 use App\Support\GuestAssessment;
 use App\Support\ManagedFiles;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -44,8 +45,8 @@ final class GuestAssessmentController extends Controller
                     'title' => $exam->title, 'instructions_html' => $exam->instructions_html,
                     'questions' => $questions, 'passing_percent' => $exam->passing_percent,
                     'kind' => $exam->kind, 'gamified' => $exam->gamified,
-                    // Do not reveal correct answers through anonymous feedback requests.
-                    'live_feedback' => false,
+                    // Only explicitly opted-in ERA practice attempts may check answers.
+                    'live_feedback' => GuestAssessment::practiceFeedbackAllowed($exam),
                 ],
                 'expires_at' => now()->addMinutes($exam->time_limit),
             ]);
@@ -64,7 +65,8 @@ final class GuestAssessmentController extends Controller
     public function show(Request $request, ExamAttempt $attempt): Response
     {
         $exam = $this->authorize($request, $attempt);
-        return response()->view('learning.guest-assessment-attempt', compact('exam', 'attempt'))
+        $guestFeedbackAllowed = ($attempt->snapshot['live_feedback'] ?? false) && GuestAssessment::practiceFeedbackAllowed($exam);
+        return response()->view('learning.guest-assessment-attempt', compact('exam', 'attempt', 'guestFeedbackAllowed'))
             ->header('Cache-Control', 'private, no-store')
             ->header('X-Robots-Tag', 'noindex, nofollow, noarchive')
             ->header('Referrer-Policy', 'no-referrer');
@@ -82,8 +84,12 @@ final class GuestAssessmentController extends Controller
             $locked = ExamAttempt::lockForUpdate()->findOrFail($attempt->id);
             abort_unless(GuestAssessment::owns($request, $locked), 404);
             abort_if($locked->submitted_at || !$locked->expires_at->isFuture(), 409, 'This attempt has ended.');
-            $answers = [];
+            // Checked responses are authoritative and cannot be changed at submission.
+            $answers = $locked->answers ?? [];
             foreach ($data['answers'] ?? [] as $index => $answer) {
+                if (array_key_exists($index, $answers)) {
+                    continue;
+                }
                 $question = $locked->snapshot['questions'][$index] ?? null;
                 if (!$question || $answer === null || $answer === '') {
                     continue;
@@ -109,6 +115,42 @@ final class GuestAssessmentController extends Controller
             // No anonymous notifications or account creation.
         });
         return redirect()->route('guest-assessments.show', $attempt)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function feedback(Request $request, ExamAttempt $attempt): JsonResponse
+    {
+        $exam = $this->authorize($request, $attempt);
+        abort_unless(GuestAssessment::practiceFeedbackAllowed($exam), 404);
+        $data = $request->validate([
+            'question' => ['required', 'integer', 'min:0', 'max:199'],
+            'answer' => ['required', 'string', 'in:a,b,c,d'],
+        ]);
+
+        return DB::transaction(function () use ($request, $exam, $attempt, $data): JsonResponse {
+            // Match the lock order in guest submit; publication revocation is enforced.
+            $current = CourseExam::lockForUpdate()->findOrFail($exam->id);
+            abort_unless(GuestAssessment::allowed($current) && GuestAssessment::practiceFeedbackAllowed($current), 404);
+            $locked = ExamAttempt::lockForUpdate()->findOrFail($attempt->id);
+            abort_unless(GuestAssessment::owns($request, $locked), 404);
+            abort_if($locked->submitted_at || !$locked->expires_at->isFuture(), 409, 'This attempt has ended.');
+            $question = $locked->snapshot['questions'][$data['question']] ?? null;
+            abort_unless(($locked->snapshot['live_feedback'] ?? false) && $question
+                && ($question['format'] ?? 'choice') === 'choice', 404);
+            if (!filled($question[$data['answer']] ?? null)) {
+                throw ValidationException::withMessages(['answer' => 'Invalid answer option.']);
+            }
+            $answers = $locked->answers ?? [];
+            if (!array_key_exists($data['question'], $answers)) {
+                $answers[$data['question']] = $data['answer'];
+                $locked->update(['answers' => $answers]);
+            }
+
+            return response()->json([
+                'correct' => AssessmentQuestions::correct($question, $answers[$data['question']]),
+                'feedback' => GuestAssessment::practiceFeedbackText($question),
+                'answer' => $answers[$data['question']],
+            ])->header('Cache-Control', 'private, no-store');
+        });
     }
 
     public function audio(Request $request, ExamAttempt $attempt, EditorMedia $media): Response
