@@ -127,15 +127,46 @@ final class PagePublishing
             'finalizeUploadRequest'=>['video'=>$urn,'uploadToken'=>$uploadToken,'uploadedPartIds'=>$parts],
         ]);
         if (!$final->successful()) throw new RuntimeException('Video finalization failed.');
-        // No public post is attempted until the video is ready. Bounded wait;
-        // a processing timeout is a pre-publication rejection, not an automatic retry.
-        for ($i=0;$i<5;$i++) {
-            $asset=$this->client('linkedin',$token)->get('https://api.linkedin.com/rest/videos/'.rawurlencode($urn));
-            if ($asset->successful() && $asset->json('owner')===$owner && $asset->json('status')==='AVAILABLE') return $urn;
-            if (!$asset->successful() || $asset->json('status')==='PROCESSING_FAILED') break;
-            if ($i<4 && !app()->environment('testing')) sleep(2);
-        }
-        return null;
+        // Keep the finalized asset identifier so later checks never re-upload it.
+        return $urn;
+    }
+
+    public function linkedinVideoState(string $id,string $token,string $urn): string
+    {
+        $this->assertPage('linkedin',$id);
+        if (!preg_match('/\Aurn:li:video:[A-Za-z0-9_-]+\z/',$urn)) return 'failed';
+        $asset=$this->client('linkedin',$token)->get('https://api.linkedin.com/rest/videos/'.rawurlencode($urn));
+        if (!$asset->successful()) return 'pending';
+        if ($asset->json('owner')!=='urn:li:organization:'.$id) return 'failed';
+        return match ($asset->json('status')) {
+            'AVAILABLE'=>'ready',
+            'PROCESSING_FAILED'=>'failed',
+            default=>'pending',
+        };
+    }
+
+    public function publishPreparedLinkedInVideo(string $id,string $token,string $body,string $urn): array
+    {
+        $this->assertPage('linkedin',$id);
+        if (!config('social-publishing.enabled') || !preg_match('/\Aurn:li:video:[A-Za-z0-9_-]+\z/',$urn)) throw new RuntimeException('Video publication unavailable.');
+        $response=$this->client('linkedin',$token)->post('https://api.linkedin.com/rest/posts',[
+            'author'=>'urn:li:organization:'.$id,'commentary'=>$body,'visibility'=>'PUBLIC',
+            'distribution'=>['feedDistribution'=>'MAIN_FEED','targetEntities'=>[],'thirdPartyDistributionChannels'=>[]],
+            'lifecycleState'=>'PUBLISHED','isReshareDisabledByAuthor'=>false,'content'=>['media'=>['id'=>$urn]],
+        ]);
+        $remote=$response->header('x-restli-id');
+        if ($response->status()===201 && is_string($remote) && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/',$remote)) return ['published',$remote];
+        return [in_array($response->status(),[400,401,403,404,422],true)?'rejected':'uncertain',null];
+    }
+
+    public function facebookVideoConfirmed(string $id,string $token,string $remote): bool
+    {
+        $this->assertPage('facebook',$id);
+        if (!preg_match('/\A[0-9]{1,30}\z/',$remote)) return false;
+        $response=$this->client('facebook',$token)->get($this->facebook().'/'.$remote,['fields'=>'id,from,published,status']);
+        return $response->successful() && (string)$response->json('id')===$remote
+            && (string)$response->json('from.id')===$id && $response->json('published')===true
+            && $response->json('status.video_status')==='ready';
     }
 
     private function facebookVideo(string $id,string $token,string $body,string $bytes): array
@@ -171,6 +202,11 @@ final class PagePublishing
             try { $videoUrn=$this->linkedInVideo($id,$token,$bytes); }
             catch (\Throwable) { return ['rejected',null]; }
             if ($videoUrn===null) return ['rejected',null];
+            try { $state=$this->linkedinVideoState($id,$token,$videoUrn); }
+            catch (\Throwable) { $state='pending'; }
+            if ($state==='failed') return ['rejected',null];
+            if ($state!=='ready') return ['processing',$videoUrn];
+            return $this->publishPreparedLinkedInVideo($id,$token,$body,$videoUrn);
         }
         try {
             foreach ($photos as $photo) {
@@ -198,8 +234,7 @@ final class PagePublishing
                 'distribution' => ['feedDistribution' => 'MAIN_FEED', 'targetEntities' => [], 'thirdPartyDistributionChannels' => []],
                 'lifecycleState' => 'PUBLISHED', 'isReshareDisabledByAuthor' => false,
             ];
-            if ($videoUrn !== null) $payload['content'] = ['media'=>['id'=>$videoUrn]];
-            elseif (count($images) === 1) $payload['content'] = ['media'=>['id'=>$images[0]]];
+            if (count($images) === 1) $payload['content'] = ['media'=>['id'=>$images[0]]];
             elseif ($images) $payload['content'] = ['multiImage'=>['images'=>array_map(fn ($id)=>['id'=>$id],$images)]];
             $response = $http->post('https://api.linkedin.com/rest/posts', $payload);
             $remote = $response->header('x-restli-id');
