@@ -38,6 +38,11 @@
                     </form>
                 </details>
             @endif
+            @if($post->video && config('social-publishing.enabled') && ($post->status==='processing' || ($post->status==='uncertain' && $post->page->provider==='facebook' && $post->remote_id)))
+                <form method="post" action="{{ route('admin.social-media.posts.check-video',$post) }}" class="sm-form">@csrf
+                    <button type="submit" class="sm-button">Check video status</button>
+                </form>
+            @endif
             @if($publishedUrl=$post->publishedUrl())
                 <a class="sm-button" href="{{ $publishedUrl }}" target="_blank" rel="noopener noreferrer">View published post</a>
             @endif
@@ -58,6 +63,9 @@
                     @if(config('social-publishing.scheduler_enabled'))<label>Schedule (optional · Cambodia time)<input type="datetime-local" name="scheduled_at"><small>Leave empty to publish now.</small></label>@endif
                     <button class="sm-button sm-primary" type="submit">Publish / Schedule</button>
                 </form>
+            @elseif($post->status === 'processing')
+                <p class="sm-notice">Video uploaded. Publication will continue when the provider confirms it is ready. You can check its status or cancel before publication begins.</p>
+                <form method="post" action="{{ route('admin.social-media.posts.cancel',$post) }}">@csrf<button type="submit" class="sm-button">Cancel pending publication</button></form>
             @elseif($post->status === 'scheduled')
                 <p class="sm-notice">Scheduled for {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia time).</p>
                 @if($post->scheduled_at->isFuture() && $post->page->connected() && config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'))
