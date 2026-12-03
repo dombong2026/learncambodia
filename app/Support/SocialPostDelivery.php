@@ -29,10 +29,10 @@ final class SocialPostDelivery
             }
             $token = $page->access_token;
             $locked->update(['status'=>'publishing','published_by'=>$user->id,'attempted_at'=>now()]);
-            return [$page,$locked->body,$locked->photos ?? [],$token];
+            return [$page,$locked->body,$locked->photos ?? [],$token,$locked->video];
         },3);
         if (!$claim) return 'skipped';
-        [$page,$body,$photos,$token] = $claim;
+        [$page,$body,$photos,$token,$video] = $claim;
         try {
             $this->provider->verify($page->provider,$page->page_id,$token);
         } catch (Throwable) {
@@ -45,7 +45,7 @@ final class SocialPostDelivery
             $post->update(['status'=>'rejected']);
             return 'rejected';
         }
-        try { [$status,$remote] = $this->provider->publish($page->provider,$page->page_id,$token,$body,$photos); }
+        try { [$status,$remote] = $this->provider->publish($page->provider,$page->page_id,$token,$body,$photos,$video); }
         catch (Throwable) { $status='uncertain'; $remote=null; }
         $post->update(['status'=>$status,'remote_id'=>$remote,'published_at'=>$status==='published'?now():null]);
         return $status;
