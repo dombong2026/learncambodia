@@ -44,7 +44,7 @@
     @stack('public_styles')
     @php
         $usePublicFrame = $__env->hasSection('public_not_found') || request()->routeIs(
-            'home', 'categories.*', 'courses.index', 'courses.show', 'articles.*',
+            'home', 'public.search', 'categories.*', 'courses.index', 'courses.show', 'articles.*',
             'authors.*', 'instructors.*', 'students.*', 'cefr.*',
             'assessments.exams', 'assessments.quizzes', 'assessments.show',
             'public.exams.*', 'public.quizzes.*', 'specialized-exams.show',
@@ -65,7 +65,7 @@
         $assessmentPreview = request()->routeIs('assessments.exams', 'assessments.quizzes', 'assessments.show', 'public.exams.show', 'public.quizzes.show', 'learning.exams', 'learning.exam.show', 'specialized-exams.show');
         // UI.13: only editorial/discovery routes; approved learning pages and runners are excluded.
         $refinePublicFrame = $usePublicFrame && request()->routeIs(
-            'home', 'categories.*', 'articles.*', 'authors.*', 'instructors.*', 'students.*',
+            'home', 'public.search', 'categories.*', 'articles.*', 'authors.*', 'instructors.*', 'students.*',
             'cefr.*', 'learning.reading', 'learning.library', 'library.show', 'library.reader',
             'learning.recommendations', 'learning.leaderboard', 'help.*', 'information.show',
             'placement.*', 'pages.show', 'policies.*', 'certificates.verify'
