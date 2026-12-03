@@ -656,20 +656,56 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     const search = page.getByRole('search');
     await search.getByLabel('Title').fill(file);
     await search.getByRole('button', { name: 'Search' }).click();
-    await page.getByRole('button', { name: 'Preview ' + file, exact: true }).click();
+    const card = page.locator('article[data-library-item]').filter({ hasText: file });
+    const thumb = card.getByRole('button', { name: 'Preview ' + file, exact: true });
+    const menuTrigger = card.locator('summary');
+    await expect(card.locator('.library-thumb-icon')).toHaveCount(0);
+    const hasHover = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    await page.mouse.move(0, 0);
+    for (const dark of [false, true]) {
+      await page.evaluate(value => document.documentElement.classList.toggle('dark', value), dark);
+      await expect(menuTrigger).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(menuTrigger).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      if (hasHover) {
+        await expect(menuTrigger).toHaveCSS('opacity', '0');
+        await expect(menuTrigger).toHaveCSS('pointer-events', 'none');
+        await card.hover();
+        await expect(menuTrigger).toHaveCSS('opacity', '1');
+        await expect(menuTrigger).toHaveCSS('pointer-events', 'auto');
+        await page.mouse.move(0, 0);
+        await expect(menuTrigger).toHaveCSS('opacity', '0');
+      } else {
+        await expect(menuTrigger).toHaveCSS('opacity', '1');
+      }
+    }
+    if (hasHover) {
+      await thumb.focus();
+      await page.keyboard.press('Tab');
+      await expect(menuTrigger).toBeFocused();
+      await expect(menuTrigger).toHaveCSS('opacity', '1');
+      await page.keyboard.press('Enter');
+      await expect(card.locator('details')).toHaveAttribute('open', '');
+      await page.mouse.move(0, 0);
+      await expect(menuTrigger).toHaveCSS('opacity', '1');
+      await page.keyboard.press('Escape');
+      await expect(card.locator('details')).not.toHaveAttribute('open', '');
+    }
+    await thumb.click();
     const preview = page.getByRole('dialog', { name: file });
     await expect(preview).toBeVisible();
     await expect.poll(() => preview.getByRole('img').evaluate(image => image.naturalWidth)).toBe(1);
     await page.keyboard.press('Escape');
     await expect(preview).toBeHidden();
 
-    const actions = page.locator('article[data-library-item]').filter({ hasText: file }).locator('summary');
+    const actions = card.locator('summary');
+    if (hasHover) await card.hover();
     await actions.click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     const edit = page.getByRole('dialog', { name: 'Edit media' });
     await edit.getByLabel('Title').fill(file + ' renamed');
     await edit.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Media updated.', { exact: true })).toBeVisible();
+    if (hasHover) await card.hover();
     await actions.click();
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
     const remove = page.getByRole('dialog', { name: 'Delete media' });
@@ -785,7 +821,9 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(upload).toBeHidden();
     await page.getByRole('search').getByLabel('Title').fill(file);
     await page.getByRole('search').getByRole('button', { name: 'Search' }).click();
-    await page.getByRole('button', { name: 'Preview ' + file, exact: true }).click();
+    const videoCard = page.locator('article[data-library-item]').filter({ hasText: file });
+    await expect(videoCard.locator('.library-thumb-icon')).toHaveCount(0);
+    await videoCard.getByRole('button', { name: 'Preview ' + file, exact: true }).click();
 
     const dialog = page.getByRole('dialog', { name: file });
     const player = dialog.locator('[data-compact-video]');

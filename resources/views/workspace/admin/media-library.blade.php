@@ -69,9 +69,6 @@
                             @else
                                 <img src="{{ $url }}" alt="" loading="lazy" decoding="async">
                             @endif
-                            <span class="library-thumb-icon">
-                                <x-media-library-icon :name="$isVideo ? 'play' : 'expand'" />
-                            </span>
                         </span>
                         <span class="library-card-title">{{ $item->original_name }}</span>
                     </button>

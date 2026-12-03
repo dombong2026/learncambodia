@@ -126,26 +126,41 @@
 
 .library-thumb :is(img, video) { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 
-.library-thumb-icon {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border: 1px solid rgb(255 255 255 / .35);
-    border-radius: 999px;
-    background: rgb(8 22 40 / .8);
-    color: #fff;
-    pointer-events: none;
-}
-
-.library-card-open:hover .library-thumb-icon { background: #1d4ed8; }
 .library-card-title { display: block; overflow: hidden; padding: .72rem .85rem; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 650; }
 .library-actions { position: absolute; z-index: 1; inset: .55rem .55rem auto auto; }
 .library-actions[open] { z-index: 2; }
-.library-actions summary { display: flex; list-style: none; background: #0e2138; color: #fff; border-color: #526780; }
-.library-actions summary:hover { background: #24466c; }
+.library-actions summary {
+    display: flex; list-style: none; background: transparent; color: #fff;
+    border-color: transparent;
+}
+.library-actions summary:is(:hover, :active), .library-actions[open] summary {
+    background: transparent; border-color: transparent;
+}
+.library-actions summary svg {
+    filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000);
+}
 .library-actions summary::-webkit-details-marker { display: none; }
+
+/* Hover-capable devices: leave thumbnails unobstructed until interaction.
+   The invisible trigger remains keyboard-focusable; it cannot intercept
+   pointer clicks while hidden. Touch-only devices need a visible target. */
+@media (hover: hover) and (pointer: fine) {
+    .library-actions:not([open]) summary {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s ease;
+    }
+    .library-card:hover .library-actions summary,
+    .library-card:has(.library-card-open:focus-visible) .library-actions summary,
+    .library-actions summary:focus-visible,
+    .library-actions[open] summary {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .library-actions summary { transition: none; }
+}
 
 .library-action-list {
     position: absolute;
