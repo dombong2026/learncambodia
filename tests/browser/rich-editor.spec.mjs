@@ -704,12 +704,13 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await page.route('**/dashboard/media-library', async route => {
       if(route.request().method()!=='POST') return route.continue();
       const body=route.request().postDataBuffer().toString();
-      const name=['bulk-one.png','bulk-two.png','bulk-three.webm'].find(n=>body.includes('filename="'+n+'"'));
+      const name=['bulk-one.png','bulk-two.png','bulk-three.webm','uncertain.png','remaining.png'].find(n=>body.includes('filename="'+n+'"'));
       requests.push(name);
       expect(body).toContain('name="_token"');
       expect(route.request().headers()['accept']).toBe('application/json');
       if(requests.length===2) return route.fulfill({status:429,headers:{'Retry-After':'1'},json:{message:'Too Many Requests'}});
       if(name==='bulk-three.webm') return route.fulfill({status:422,json:{errors:{file:['Invalid video content.']}}});
+      if(name==='uncertain.png') return route.fulfill({status:500,json:{message:'Unconfirmed response'}});
       return route.fulfill({status:201,json:{id:100+requests.length,name}});
     });
     await dialog.getByRole('button',{name:'Upload 3 files',exact:true}).click();
@@ -722,6 +723,18 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(dialog.getByText('Invalid video content.',{exact:false})).toBeVisible();
     expect(requests).toEqual(['bulk-one.png','bulk-two.png','bulk-two.png','bulk-three.webm']);
     await expect(dialog.getByRole('button',{name:'Upload',exact:true})).toBeDisabled();
+    await input.setInputFiles([
+      {name:'uncertain.png',mimeType:'image/png',buffer:png},
+      {name:'remaining.png',mimeType:'image/png',buffer:png},
+    ]);
+    await dialog.getByRole('button',{name:'Upload 2 files',exact:true}).click();
+    await expect(dialog.locator('[data-upload-state="uncertain"]')).toHaveCount(1);
+    await expect(dialog.getByText('Check the library before uploading this file again.',{exact:false}).first()).toBeVisible();
+    await expect(dialog.locator('[data-upload-state="pending"]')).toHaveCount(1);
+    await dialog.getByRole('button',{name:'Resume upload',exact:true}).click();
+    await expect(dialog.locator('[data-upload-state="uploaded"]')).toHaveCount(3);
+    await expect(dialog.locator('[data-upload-state="uncertain"]')).toHaveCount(1);
+    expect(requests).toEqual(['bulk-one.png','bulk-two.png','bulk-two.png','bulk-three.webm','uncertain.png','remaining.png']);
     for(const dark of [false,true]) {
       await page.evaluate(value=>document.documentElement.classList.toggle('dark',value),dark);
       expect(await dialog.evaluate(el=>el.getBoundingClientRect().width<=innerWidth && el.scrollWidth<=el.clientWidth+2)).toBe(true);

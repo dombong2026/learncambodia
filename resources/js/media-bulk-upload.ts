@@ -89,7 +89,9 @@ export function setupBulkUpload(dialog: HTMLDialogElement): void {
         input.disabled = busy;
         closeButtons.forEach(button => { button.disabled = busy; });
         close.textContent = refresh ? pending > 0 ? 'Close & refresh' : 'Done' : 'Cancel';
+        const active = entries.filter(entry => entry.state === 'uploading').length;
         const parts = [uploaded + ' uploaded', pending + ' pending', failed + ' unsuccessful'];
+        if (active) parts.splice(1, 0, active + ' uploading');
         summary.textContent = entries.length ? parts.join(' · ') + (uploaded === 1 && entries.length === 1 ? ' · Media uploaded.' : '') : '';
         // Keep the exact legacy single-file success message available to assistive technology.
         if (uploaded === 1 && entries.length === 1) summary.textContent = 'Media uploaded.';
@@ -216,7 +218,10 @@ export function setupBulkUpload(dialog: HTMLDialogElement): void {
                         const status = queue.querySelector<HTMLElement>('[data-upload-state="uploading"] .library-meta');
                         if (status) status.textContent = fileSize(entry.file.size) + ' · Waiting for server confirmation…';
                     }
-                });
+                }).catch((): UploadResult => ({
+                    state: 'uncertain',
+                    message: 'Upload could not be confirmed. Check the library before uploading this file again.',
+                }));
                 entry.message = result.message;
                 if (result.state === 'uploaded') {
                     entry.state = 'uploaded';
