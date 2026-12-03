@@ -18,6 +18,7 @@
             </a>
         @endforeach
     </section>
+    @if(($counts['processing'] ?? 0)>0)<a class="sm-link" href="{{ route('admin.social-media.index',['status'=>'processing']) }}">{{ $counts['processing'] }} video(s) processing</a>@endif
     <div class="sm-columns">
         <section class="sm-panel">
             <div class="sm-heading"><h2>Compose post</h2><span>Page only</span></div>
