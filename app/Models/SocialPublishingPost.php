@@ -20,6 +20,22 @@ final class SocialPublishingPost extends Model
         return $this->photos ? hash('sha256', $this->body."\n".json_encode($this->photos, JSON_THROW_ON_ERROR)) : hash('sha256', $this->body);
     }
 
+    public function publishedUrl(): ?string
+    {
+        if ($this->status!=='published' || !is_string($this->remote_id)) return null;
+        $id=$this->remote_id;
+        if ($this->page->provider==='facebook') {
+            if ($this->video && preg_match('/\A[0-9]{1,30}\z/',$id)) return 'https://www.facebook.com/watch/?v='.$id;
+            if (preg_match('/\A'.preg_quote($this->page->page_id,'/').'_[0-9]+\z/',$id)) {
+                return 'https://www.facebook.com/'.$this->page->page_id.'/posts/'.explode('_',$id,2)[1];
+            }
+        }
+        if ($this->page->provider==='linkedin' && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/',$id)) {
+            return 'https://www.linkedin.com/feed/update/'.rawurlencode($id).'/';
+        }
+        return null;
+    }
+
     public function getRouteKeyName(): string { return 'public_id'; }
 
     public function page(): BelongsTo
