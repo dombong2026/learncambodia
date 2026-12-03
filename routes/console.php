@@ -52,3 +52,20 @@ Artisan::command('exams:publish-expanded-specialized-practice', function () {
         $this->line($exam->title.' | '.$exam->publicUrl());
     }
 })->purpose('Publish twenty additional English practice exams with 50 questions and a 120-minute timer');
+
+
+Artisan::command('social-media:publish-due', function () {
+    if (!config('social-publishing.enabled') || !config('social-publishing.scheduler_enabled')) {
+        $this->info('Social publishing scheduler disabled.');
+        return 0;
+    }
+    $posts = \App\Models\SocialPublishingPost::where('status','scheduled')->where('scheduled_at','<=',now())->orderBy('scheduled_at')->limit(10)->get();
+    foreach ($posts as $post) {
+        try { app(\App\Support\SocialPostDelivery::class)->deliver($post,null); }
+        catch (\Throwable) { $this->warn('Publication requires review for draft '.$post->public_id); }
+    }
+    return 0;
+})->purpose('Publish explicitly approved, due Page posts without automatic retries');
+
+\Illuminate\Support\Facades\Schedule::command('social-media:publish-due')->everyMinute()->withoutOverlapping(10)
+    ->when(fn()=>config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'));

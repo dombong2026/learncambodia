@@ -69,22 +69,65 @@ final class PagePublishing
         return mb_substr($organization->json('localizedName'), 0, 255);
     }
 
-    public function publish(string $provider, string $id, string $token, string $body): array
+    private function linkedInImage(string $id, string $token, string $data, string $mime): string
+    {
+        $owner = 'urn:li:organization:'.$id;
+        $response = $this->client('linkedin', $token)->post('https://api.linkedin.com/rest/images?action=initializeUpload', ['initializeUploadRequest'=>['owner'=>$owner]]);
+        $url = $response->json('value.uploadUrl');
+        $urn = $response->json('value.image');
+        $parts = is_string($url) ? parse_url($url) : false;
+        if (!$response->successful() || !is_string($urn) || !preg_match('/\Aurn:li:image:[A-Za-z0-9_-]+\z/', $urn)
+            || !$parts || ($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') !== 'www.linkedin.com'
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment']) || isset($parts['port'])
+            || !str_starts_with($parts['path'] ?? '', '/dms-uploads/')) throw new RuntimeException('Image upload initialization failed.');
+        $upload = Http::withToken($token)->connectTimeout(5)->timeout(45)->withOptions(['allow_redirects'=>false])->withBody($data,$mime)->put($url);
+        if (!$upload->successful()) throw new RuntimeException('Image upload failed.');
+        // Processing is asynchronous; bounded polling, no repeated post creation.
+        for ($i=0;$i<4;$i++) {
+            $asset = $this->client('linkedin',$token)->get('https://api.linkedin.com/rest/images/'.rawurlencode($urn));
+            if ($asset->successful() && $asset->json('owner') === $owner && $asset->json('status') === 'AVAILABLE') return $urn;
+            if ($asset->json('status') === 'PROCESSING_FAILED') break;
+            if ($i < 3 && !app()->environment('testing')) sleep(1);
+        }
+        throw new RuntimeException('Image not ready.');
+    }
+
+    public function publish(string $provider, string $id, string $token, string $body, array $photos = []): array
     {
         $this->assertPage($provider, $id);
         if (!config('social-publishing.enabled')) throw new RuntimeException('Publishing disabled.');
         $http = $this->client($provider, $token);
+        if (count($photos)>4) throw new RuntimeException('Too many photos.');
+        $images = [];
+        try {
+            foreach ($photos as $photo) {
+                $bytes = app(SocialPostPhotos::class)->bytes($photo);
+                if ($provider === 'facebook') {
+                    $uploaded = $this->client('facebook',$token)->attach('source',$bytes,$photo['mime'] === 'image/png' ? 'photo.png' : 'photo.jpg',['Content-Type'=>$photo['mime']])->post($this->facebook().'/'.$id.'/photos',['published'=>'false']);
+                    $asset = $uploaded->json('id');
+                    if (!$uploaded->successful() || !is_string($asset) || !preg_match('/\A[0-9]+\z/',$asset)) throw new RuntimeException('Photo upload failed.');
+                    $images[] = $asset;
+                } else {
+                    $images[] = $this->linkedInImage($id,$token,$bytes,$photo['mime']);
+                }
+            }
+        } catch (\Throwable) { return ['rejected',null]; } // only unpublished assets have been uploaded
         if ($provider === 'facebook') {
-            $response = $http->asForm()->post($this->facebook().'/'.$id.'/feed', ['message' => $body]);
+            $payload = ['message'=>$body];
+            foreach ($images as $i=>$asset) $payload['attached_media['.$i.']'] = json_encode(['media_fbid'=>$asset],JSON_THROW_ON_ERROR);
+            $response = $http->asForm()->post($this->facebook().'/'.$id.'/feed', $payload);
             $remote = $response->json('id');
             if ($response->successful() && is_string($remote) && preg_match('/\A'.preg_quote($id, '/').'_[0-9]+\z/', $remote)) return ['published', $remote];
         } else {
-            $response = $http->post('https://api.linkedin.com/rest/posts', [
+            $payload = [
                 'author' => 'urn:li:organization:'.$id,
                 'commentary' => $body, 'visibility' => 'PUBLIC',
                 'distribution' => ['feedDistribution' => 'MAIN_FEED', 'targetEntities' => [], 'thirdPartyDistributionChannels' => []],
                 'lifecycleState' => 'PUBLISHED', 'isReshareDisabledByAuthor' => false,
-            ]);
+            ];
+            if (count($images) === 1) $payload['content'] = ['media'=>['id'=>$images[0]]];
+            elseif ($images) $payload['content'] = ['multiImage'=>['images'=>array_map(fn ($id)=>['id'=>$id],$images)]];
+            $response = $http->post('https://api.linkedin.com/rest/posts', $payload);
             $remote = $response->header('x-restli-id');
             if ($response->status() === 201 && is_string($remote) && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/', $remote)) return ['published', $remote];
         }

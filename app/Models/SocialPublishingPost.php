@@ -7,11 +7,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class SocialPublishingPost extends Model
 {
-    protected $fillable = ['public_id', 'social_publishing_page_id', 'created_by', 'published_by', 'body', 'status', 'remote_id', 'attempted_at', 'published_at'];
+    protected $fillable = ['public_id', 'social_publishing_page_id', 'created_by', 'published_by', 'body', 'photos', 'scheduled_at', 'status', 'remote_id', 'attempted_at', 'published_at'];
 
     protected function casts(): array
     {
-        return ['attempted_at' => 'datetime', 'published_at' => 'datetime'];
+        return ['photos' => 'array', 'scheduled_at' => 'datetime', 'attempted_at' => 'datetime', 'published_at' => 'datetime'];
+    }
+
+    public function revision(): string
+    {
+        return $this->photos ? hash('sha256', $this->body."\n".json_encode($this->photos, JSON_THROW_ON_ERROR)) : hash('sha256', $this->body);
     }
 
     public function getRouteKeyName(): string { return 'public_id'; }

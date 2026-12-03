@@ -4,6 +4,12 @@ namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
 use App\Models\SocialPublishingPage;
+use App\Models\EditorMedia;
+use App\Support\AdminAccess;
+use App\Support\SocialPostPhotos;
+use App\Support\SocialPostDelivery;
+use Illuminate\Support\Carbon;
+use Symfony\Component\HttpFoundation\Response;
 use App\Models\SocialPublishingPost;
 use App\Support\PagePublishing;
 use Illuminate\Http\RedirectResponse;
@@ -23,11 +29,12 @@ final class AdminSocialPublishingController extends Controller
 
     public function index(Request $request): View
     {
-        $status = $request->validate(['status' => ['nullable', 'in:draft,publishing,published,rejected,uncertain']])['status'] ?? '';
+        $status = $request->validate(['status' => ['nullable', 'in:draft,scheduled,publishing,published,rejected,uncertain,cancelled']])['status'] ?? '';
         $pages = SocialPublishingPage::query()->orderBy('provider')->orderBy('name')->get();
         $posts = SocialPublishingPost::with('page')->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(15)->withQueryString();
         $counts = SocialPublishingPost::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status'));
+        $media = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
+        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media'));
     }
 
     public function connectForm(): View
@@ -67,13 +74,37 @@ final class AdminSocialPublishingController extends Controller
         return to_route('admin.social-media.index')->with('status', 'Page disconnected. Publication history retained.');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SocialPostPhotos $photos): RedirectResponse
     {
-        $data = $request->validate(['page_id' => ['required', 'integer', 'exists:social_publishing_pages,id'], 'body' => ['required', 'string', 'max:3000']]);
-        $page = SocialPublishingPage::findOrFail($data['page_id']);
-        abort_unless($page->connected(), 422, 'Connect the Page first.');
-        $post = SocialPublishingPost::create(['public_id' => (string) Str::ulid(), 'social_publishing_page_id' => $page->id, 'body' => $data['body'], 'created_by' => $request->user()->id, 'status' => 'draft']);
-        return to_route('admin.social-media.posts.review', $post)->with('status', 'Draft saved. Nothing has been published.');
+        if (!$request->has('page_ids') && $request->has('page_id')) $request->merge(['page_ids'=>[$request->input('page_id')]]);
+        $data = $request->validate([
+            'page_ids'=>['required','array','min:1','max:10'], 'page_ids.*'=>['required','integer','distinct','exists:social_publishing_pages,id'],
+            'body'=>['required','string','max:3000'],
+            'photos'=>['nullable','array','max:4'], 'photos.*'=>['required','image','mimetypes:image/jpeg,image/png','max:5120'],
+            'media_ids'=>['nullable','array','max:4'], 'media_ids.*'=>['required','integer','distinct'],
+        ]);
+        $pages = SocialPublishingPage::whereIn('id',$data['page_ids'])->get();
+        abort_unless($pages->every(fn ($page)=>$page->connected()),422,'Connect all selected Pages first.');
+        $files = $photos->snapshot($request->file('photos',[]),$data['media_ids'] ?? [],$request->user());
+        try {
+            $posts = DB::transaction(function () use ($pages,$data,$files,$request): array {
+                $result = [];
+                foreach ($pages as $page) {
+                    $result[] = SocialPublishingPost::create(['public_id'=>(string)Str::ulid(),'social_publishing_page_id'=>$page->id,'body'=>$data['body'],'photos'=>$files ?: null,'created_by'=>$request->user()->id,'status'=>'draft']);
+                }
+                return $result;
+            },3);
+        } catch (Throwable $e) { $photos->discard($files); throw $e; }
+        return count($posts) === 1
+            ? to_route('admin.social-media.posts.review',$posts[0])->with('status','Draft saved. Nothing has been published.')
+            : to_route('admin.social-media.index',['status'=>'draft'])->with('status',count($posts).' Page drafts saved. Review each destination before publishing.');
+    }
+
+    public function photo(SocialPublishingPost $post, int $photo, SocialPostPhotos $photos): Response
+    {
+        $file = ($post->photos ?? [])[$photo] ?? null;
+        abort_unless($file,404);
+        return response($photos->bytes($file),200,['Content-Type'=>$file['mime'],'Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff']);
     }
 
     public function review(SocialPublishingPost $post): View
@@ -88,33 +119,30 @@ final class AdminSocialPublishingController extends Controller
         return to_route('admin.social-media.posts.review', $post)->with('status', 'Draft updated.');
     }
 
-    public function publish(Request $request, SocialPublishingPost $post, PagePublishing $provider): RedirectResponse
+    public function publish(Request $request, SocialPublishingPost $post, SocialPostDelivery $delivery): RedirectResponse
     {
         $this->confirmed($request);
-        abort_unless(config('social-publishing.enabled'), 403, 'Live publishing is disabled.');
-        $data = $request->validate(['confirm' => ['accepted'], 'revision' => ['required', 'string', 'size:64']]);
-        // Claim once, before any provider write. An interrupted attempt is never retried automatically.
-        [$page, $body, $token] = DB::transaction(function () use ($post, $request, $data): array {
-            $locked = SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
-            abort_unless($locked->status === 'draft' && hash_equals(hash('sha256', $locked->body), $data['revision']), 409, 'Draft changed or already submitted.');
-            $page = SocialPublishingPage::lockForUpdate()->findOrFail($locked->social_publishing_page_id);
-            abort_unless($page->connected(), 409, 'Page disconnected.');
-            $token = $page->access_token;
-            $locked->update(['status' => 'publishing', 'published_by' => $request->user()->id, 'attempted_at' => now()]);
-            return [$page, $locked->body, $token];
-        }, 3);
-        try {
-            $provider->verify($page->provider, $page->page_id, $token);
-        } catch (Throwable) {
-            $post->update(['status' => 'rejected']);
-            return to_route('admin.social-media.posts.review', $post)->withErrors(['publish' => 'Page access could not be reverified. No publication request was sent.']);
+        abort_unless(config('social-publishing.enabled'),403,'Live publishing is disabled.');
+        $data = $request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64'],'scheduled_at'=>['nullable','date_format:Y-m-d\TH:i']]);
+        if (!empty($data['scheduled_at'])) {
+            abort_unless(config('social-publishing.scheduler_enabled'),403,'Scheduled publishing is disabled.');
+            $when = Carbon::createFromFormat('Y-m-d\TH:i',$data['scheduled_at'],config('social-publishing.timezone'))->utc();
+            if ($when->lte(now()) || $when->gt(now()->addDays(90))) return back()->withErrors(['scheduled_at'=>'Choose a future time within 90 days.']);
+            DB::transaction(function () use ($post,$request,$data,$when): void {
+                $locked = SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
+                abort_unless($locked->status==='draft' && hash_equals($locked->revision(),$data['revision']) && $locked->page->connected(),409);
+                $locked->update(['status'=>'scheduled','scheduled_at'=>$when,'published_by'=>$request->user()->id]);
+            },3);
+            return to_route('admin.social-media.posts.review',$post)->with('status','Post scheduled. Nothing has been published yet.');
         }
-        try {
-            [$status, $remote] = $provider->publish($page->provider, $page->page_id, $token, $body);
-        } catch (Throwable) {
-            $status = 'uncertain'; $remote = null;
-        }
-        $post->update(['status' => $status, 'remote_id' => $remote, 'published_at' => $status === 'published' ? now() : null]);
-        return to_route('admin.social-media.posts.review', $post)->with('status', $status === 'published' ? 'Page post published.' : 'Publication not confirmed. Check the Page before creating another post.');
+        $status = $delivery->deliver($post,$request->user(),$data['revision']);
+        return to_route('admin.social-media.posts.review',$post)->with('status',$status==='published'?'Page post published.':'Publication not confirmed. Check the Page before creating another post.');
+    }
+
+    public function cancel(Request $request, SocialPublishingPost $post): RedirectResponse
+    {
+        $this->confirmed($request);
+        abort_unless(SocialPublishingPost::whereKey($post->id)->where('status','scheduled')->update(['status'=>'cancelled'])===1,409);
+        return to_route('admin.social-media.posts.review',$post)->with('status','Scheduled post cancelled.');
     }
 }

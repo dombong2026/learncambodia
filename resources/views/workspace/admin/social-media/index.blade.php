@@ -12,7 +12,7 @@
 <div class="sm-manager">
     @include('workspace.admin.social-media.status')
     <section class="sm-summary" aria-label="Publication overview">
-        @foreach(['draft'=>'Drafts','published'=>'Published','publishing'=>'In progress','uncertain'=>'Unconfirmed','rejected'=>'Rejected'] as $key => $label)
+        @foreach(['draft'=>'Drafts','scheduled'=>'Scheduled','published'=>'Published','uncertain'=>'Unconfirmed','rejected'=>'Rejected'] as $key => $label)
             <a class="sm-stat" href="{{ route('admin.social-media.index', ['status'=>$key]) }}" @if($status === $key) aria-current="page" @endif>
                 <span>{{ $label }}</span><strong>{{ $counts[$key] ?? 0 }}</strong>
             </a>
@@ -23,15 +23,21 @@
             <div class="sm-heading"><h2>Compose post</h2><span>Page only</span></div>
             <p class="sm-muted">Write a text update or include a link in the message. Review the destination before publishing.</p>
             @if($pages->contains(fn ($page) => $page->connected()))
-                <form method="post" action="{{ route('admin.social-media.posts.store') }}" class="sm-form">@csrf
-                    <label>Publish to Page
-                        <select name="page_id" required>
-                            @foreach($pages->filter(fn ($page) => $page->connected()) as $page)
-                                <option value="{{ $page->id }}" @selected((string)old('page_id') === (string)$page->id)>{{ ucfirst($page->provider) }} · {{ $page->name }}</option>
-                            @endforeach
-                        </select>
-                    </label>
+                <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form">@csrf
+                    <fieldset class="sm-destinations"><legend>Publish to Pages</legend>
+                        @foreach($pages->filter(fn ($page) => $page->connected()) as $page)
+                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',[])))> {{ ucfirst($page->provider) }} · {{ $page->name }}</label>
+                        @endforeach
+                    </fieldset>
                     <label>Post content<textarea name="body" rows="8" maxlength="3000" required placeholder="Share a LearnCambodia update…">{{ old('body') }}</textarea></label>
+                    <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including Media Library selections.</small></label>
+                    @if($media->isNotEmpty())
+                        <details><summary>Choose from Media Library</summary><div class="sm-media-grid">
+                            @foreach($media as $image)
+                                <label class="sm-media-choice"><img src="{{ route('editor-media.show',$image) }}" alt="" loading="lazy"><span><input type="checkbox" name="media_ids[]" value="{{ $image->id }}"> {{ $image->original_name }}</span></label>
+                            @endforeach
+                        </div></details>
+                    @endif
                     <div class="sm-actions"><small>Maximum 3,000 characters. Nothing is sent when saving a draft.</small><button type="submit" class="sm-button sm-primary">Save and review</button></div>
                 </form>
             @else
@@ -61,7 +67,7 @@
         <div class="sm-heading"><h2>Post history</h2><a href="{{ route('admin.social-media.index') }}" class="sm-link">All posts</a></div>
         @forelse($posts as $post)
             <article class="sm-history">
-                <div class="sm-page-info"><strong>{{ $post->page->name }} · {{ ucfirst($post->page->provider) }}</strong><p>{{ \Illuminate\Support\Str::limit($post->body, 180) }}</p><small>{{ $post->created_at->format('d M Y, H:i') }} · {{ ucfirst($post->status) }}</small></div>
+                <div class="sm-page-info"><strong>{{ $post->page->name }} · {{ ucfirst($post->page->provider) }}</strong><p>{{ \Illuminate\Support\Str::limit($post->body, 180) }}</p><small>{{ $post->created_at->format('d M Y, H:i') }} · {{ ucfirst($post->status) }} @if($post->scheduled_at) · {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia) @endif</small></div>
                 <a class="sm-button" href="{{ route('admin.social-media.posts.review',$post) }}">{{ $post->status === 'draft' ? 'Review draft' : 'View details' }}</a>
             </article>
         @empty

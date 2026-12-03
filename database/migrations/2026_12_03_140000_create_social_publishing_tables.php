@@ -25,6 +25,8 @@ return new class extends Migration {
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('published_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('body');
+            $table->json('photos')->nullable();
+            $table->timestamp('scheduled_at')->nullable()->index();
             $table->string('status', 24)->default('draft')->index();
             $table->string('remote_id', 100)->nullable();
             $table->timestamp('attempted_at')->nullable();

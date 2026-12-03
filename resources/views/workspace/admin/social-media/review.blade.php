@@ -29,14 +29,19 @@
             <div class="sm-preview">
                 <div class="sm-page"><span class="sm-provider">{{ $post->page->provider === 'facebook' ? 'f' : 'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ ucfirst($post->page->provider) }} Page · Public</small></div></div>
                 <p class="sm-post-body">{{ $post->body }}</p>
+                @if($post->photos)<div class="sm-preview-photos">@foreach($post->photos as $i=>$photo)<img src="{{ route('admin.social-media.posts.photo',[$post,$i]) }}" alt="Attached photo {{ $i+1 }}">@endforeach</div>@endif
             </div>
             <p class="sm-muted">Preview is approximate. The platform controls final appearance.</p>
             @if($post->status === 'draft' && $post->page->connected() && config('social-publishing.enabled'))
                 <form method="post" action="{{ route('admin.social-media.posts.publish',$post) }}" class="sm-form">@csrf
-                    <input type="hidden" name="revision" value="{{ hash('sha256',$post->body) }}">
+                    <input type="hidden" name="revision" value="{{ $post->revision() }}">
                     <label class="sm-check"><input type="checkbox" name="confirm" value="1" required> I confirm this exact saved post may be published publicly to {{ $post->page->name }}.</label>
-                    <button class="sm-button sm-primary" type="submit">Publish to Page</button>
+                    @if(config('social-publishing.scheduler_enabled'))<label>Schedule (optional · Cambodia time)<input type="datetime-local" name="scheduled_at"><small>Leave empty to publish now.</small></label>@endif
+                    <button class="sm-button sm-primary" type="submit">Publish / Schedule</button>
                 </form>
+            @elseif($post->status === 'scheduled')
+                <p class="sm-notice">Scheduled for {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia time).</p>
+                <form method="post" action="{{ route('admin.social-media.posts.cancel',$post) }}">@csrf<button type="submit" class="sm-button">Cancel scheduled post</button></form>
             @elseif($post->status === 'draft')
                 <p class="sm-notice">Publishing unavailable until enabled and the Page is connected.</p>
             @endif
