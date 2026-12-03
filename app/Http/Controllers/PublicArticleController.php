@@ -13,7 +13,7 @@ class PublicArticleController extends Controller
 {
     public function index(Request $request): View
     {
-        $filters = $request->validate(['q'=>['nullable','string','max:80'], 'category'=>['nullable','string','max:200']]);
+        $filters = $request->validate(['q'=>['nullable','string','max:200'], 'category'=>['nullable','string','max:200']]);
         $search = trim((string) ($filters['q'] ?? ''));
         $category = !empty($filters['category'])
             ? Category::published()->whereHas('articles')->where('slug', $filters['category'])->firstOrFail()
@@ -24,8 +24,9 @@ class PublicArticleController extends Controller
         $articles = (clone $published)->with('featuredMedia')
             ->when($search !== '',fn($query)=>$query
                 ->where(fn($inner)=>$inner->where('title','like','%'.$search.'%')
-                    ->orWhere('summary','like','%'.$search.'%')))
-            ->orderByDesc('id')->paginate(12)->withQueryString();
+                    ->orWhere('summary','like','%'.$search.'%')
+                    ->when(preg_match('/^[1-9][0-9]{5}$/D', $search), fn ($match) => $match->orWhere('public_id', (int) $search))))
+            ->orderByDesc('published_at')->orderByDesc('id')->paginate(12)->withQueryString();
 
         $publishedCount = $published->count();
 
