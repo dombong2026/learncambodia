@@ -1,3 +1,5 @@
+import { setupBulkUpload } from './media-bulk-upload';
+
 const library = document.querySelector<HTMLElement>('[data-library]');
 
 if (library) {
@@ -104,14 +106,23 @@ if (library) {
         }
     }
 
+    const upload = content.querySelector<HTMLDialogElement>('#media-upload');
+    if (upload) setupBulkUpload(upload);
+
     document.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
         const opener = event.target.closest<HTMLElement>('[data-library-open]');
         if (opener) openDialog(opener.dataset.libraryOpen!, opener);
 
         const close = event.target.closest('[data-library-close]');
-        if (close) close.closest('dialog')?.close();
-        if (event.target instanceof HTMLDialogElement) event.target.close();
+        if (close) {
+            const dialog = close.closest('dialog');
+            if (dialog && !dialog.hasAttribute('data-upload-running')) dialog.close();
+        }
+        if (event.target instanceof HTMLDialogElement && !event.target.hasAttribute('data-upload-running')) {
+            // The upload queue must not be discarded by an accidental backdrop click.
+            if (event.target.id !== 'media-upload') event.target.close();
+        }
 
         content.querySelectorAll<HTMLDetailsElement>('[data-library-menu][open]').forEach(menu => {
             if (!menu.contains(event.target as Element)) menu.open = false;

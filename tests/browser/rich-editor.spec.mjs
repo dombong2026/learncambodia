@@ -647,29 +647,138 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
       buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQsisEAAEnAMIfy+WiAAAAAElFTkSuQmCC', 'base64'),
     });
     await upload.getByRole('button', { name: 'Upload', exact: true }).click();
-    await expect(page.getByText('Media uploaded.', { exact: true })).toBeVisible();
+    await expect(upload.getByText('Media uploaded.', { exact: true })).toBeVisible();
+    await Promise.all([
+      page.waitForNavigation({waitUntil:'domcontentloaded'}),
+      upload.getByRole('button', { name: 'Done', exact: true }).click(),
+    ]);
+    await expect(upload).toBeHidden();
     const search = page.getByRole('search');
     await search.getByLabel('Title').fill(file);
     await search.getByRole('button', { name: 'Search' }).click();
-    await page.getByRole('button', { name: 'Preview ' + file, exact: true }).click();
+    const card = page.locator('article[data-library-item]').filter({ hasText: file });
+    const thumb = card.getByRole('button', { name: 'Preview ' + file, exact: true });
+    const menuTrigger = card.locator('summary');
+    await expect(card.locator('.library-thumb-icon')).toHaveCount(0);
+    const hasHover = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    await page.mouse.move(0, 0);
+    for (const dark of [false, true]) {
+      await page.evaluate(value => document.documentElement.classList.toggle('dark', value), dark);
+      await expect(menuTrigger).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(menuTrigger).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      if (hasHover) {
+        await expect(menuTrigger).toHaveCSS('opacity', '0');
+        await expect(menuTrigger).toHaveCSS('pointer-events', 'none');
+        await card.hover();
+        await expect(menuTrigger).toHaveCSS('opacity', '1');
+        await expect(menuTrigger).toHaveCSS('pointer-events', 'auto');
+        await page.mouse.move(0, 0);
+        await expect(menuTrigger).toHaveCSS('opacity', '0');
+      } else {
+        await expect(menuTrigger).toHaveCSS('opacity', '1');
+      }
+    }
+    if (hasHover) {
+      await thumb.focus();
+      await page.keyboard.press('Tab');
+      await expect(menuTrigger).toBeFocused();
+      await expect(menuTrigger).toHaveCSS('opacity', '1');
+      await page.keyboard.press('Enter');
+      await expect(card.locator('details')).toHaveAttribute('open', '');
+      await page.mouse.move(0, 0);
+      await expect(menuTrigger).toHaveCSS('opacity', '1');
+      await page.keyboard.press('Escape');
+      await expect(card.locator('details')).not.toHaveAttribute('open', '');
+    }
+    await thumb.click();
     const preview = page.getByRole('dialog', { name: file });
     await expect(preview).toBeVisible();
     await expect.poll(() => preview.getByRole('img').evaluate(image => image.naturalWidth)).toBe(1);
     await page.keyboard.press('Escape');
     await expect(preview).toBeHidden();
 
-    const actions = page.locator('article[data-library-item]').filter({ hasText: file }).locator('summary');
+    const actions = card.locator('summary');
+    if (hasHover) await card.hover();
     await actions.click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     const edit = page.getByRole('dialog', { name: 'Edit media' });
     await edit.getByLabel('Title').fill(file + ' renamed');
     await edit.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Media updated.', { exact: true })).toBeVisible();
+    if (hasHover) await card.hover();
     await actions.click();
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
     const remove = page.getByRole('dialog', { name: 'Delete media' });
     await remove.getByRole('button', { name: 'Delete media', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'No matching media' })).toBeVisible();
+  });
+
+  test('media library bulk queue accepts selection and drop, handles validation and rate limit without duplicate uploads', async ({ page }) => {
+    await page.goto('/dashboard/media-library?lang=en');
+    await expect(page.locator('[data-library][data-library-ready="true"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Upload media' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Upload media' });
+    const input = dialog.getByLabel('Image or video');
+    await expect(input).toHaveAttribute('multiple', '');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQsisEAAEnAMIfy+WiAAAAAElFTkSuQmCC', 'base64');
+    await input.setInputFiles([
+      {name:'bulk-one.png',mimeType:'image/png',buffer:png},
+      {name:'bulk-two.png',mimeType:'image/png',buffer:png},
+      {name:'invalid.txt',mimeType:'text/plain',buffer:Buffer.from('invalid')},
+    ]);
+    await dialog.locator('[data-upload-dropzone]').evaluate(el => {
+      const data = new DataTransfer();
+      data.items.add(new File(['video fixture'], 'bulk-three.webm', {type:'video/webm'}));
+      data.items.add(new File(['remove me'], 'remove.png', {type:'image/png'}));
+      el.dispatchEvent(new DragEvent('drop', {bubbles:true,cancelable:true,dataTransfer:data}));
+    });
+    await expect(dialog.locator('[data-upload-queue] > li')).toHaveCount(5);
+    await dialog.getByRole('button',{name:'Remove remove.png',exact:true}).click();
+    await expect(dialog.locator('[data-upload-queue] > li')).toHaveCount(4);
+    await expect(dialog.getByText('Unsupported file type.', {exact:false})).toBeVisible();
+    const requests=[];
+    await page.route('**/dashboard/media-library', async route => {
+      if(route.request().method()!=='POST') return route.continue();
+      const body=route.request().postDataBuffer().toString();
+      const name=['bulk-one.png','bulk-two.png','bulk-three.webm','uncertain.png','remaining.png'].find(n=>body.includes('filename="'+n+'"'));
+      requests.push(name);
+      expect(body).toContain('name="_token"');
+      expect(route.request().headers()['accept']).toBe('application/json');
+      if(requests.length===2) return route.fulfill({status:429,headers:{'Retry-After':'1'},json:{message:'Too Many Requests'}});
+      if(name==='bulk-three.webm') return route.fulfill({status:422,json:{errors:{file:['Invalid video content.']}}});
+      if(name==='uncertain.png') return route.fulfill({status:500,json:{message:'Unconfirmed response'}});
+      return route.fulfill({status:201,json:{id:100+requests.length,name}});
+    });
+    await dialog.getByRole('button',{name:'Upload 3 files',exact:true}).click();
+    await expect(dialog.locator('[data-upload-notice]')).toContainText('Server upload limit reached.');
+    await expect(dialog.locator('[data-upload-state="pending"]').filter({hasText:'bulk-two.png'})).toContainText('Server upload limit reached.');
+    await expect(dialog.locator('[data-upload-state="uploaded"]')).toHaveCount(1);
+    await expect(dialog.locator('[data-upload-state="pending"]')).toHaveCount(2);
+    await dialog.getByRole('button',{name:'Resume upload',exact:true}).click();
+    await expect(dialog.locator('[data-upload-state="uploaded"]')).toHaveCount(2);
+    await expect(dialog.locator('[data-upload-state="failed"]')).toHaveCount(2);
+    await expect(dialog.getByText('Invalid video content.',{exact:false})).toBeVisible();
+    expect(requests).toEqual(['bulk-one.png','bulk-two.png','bulk-two.png','bulk-three.webm']);
+    await expect(dialog.getByRole('button',{name:'Upload',exact:true})).toBeDisabled();
+    await input.setInputFiles([
+      {name:'uncertain.png',mimeType:'image/png',buffer:png},
+      {name:'remaining.png',mimeType:'image/png',buffer:png},
+    ]);
+    await dialog.getByRole('button',{name:'Upload 2 files',exact:true}).click();
+    await expect(dialog.locator('[data-upload-state="uncertain"]')).toHaveCount(1);
+    await expect(dialog.locator('[data-upload-notice]')).toContainText('Check the library before uploading this file again.');
+    await expect(dialog.locator('[data-upload-state="uncertain"]').filter({hasText:'uncertain.png'})).toContainText('Check the library before uploading this file again.');
+    await expect(dialog.locator('[data-upload-state="pending"]')).toHaveCount(1);
+    await dialog.getByRole('button',{name:'Resume upload',exact:true}).click();
+    await expect(dialog.locator('[data-upload-state="uploaded"]')).toHaveCount(3);
+    await expect(dialog.locator('[data-upload-state="uncertain"]')).toHaveCount(1);
+    expect(requests).toEqual(['bulk-one.png','bulk-two.png','bulk-two.png','bulk-three.webm','uncertain.png','remaining.png']);
+    for(const dark of [false,true]) {
+      await page.evaluate(value=>document.documentElement.classList.toggle('dark',value),dark);
+      expect(await dialog.evaluate(el=>el.getBoundingClientRect().width<=innerWidth && el.scrollWidth<=el.clientWidth+2)).toBe(true);
+    }
+    await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),dialog.getByRole('button',{name:'Done',exact:true}).click()]);
+    await expect(dialog).toBeHidden();
   });
 
   test('media video preview uses transparent speed and hides controls when inactive', async ({ page }, info) => {
@@ -704,9 +813,17 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
       buffer: Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJnEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggJR7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAp3AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WI6p6I8dTtfZOcgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JCwgSC6gSCagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI6p6I8dTtfZNnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1QKjngQCjv4EAAIDQAgCdASogACAAAEcIhYWImYSIAgICdaoD+AIIISmecP79IUX/8Bf/gL/8Bf/+Av//fAn3gT7wJ/tsAKOwgQPoANEBAAEQEAAYAB5X9AwAQQ4A/v0hRf/wF/+Av/wF//4C//98CfeBPvAn+2wAo7CBB9AA0QEAARAQABgAHlf0DABBDgD+/SFF//AX/4C//AX//gL//3wJ94E+8Cf7bAAcU7trkbuPs4EAt4r3gQHxggGj8IED', 'base64'),
     });
     await upload.getByRole('button', { name: 'Upload', exact: true }).click();
+    await expect(upload.getByText('Media uploaded.', { exact: true })).toBeVisible();
+    await Promise.all([
+      page.waitForNavigation({waitUntil:'domcontentloaded'}),
+      upload.getByRole('button', { name: 'Done', exact: true }).click(),
+    ]);
+    await expect(upload).toBeHidden();
     await page.getByRole('search').getByLabel('Title').fill(file);
     await page.getByRole('search').getByRole('button', { name: 'Search' }).click();
-    await page.getByRole('button', { name: 'Preview ' + file, exact: true }).click();
+    const videoCard = page.locator('article[data-library-item]').filter({ hasText: file });
+    await expect(videoCard.locator('.library-thumb-icon')).toHaveCount(0);
+    await videoCard.getByRole('button', { name: 'Preview ' + file, exact: true }).click();
 
     const dialog = page.getByRole('dialog', { name: file });
     const player = dialog.locator('[data-compact-video]');
