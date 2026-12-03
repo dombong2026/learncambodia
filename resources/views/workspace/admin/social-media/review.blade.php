@@ -8,6 +8,7 @@
 <div class="sm-manager">
     <a class="sm-link" href="{{ route('admin.social-media.index') }}">← Social Media Manager</a>
     @include('workspace.admin.social-media.status')
+    @if($post->status==='draft' && $post->batch_id)<a class="sm-button" href="{{ route('admin.social-media.batches.review',$post->batch_id) }}">Review all Pages</a>@endif
     <div class="sm-columns">
         <section class="sm-panel">
             <div class="sm-heading"><h2>Post details</h2><span>{{ ucfirst($post->status) }}</span></div>
