@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class SocialPublishingPost extends Model
 {
-    protected $fillable = ['public_id', 'social_publishing_page_id', 'created_by', 'published_by', 'body', 'photos', 'video', 'scheduled_at', 'status', 'remote_id', 'attempted_at', 'published_at'];
+    protected $fillable = ['public_id', 'batch_id', 'video_asset_id', 'social_publishing_page_id', 'created_by', 'published_by', 'body', 'photos', 'video', 'scheduled_at', 'status', 'remote_id', 'attempted_at', 'published_at'];
 
     protected function casts(): array
     {
