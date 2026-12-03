@@ -64,8 +64,13 @@ Artisan::command('social-media:publish-due', function () {
         try { app(\App\Support\SocialPostDelivery::class)->deliver($post,null); }
         catch (\Throwable) { $this->warn('Publication requires review for draft '.$post->public_id); }
     }
+    $pending = \App\Models\SocialPublishingPost::where('status','processing')->whereNotNull('video_asset_id')->orderBy('updated_at')->limit(10)->get();
+    foreach ($pending as $post) {
+        try { app(\App\Support\SocialPostDelivery::class)->resumeVideo($post); }
+        catch (\Throwable) { $this->warn('Video processing requires review for draft '.$post->public_id); }
+    }
     return 0;
-})->purpose('Publish explicitly approved, due Page posts without automatic retries');
+})->purpose('Publish explicitly approved, due Page posts and resume prepared videos without duplicate public writes');
 
 \Illuminate\Support\Facades\Schedule::command('social-media:publish-due')->everyMinute()->withoutOverlapping(10)
     ->when(fn()=>config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'));
