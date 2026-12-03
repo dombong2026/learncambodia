@@ -98,6 +98,23 @@ final class SocialPostVideoTest extends TestCase
         Http::assertSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/rest/posts' && $r['author']==='urn:li:organization:789' && $r['content']['media']['id']==='urn:li:video:abc');
     }
 
+    public function test_finalized_linkedin_video_can_wait_without_creating_public_post(): void
+    {
+        $this->adminVideo();
+        config()->set('social-publishing.enabled',true);
+        $video=$this->savedVideo(); $size=$video['size'];
+        $url='https://www.linkedin.com/dms-uploads/test/uploadedVideo?signature=example';
+        Http::fake([
+            'https://api.linkedin.com/rest/videos?action=initializeUpload'=>Http::response(['value'=>['video'=>'urn:li:video:abc','uploadToken'=>'','uploadInstructions'=>[['firstByte'=>0,'lastByte'=>$size-1,'uploadUrl'=>$url]]]]),
+            $url=>Http::response('',200,['ETag'=>'"part-1"']),
+            'https://api.linkedin.com/rest/videos?action=finalizeUpload'=>Http::response([],200),
+            'https://api.linkedin.com/rest/videos/urn%3Ali%3Avideo%3Aabc'=>Http::response(['owner'=>'urn:li:organization:789','status'=>'PROCESSING']),
+        ]);
+        $this->assertSame(['processing','urn:li:video:abc'],app(PagePublishing::class)->publish('linkedin','789','test','Update',[],$video));
+        Http::assertSentCount(4);
+        Http::assertNotSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/rest/posts');
+    }
+
     public function test_invalid_upload_host_never_receives_video_or_token(): void
     {
         $this->adminVideo();
