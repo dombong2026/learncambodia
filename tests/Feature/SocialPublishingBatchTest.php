@@ -45,7 +45,6 @@ final class SocialPublishingBatchTest extends TestCase
         $this->get(route('admin.social-media.batches.review',$batch))->assertOk()->assertSee('facebook Test Page')->assertSee('linkedin Test Page');
         $revisions=$posts->mapWithKeys(fn($post)=>[$post->public_id=>$post->revision()])->all();
         $url=route('admin.social-media.batches.confirm',$batch);
-        $this->post($url,['revisions'=>$revisions])->assertSessionHasErrors('confirm');
         $this->post($url,['confirm'=>'1','revisions'=>[$posts[0]->public_id=>$posts[0]->revision()]])->assertStatus(409);
         $posts[1]->update(['body'=>'Changed']);
         $this->post($url,['confirm'=>'1','revisions'=>$revisions])->assertStatus(409);
@@ -61,6 +60,19 @@ final class SocialPublishingBatchTest extends TestCase
         $this->assertSame(2,SocialPublishingPost::where('status','scheduled')->where('published_by',$user->id)->count());
         $this->assertTrue(SocialPublishingPost::where('scheduled_at','<=',now())->count()===2);
         $this->post($url,['confirm'=>'1','revisions'=>$revisions])->assertStatus(409);
+        Http::assertNothingSent();
+    }
+
+    public function test_batch_requires_explicit_confirmation(): void
+    {
+        $this->publisher();
+        Http::fake();
+        $facebook=$this->page('facebook','123'); $linkedin=$this->page('linkedin','789');
+        $this->post(route('admin.social-media.posts.store'),['page_ids'=>[$facebook->id,$linkedin->id],'body'=>'Batch update'])->assertRedirect();
+        $posts=SocialPublishingPost::orderBy('id')->get();
+        $revisions=$posts->mapWithKeys(fn($post)=>[$post->public_id=>$post->revision()])->all();
+        $this->post(route('admin.social-media.batches.confirm',$posts[0]->batch_id),['revisions'=>$revisions])->assertSessionHasErrors('confirm');
+        $this->assertSame(2,SocialPublishingPost::where('status','draft')->count());
         Http::assertNothingSent();
     }
 
