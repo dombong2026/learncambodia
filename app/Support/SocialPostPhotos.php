@@ -18,6 +18,7 @@ final class SocialPostPhotos
     public function snapshot(array $uploads, array $ids, User $user): array
     {
         if (count($uploads) + count($ids) > 4) throw ValidationException::withMessages(['photos' => 'Choose up to four photos.']);
+        if (!$uploads && !$ids) return [];
         $disk = ManagedFiles::disk();
         $files = [];
         try {

@@ -126,7 +126,7 @@ final class AdminSocialPublishingController extends Controller
         $data = $request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64'],'scheduled_at'=>['nullable','date_format:Y-m-d\TH:i']]);
         if (!empty($data['scheduled_at'])) {
             abort_unless(config('social-publishing.scheduler_enabled'),403,'Scheduled publishing is disabled.');
-            $when = Carbon::createFromFormat('Y-m-d\TH:i',$data['scheduled_at'],config('social-publishing.timezone'))->utc();
+            $when = Carbon::createFromFormat('Y-m-d\TH:i',$data['scheduled_at'],config('social-publishing.timezone'))->timezone(config('app.timezone'));
             if ($when->lte(now()) || $when->gt(now()->addDays(90))) return back()->withErrors(['scheduled_at'=>'Choose a future time within 90 days.']);
             DB::transaction(function () use ($post,$request,$data,$when): void {
                 $locked = SocialPublishingPost::lockForUpdate()->findOrFail($post->id);

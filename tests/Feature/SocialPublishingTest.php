@@ -9,6 +9,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use App\Models\EditorMedia;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 final class SocialPublishingTest extends TestCase
@@ -86,5 +90,87 @@ final class SocialPublishingTest extends TestCase
         $this->delete(route('admin.social-media.pages.disconnect',$page))->assertRedirect();
         $this->assertNull($page->fresh()->access_token);
         $this->assertDatabaseCount('social_publishing_posts',1);
+    }
+
+    public function test_multi_page_photo_drafts_are_private_and_snapshot_media_library_content(): void
+    {
+        $this->admin();
+        config()->set('filesystems.managed','local');
+        Storage::fake('local');
+        Http::preventStrayRequests();
+        $facebook = SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Facebook Page','access_token'=>'test','verified_at'=>now()]);
+        $linkedin = SocialPublishingPage::create(['provider'=>'linkedin','page_id'=>'789','name'=>'LinkedIn Page','access_token'=>'test','verified_at'=>now()]);
+        $photo = UploadedFile::fake()->image('source.png',100,100);
+        $contents = file_get_contents($photo->getRealPath());
+        Storage::disk('local')->put('editor-media/source.png',$contents);
+        $media=EditorMedia::create(['uploaded_by'=>auth()->id(),'context'=>'library','path'=>'editor-media/source.png','mime'=>'image/png','original_name'=>'source.png','size'=>strlen($contents)]);
+        $this->post(route('admin.social-media.posts.store'),['page_ids'=>[$facebook->id,$linkedin->id],'body'=>'Shared update','media_ids'=>[$media->id],'photos'=>[UploadedFile::fake()->image('second.jpg',100,100)]])->assertRedirect(route('admin.social-media.index',['status'=>'draft']));
+        $posts=SocialPublishingPost::orderBy('id')->get();
+        $this->assertCount(2,$posts);
+        $this->assertCount(2,$posts[0]->photos);
+        $this->assertSame($posts[0]->photos,$posts[1]->photos);
+        $this->assertSame('draft',$posts[0]->status);
+        Storage::disk('local')->delete('editor-media/source.png');
+        $url=route('admin.social-media.posts.photo',[$posts[0],0]);
+        $this->get($url)->assertOk()->assertHeader('Content-Type','image/jpeg');
+        $this->get(route('admin.social-media.posts.photo',[$posts[0],1]))->assertOk()->assertHeader('Content-Type','image/png');
+        $this->actingAs(User::factory()->create(['role'=>'student']))->get($url)->assertForbidden();
+        Http::assertNothingSent();
+    }
+
+    public function test_scheduled_posts_are_explicitly_confirmed_cancelled_and_sent_once_when_due(): void
+    {
+        $this->admin();
+        config()->set('social-publishing.enabled',true);
+        config()->set('social-publishing.scheduler_enabled',true);
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://graph.facebook.com/*/me*'=>Http::response(['id'=>'123','name'=>'Example Page','category'=>'Education'],200),
+            'https://graph.facebook.com/*/123/feed'=>Http::response(['id'=>'123_456'],200),
+        ]);
+        $page=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Example Page','access_token'=>'test','verified_at'=>now()]);
+        $this->post(route('admin.social-media.posts.store'),['page_id'=>$page->id,'body'=>'Cancel me'])->assertRedirect();
+        $this->post(route('admin.social-media.posts.store'),['page_id'=>$page->id,'body'=>'Send later'])->assertRedirect();
+        $posts=SocialPublishingPost::orderBy('id')->get();
+        $time=now()->addMinutes(10)->timezone('Asia/Phnom_Penh')->format('Y-m-d\TH:i');
+        foreach ($posts as $post) {
+            $this->post(route('admin.social-media.posts.publish',$post),['confirm'=>'1','revision'=>$post->revision(),'scheduled_at'=>$time])->assertRedirect();
+            $this->assertSame('scheduled',$post->fresh()->status);
+        }
+        $this->delete(route('admin.social-media.pages.disconnect',$page))->assertRedirect();
+        // Reconnect locally to exercise cancellation and due processing without live OAuth.
+        $page->update(['access_token'=>'test','verified_at'=>now()]);
+        $this->post(route('admin.social-media.posts.cancel',$posts[0]))->assertRedirect();
+        $this->assertSame('cancelled',$posts[0]->fresh()->status);
+        $this->artisan('social-media:publish-due')->assertExitCode(0);
+        Http::assertNothingSent();
+        $this->travel(11)->minutes();
+        $this->artisan('social-media:publish-due')->assertExitCode(0);
+        $this->artisan('social-media:publish-due')->assertExitCode(0);
+        $this->assertSame('published',$posts[1]->fresh()->status);
+        $this->assertSame('cancelled',$posts[0]->fresh()->status);
+        Http::assertSentCount(2);
+        $this->travelBack();
+    }
+
+    public function test_facebook_photo_post_uses_unpublished_upload_before_page_feed(): void
+    {
+        $this->admin();
+        config()->set('filesystems.managed','local');
+        config()->set('social-publishing.enabled',true);
+        Storage::fake('local');
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://graph.facebook.com/*/me*'=>Http::response(['id'=>'123','name'=>'Example Page','category'=>'Education'],200),
+            'https://graph.facebook.com/*/123/photos'=>Http::response(['id'=>'654'],200),
+            'https://graph.facebook.com/*/123/feed'=>Http::response(['id'=>'123_456'],200),
+        ]);
+        $page=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Example Page','access_token'=>'test','verified_at'=>now()]);
+        $this->post(route('admin.social-media.posts.store'),['page_id'=>$page->id,'body'=>'Photo update','photos'=>[UploadedFile::fake()->image('sample.png',100,100)]])->assertRedirect();
+        $post=SocialPublishingPost::sole();
+        $this->post(route('admin.social-media.posts.publish',$post),['confirm'=>'1','revision'=>$post->revision()])->assertRedirect();
+        $this->assertSame('published',$post->fresh()->status);
+        Http::assertSentCount(3);
+        Http::assertSent(fn(Request $r)=>str_ends_with($r->url(),'/123/feed') && str_contains(urldecode($r->body()),'attached_media[0]'));
     }
 }
