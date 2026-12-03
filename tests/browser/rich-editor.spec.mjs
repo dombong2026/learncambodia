@@ -714,7 +714,8 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
       return route.fulfill({status:201,json:{id:100+requests.length,name}});
     });
     await dialog.getByRole('button',{name:'Upload 3 files',exact:true}).click();
-    await expect(dialog.getByText('Server upload limit reached.',{exact:false})).toBeVisible();
+    await expect(dialog.locator('[data-upload-notice]')).toContainText('Server upload limit reached.');
+    await expect(dialog.locator('[data-upload-state="pending"]').filter({hasText:'bulk-two.png'})).toContainText('Server upload limit reached.');
     await expect(dialog.locator('[data-upload-state="uploaded"]')).toHaveCount(1);
     await expect(dialog.locator('[data-upload-state="pending"]')).toHaveCount(2);
     await dialog.getByRole('button',{name:'Resume upload',exact:true}).click();
@@ -729,7 +730,8 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     ]);
     await dialog.getByRole('button',{name:'Upload 2 files',exact:true}).click();
     await expect(dialog.locator('[data-upload-state="uncertain"]')).toHaveCount(1);
-    await expect(dialog.getByText('Check the library before uploading this file again.',{exact:false}).first()).toBeVisible();
+    await expect(dialog.locator('[data-upload-notice]')).toContainText('Check the library before uploading this file again.');
+    await expect(dialog.locator('[data-upload-state="uncertain"]').filter({hasText:'uncertain.png'})).toContainText('Check the library before uploading this file again.');
     await expect(dialog.locator('[data-upload-state="pending"]')).toHaveCount(1);
     await dialog.getByRole('button',{name:'Resume upload',exact:true}).click();
     await expect(dialog.locator('[data-upload-state="uploaded"]')).toHaveCount(3);
