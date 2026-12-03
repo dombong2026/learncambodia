@@ -34,7 +34,7 @@
         </div>
         @break
     @case('pdf')
-        <iframe class="fl-pdf" src="{{ $viewer['url'] }}" title="{{ $viewer['label'] }}" loading="lazy"></iframe>
+        <x-pdf-reader :source="$viewer['url']" :title="$viewer['label']" auto />
         @break
     @case('document')
         <article class="fl-reader" aria-label="Document viewer">

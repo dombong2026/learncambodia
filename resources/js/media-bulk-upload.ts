@@ -4,8 +4,8 @@ type UploadResult = { state: 'uploaded' | 'failed' | 'paused' | 'uncertain'; mes
 
 const MAX_FILES = 50;
 const MAX_BYTES = 50 * 1024 * 1024;
-const MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/webm']);
-const EXTENSIONS = /\.(jpe?g|png|gif|webp|mp4|webm)$/i;
+const MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'application/pdf']);
+const EXTENSIONS = /\.(jpe?g|png|gif|webp|mp4|webm|pdf)$/i;
 
 function fileSize(bytes: number): string {
     return bytes < 1024 * 1024 ? Math.max(1, Math.ceil(bytes / 1024)) + ' KB' : (bytes / (1024 * 1024)).toFixed(1) + ' MB';

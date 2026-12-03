@@ -46,6 +46,9 @@
             @forelse($resources as $resource)
                 <article class="builder-editor">
                     <a class="builder-back break-all" href="{{ route('admin.course-builder.resources.download', [$course, $resource]) }}">{{ $resource->media->original_name }}</a>
+                    @if($resource->media->mime === 'application/pdf')
+                        <x-pdf-reader :source="route('admin.course-builder.resources.download', [$course, $resource, 'preview' => 1])" :title="$resource->title" />
+                    @endif
                     <form class="mt-3 space-y-3" method="POST" action="{{ route('admin.course-builder.resources.update', [$course, $resource]) }}" enctype="multipart/form-data">
                         @csrf
                         @method('PATCH')

@@ -2,8 +2,12 @@
 @section('title', $item->title.' · Library Reader')
 @push('public_styles')
     <link rel="stylesheet" href="{{ asset('css/student-library.css?v=1') }}">
+    @if($item->format() === 'PDF')<link rel="stylesheet" href="{{ asset('css/library-premium-reader.css') }}?v=1">@endif
 @endpush
 @section('content')
+@if($item->format() === 'PDF')
+    @include('learning.library-premium-reader')
+@else
 <div class="lc-library">
     <section class="lc-lib-frame lc-lib-section lc-lib-reader" data-reader data-format="{{ $item->format() }}"
         data-source="{{ $source }}" data-pdf-root="{{ asset('library-pdf/6.5.438') }}/"
@@ -47,4 +51,5 @@
     </section>
 </div>
 <script type="module" src="{{ asset('js/student-library-reader.js?v=1') }}"></script>
+@endif
 @endsection

@@ -36,14 +36,14 @@ final class EditorMediaController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
-            'kind' => ['nullable', Rule::in(['image', 'video'])],
+            'kind' => ['nullable', Rule::in(['image', 'video', 'pdf'])],
             'columns' => ['nullable', 'integer', 'between:1,4'],
         ]);
         $columns = (int) ($filters['columns'] ?? 4);
         $search = $filters['q'] ?? '';
         $kind = $filters['kind'] ?? null;
         $items = EditorMedia::query()->where('context', 'library')
-            ->when($kind, fn ($query) => $query->where('mime', 'like', $kind.'/%'))
+            ->when($kind, fn ($query) => $kind === 'pdf' ? $query->where('mime', 'application/pdf') : $query->where('mime', 'like', $kind.'/%'))
             ->when($search !== '', fn ($query) => $query->where('original_name', 'like', '%'.$search.'%'))
             ->latest('id')->paginate($request->expectsJson() ? 12 : $columns * 4)->withQueryString();
 
@@ -73,7 +73,7 @@ final class EditorMediaController extends Controller
     public function updateLibrary(Request $request, EditorMedia $media): RedirectResponse
     {
         abort_unless($media->context === 'library', 404);
-        $allowedMimes = array_filter(FeaturedMedia::MIMES,
+        $allowedMimes = array_filter([...FeaturedMedia::MIMES, 'application/pdf'],
             fn (string $mime) => explode('/', $mime)[0] === explode('/', $media->mime)[0]);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:190'],
@@ -155,7 +155,7 @@ final class EditorMediaController extends Controller
     private function storeUpload(Request $request, bool $library): JsonResponse
     {
         $lesson = !$library && in_array($request->input('context'), ['lesson', 'exam'], true);
-        $mimes = $library ? FeaturedMedia::MIMES : [...FeaturedMedia::MIMES, 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/webm'];
+        $mimes = $library ? [...FeaturedMedia::MIMES, 'application/pdf'] : [...FeaturedMedia::MIMES, 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/webm'];
         if ($lesson) {
             $mimes = [...$mimes, ...self::DOCUMENT_MIMES];
         }
@@ -217,7 +217,10 @@ final class EditorMediaController extends Controller
     public function show(Request $request, EditorMedia $media): Response
     {
         $viewer = $request->user();
-        if ($media->context === 'library') {
+        if ($media->context === 'library' && $media->mime === 'application/pdf') {
+            // Library documents are administrative assets, never featured covers.
+            abort_unless(AdminAccess::can($viewer, 'media'), 403);
+        } elseif ($media->context === 'library') {
             $published = ContentEntry::query()->where('featured_media_id', $media->id)
                 ->where('status', 'published')->whereIn('featured_kind', ['image', 'video'])
                 ->where(fn ($entries) => $entries->where('type', '!=', 'post')->orWhere(fn ($posts) => $posts->visibleArticleCategory()))->exists();
@@ -251,7 +254,19 @@ final class EditorMediaController extends Controller
                     ->whereNull('submitted_at')->where('expires_at', '>', now())
                     ->cursor()->contains(fn (ExamAttempt $attempt) => $attempt->isSpecialized()
                         && in_array($media->id, AssessmentQuestions::mediaIds($attempt->snapshot), true));
-            abort_unless(AdminAccess::can($viewer, 'learning') || $enrolled || $guest, 403);
+            // The ordinary guest engine is separate from specialized browser ownership.
+            // Permit only PDFs explicitly attached to this active attempt's snapshot.
+            $identity = $media->mime === 'application/pdf' && $request->boolean('preview')
+                && \App\Support\GuestAssessment::enabled() ? \App\Support\GuestAssessment::identity($request) : null;
+            $ordinaryGuest = $identity !== null && ExamAttempt::query()
+                ->where('guest_identity_hash', $identity)->whereNull('student_id')->whereNull('course_enrollment_id')
+                ->whereIn('course_exam_id', $media->exams()->select('course_exams.id'))
+                ->whereNull('submitted_at')->where('expires_at', '>', now())
+                ->cursor()->contains(fn (ExamAttempt $attempt) =>
+                    \App\Support\GuestAssessment::owns($request, $attempt)
+                    && $attempt->exam && \App\Support\GuestAssessment::allowed($attempt->exam)
+                    && in_array($media->id, AssessmentQuestions::mediaIds($attempt->snapshot), true));
+            abort_unless(AdminAccess::can($viewer, 'learning') || $enrolled || $guest || $ordinaryGuest, 403);
         } elseif ($media->context === 'course') {
             $published = $media->descriptionCourses()->published()->exists();
             abort_unless($published || AdminAccess::can($viewer, 'learning'), 403);
@@ -287,12 +302,12 @@ final class EditorMediaController extends Controller
         ];
 
         $assessmentResource = in_array($media->context, ['lesson', 'exam'], true);
-        $pdfPreview = $media->context === 'lesson' && $media->mime === 'application/pdf' && $request->boolean('preview');
+        $pdfPreview = in_array($media->context, ['lesson', 'exam', 'library'], true) && $media->mime === 'application/pdf' && $request->boolean('preview');
         if ($pdfPreview) {
             $request->attributes->set('lessonPdfPreview', true);
             $headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'self'";
         }
-        $downloadName = !$pdfPreview && $assessmentResource && in_array($media->mime, self::DOCUMENT_MIMES, true)
+        $downloadName = !$pdfPreview && ($assessmentResource || $media->mime === 'application/pdf') && in_array($media->mime, self::DOCUMENT_MIMES, true)
             ? $media->original_name : null;
         $seekable = $pdfPreview || str_starts_with($media->mime, 'video/')
             || ($assessmentResource && str_starts_with($media->mime, 'audio/'));

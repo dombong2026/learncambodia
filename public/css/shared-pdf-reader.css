@@ -1,0 +1,17 @@
+.lc-shared-pdf {display:block;min-width:0;width:100%;color:inherit;margin-block:.5rem}
+.lc-shared-pdf[hidden],.lc-shared-pdf [hidden] {display:none!important}
+.lc-shared-pdf [data-pdf-panel] {color:var(--ws-ink,#17253a);border:1px solid var(--ws-line,#cbd5e1);border-radius:.75rem;overflow:hidden;background:var(--ws-surface,#fff)}
+.dark .lc-shared-pdf [data-pdf-panel] {color:var(--ws-ink,#e3eaf4);border-color:var(--ws-line,#30445e);background:var(--ws-surface,#12243a)}
+.lc-pdf-toolbar,.lc-pdf-toolbar [data-pdf-controls] {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+.lc-pdf-toolbar {padding:.65rem;border-bottom:1px solid var(--ws-line,#cbd5e1)}
+.lc-shared-pdf button,.lc-shared-pdf [data-pdf-native] {border:1px solid currentColor;border-radius:.45rem;padding:.35rem .65rem;min-height:2.25rem;font-size:.8rem;font-weight:650;color:inherit;background:transparent;cursor:pointer}
+.lc-shared-pdf button:disabled {opacity:.45;cursor:default}
+.lc-shared-pdf :is(a,button):focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.lc-shared-pdf [data-pdf-status] {padding:.65rem;font-size:.85rem;overflow-wrap:anywhere}
+.lc-shared-pdf [data-pdf-stage] {overflow:auto;max-height:70dvh;padding:.75rem;background:#d9dfe6}
+.dark .lc-shared-pdf [data-pdf-stage] {background:#101a26}
+.lc-shared-pdf canvas {display:block;margin-inline:auto;max-width:none;background:#fff;box-shadow:0 2px 8px #0002}
+.lc-shared-pdf iframe {display:block;width:100%;height:65dvh;border:0;background:white}
+.library-pdf-tile {width:100%;height:100%;display:grid;align-content:center;justify-items:center;gap:.5rem;background:var(--library-control);color:var(--library-accent)}
+.library-pdf-tile svg {width:3.75rem;height:3.75rem}
+.library-preview-stage .lc-shared-pdf {margin:0}

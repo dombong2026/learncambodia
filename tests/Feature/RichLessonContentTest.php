@@ -61,10 +61,15 @@ final class RichLessonContentTest extends TestCase
             ->assertSee('data-resource="button"', false)
             ->assertSee('&lt;button&gt;Example&lt;/button&gt;', false);
         $this->get($media)->assertOk()->assertDownload('handout.pdf');
+        $this->get(route('account.lessons.watch', [$enrollment, $lesson, 'viewer' => 'file-'.$upload->json('id')]))
+            ->assertOk()->assertSee('lc-pdf-reader', false);
+        $this->get($media.'?preview=1')->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $this->actingAs(User::factory()->create(['role' => 'student']))->get($media)->assertForbidden();
         $this->actingAs($student);
         $enrollment->update(['status' => 'rejected']);
         $this->get($media)->assertForbidden();
+        $this->get($media.'?preview=1')->assertForbidden();
 
         $this->actingAs($admin)->post(route('admin.course-builder.revise', $course))->assertRedirect();
         $copy = Course::where('source_course_id', $course->id)->sole();

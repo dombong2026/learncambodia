@@ -10,6 +10,9 @@
                 </span>
                 <span>{{ __('focused_learning.download_resource') }}</span>
             </a>
+            @if($resource->media->mime === 'application/pdf')
+                <x-pdf-reader :source="route('account.enrollments.resources.download', [$enrollment, $resource, 'preview' => 1])" :title="$resource->title" />
+            @endif
         </li>
     @endforeach
 </ul>

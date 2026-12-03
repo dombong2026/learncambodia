@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Workspace;
 use App\Http\Controllers\Controller;
 use App\Models\EditorMedia;
 use App\Models\LibraryItem;
+use App\Models\LibraryAudioTrack;
 use App\Models\LibraryLoan;
 use App\Support\LibraryFiles;
 use App\Support\ManagedFiles;
@@ -43,7 +44,7 @@ final class AdminLibraryController extends Controller
 
     public function edit(LibraryItem $item): View
     {
-        return view('workspace.admin.library.form', ['item' => $item->load('file')]);
+        return view('workspace.admin.library.form', ['item' => $item->load('file', 'audioTracks.media')]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -74,6 +75,8 @@ final class AdminLibraryController extends Controller
             'source' => route('admin.library.file', [$item, 'inline' => 1]),
             'back' => route('admin.library.edit', $item),
             'download' => route('admin.library.file', $item),
+            'tracks' => $item->audioTracks()->get(),
+            'trackRoute' => 'admin.library.audio',
         ]);
     }
 
@@ -85,6 +88,59 @@ final class AdminLibraryController extends Controller
         return LibraryFiles::response($request, $item->file, inline: $inline);
     }
 
+    public function audio(LibraryItem $item, int $track, Request $request): Response
+    {
+        abort_unless($item->format() === 'PDF', 404);
+        $media = $item->audioTracks()->with('media')->findOrFail($track)->media;
+        abort_unless($media->context === 'student-library' && in_array($media->mime, LibraryAudioTrack::MIMES, true), 404);
+
+        return LibraryFiles::response($request, $media, inline: true);
+    }
+
+    public function storeAudio(Request $request, LibraryItem $item): RedirectResponse
+    {
+        abort_unless($item->format() === 'PDF', 404);
+        $data = $request->validate([
+            'lesson' => ['required', 'integer', 'between:1,999'],
+            'position' => ['required', 'integer', 'between:1,999'],
+            'title' => ['required', 'string', 'max:180'],
+            'audio' => ['required', 'file', 'max:40960', 'mimetypes:'.implode(',', LibraryAudioTrack::MIMES)],
+        ]);
+        $upload = $request->file('audio');
+        $mime = $upload->getMimeType();
+        $path = ManagedFiles::store($upload, 'editor-media/student-library/audio');
+        abort_unless($path, 503);
+        try {
+            DB::transaction(function () use ($item, $request, $data, $upload, $mime, $path): void {
+                $entry = LibraryItem::query()->lockForUpdate()->findOrFail($item->id);
+                abort_unless($entry->format() === 'PDF', 404);
+                if ($entry->audioTracks()->count() >= 1000 || $entry->audioTracks()->where('lesson', $data['lesson'])->where('position', $data['position'])->exists()) {
+                    throw ValidationException::withMessages(['position' => 'Choose a unique track number within the lesson. Maximum 1000 tracks per item.']);
+                }
+                $media = EditorMedia::create([
+                    'uploaded_by' => $request->user()->id, 'context' => 'student-library',
+                    'path' => $path, 'mime' => $mime, 'size' => $upload->getSize(),
+                    'original_name' => $data['title'],
+                ]);
+                $entry->audioTracks()->create(collect($data)->only(['lesson', 'position', 'title'])->all() + ['media_id' => $media->id]);
+            }, 3);
+        } catch (Throwable $error) {
+            try { ManagedFiles::disk()->delete($path); } catch (Throwable $cleanup) { report($cleanup); }
+            throw $error;
+        }
+        return redirect()->route('admin.library.edit', $item)->with('status', 'Audio track added.');
+    }
+
+    public function removeAudio(LibraryItem $item, int $track): RedirectResponse
+    {
+        DB::transaction(function () use ($item, $track): void {
+            $entry = LibraryItem::query()->lockForUpdate()->findOrFail($item->id);
+            $entry->audioTracks()->findOrFail($track)->delete();
+            // Retain the private media record/file; unlinking revokes the track endpoint.
+        });
+        return redirect()->route('admin.library.edit', $item)->with('status', 'Audio track removed.');
+    }
+
     private function save(Request $request, LibraryItem $item): RedirectResponse
     {
         $data = $request->validate([
@@ -92,6 +148,9 @@ final class AdminLibraryController extends Controller
             'author' => ['nullable', 'string', 'max:150'],
             'topic' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'language' => ['nullable', 'string', 'max:100'],
+            'page_count' => ['nullable', 'integer', 'between:1,10000'],
+            'reader_sections' => ['nullable', 'string', 'max:12000'],
             'kind' => ['required', Rule::in(array_keys(LibraryItem::KINDS))],
             'access' => ['required', Rule::in(array_keys(LibraryItem::ACCESS))],
             'status' => ['required', Rule::in(array_keys(LibraryItem::STATUSES))],
@@ -103,6 +162,16 @@ final class AdminLibraryController extends Controller
             'cover' => ['nullable', 'image', 'max:5120', 'mimetypes:'.implode(',', LibraryFiles::COVER_MIMES)],
             'remove_cover' => ['nullable', 'boolean'],
         ]);
+        $sections = [];
+        foreach (preg_split('/\R/u', $data['reader_sections'] ?? '') as $line) {
+            if (trim($line) === '') continue;
+            if (!preg_match('/^\s*([1-9][0-9]{0,4})\s*\|\s*(.{1,180})$/u', trim($line), $matches)
+                || (int) $matches[1] > ($data['page_count'] ?? 10000) || count($sections) >= 200) {
+                throw ValidationException::withMessages(['reader_sections' => 'Use one page | chapter title per line (maximum 200). Pages must be within the document.']);
+            }
+            $sections[] = ['page' => (int) $matches[1], 'title' => trim($matches[2])];
+        }
+        usort($sections, fn ($a, $b) => $a['page'] <=> $b['page']);
         $upload = $request->file('file');
         $cover = $request->file('cover');
         $download = $data['access'] !== 'loan' && $request->boolean('allow_download');
@@ -116,16 +185,20 @@ final class AdminLibraryController extends Controller
             if ($cover) {
                 $files['cover'] = LibraryFiles::store($cover, LibraryFiles::COVER_MIMES, 'cover');
             }
-            $item = DB::transaction(function () use ($request, $item, $data, $files, $download): LibraryItem {
+            $item = DB::transaction(function () use ($request, $item, $data, $files, $download, $sections): LibraryItem {
                 $entry = $item->exists
                     ? LibraryItem::query()->lockForUpdate()->findOrFail($item->id)
                     : new LibraryItem(['copies' => 1, 'loan_days' => 14]);
 
                 $this->validateAccess($data, $files['file']['mime'] ?? $entry->file?->mime, $download);
 
+                if ($entry->exists && ($files['file']['mime'] ?? $entry->file?->mime) !== 'application/pdf' && $entry->audioTracks()->exists()) {
+                    throw ValidationException::withMessages(['file' => 'Remove audio tracks before replacing this PDF with another format.']);
+                }
                 $entry->public_id ??= (string) Str::ulid();
                 $entry->fill([
-                    ...collect($data)->only(['title', 'author', 'topic', 'description', 'kind', 'access', 'status'])->all(),
+                    ...collect($data)->only(['title', 'author', 'topic', 'description', 'kind', 'access', 'status', 'language', 'page_count'])->all(),
+                    'reader_sections' => $sections,
                     'allow_download' => $download, 'copies' => $data['copies'] ?? 1, 'loan_days' => $data['loan_days'] ?? 14,
                 ]);
 

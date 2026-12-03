@@ -99,6 +99,24 @@ final class MediaLibraryManagementTest extends TestCase
         $this->assertDatabaseCount('editor_media', 2);
     }
 
+    public function test_library_pdf_is_private_filterable_and_previewable_without_changing_featured_mimes(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $pdf = $this->actingAs($admin)->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->createWithContent('reference.pdf', "%PDF-1.4\n%%EOF"),
+        ])->assertCreated()->json();
+        $this->assertSame('application/pdf', $pdf['mime']);
+        $this->get('/dashboard/media-library?kind=pdf')->assertOk()->assertSee('reference.pdf')->assertSee('lc-pdf-reader', false);
+        $this->getJson('/dashboard/media-library?kind=image')->assertOk()->assertJsonCount(0, 'items');
+        $this->get($pdf['url'].'?preview=1')->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->get($pdf['url'])->assertOk()->assertDownload('reference.pdf');
+        $this->assertNotContains('application/pdf', \App\Support\FeaturedMedia::MIMES);
+        $this->actingAs(User::factory()->create(['role' => 'student']))
+            ->get($pdf['url'].'?preview=1')->assertForbidden();
+    }
+
     public function test_delete_protects_live_entries_and_historical_policy_files(): void
     {
         Storage::fake('local');
