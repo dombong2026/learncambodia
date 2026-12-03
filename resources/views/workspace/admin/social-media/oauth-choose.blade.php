@@ -3,7 +3,7 @@
 @section('heading','Select Pages')
 @section('description','Connect only the Pages you want to publish to.')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
 @endpush
 @section('content')
 <div class="sm-manager">
