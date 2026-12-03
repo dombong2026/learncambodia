@@ -72,6 +72,7 @@
         @forelse($posts as $post)
             <article class="sm-history">
                 <div class="sm-page-info"><strong>{{ $post->page->name }} · {{ ucfirst($post->page->provider) }}</strong><p>{{ \Illuminate\Support\Str::limit($post->body, 180) }}</p><small>{{ $post->created_at->format('d M Y, H:i') }} · {{ ucfirst($post->status) }} @if($post->scheduled_at) · {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia) @endif</small></div>
+                @if($publishedUrl=$post->publishedUrl())<a class="sm-link" href="{{ $publishedUrl }}" target="_blank" rel="noopener noreferrer">View published post</a>@endif
                 <a class="sm-button" href="{{ route('admin.social-media.posts.review',$post) }}">{{ $post->status === 'draft' ? 'Review draft' : 'View details' }}</a>
             </article>
         @empty
