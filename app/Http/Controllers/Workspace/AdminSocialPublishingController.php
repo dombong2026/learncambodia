@@ -99,15 +99,53 @@ final class AdminSocialPublishingController extends Controller
             $clip = $video->snapshot($request->file('video'),isset($data['video_media_id']) ? (int)$data['video_media_id'] : null,$request->user());
             $posts = DB::transaction(function () use ($pages,$data,$files,$clip,$request): array {
                 $result = [];
+                $batch = $pages->count()>1 ? (string)Str::ulid() : null;
                 foreach ($pages as $page) {
-                    $result[] = SocialPublishingPost::create(['public_id'=>(string)Str::ulid(),'social_publishing_page_id'=>$page->id,'body'=>$data['body'],'photos'=>$files ?: null,'video'=>$clip,'created_by'=>$request->user()->id,'status'=>'draft']);
+                    $result[] = SocialPublishingPost::create(['public_id'=>(string)Str::ulid(),'batch_id'=>$batch,'social_publishing_page_id'=>$page->id,'body'=>$data['body'],'photos'=>$files ?: null,'video'=>$clip,'created_by'=>$request->user()->id,'status'=>'draft']);
                 }
                 return $result;
             },3);
         } catch (Throwable $e) { $photos->discard($files); $video->discard($clip); throw $e; }
         return count($posts) === 1
             ? to_route('admin.social-media.posts.review',$posts[0])->with('status','Draft saved. Nothing has been published.')
-            : to_route('admin.social-media.index',['status'=>'draft'])->with('status',count($posts).' Page drafts saved. Review each destination before publishing.');
+            : to_route('admin.social-media.index',['status'=>'draft'])->with('status',count($posts).' Page drafts saved. Review all destinations together or individually.');
+    }
+
+    public function batchReview(Request $request, string $batch): View
+    {
+        $posts=SocialPublishingPost::with('page')->where('batch_id',$batch)->where('status','draft')->orderBy('id')->get();
+        abort_if($posts->isEmpty(),404);
+        return view('workspace.admin.social-media.batch-review',compact('posts','batch'));
+    }
+
+    public function batchConfirm(Request $request, string $batch): RedirectResponse
+    {
+        $this->confirmed($request);
+        abort_unless(config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'),403,'Enable publishing and its scheduler first.');
+        $data=$request->validate([
+            'confirm'=>['accepted'],'revisions'=>['required','array','min:1','max:10'],
+            'revisions.*'=>['required','string','size:64'],'scheduled_at'=>['nullable','date_format:Y-m-d\TH:i'],
+        ]);
+        $when=now();
+        if (!empty($data['scheduled_at'])) {
+            $when=Carbon::createFromFormat('Y-m-d\TH:i',$data['scheduled_at'],config('social-publishing.timezone'))->timezone(config('app.timezone'));
+            if ($when->lte(now()) || $when->gt(now()->addDays(90))) return back()->withErrors(['scheduled_at'=>'Choose a future time within 90 days.']);
+        }
+        DB::transaction(function () use ($batch,$data,$request,$when): void {
+            $posts=SocialPublishingPost::where('batch_id',$batch)->where('status','draft')->orderBy('id')->lockForUpdate()->get();
+            abort_unless($posts->isNotEmpty() && $posts->count()===count($data['revisions']),409,'The draft selection changed. Review again.');
+            $pages=SocialPublishingPage::whereIn('id',$posts->pluck('social_publishing_page_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            foreach ($posts as $post) {
+                abort_unless(isset($data['revisions'][$post->public_id])
+                    && hash_equals($post->revision(),$data['revisions'][$post->public_id])
+                    && $pages->get($post->social_publishing_page_id)?->connected(),409,'Draft changed or a Page disconnected. Review again.');
+            }
+            foreach ($posts as $post) {
+                $post->update(['status'=>'scheduled','scheduled_at'=>$when,'published_by'=>$request->user()->id]);
+            }
+        },3);
+        return to_route('admin.social-media.index',['status'=>'scheduled'])->with('status',empty($data['scheduled_at'])
+            ? 'Approved Pages queued for immediate scheduler processing.' : 'Approved Pages scheduled. Nothing has been published yet.');
     }
 
     public function photo(SocialPublishingPost $post, int $photo, SocialPostPhotos $photos): Response
