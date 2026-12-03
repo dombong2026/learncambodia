@@ -13,6 +13,8 @@ Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPubl
     Route::get('/pages/connect', 'connectForm')->middleware('password.confirm')->name('connect');
     Route::post('/pages', 'connect')->middleware('throttle:6,1,social-connect')->name('pages.store');
     Route::delete('/pages/{page}', 'disconnect')->whereNumber('page')->middleware('throttle:10,1')->name('pages.disconnect');
+    Route::get('/batches/{batch}/review', 'batchReview')->whereUlid('batch')->middleware('password.confirm')->name('batches.review');
+    Route::post('/batches/{batch}/confirm', 'batchConfirm')->whereUlid('batch')->middleware('throttle:6,1,social-batch')->name('batches.confirm');
     Route::post('/posts', 'store')->middleware('throttle:20,1')->name('posts.store');
     Route::get('/posts/{post}/review', 'review')->whereUlid('post')->middleware('password.confirm')->name('posts.review');
     Route::patch('/posts/{post}', 'update')->whereUlid('post')->middleware('throttle:20,1')->name('posts.update');
