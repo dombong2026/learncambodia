@@ -159,4 +159,62 @@ final class GuestAssessmentTest extends TestCase
         $this->assertTrue($attempt->fresh()->passed);
         $this->assertNull($attempt->fresh()->student_id);
     }
+
+    public function test_era_guest_feedback_is_private_locked_scored_and_revocable(): void
+    {
+        config()->set('guest-assessment.rehearsal', true);
+        $type = ExamType::firstOrCreate(['kind' => 'exam', 'name' => 'ERA feedback QA']);
+        $exam = $this->assessment([
+            'kind' => 'exam', 'exam_type_id' => $type->id,
+            'questions' => [
+                ['format' => 'choice', 'prompt' => 'First question', 'a' => 'Correct first', 'b' => 'Wrong first',
+                    'correct' => 'a', 'points' => 2, 'feedback' => 'First private explanation'],
+                ['format' => 'choice', 'prompt' => 'Second question', 'a' => 'Wrong second', 'b' => 'Correct second',
+                    'correct' => 'b', 'points' => 2, 'feedback' => 'Second private explanation'],
+            ],
+        ]);
+        $exam->forceFill(['public_id' => 351997])->save();
+        $secret = str_repeat('a', 64);
+        $this->withSession(['guest_assessment_secret' => $secret]);
+        $this->post(route('guest-assessments.start', $exam))->assertRedirect();
+        $attempt = ExamAttempt::sole();
+        $show = route('guest-assessments.show', [$attempt, 'lang' => 'en']);
+        $check = route('guest-assessments.feedback', [$attempt, 'lang' => 'en']);
+        $submit = route('guest-assessments.submit', $attempt);
+        $this->assertTrue($attempt->snapshot['live_feedback']);
+        $this->get($show)->assertOk()->assertSee('Check Now')->assertSee('data-feedback-url', false)
+            ->assertDontSee('First private explanation')->assertDontSee('Second private explanation');
+        $this->withSession(['guest_assessment_secret' => str_repeat('b', 64)]);
+        $this->postJson($check, ['question' => 0, 'answer' => 'a'])->assertNotFound();
+        $this->withSession(['guest_assessment_secret' => $secret]);
+        $this->postJson($check, ['question' => 0, 'answer' => 'c'])->assertUnprocessable();
+        $this->postJson($check, ['question' => 9, 'answer' => 'a'])->assertNotFound();
+        $this->postJson($check, ['question' => 0, 'answer' => 'b'])->assertOk()
+            ->assertJsonPath('correct', false)->assertJsonPath('answer', 'b')
+            ->assertJsonPath('feedback', "Correct answer: Correct first\nFirst private explanation")
+            ->assertDontSee('Second private explanation');
+        $this->postJson($check, ['question' => 0, 'answer' => 'a'])->assertOk()
+            ->assertJsonPath('correct', false)->assertJsonPath('answer', 'b');
+        $this->get($show)->assertOk()->assertSee('First private explanation')->assertDontSee('Second private explanation');
+        $exam->update(['live_feedback' => false]);
+        $this->postJson($check, ['question' => 1, 'answer' => 'b'])->assertNotFound();
+        $exam->update(['live_feedback' => true]);
+        $this->postJson($check, ['question' => 1, 'answer' => 'b'])->assertOk()->assertJsonPath('correct', true);
+        $this->post($submit, ['answers' => ['a', 'a']])->assertRedirect();
+        $this->assertSame(['b', 'b'], array_values($attempt->fresh()->answers));
+        $this->assertSame(50, $attempt->fresh()->score);
+        $this->postJson($check, ['question' => 0, 'answer' => 'b'])->assertConflict();
+    }
+
+    public function test_other_guest_assessments_cannot_request_feedback(): void
+    {
+        config()->set('guest-assessment.rehearsal', true);
+        $exam = $this->assessment();
+        $this->post(route('guest-assessments.start', $exam))->assertRedirect();
+        $attempt = ExamAttempt::sole();
+        $this->assertFalse($attempt->snapshot['live_feedback']);
+        $this->postJson(route('guest-assessments.feedback', $attempt), ['question' => 0, 'answer' => 'a'])
+            ->assertNotFound();
+        $this->assertEmpty($attempt->fresh()->answers);
+    }
 }
