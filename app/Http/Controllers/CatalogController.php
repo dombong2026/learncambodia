@@ -47,6 +47,9 @@ class CatalogController extends Controller
                     $match->whereLike('title', '%'.$search.'%');
                     if (in_array($kind, ['course', 'article'], true)) {
                         $match->orWhereLike('summary', '%'.$search.'%');
+                        if ($kind === 'course') {
+                            $match->orWhereHas('category', fn ($category) => $category->whereLike('name', '%'.$search.'%'));
+                        }
                     } else {
                         $match->orWhereHas('type', fn ($type) => $type->whereLike('name', '%'.$search.'%'));
                     }
@@ -58,7 +61,7 @@ class CatalogController extends Controller
             $total = (clone $query)->count();
             $items = in_array($kind, ['course', 'article'], true)
                 ? $query->orderByDesc('published_at')->orderByDesc('id')->limit(4)->get()
-                : $query->orderByDesc('updated_at')->orderByDesc('published_at')->orderByDesc('id')->limit(4)->get();
+                : $query->orderByDesc('updated_at')->orderByDesc('id')->limit(4)->get();
             $groups[] = compact('route', 'label', 'kind', 'total', 'items');
         }
 
