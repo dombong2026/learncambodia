@@ -1,0 +1,46 @@
+@extends('layouts.workspace')
+@section('title','Review Page post')
+@section('heading','Review Page post')
+@push('workspace_styles')
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=1">
+@endpush
+@section('content')
+<div class="sm-manager">
+    <a class="sm-link" href="{{ route('admin.social-media.index') }}">← Social Media Manager</a>
+    @include('workspace.admin.social-media.status')
+    <div class="sm-columns">
+        <section class="sm-panel">
+            <div class="sm-heading"><h2>Post details</h2><span>{{ ucfirst($post->status) }}</span></div>
+            @if($post->status === 'draft')
+                <form class="sm-form" method="post" action="{{ route('admin.social-media.posts.update',$post) }}">@csrf @method('PATCH')
+                    <label>Post content<textarea name="body" required maxlength="3000" rows="8">{{ old('body',$post->body) }}</textarea></label>
+                    <button class="sm-button" type="submit">Save draft changes</button>
+                </form>
+            @else
+                <p class="sm-post-body">{{ $post->body }}</p>
+                @if($post->remote_id)<p class="sm-muted">Provider post ID: {{ $post->remote_id }}</p>@endif
+                @if($post->attempted_at)<p class="sm-muted">Attempted: {{ $post->attempted_at->format('d M Y, H:i') }}</p>@endif
+                @if($post->published_at)<p class="sm-muted">Published: {{ $post->published_at->format('d M Y, H:i') }}</p>@endif
+                @if(in_array($post->status,['publishing','uncertain','rejected'],true))<p class="sm-notice">Check the destination Page before creating another post. This attempt will not be retried automatically.</p>@endif
+            @endif
+        </section>
+        <section class="sm-panel">
+            <h2>Publication preview</h2>
+            <div class="sm-preview">
+                <div class="sm-page"><span class="sm-provider">{{ $post->page->provider === 'facebook' ? 'f' : 'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ ucfirst($post->page->provider) }} Page · Public</small></div></div>
+                <p class="sm-post-body">{{ $post->body }}</p>
+            </div>
+            <p class="sm-muted">Preview is approximate. The platform controls final appearance.</p>
+            @if($post->status === 'draft' && $post->page->connected() && config('social-publishing.enabled'))
+                <form method="post" action="{{ route('admin.social-media.posts.publish',$post) }}" class="sm-form">@csrf
+                    <input type="hidden" name="revision" value="{{ hash('sha256',$post->body) }}">
+                    <label class="sm-check"><input type="checkbox" name="confirm" value="1" required> I confirm this exact saved post may be published publicly to {{ $post->page->name }}.</label>
+                    <button class="sm-button sm-primary" type="submit">Publish to Page</button>
+                </form>
+            @elseif($post->status === 'draft')
+                <p class="sm-notice">Publishing unavailable until enabled and the Page is connected.</p>
+            @endif
+        </section>
+    </div>
+</div>
+@endsection

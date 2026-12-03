@@ -18,7 +18,7 @@ final class AdminSocialPublishingController extends Controller
 {
     private function confirmed(Request $request): void
     {
-        abort_unless($request->user()->isActiveAccount() && time() - (int) $request->session()->get('auth.password_confirmed_at', 0) < min(900, (int) config('auth.password_timeout', 10800)), 403, 'Confirm your password again before managing Page publishing.');
+        abort_unless($request->user()->isActiveAccount() && time() - (int) $request->session()->get('auth.password_confirmed_at', 0) < (int) config('auth.password_timeout', 10800), 403, 'Confirm your password again before managing Page publishing.');
     }
 
     public function index(Request $request): View
