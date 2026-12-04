@@ -20,8 +20,8 @@
             @else
                 <p class="sm-post-body">{{ $post->body }}</p>
                 @if($post->remote_id)<p class="sm-muted">Provider post ID: {{ $post->remote_id }}</p>@endif
-                @if($post->attempted_at)<p class="sm-muted">Attempted: {{ $post->attempted_at->format('d M Y, H:i') }}</p>@endif
-                @if($post->published_at)<p class="sm-muted">Published: {{ $post->published_at->format('d M Y, H:i') }}</p>@endif
+                @if($post->attempted_at)<p class="sm-muted">Attempted: {{ $post->attempted_at->copy()->timezone(config('social-publishing.timezone', 'Asia/Phnom_Penh'))->format('d M Y, H:i') }} (Cambodia time)</p>@endif
+                @if($post->published_at)<p class="sm-muted">Published: {{ $post->published_at->copy()->timezone(config('social-publishing.timezone', 'Asia/Phnom_Penh'))->format('d M Y, H:i') }} (Cambodia time)</p>@endif
                 @if(in_array($post->status,['publishing','uncertain','rejected'],true))<p class="sm-notice">Check the destination Page before creating another post. This attempt will not be retried automatically.</p>@endif
             @endif
             @if(in_array($post->status,['draft','published','cancelled'],true) && $post->page->connected())
