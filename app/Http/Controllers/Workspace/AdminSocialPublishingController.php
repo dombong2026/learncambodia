@@ -37,6 +37,8 @@ final class AdminSocialPublishingController extends Controller
             'status' => ['nullable', 'in:draft,scheduled,processing,publishing,published,rejected,uncertain,cancelled'],
             'post_search' => ['nullable', 'string', 'max:150'],
             'destination' => ['nullable', 'integer', 'min:1'],
+            'calendar' => ['nullable', 'in:month,week'],
+            'calendar_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:2099-12-31'],
         ]);
         $status = $filters['status'] ?? '';
         $postSearch = trim($filters['post_search'] ?? '');
@@ -58,7 +60,32 @@ final class AdminSocialPublishingController extends Controller
         $counts = SocialPublishingPost::query()->manageableBy($request->user()->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $media = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
         $videos = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
-        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination'));
+        $calendar = null;
+        if (!empty($filters['calendar'])) {
+            $zone = config('social-publishing.timezone', 'Asia/Phnom_Penh');
+            $anchor = Carbon::parse($filters['calendar_date'] ?? now($zone)->toDateString(), $zone)->startOfDay();
+            $weekly = $filters['calendar'] === 'week';
+            $start = $weekly ? $anchor->copy()->startOfWeek(1) : $anchor->copy()->startOfMonth();
+            $end = $weekly ? $start->copy()->addWeek() : $start->copy()->addMonth();
+            $from = $start->copy()->timezone(config('app.timezone'));
+            $until = $end->copy()->timezone(config('app.timezone'));
+            $events = SocialPublishingPost::with('page')->manageableBy($request->user()->id)
+                ->when($destination !== null, fn ($q) => $q->where('social_publishing_page_id', $destination))
+                ->where(function ($q) use ($from, $until) {
+                    $q->where(fn ($s) => $s->where('status','scheduled')->where('scheduled_at','>=',$from)->where('scheduled_at','<',$until))
+                      ->orWhere(fn ($p) => $p->where('status','published')->where('published_at','>=',$from)->where('published_at','<',$until));
+                })->orderByRaw("CASE WHEN status = 'published' THEN published_at ELSE scheduled_at END")->orderBy('id')->limit(501)->get();
+            $truncated = $events->count() > 500;
+            $grouped = $events->take(500)->groupBy(fn ($post) => ($post->status === 'published' ? $post->published_at : $post->scheduled_at)->copy()->timezone($zone)->toDateString());
+            $days = [];
+            for ($day = $start->copy(); $day->lt($end); $day->addDay()) {
+                $days[] = ['date'=>$day->copy(), 'posts'=>$grouped->get($day->toDateString(), collect())];
+            }
+            $calendar = ['mode'=>$filters['calendar'], 'anchor'=>$anchor, 'start'=>$start, 'end'=>$end,
+                'previous'=>$weekly ? $start->copy()->subWeek() : $start->copy()->subMonth(),
+                'next'=>$end->copy(), 'days'=>$days, 'truncated'=>$truncated];
+        }
+        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination','calendar'));
     }
 
     public function connectForm(): View
