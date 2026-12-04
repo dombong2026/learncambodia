@@ -52,6 +52,17 @@
                 img.src = url;
                 img.alt = 'Selected photo';
                 item.append(img);
+            } else if (file.type === 'video/mp4' && file.size <= 20*1024*1024) {
+                const player = document.createElement('video');
+                const url = URL.createObjectURL(file);
+                urls.push(url);
+                player.src = url;
+                player.controls = true;
+                player.preload = 'metadata';
+                player.playsInline = true;
+                player.className = 'sm-video-preview';
+                player.setAttribute('aria-label', 'Selected video');
+                item.append(player);
             }
             item.append(name);
             preview.append(item);
