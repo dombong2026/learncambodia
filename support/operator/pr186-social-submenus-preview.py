@@ -164,6 +164,54 @@ def routes():
     require(isinstance(r,list) and r,'INVALID_ROUTE_INVENTORY')
     return {json.dumps({k:x.get(k) for k in ('domain','method','uri','name','action','middleware')},sort_keys=True) for x in r}
 
+def navigation_inventory():
+    data=json.loads(php(BOOT+r"""
+$groups=App\Support\WorkspaceMenu::groups('admin');
+$result=[];
+foreach($groups as $group){
+    $items=[];
+    foreach($group['items'] as $item){
+        $items[]=['key'=>$item['key'],'label'=>$item['label'],'route'=>$item['route'],'icon'=>$item['icon'],'href'=>App\Support\WorkspaceMenu::href('admin',$group,$item)];
+    }
+    $result[]=['key'=>$group['key'],'title'=>$group['title'],'icon'=>$group['icon'],'items'=>$items];
+}
+echo json_encode($result,JSON_THROW_ON_ERROR);
+"""))
+    require(isinstance(data,list) and data,'NAVIGATION_INVENTORY_INVALID')
+    return data
+
+def duplicate_icons(groups):
+    icons={}
+    for group in groups:
+        for item in group['items']:
+            icons.setdefault(item['icon'],[]).append([group['key'],item['key'],item['route']])
+    return {icon:sorted(items) for icon,items in icons.items() if len(items)>1}
+
+def verify_navigation(before,after):
+    # The shared live menu may contain unrelated pre-existing duplicates.
+    # Preserve those entries exactly, but reject any newly introduced collision.
+    require([g for g in before if g['key']!='social-media']==[g for g in after if g['key']!='social-media'],'UNRELATED_NAVIGATION_DRIFT')
+    social=[g for g in after if g['key']=='social-media']
+    require(len(social)==1,'SOCIAL_GROUP_COUNT')
+    items=social[0]['items']
+    expected_routes=['admin.social-media.index','admin.social-media.create','admin.social-media.posts.index','admin.social-media.calendar','admin.social-media.destinations']
+    expected_icons=['social-overview','social-compose','social-posts','social-calendar','social-destinations']
+    require([i['route'] for i in items]==expected_routes and [i['icon'] for i in items]==expected_icons,'SOCIAL_SUBMENU_INVENTORY')
+    require([i['label'] for i in items]==['Overview','Create Post','All Posts','Content Calendar','Connected Destinations'],'SOCIAL_SUBMENU_LABELS')
+    old_duplicates=duplicate_icons(before)
+    new_duplicates=duplicate_icons(after)
+    (report/'navigation-before.json').write_text(json.dumps(before,indent=2))
+    (report/'navigation-after.json').write_text(json.dumps(after,indent=2))
+    (report/'icon-duplicates.json').write_text(json.dumps({'before':old_duplicates,'after':new_duplicates},indent=2))
+    require(not set(expected_icons).intersection(new_duplicates),'SOCIAL_ICON_COLLISION')
+    require(all(icon in old_duplicates and all(entry in old_duplicates[icon] for entry in entries) for icon,entries in new_duplicates.items()),'NEW_GLOBAL_ICON_COLLISION')
+    print('SOCIAL_ICONS_UNIQUE=5_OF_5',flush=True)
+    print('UNRELATED_NAVIGATION_UNCHANGED=PASS',flush=True)
+    print('PREEXISTING_ICON_DUPLICATE_GROUPS='+str(len(old_duplicates)),flush=True)
+    print('REMAINING_LEGACY_ICON_DUPLICATE_GROUPS='+str(len(new_duplicates)),flush=True)
+    for icon,entries in sorted(new_duplicates.items()):
+        print('LEGACY_ICON_DUPLICATE='+json.dumps({'icon':icon,'items':entries},ensure_ascii=True),flush=True)
+
 def clear():
     artisan('route:clear')
     artisan('view:clear')
@@ -194,6 +242,8 @@ try:
     protected = {str(p):fingerprint(p) for p in (SITE/'.env',CRON,SITE/'composer.json',SITE/'composer.lock',SITE/'routes/web.php',SITE/'routes/console.php')}
     require(all(protected.values()),'PRESERVED_FILE_MISSING')
     oldroutes = routes()
+    oldmenu = navigation_inventory()
+    (report/'navigation-baseline.json').write_text(json.dumps(oldmenu,indent=2))
     original, staged, metadata, expected = {}, {}, {}, {}
     shared = {'app/Support/WorkspaceMenu.php','resources/views/layouts/workspace.blade.php','resources/views/components/workspace-icon.blade.php'}
     require(len(MANIFEST)==11,'SCOPE_COUNT')
@@ -237,6 +287,7 @@ try:
     require(all(state(r)==v for r,v in original.items()),'LIVE_SOURCE_CHANGED_DURING_STAGING')
     require(all(fingerprint(Path(p))==v for p,v in protected.items()),'PRESERVED_FILE_CHANGED')
     require(runtime()==before,'RUNTIME_CHANGED_DURING_STAGING')
+    require(navigation_inventory()==oldmenu,'NAVIGATION_CHANGED_DURING_STAGING')
     changed=[]
     maintenance=False
     try:
@@ -273,13 +324,7 @@ $required=[App\Models\Course::class=>'discoverable', App\Models\ContentEntry::cl
 foreach($required as $class=>$scope){$class::query()->{$scope}()->limit(1)->get(['id']);}
 foreach(['quiz','exam'] as $kind){App\Support\AssessmentCatalog::published($kind)->limit(1)->get(['id']);}
 """)
-        php(BOOT+r"""
-$groups=collect(App\Support\WorkspaceMenu::groups('admin'))->keyBy('key');
-$items=$groups->get('social-media')['items']??[];
-if(array_column($items,'route')!==['admin.social-media.index','admin.social-media.create','admin.social-media.posts.index','admin.social-media.calendar','admin.social-media.destinations'])exit(51);
-$icons=collect($groups)->flatMap(fn($group)=>$group['items'])->pluck('icon');
-if($icons->count()!==$icons->unique()->count())exit(52);
-""")
+        verify_navigation(oldmenu,navigation_inventory())
         print('SOCIAL_SUBMENU_INVENTORY=PASS')
         require(all(state(r)==v for r,v in expected.items()),'FINAL_BLOB_MISMATCH')
         require(all(fingerprint(Path(p))==v for p,v in protected.items()),'PRESERVED_FILE_CHANGED')
@@ -310,6 +355,7 @@ if($icons->count()!==$icons->unique()->count())exit(52);
             if before['routes_cached']:
                 artisan('route:cache')
             require(all(state(r)==v for r,v in original.items()),'ROLLBACK_SOURCE_MISMATCH')
+            require(navigation_inventory()==oldmenu,'ROLLBACK_NAVIGATION_MISMATCH')
             print('ROLLBACK_SOURCE=PASS',flush=True)
         if maintenance:
             artisan('up')
