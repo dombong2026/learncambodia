@@ -45,7 +45,7 @@ final class LinkedInMemberPublishingTest extends TestCase
         return $query['state'];
     }
 
-    private function callback(string $state)
+    private function completeMemberOAuthCallback(string $state)
     {
         return $this->get(route('admin.social-media.oauth.callback',[
             'linkedin-member','state'=>$state,'code'=>'member-code',
@@ -72,7 +72,7 @@ final class LinkedInMemberPublishingTest extends TestCase
             'https://api.linkedin.com/v2/userinfo'=>Http::response(['sub'=>'Member_A7','name'=>'Member Example']),
         ]);
         $this->get(route('admin.social-media.connect'))->assertOk()->assertSee('Connect LinkedIn personal profile');
-        $this->callback($this->begin())->assertRedirect(route('admin.social-media.oauth.choose'));
+        $this->completeMemberOAuthCallback($this->begin())->assertRedirect(route('admin.social-media.oauth.choose'));
         $this->assertDatabaseCount('social_publishing_pages',0);
         $this->get(route('admin.social-media.oauth.choose'))->assertOk()->assertSee('Member Example')
             ->assertDontSee('member-token')->assertHeader('Referrer-Policy','no-referrer');
@@ -99,7 +99,7 @@ final class LinkedInMemberPublishingTest extends TestCase
         $this->configureOAuth();
         Http::fake();
         $this->begin();
-        $this->callback(str_repeat('0',64))->assertSessionHasErrors('connection');
+        $this->completeMemberOAuthCallback(str_repeat('0',64))->assertSessionHasErrors('connection');
         $this->post(route('admin.social-media.pages.store'),[
             'provider'=>'linkedin-member','page_id'=>'Member_A7','password'=>'member-token',
         ])->assertSessionHasErrors('connection');
