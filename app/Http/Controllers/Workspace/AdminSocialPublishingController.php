@@ -7,6 +7,7 @@ use App\Models\SocialPublishingPage;
 use App\Models\EditorMedia;
 use App\Support\AdminAccess;
 use App\Support\SocialPostPhotos;
+use App\Support\SocialFeaturedPhoto;
 use App\Support\SocialPostVideo;
 use App\Support\ManagedFiles;
 use Illuminate\Validation\ValidationException;
@@ -69,6 +70,7 @@ final class AdminSocialPublishingController extends Controller
         $counts = SocialPublishingPost::query()->manageableBy($request->user()->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $media = $section === 'create' && AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
         $videos = $section === 'create' && AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
+        $featuredSelections = $section === 'create' ? SocialFeaturedPhoto::restore($request->old('featured_refs',[])) : [];
         $calendar = null;
         if ($section === 'calendar') {
             $zone = config('social-publishing.timezone', 'Asia/Phnom_Penh');
@@ -94,7 +96,7 @@ final class AdminSocialPublishingController extends Controller
                 'previous'=>$weekly ? $start->copy()->subWeek() : $start->copy()->subMonth(),
                 'next'=>$end->copy(), 'days'=>$days, 'truncated'=>$truncated];
         }
-        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination','calendar','section'));
+        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination','calendar','section','featuredSelections'));
     }
 
     public function connectForm(): View
@@ -143,20 +145,21 @@ final class AdminSocialPublishingController extends Controller
             'body'=>['required','string','max:3000'],
             'photos'=>['nullable','array','max:4'], 'photos.*'=>['required','image','mimetypes:image/jpeg,image/png','max:5120'],
             'media_ids'=>['nullable','array','max:4'], 'media_ids.*'=>['required','integer','distinct'],
+            'featured_refs'=>['nullable','array','max:4'], 'featured_refs.*'=>['required','string','distinct','regex:'.SocialFeaturedPhoto::REF_PATTERN],
             'video'=>['nullable','file','mimetypes:video/mp4','max:20480'], 'video_media_id'=>['nullable','integer','min:1'],
         ]);
         $pages = SocialPublishingPage::whereIn('id',$data['page_ids'])->get();
         abort_unless($pages->every(fn ($page)=>$page->manageableBy($request->user()->id)),404);
         abort_unless($pages->every(fn ($page)=>$page->connected()),422,'Connect all selected Pages first.');
-        if ($pages->contains(fn ($page)=>$page->provider==='linkedin-member') && ($request->hasFile('photos') || !empty($data['media_ids']) || $request->hasFile('video') || !empty($data['video_media_id']))) {
+        if ($pages->contains(fn ($page)=>$page->provider==='linkedin-member') && ($request->hasFile('photos') || !empty($data['media_ids']) || !empty($data['featured_refs']) || $request->hasFile('video') || !empty($data['video_media_id']))) {
             throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles currently support text and links only. Remove attachments or select Pages only.']);
         }
-        if (($request->hasFile('video') || !empty($data['video_media_id'])) && ($request->hasFile('photos') || !empty($data['media_ids']))) {
+        if (($request->hasFile('video') || !empty($data['video_media_id'])) && ($request->hasFile('photos') || !empty($data['media_ids']) || !empty($data['featured_refs']))) {
             throw ValidationException::withMessages(['video'=>'Choose photos or one video, not both.']);
         }
         $files = []; $clip = null;
         try {
-            $files = $photos->snapshot($request->file('photos',[]),$data['media_ids'] ?? [],$request->user());
+            $files = $photos->snapshot($request->file('photos',[]),$data['media_ids'] ?? [],$request->user(),$data['featured_refs'] ?? []);
             $clip = $video->snapshot($request->file('video'),isset($data['video_media_id']) ? (int)$data['video_media_id'] : null,$request->user());
             $posts = DB::transaction(function () use ($pages,$data,$files,$clip,$request): array {
                 $result = [];

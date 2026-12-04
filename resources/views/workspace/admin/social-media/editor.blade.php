@@ -16,7 +16,7 @@
             <label>Search by title<input type="search" data-sm-content-query maxlength="100" placeholder="Search learning content…"></label>
             <button type="button" class="sm-button" data-sm-content-search>Search</button>
         </div>
-        <small data-sm-content-status role="status">Search published learning content. Add an editable promotional post with public details, a call to action and a link.</small>
+        <small data-sm-content-status role="status">Search published learning content. Add an editable promotional post with public details, a call to action and a link. @if($editorId === 'compose') Supported featured images are attached automatically. @endif</small>
         <div class="sm-content-results" data-sm-content-results aria-label="Content results"></div>
         <button type="button" class="sm-button" data-sm-content-more hidden>Load more</button>
     </details>

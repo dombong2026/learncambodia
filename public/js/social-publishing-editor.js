@@ -113,13 +113,29 @@
                     if(target.origin!==location.origin||!['http:','https:'].includes(target.protocol))continue;
                     link.href=target.href;link.target='_blank';link.rel='noopener noreferrer';
                     info.append(title,label,link);
+                    if(editor.closest('[data-sm-composer']) && item.featured_photo){
+                        const cover=document.createElement('small');cover.textContent='Featured image available';info.append(cover);
+                    }
                     const add=document.createElement('button');add.type='button';add.className='sm-button';add.textContent='Add post';
                     add.addEventListener('click',()=>{
-                        if(body.value.includes(target.href)){status.textContent='This link is already in the draft.';return;}
+                        if(body.value.includes(target.href)){
+                            const composer=editor.closest('[data-sm-composer]');
+                            if(composer && item.featured_photo){
+                                const detail={cover:item.featured_photo,message:''};
+                                composer.dispatchEvent(new CustomEvent('sm:add-featured',{detail}));
+                                status.textContent='Text already in the draft. '+detail.message;
+                            }else status.textContent='This link is already in the draft.';
+                            return;
+                        }
                         const separator=body.value?'\n\n':'';
                         const copy=typeof item.post_text==='string' && item.post_text.includes(item.url) ? item.post_text : null;
                         if(!copy){status.textContent='Promotional text is unavailable. Refresh the page and search again.';return;}
-                        if(insert(separator+copy,body.value.length,body.value.length)){status.textContent='Promotional post added. Review and edit before saving.';}
+                        if(insert(separator+copy,body.value.length,body.value.length)){
+                            const composer=editor.closest('[data-sm-composer]');
+                            const detail={cover:item.featured_photo,message:''};
+                            if(composer)composer.dispatchEvent(new CustomEvent('sm:add-featured',{detail}));
+                            status.textContent='Promotional post added. '+(detail.message||'Review and edit before saving.');
+                        }
                     });
                     row.append(info,add);results.append(row);
                 }

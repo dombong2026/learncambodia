@@ -54,3 +54,11 @@
 .sm-shortcut{display:grid;gap:.4rem;text-decoration:none;color:var(--sm-ink)}
 .sm-shortcut:hover{border-color:var(--sm-primary);text-decoration:none}
 .sm-manager .sm-content-results{max-height:22rem;overflow:auto;overscroll-behavior:contain}
+
+/* Public content covers selected before saving a private social draft. */
+.sm-featured-area{border:1px solid var(--sm-line);border-radius:.75rem;padding:.8rem;min-width:0}
+.sm-featured-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:.65rem;margin:.65rem 0}
+.sm-featured-grid:empty{display:none}
+.sm-featured-grid>div{display:grid;gap:.35rem;border:1px solid var(--sm-line);border-radius:.6rem;padding:.5rem;min-width:0;overflow-wrap:anywhere}
+.sm-featured-grid img{width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--sm-soft);border-radius:.35rem}
+.sm-featured-grid strong{font-size:.85rem}

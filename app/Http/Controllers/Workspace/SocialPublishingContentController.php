@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContentEntry;
 use App\Models\Course;
 use App\Support\SocialPromotionCopy;
+use App\Support\SocialFeaturedPhoto;
 use App\Models\LibraryItem;
 use App\Support\AdminAccess;
 use App\Support\AssessmentCatalog;
@@ -34,12 +35,7 @@ final class SocialPublishingContentController extends Controller
         $items = [];
         $hasMore = false;
         foreach ($types as $kind) {
-            $query = match ($kind) {
-                'course' => Course::discoverable(),
-                'quiz', 'exam' => AssessmentCatalog::published($kind),
-                'article' => ContentEntry::publishedArticles(),
-                'book' => LibraryItem::published()->where('kind', 'book'),
-            };
+            $query = SocialFeaturedPhoto::query($kind)->with(SocialFeaturedPhoto::relation($kind));
             // Only public metadata, never assessment questions, protected files or private records.
             if ($search !== '') {
                 $query->whereLike('title', '%'.$search.'%');
@@ -50,7 +46,7 @@ final class SocialPublishingContentController extends Controller
                 'book' => ['id','public_id','title','description','language','author','page_count'],
                 default => ['id','public_id','title','kind','content_language','time_limit','attempt_limit','passing_percent'],
             };
-            $query->select($fields);
+            $query->select([...$fields, ...($kind === 'book' ? ['cover_id'] : ['featured_kind','featured_media_id'])]);
             if (in_array($kind, ['quiz','exam'], true)) {
                 // Compute the public count in SQL: no question or answer data leaves the database.
                 $driver = $query->getModel()->getConnection()->getDriverName();
@@ -71,7 +67,8 @@ final class SocialPublishingContentController extends Controller
                     'book' => route('library.show', $record),
                 };
                 $items[] = ['type' => $kind, 'title' => $record->title, 'url' => $url,
-                    'post_text' => SocialPromotionCopy::make($kind, $record, $url)];
+                    'post_text' => SocialPromotionCopy::make($kind, $record, $url),
+                    'featured_photo' => SocialFeaturedPhoto::describe($kind,$record)];
             }
         }
         return response()->json(['items' => $items, 'has_more' => $hasMore && $page < 100])

@@ -5,7 +5,7 @@
                 <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form" data-sm-composer>@csrf
                     <fieldset class="sm-destinations"><legend>Publish to destinations</legend>
                         @foreach($connectedPages as $page)
-                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',$defaultDestinations)))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
+                            <label class="sm-check"><input type="checkbox" name="page_ids[]" data-provider="{{ $page->provider }}" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',$defaultDestinations)))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
                         @endforeach
                     </fieldset>
                     <details><summary>Post templates and hashtag groups</summary>
@@ -21,11 +21,22 @@
                     @include('workspace.admin.social-media.editor', ['editorBody'=>old('body',''), 'editorId'=>'compose'])
                     <small data-sm-compose-notice role="status"></small>
                     @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">LinkedIn personal profiles currently accept text and links only; do not select media with that destination.</p>@endif
-                    <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including Media Library selections.</small></label>
+                    <div data-sm-featured class="sm-featured-area" aria-label="Selected featured images">
+                        <div class="sm-heading"><h3>Featured image attachments</h3><small data-sm-featured-count>0 / 4</small></div>
+                        <p class="sm-muted">Images from selected published content are attached automatically. Remove a cover to replace it with another photo below. WebP covers are converted when you save.</p>
+                        <div class="sm-featured-grid" data-sm-featured-items></div>
+                        <div data-sm-featured-inputs>
+                            @foreach($featuredSelections as $cover)
+                                <input type="hidden" name="featured_refs[]" value="{{ $cover['ref'] }}" data-media-id="{{ $cover['media_id'] }}" data-preview="{{ $cover['preview_url'] }}" data-title="{{ $cover['title'] }}" data-mime="{{ $cover['mime'] }}">
+                            @endforeach
+                        </div>
+                        <small data-sm-featured-notice role="status"></small>
+                    </div>
+                    <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including featured images and Media Library selections.</small></label>
                     @if($media->isNotEmpty())
                         <details><summary>Choose from Media Library</summary><div class="sm-media-grid">
                             @foreach($media as $image)
-                                <label class="sm-media-choice"><img src="{{ route('editor-media.show',$image) }}" alt="" loading="lazy"><span><input type="checkbox" name="media_ids[]" value="{{ $image->id }}"> {{ $image->original_name }}</span></label>
+                                <label class="sm-media-choice"><img src="{{ route('editor-media.show',$image) }}" alt="" loading="lazy"><span><input type="checkbox" name="media_ids[]" value="{{ $image->id }}" @checked(in_array($image->id,(array)old('media_ids',[])))> {{ $image->original_name }}</span></label>
                             @endforeach
                         </div></details>
                     @endif
