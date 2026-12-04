@@ -86,11 +86,11 @@ final class WorkspaceMenu
             }
             if ($role === 'admin' && $key === 'social-media' && Route::has('admin.social-media.index')) {
                 foreach ([
-                    ['overview','Overview','index','layout'],
-                    ['create','Create Post','create','pen-square'],
-                    ['posts','All Posts','posts.index','newspaper'],
-                    ['calendar','Content Calendar','calendar','calendar'],
-                    ['destinations','Connected Destinations','destinations','link'],
+                    ['overview','Overview','index','social-overview'],
+                    ['create','Create Post','create','social-compose'],
+                    ['posts','All Posts','posts.index','social-posts'],
+                    ['calendar','Content Calendar','calendar','social-calendar'],
+                    ['destinations','Connected Destinations','destinations','social-destinations'],
                 ] as [$itemKey,$label,$routeKey,$itemIcon]) {
                     $routeName = 'admin.social-media.'.$routeKey;
                     if (Route::has($routeName)) {
