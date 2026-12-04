@@ -33,13 +33,32 @@ final class AdminSocialPublishingController extends Controller
 
     public function index(Request $request): View
     {
-        $status = $request->validate(['status' => ['nullable', 'in:draft,scheduled,processing,publishing,published,rejected,uncertain,cancelled']])['status'] ?? '';
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:draft,scheduled,processing,publishing,published,rejected,uncertain,cancelled'],
+            'post_search' => ['nullable', 'string', 'max:150'],
+            'destination' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $status = $filters['status'] ?? '';
+        $postSearch = trim($filters['post_search'] ?? '');
+        $destination = isset($filters['destination']) ? (int) $filters['destination'] : null;
         $pages = SocialPublishingPage::query()->manageableBy($request->user()->id)->orderBy('provider')->orderBy('name')->get();
-        $posts = SocialPublishingPost::with('page')->manageableBy($request->user()->id)->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(15)->withQueryString();
+        $query = SocialPublishingPost::with('page')->manageableBy($request->user()->id)
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($destination !== null, fn ($q) => $q->where('social_publishing_page_id', $destination));
+        if ($postSearch !== '') {
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $postSearch).'%';
+            $query->whereRaw("body LIKE ? ESCAPE '!'", [$pattern]);
+        }
+        if ($status === 'scheduled') {
+            $query->orderBy('scheduled_at')->orderBy('id');
+        } else {
+            $query->latest('id');
+        }
+        $posts = $query->paginate(15)->withQueryString();
         $counts = SocialPublishingPost::query()->manageableBy($request->user()->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $media = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
         $videos = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
-        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos'));
+        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination'));
     }
 
     public function connectForm(): View
