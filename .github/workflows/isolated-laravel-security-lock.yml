@@ -1,0 +1,37 @@
+name: Isolated Laravel security lock generation
+on:
+  push:
+    branches:
+      - fix/social-media-laravel-security-20261204
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom, gd
+          coverage: none
+      - name: Resolve only Laravel and required dependencies
+        run: |
+          set -Eeuo pipefail
+          composer update laravel/framework --with-dependencies --minimal-changes --no-scripts --no-plugins --no-install --no-interaction --no-progress
+          composer validate --no-check-publish
+          composer audit --no-dev --locked
+          php -r '$l=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR); foreach($l["packages"] as $p) if($p["name"]==="laravel/framework"){echo $p["version"],PHP_EOL; exit(version_compare(ltrim($p["version"],"v"),"13.45.0",">=")?0:1);} exit(1);'
+          git diff --stat
+          sha256sum composer.json composer.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learncambodia-security-composer-lock
+          path: |
+            composer.json
+            composer.lock
+          if-no-files-found: error
+          retention-days: 7
