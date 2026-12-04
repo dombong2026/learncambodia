@@ -132,4 +132,41 @@ final class SocialPublishingWorkflowTest extends TestCase
         $this->assertSame($original, $post->fresh()->getRawOriginal('published_at'));
         Http::assertNothingSent();
     }
+
+    public function test_history_search_and_filters_keep_private_destinations_scoped_and_queue_ordered(): void
+    {
+        $this->signInPublisher();
+        $first = $this->draft();
+        $first->update(['body'=>'Learning 100% update','status'=>'scheduled','scheduled_at'=>now()->subMinutes(10)]);
+        $second = $this->draft('linkedin','789');
+        $second->update(['body'=>'Learning 100x update','status'=>'scheduled','scheduled_at'=>now()->addHour()]);
+        $third = $this->draft('facebook','321');
+        $third->update(['body'=>'Other update','status'=>'cancelled']);
+        $private = $this->draft('linkedin-member','private-subject');
+        $private->page->update(['connected_by'=>User::factory()->create(['role'=>'admin'])->id,'token_expires_at'=>now()->addDay()]);
+        $private->update(['body'=>'PRIVATE hidden learning update','status'=>'scheduled','scheduled_at'=>now()->subHour()]);
+
+        $index = route('admin.social-media.index');
+        $this->get($index.'?status=scheduled')->assertOk()
+            ->assertSee('Publication queue')->assertSeeInOrder(['Learning 100% update','Learning 100x update'])
+            ->assertSee('Overdue · check scheduler')->assertDontSee('PRIVATE hidden learning update');
+        $this->get($index.'?post_search='.rawurlencode('100%'))->assertOk()
+            ->assertSee('Learning 100% update')->assertDontSee('Learning 100x update');
+        $this->get($index.'?destination='.$second->social_publishing_page_id.'&status=scheduled')->assertOk()
+            ->assertSee('Learning 100x update')->assertDontSee('Learning 100% update');
+        $this->get($index.'?destination='.$private->social_publishing_page_id)->assertOk()
+            ->assertDontSee('PRIVATE hidden learning update')->assertSee('0 matching posts');
+        $this->get($index.'?status=cancelled')->assertOk()->assertSee('Other update');
+        Http::assertNothingSent();
+    }
+
+    public function test_single_connected_page_is_preselected_without_submitting_or_publishing(): void
+    {
+        $this->signInPublisher();
+        $post = $this->draft();
+        $response = $this->get(route('admin.social-media.index'))->assertOk();
+        $this->assertMatchesRegularExpression('/name="page_ids\[\]" value="'.$post->social_publishing_page_id.'"\s+checked/', $response->getContent());
+        $this->assertDatabaseCount('social_publishing_posts', 1);
+        Http::assertNothingSent();
+    }
 }
