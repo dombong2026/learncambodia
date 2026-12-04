@@ -97,7 +97,7 @@
                 <a class="sm-button" href="{{ route('admin.social-media.posts.review',$post) }}">{{ $post->status === 'draft' ? 'Review draft' : 'View details' }}</a>
             </article>
         @empty
-            <p class="sm-muted">No posts match the current filters.</p>
+            <p class="sm-muted">@if($postSearch !== '' || $destination !== null) No posts match the current filters. @else No posts {{ $status ? 'with this status' : 'yet' }}. @endif</p>
         @endforelse
         <x-student-library-pagination :items="$posts" />
     </section>
