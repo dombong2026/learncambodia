@@ -3,7 +3,7 @@
 @section('heading', 'Social Media Manager')
 @section('description', 'Create and publish updates to authorized social destinations.')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=3">
 @endpush
 @section('heading_action')
     <a class="sm-button sm-primary" href="{{ route('admin.social-media.connect') }}"><x-workspace-icon name="link" /> Connect Page</a>
@@ -11,23 +11,30 @@
 @section('content')
 <div class="sm-manager">
     @include('workspace.admin.social-media.status')
+    @php
+        $historyFilters = array_filter(['post_search'=>$postSearch, 'destination'=>$destination], fn ($value) => $value !== null && $value !== '');
+        $connectedPages = $pages->filter(fn ($page) => $page->connected());
+        $defaultDestinations = $connectedPages->count() === 1 && $connectedPages->first()->provider !== 'linkedin-member' && !session()->hasOldInput()
+            ? [$connectedPages->first()->id] : [];
+        $statusOptions = [''=>'All statuses','draft'=>'Drafts','scheduled'=>'Scheduled','processing'=>'Processing','publishing'=>'Publishing','published'=>'Published','uncertain'=>'Unconfirmed','rejected'=>'Rejected','cancelled'=>'Cancelled'];
+    @endphp
     <section class="sm-summary" aria-label="Publication overview">
         @foreach(['draft'=>'Drafts','scheduled'=>'Scheduled','published'=>'Published','uncertain'=>'Unconfirmed','rejected'=>'Rejected'] as $key => $label)
-            <a class="sm-stat" href="{{ route('admin.social-media.index', ['status'=>$key]) }}" @if($status === $key) aria-current="page" @endif>
+            <a class="sm-stat" href="{{ route('admin.social-media.index', $historyFilters + ['status'=>$key]) }}" @if($status === $key) aria-current="page" @endif>
                 <span>{{ $label }}</span><strong>{{ $counts[$key] ?? 0 }}</strong>
             </a>
         @endforeach
     </section>
-    @if(($counts['processing'] ?? 0)>0)<a class="sm-link" href="{{ route('admin.social-media.index',['status'=>'processing']) }}">{{ $counts['processing'] }} video(s) processing</a>@endif
+    @if(($counts['processing'] ?? 0)>0)<a class="sm-link" href="{{ route('admin.social-media.index',$historyFilters + ['status'=>'processing']) }}">{{ $counts['processing'] }} video(s) processing</a>@endif
     <div class="sm-columns">
         <section class="sm-panel">
             <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Page only' }}</span></div>
             <p class="sm-muted">Write an update, add photos or a video, then review your selected Pages.</p>
-            @if($pages->contains(fn ($page) => $page->connected()))
+            @if($connectedPages->isNotEmpty())
                 <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form">@csrf
                     <fieldset class="sm-destinations"><legend>Publish to Pages</legend>
-                        @foreach($pages->filter(fn ($page) => $page->connected()) as $page)
-                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',[])))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
+                        @foreach($connectedPages as $page)
+                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',$defaultDestinations)))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
                         @endforeach
                     </fieldset>
                     <label>Post content<textarea name="body" rows="8" maxlength="3000" required placeholder="Share a LearnCambodia update…">{{ old('body') }}</textarea></label>
@@ -70,16 +77,27 @@
         </section>
     </div>
     <section class="sm-panel">
-        <div class="sm-heading"><h2>Post history</h2><a href="{{ route('admin.social-media.index') }}" class="sm-link">All posts</a></div>
+
+        <div class="sm-heading"><h2>{{ $status === 'scheduled' ? 'Publication queue' : 'Post history' }}</h2><a href="{{ route('admin.social-media.index') }}" class="sm-link">All posts</a></div>
+        <form method="get" action="{{ route('admin.social-media.index') }}" class="sm-form sm-history-filters" aria-label="Filter post history">
+            <label>Search posts<input type="search" name="post_search" maxlength="150" value="{{ $postSearch }}" placeholder="Search post content"></label>
+            <label>Destination<select name="destination"><option value="">All destinations</option>@foreach($pages as $page)<option value="{{ $page->id }}" @selected($destination === $page->id)>{{ $page->name }} · {{ $page->destinationLabel() }}</option>@endforeach</select></label>
+            <label>Status<select name="status">@foreach($statusOptions as $value=>$label)<option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>@endforeach</select></label>
+            <div class="sm-filter-actions"><button class="sm-button sm-primary" type="submit">Filter</button><a class="sm-button" href="{{ route('admin.social-media.index') }}">Reset</a></div>
+        </form>
+        <p class="sm-muted">{{ $posts->total() }} matching {{ \Illuminate\Support\Str::plural('post', $posts->total()) }}. @if($status === 'scheduled') Ordered by scheduled publication time. @endif Overview counts include all accessible posts.</p>
         @forelse($posts as $post)
             <article class="sm-history">
                 <div class="sm-page-info"><strong>{{ $post->page->name }} · {{ $post->page->destinationLabel() }}</strong><p>{{ \Illuminate\Support\Str::limit($post->body, 180) }}</p><small>{{ $post->created_at->copy()->timezone(config('social-publishing.timezone', 'Asia/Phnom_Penh'))->format('d M Y, H:i') }} (Cambodia time) · {{ ucfirst($post->status) }} @if($post->published_at) · Published {{ $post->published_at->copy()->timezone(config('social-publishing.timezone', 'Asia/Phnom_Penh'))->format('d M Y, H:i') }} (Cambodia time) @endif @if($post->scheduled_at) · {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia) @endif</small></div>
+                @if($post->status === 'scheduled' && $post->scheduled_at?->lt(now()->subMinutes(5)))
+                    <span class="sm-queue-warning">Overdue · check scheduler</span>
+                @endif
                 @if($post->status==='draft' && $post->batch_id)<a class="sm-link" href="{{ route('admin.social-media.batches.review',$post->batch_id) }}">Review all Pages</a>@endif
                 @if($publishedUrl=$post->publishedUrl())<a class="sm-link" href="{{ $publishedUrl }}" target="_blank" rel="noopener noreferrer">View published post</a>@endif
                 <a class="sm-button" href="{{ route('admin.social-media.posts.review',$post) }}">{{ $post->status === 'draft' ? 'Review draft' : 'View details' }}</a>
             </article>
         @empty
-            <p class="sm-muted">No posts {{ $status ? 'with this status' : 'yet' }}.</p>
+            <p class="sm-muted">No posts match the current filters.</p>
         @endforelse
         <x-student-library-pagination :items="$posts" />
     </section>
