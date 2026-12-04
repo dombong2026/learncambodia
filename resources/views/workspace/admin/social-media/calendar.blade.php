@@ -10,7 +10,12 @@
         @endforeach
         <a class="sm-link" href="{{ route('admin.social-media.index',$calendarParams) }}">Today</a>
     </div>
-    @if($destination !== null)<p class="sm-muted">Filtered by selected destination. <a class="sm-link" href="{{ route('admin.social-media.index',['calendar'=>$calendar['mode'],'calendar_date'=>$calendar['anchor']->toDateString()]) }}">All destinations</a></p>@endif
+    <form method="get" action="{{ route('admin.social-media.index') }}" class="sm-form sm-calendar-filter" aria-label="Filter calendar destinations">
+        <input type="hidden" name="calendar" value="{{ $calendar['mode'] }}">
+        <input type="hidden" name="calendar_date" value="{{ $calendar['anchor']->toDateString() }}">
+        <label>Calendar destination<select name="destination"><option value="">All destinations</option>@foreach($pages as $page)<option value="{{ $page->id }}" @selected($destination === $page->id)>{{ $page->name }} · {{ $page->destinationLabel() }}</option>@endforeach</select></label>
+        <div><button type="submit" class="sm-button">Filter calendar</button></div>
+    </form>
     @if($calendar['truncated'])<p class="sm-notice">Showing the first 500 events in this period. Use a week view for a shorter range.</p>@endif
     <div class="sm-calendar-grid">
         @for($i=1;$i<$calendar['start']->dayOfWeekIso;$i++)<div class="sm-calendar-spacer" aria-hidden="true"></div>@endfor
