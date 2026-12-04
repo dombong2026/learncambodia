@@ -3,11 +3,12 @@
 @section('heading', 'Social Media Manager')
 @section('description', 'Create and publish updates to authorized social destinations.')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=5">
     <script defer src="{{ asset('js/social-publishing-composer.js') }}?v=1"></script>
+    <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=1"></script>
 @endpush
 @section('heading_action')
-    <a class="sm-button sm-primary" href="{{ route('admin.social-media.connect') }}"><x-workspace-icon name="link" /> Connect Page</a>
+    <a class="sm-button sm-primary" href="{{ route('admin.social-media.connect') }}"><x-workspace-icon name="link" /> Connect destination</a>
 @endsection
 @section('content')
 <div class="sm-manager">
@@ -33,11 +34,11 @@
     @if(($counts['processing'] ?? 0)>0)<a class="sm-link" href="{{ route('admin.social-media.index',$historyFilters + ['status'=>'processing']) }}">{{ $counts['processing'] }} video(s) processing</a>@endif
     <div class="sm-columns">
         <section class="sm-panel">
-            <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Page only' }}</span></div>
-            <p class="sm-muted">Write an update, add photos or a video, then review your selected Pages.</p>
+            <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Social publishing' }}</span></div>
+            <p class="sm-muted">Write an update, insert learning content links, add supported media, then review your destinations.</p>
             @if($connectedPages->isNotEmpty())
                 <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form" data-sm-composer>@csrf
-                    <fieldset class="sm-destinations"><legend>Publish to Pages</legend>
+                    <fieldset class="sm-destinations"><legend>Publish to destinations</legend>
                         @foreach($connectedPages as $page)
                             <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',$defaultDestinations)))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
                         @endforeach
@@ -52,7 +53,7 @@
                             <button type="button" class="sm-button" data-sm-insert="#LearnEnglish #EnglishLearning #StudyTips">English hashtags</button>
                         </div>
                     </details>
-                    <label>Post content<textarea name="body" rows="8" maxlength="3000" required placeholder="Share a LearnCambodia update…">{{ old('body') }}</textarea><small data-sm-count>Maximum 3,000 characters</small></label>
+                    @include('workspace.admin.social-media.editor', ['editorBody'=>old('body',''), 'editorId'=>'compose'])
                     <small data-sm-compose-notice role="status"></small>
                     @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">LinkedIn personal profiles currently accept text and links only; do not select media with that destination.</p>@endif
                     <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including Media Library selections.</small></label>
@@ -76,7 +77,7 @@
             @endif
         </section>
         <section class="sm-panel">
-            <div class="sm-heading"><h2>Connected Pages</h2><a href="{{ route('admin.social-media.connect') }}" class="sm-link">Manage connections</a></div>
+            <div class="sm-heading"><h2>Connected destinations</h2><a href="{{ route('admin.social-media.connect') }}" class="sm-link">Manage connections</a></div>
             @forelse($pages as $page)
                 <div class="sm-page">
                     <span class="sm-provider" data-provider="{{ $page->provider }}" aria-label="{{ $page->destinationLabel() }}">{{ $page->provider === 'facebook' ? 'f' : 'in' }}</span>

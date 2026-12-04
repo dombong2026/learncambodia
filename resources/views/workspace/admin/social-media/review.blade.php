@@ -2,7 +2,8 @@
 @section('title','Review Page post')
 @section('heading','Review Page post')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=5">
+    <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=1"></script>
 @endpush
 @section('content')
 <div class="sm-manager">
@@ -14,7 +15,7 @@
             <div class="sm-heading"><h2>Post details</h2><span>{{ ucfirst($post->status) }}</span></div>
             @if($post->status === 'draft')
                 <form class="sm-form" method="post" action="{{ route('admin.social-media.posts.update',$post) }}">@csrf @method('PATCH')
-                    <label>Post content<textarea name="body" required maxlength="3000" rows="8">{{ old('body',$post->body) }}</textarea></label>
+                    @include('workspace.admin.social-media.editor', ['editorBody'=>old('body',$post->body), 'editorId'=>'review'])
                     <button class="sm-button" type="submit">Save draft changes</button>
                 </form>
             @else
