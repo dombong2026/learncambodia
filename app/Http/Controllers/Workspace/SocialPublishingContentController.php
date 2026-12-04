@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Workspace;
 use App\Http\Controllers\Controller;
 use App\Models\ContentEntry;
 use App\Models\Course;
-use App\Models\CourseExam;
+use App\Support\SocialPromotionCopy;
 use App\Models\LibraryItem;
 use App\Support\AdminAccess;
 use App\Support\AssessmentCatalog;
@@ -44,11 +44,24 @@ final class SocialPublishingContentController extends Controller
             if ($search !== '') {
                 $query->whereLike('title', '%'.$search.'%');
             }
+            $fields = match ($kind) {
+                'course' => ['id','public_id','title','slug','summary','content_language','cefr_level'],
+                'article' => ['id','public_id','title','slug','summary','content_language'],
+                'book' => ['id','public_id','title','description','language','author','page_count'],
+                default => ['id','public_id','title','kind','content_language','time_limit','attempt_limit','passing_percent'],
+            };
+            $query->select($fields);
+            if (in_array($kind, ['quiz','exam'], true)) {
+                // Compute the public count in SQL: no question or answer data leaves the database.
+                $driver = $query->getModel()->getConnection()->getDriverName();
+                if ($driver === 'sqlite') {
+                    $query->selectRaw("CASE WHEN json_valid(questions) THEN json_array_length(questions) ELSE NULL END AS public_question_count");
+                } elseif (in_array($driver, ['mysql','mariadb'], true)) {
+                    $query->selectRaw("CASE WHEN JSON_VALID(questions) THEN JSON_LENGTH(questions) ELSE NULL END AS public_question_count");
+                }
+            }
             $records = $query->orderBy('title')->orderBy('id')
-                ->offset(($page - 1) * $size)->limit($size + 1)->get(
-                    $kind === 'book' ? ['id', 'public_id', 'title'] :
-                    (in_array($kind, ['quiz', 'exam'], true) ? ['id', 'public_id', 'title', 'kind'] : ['id', 'public_id', 'title', 'slug'])
-                );
+                ->offset(($page - 1) * $size)->limit($size + 1)->get();
             $hasMore = $hasMore || $records->count() > $size;
             foreach ($records->take($size) as $record) {
                 $url = match ($kind) {
@@ -57,7 +70,8 @@ final class SocialPublishingContentController extends Controller
                     'article' => route('articles.show', $record->getRouteKey()),
                     'book' => route('library.show', $record),
                 };
-                $items[] = ['type' => $kind, 'title' => $record->title, 'url' => $url];
+                $items[] = ['type' => $kind, 'title' => $record->title, 'url' => $url,
+                    'post_text' => SocialPromotionCopy::make($kind, $record, $url)];
             }
         }
         return response()->json(['items' => $items, 'has_more' => $hasMore && $page < 100])

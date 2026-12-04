@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=6">
     @if($section === 'create')
         <script defer src="{{ asset('js/social-publishing-composer.js') }}?v=1"></script>
-        <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=1"></script>
+        <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=2"></script>
     @endif
 @endpush
 @section('heading_action')

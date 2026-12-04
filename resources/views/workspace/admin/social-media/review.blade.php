@@ -3,7 +3,7 @@
 @section('heading','Review Page post')
 @push('workspace_styles')
     <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=5">
-    <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=1"></script>
+    <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=2"></script>
 @endpush
 @section('content')
 <div class="sm-manager">
