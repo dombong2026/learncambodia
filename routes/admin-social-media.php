@@ -10,6 +10,10 @@ Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPubl
     Route::get('/oauth/choose', [AdminSocialPageOAuthController::class,'choose'])->name('oauth.choose');
     Route::post('/oauth/choose', [AdminSocialPageOAuthController::class,'save'])->middleware('throttle:6,1,social-oauth-save')->name('oauth.save');
     Route::get('/', 'index')->name('index');
+    Route::get('/create', 'index')->name('create');
+    Route::get('/posts', 'index')->name('posts.index');
+    Route::get('/calendar', 'index')->name('calendar');
+    Route::get('/destinations', 'index')->name('destinations');
     Route::get('/content-search', [\App\Http\Controllers\Workspace\SocialPublishingContentController::class, '__invoke'])->middleware('throttle:60,1')->name('content.search');
     Route::get('/pages/connect', 'connectForm')->middleware('password.confirm')->name('connect');
     Route::post('/pages', 'connect')->middleware('throttle:6,1,social-connect')->name('pages.store');

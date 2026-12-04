@@ -57,7 +57,18 @@
                         </summary>
                         <div class="mt-1 space-y-1 pb-2 pl-2">
                         @foreach($group['items'] as $navItem)
-                            @php $href = \App\Support\WorkspaceMenu::href($role, $group, $navItem); $active = request()->fullUrl() === $href || url()->current() === $href; @endphp
+                            @php $href = \App\Support\WorkspaceMenu::href($role, $group, $navItem); $active = request()->fullUrl() === $href || url()->current() === $href;
+                                if ($group['key'] === 'social-media' && request()->routeIs('admin.social-media.*')) {
+                                    $activeRoute = match (true) {
+                                        request()->routeIs('admin.social-media.connect', 'admin.social-media.oauth.*') => 'admin.social-media.destinations',
+                                        request()->routeIs('admin.social-media.posts.*', 'admin.social-media.batches.*') => 'admin.social-media.posts.index',
+                                        request()->routeIs('admin.social-media.index') && request()->filled('calendar') => 'admin.social-media.calendar',
+                                        request()->routeIs('admin.social-media.index') && request()->hasAny(['status','post_search','destination','page']) => 'admin.social-media.posts.index',
+                                        default => request()->route()->getName(),
+                                    };
+                                    $active = $navItem['route'] === $activeRoute;
+                                }
+                            @endphp
                             <a href="{{ $href }}" @if($active) aria-current="page" @endif data-workspace-link class="nav-item flex items-center gap-3 rounded-xl border-l-[3px] px-3 py-2.5 workspace-menu-type transition {{ $active ? 'border-[#f9bd4f] bg-[#244a79] font-extrabold text-[#ffd374] shadow-inner' : 'border-transparent text-[#c3d2e7] hover:bg-white/10 hover:text-white' }}">
                                 <x-workspace-icon :name="$navItem['icon'] ?? 'file'" class="h-[19px] w-[19px] shrink-0 {{ $active ? 'text-[#ffc65b]' : 'text-[#8fa9ca]' }}" />
                                 <span class="min-w-0 flex-1">{{ app()->getLocale()!=='en' && __('workspace.labels.'.$navItem['label'])!=='workspace.labels.'.$navItem['label'] ? __('workspace.labels.'.$navItem['label']) : $navItem['label'] }}</span>

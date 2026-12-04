@@ -164,7 +164,7 @@ final class SocialPublishingWorkflowTest extends TestCase
     {
         $this->signInPublisher();
         $post = $this->draft();
-        $response = $this->get(route('admin.social-media.index'))->assertOk();
+        $response = $this->get(route('admin.social-media.create'))->assertOk();
         $this->assertMatchesRegularExpression('/name="page_ids\[\]" value="'.$post->social_publishing_page_id.'"\s+checked/', $response->getContent());
         $this->assertDatabaseCount('social_publishing_posts', 1);
         Http::assertNothingSent();
@@ -196,15 +196,28 @@ final class SocialPublishingWorkflowTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_social_workspace_sections_have_distinct_urls_and_no_combined_composer(): void
+    {
+        $this->signInPublisher();
+        $post = $this->draft();
+        $this->get(route('admin.social-media.index'))->assertOk()->assertSee('Recent posts')->assertSee('Content Calendar')->assertDontSee('data-sm-composer',false);
+        $this->get(route('admin.social-media.create'))->assertOk()->assertSee('data-sm-composer',false)->assertDontSee('Filter post history')->assertDontSee('Manage connections');
+        $this->get(route('admin.social-media.posts.index'))->assertOk()->assertSee('Filter post history')->assertDontSee('data-sm-composer',false);
+        $this->get(route('admin.social-media.calendar'))->assertOk()->assertViewHas('calendar',fn($calendar)=>$calendar['mode']==='month')->assertDontSee('data-sm-composer',false)->assertDontSee('Filter post history');
+        $this->get(route('admin.social-media.destinations'))->assertOk()->assertSee('Verified connection')->assertDontSee('data-sm-composer',false);
+        $this->assertDatabaseCount('social_publishing_posts',1);
+        Http::assertNothingSent();
+    }
+
     public function test_composer_starter_templates_and_known_expiry_warning_are_rendered_without_provider_calls(): void
     {
         $this->signInPublisher();
         $post = $this->draft();
         $post->page->update(['token_expires_at'=>now()->addDays(3)]);
-        $this->get(route('admin.social-media.index'))->assertOk()
+        $this->get(route('admin.social-media.create'))->assertOk()
             ->assertSee('Post templates and hashtag groups')->assertSee('Course announcement')
-            ->assertSee('Selected attachments')->assertSee('Expires within 7 days')
-            ->assertSee('social-publishing-composer.js');
+            ->assertSee('Selected attachments')->assertSee('social-publishing-composer.js');
+        $this->get(route('admin.social-media.destinations'))->assertOk()->assertSee('Expires within 7 days');
         Http::assertNothingSent();
     }
 }

@@ -85,10 +85,18 @@ final class WorkspaceMenu
                 ];
             }
             if ($role === 'admin' && $key === 'social-media' && Route::has('admin.social-media.index')) {
-                $items[] = [
-                    'key' => 'social-media', 'label' => 'Social Media Manager',
-                    'route' => 'admin.social-media.index', 'icon' => 'megaphone', 'section_title' => 'Social Media Manager',
-                ];
+                foreach ([
+                    ['overview','Overview','index','layout'],
+                    ['create','Create Post','create','pen-square'],
+                    ['posts','All Posts','posts.index','newspaper'],
+                    ['calendar','Content Calendar','calendar','calendar'],
+                    ['destinations','Connected Destinations','destinations','link'],
+                ] as [$itemKey,$label,$routeKey,$itemIcon]) {
+                    $routeName = 'admin.social-media.'.$routeKey;
+                    if (Route::has($routeName)) {
+                        $items[] = ['key'=>$itemKey,'label'=>$label,'route'=>$routeName,'icon'=>$itemIcon,'section_title'=>'Social Media Manager'];
+                    }
+                }
             }
             if ($role === 'student' && $key === 'learning' && Route::has('account.library.index')) {
                 $items[] = [

@@ -1,0 +1,43 @@
+<section class="sm-panel">
+            <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Social publishing' }}</span></div>
+            <p class="sm-muted">Write an update, insert learning content links, add supported media, then review your destinations.</p>
+            @if($connectedPages->isNotEmpty())
+                <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form" data-sm-composer>@csrf
+                    <fieldset class="sm-destinations"><legend>Publish to destinations</legend>
+                        @foreach($connectedPages as $page)
+                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',$defaultDestinations)))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
+                        @endforeach
+                    </fieldset>
+                    <details><summary>Post templates and hashtag groups</summary>
+                        <p class="sm-muted">Insert editable starter text or hashtags. Existing content is retained.</p>
+                        <div class="sm-template-actions">
+                            <button type="button" class="sm-button" data-sm-insert="New learning opportunity! Explore our courses and start learning today. https://learncambodia.com">Course announcement</button>
+                            <button type="button" class="sm-button" data-sm-insert="Ready to test your knowledge? Try our practice quizzes and examinations. https://learncambodia.com">Quiz or exam announcement</button>
+                            <button type="button" class="sm-button" data-sm-insert="Learning tip: Set a small, achievable study goal and practice consistently.">Learning tip</button>
+                            <button type="button" class="sm-button" data-sm-insert="#LearnCambodia #Education #OnlineLearning #Cambodia">Education hashtags</button>
+                            <button type="button" class="sm-button" data-sm-insert="#LearnEnglish #EnglishLearning #StudyTips">English hashtags</button>
+                        </div>
+                    </details>
+                    @include('workspace.admin.social-media.editor', ['editorBody'=>old('body',''), 'editorId'=>'compose'])
+                    <small data-sm-compose-notice role="status"></small>
+                    @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">LinkedIn personal profiles currently accept text and links only; do not select media with that destination.</p>@endif
+                    <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including Media Library selections.</small></label>
+                    @if($media->isNotEmpty())
+                        <details><summary>Choose from Media Library</summary><div class="sm-media-grid">
+                            @foreach($media as $image)
+                                <label class="sm-media-choice"><img src="{{ route('editor-media.show',$image) }}" alt="" loading="lazy"><span><input type="checkbox" name="media_ids[]" value="{{ $image->id }}"> {{ $image->original_name }}</span></label>
+                            @endforeach
+                        </div></details>
+                    @endif
+                    <label>Video (optional)<input type="file" name="video" accept="video/mp4"><small>One MP4 up to 20 MB, instead of photos.</small></label>
+                    @if($videos->isNotEmpty())
+                        <label>Or select a video from Media Library<select name="video_media_id"><option value="">No video selected</option>@foreach($videos as $clip)<option value="{{ $clip->id }}" @selected((string)old('video_media_id') === (string)$clip->id)>{{ $clip->original_name }}</option>@endforeach</select></label>
+                    @endif
+                    <div class="sm-attachment-preview" data-sm-attachments aria-label="Selected attachments"></div>
+                    <small data-sm-media-notice role="status"></small>
+                    <div class="sm-actions"><small>Maximum 3,000 characters. Nothing is sent when saving a draft.</small><button type="submit" class="sm-button sm-primary">Save and review</button></div>
+                </form>
+            @else
+                <div class="sm-empty">Connect an authorized Page to start composing.<a href="{{ route('admin.social-media.connect') }}" class="sm-button">Connect Page</a></div>
+            @endif
+        </section>

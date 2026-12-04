@@ -2,15 +2,15 @@
     <div class="sm-heading"><h2>Content calendar</h2><span>Cambodia time · scheduled and published posts</span></div>
     @php($calendarParams = array_filter(['destination'=>$destination,'calendar'=>$calendar['mode']]))
     <div class="sm-calendar-nav">
-        @if($calendar['previous']->year >= 2000)<a class="sm-button" href="{{ route('admin.social-media.index',$calendarParams + ['calendar_date'=>$calendar['previous']->toDateString()]) }}">Previous</a>@endif
+        @if($calendar['previous']->year >= 2000)<a class="sm-button" href="{{ route('admin.social-media.calendar',$calendarParams + ['calendar_date'=>$calendar['previous']->toDateString()]) }}">Previous</a>@endif
         <strong>{{ $calendar['mode'] === 'month' ? $calendar['start']->format('F Y') : $calendar['start']->format('d M').' – '.$calendar['end']->copy()->subDay()->format('d M Y') }}</strong>
-        @if($calendar['next']->year <= 2099)<a class="sm-button" href="{{ route('admin.social-media.index',$calendarParams + ['calendar_date'=>$calendar['next']->toDateString()]) }}">Next</a>@endif
+        @if($calendar['next']->year <= 2099)<a class="sm-button" href="{{ route('admin.social-media.calendar',$calendarParams + ['calendar_date'=>$calendar['next']->toDateString()]) }}">Next</a>@endif
         @foreach(['month'=>'Month','week'=>'Week'] as $mode=>$label)
-            <a class="sm-button" @if($calendar['mode']===$mode) aria-current="page" @endif href="{{ route('admin.social-media.index',array_replace($calendarParams,['calendar'=>$mode,'calendar_date'=>$calendar['anchor']->toDateString()])) }}">{{ $label }}</a>
+            <a class="sm-button" @if($calendar['mode']===$mode) aria-current="page" @endif href="{{ route('admin.social-media.calendar',array_replace($calendarParams,['calendar'=>$mode,'calendar_date'=>$calendar['anchor']->toDateString()])) }}">{{ $label }}</a>
         @endforeach
-        <a class="sm-link" href="{{ route('admin.social-media.index',$calendarParams) }}">Today</a>
+        <a class="sm-link" href="{{ route('admin.social-media.calendar',$calendarParams) }}">Today</a>
     </div>
-    <form method="get" action="{{ route('admin.social-media.index') }}" class="sm-form sm-calendar-filter" aria-label="Filter calendar destinations">
+    <form method="get" action="{{ route('admin.social-media.calendar') }}" class="sm-form sm-calendar-filter" aria-label="Filter calendar destinations">
         <input type="hidden" name="calendar" value="{{ $calendar['mode'] }}">
         <input type="hidden" name="calendar_date" value="{{ $calendar['anchor']->toDateString() }}">
         <label>Calendar destination<select name="destination"><option value="">All destinations</option>@foreach($pages as $page)<option value="{{ $page->id }}" @selected($destination === $page->id)>{{ $page->name }} · {{ $page->destinationLabel() }}</option>@endforeach</select></label>

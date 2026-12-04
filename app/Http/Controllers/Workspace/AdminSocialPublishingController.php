@@ -40,6 +40,15 @@ final class AdminSocialPublishingController extends Controller
             'calendar' => ['nullable', 'in:month,week'],
             'calendar_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:2099-12-31'],
         ]);
+        // Preserve bookmarked legacy filtered URLs, but render only the relevant page.
+        $section = match ($request->route()->getName()) {
+            'admin.social-media.create' => 'create',
+            'admin.social-media.posts.index' => 'posts',
+            'admin.social-media.calendar' => 'calendar',
+            'admin.social-media.destinations' => 'destinations',
+            default => !empty($filters['calendar']) ? 'calendar' : ($request->hasAny(['status','post_search','destination','page']) ? 'posts' : 'overview'),
+        };
+        if ($section === 'calendar') $filters['calendar'] ??= 'month';
         $status = $filters['status'] ?? '';
         $postSearch = trim($filters['post_search'] ?? '');
         $destination = isset($filters['destination']) ? (int) $filters['destination'] : null;
@@ -56,12 +65,12 @@ final class AdminSocialPublishingController extends Controller
         } else {
             $query->latest('id');
         }
-        $posts = $query->paginate(15)->withQueryString();
+        $posts = in_array($section, ['overview','posts'], true) ? $query->paginate($section === 'overview' ? 5 : 15)->withQueryString() : null;
         $counts = SocialPublishingPost::query()->manageableBy($request->user()->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-        $media = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
-        $videos = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
+        $media = $section === 'create' && AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
+        $videos = $section === 'create' && AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
         $calendar = null;
-        if (!empty($filters['calendar'])) {
+        if ($section === 'calendar') {
             $zone = config('social-publishing.timezone', 'Asia/Phnom_Penh');
             $anchor = Carbon::parse($filters['calendar_date'] ?? now($zone)->toDateString(), $zone)->startOfDay();
             $weekly = $filters['calendar'] === 'week';
@@ -85,7 +94,7 @@ final class AdminSocialPublishingController extends Controller
                 'previous'=>$weekly ? $start->copy()->subWeek() : $start->copy()->subMonth(),
                 'next'=>$end->copy(), 'days'=>$days, 'truncated'=>$truncated];
         }
-        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination','calendar'));
+        return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination','calendar','section'));
     }
 
     public function connectForm(): View
