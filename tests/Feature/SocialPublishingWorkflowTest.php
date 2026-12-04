@@ -109,4 +109,27 @@ final class SocialPublishingWorkflowTest extends TestCase
         $this->assertNull($linkedin->publishedUrl());
         Http::assertNothingSent();
     }
+
+    public function test_publication_history_and_review_display_cambodia_time_without_mutating_timestamps(): void
+    {
+        $this->signInPublisher();
+        config()->set('social-publishing.timezone', 'Asia/Phnom_Penh');
+        $post = $this->draft();
+        $utc = \Illuminate\Support\Carbon::parse('2026-12-04 06:32:00', 'UTC');
+        $post->forceFill(['status'=>'published','remote_id'=>'123_456','created_at'=>$utc,
+            'attempted_at'=>$utc,'published_at'=>$utc])->save();
+        $post->refresh();
+        $original = $post->getRawOriginal('published_at');
+
+        $this->get(route('admin.social-media.posts.review',$post))->assertOk()
+            ->assertSee('Attempted: 04 Dec 2026, 13:32 (Cambodia time)')
+            ->assertSee('Published: 04 Dec 2026, 13:32 (Cambodia time)')
+            ->assertSee('https://www.facebook.com/123/posts/456', false);
+        $this->get(route('admin.social-media.index'))->assertOk()
+            ->assertSee('04 Dec 2026, 13:32 (Cambodia time)')
+            ->assertSee('Published 04 Dec 2026, 13:32 (Cambodia time)')
+            ->assertSee('https://www.facebook.com/123/posts/456', false);
+        $this->assertSame($original, $post->fresh()->getRawOriginal('published_at'));
+        Http::assertNothingSent();
+    }
 }
