@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SocialPublishingPage;
 use App\Support\PagePublishing;
 use App\Support\SocialPageOAuth;
+use App\Support\SocialPageConnectionFailure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -23,9 +24,10 @@ final class AdminSocialPageOAuthController extends Controller
             && time() - (int)$request->session()->get('auth.password_confirmed_at',0) < (int)config('auth.password_timeout',10800),403);
     }
 
-    private function fail()
+    private function fail(?Throwable $error = null)
     {
-        return to_route('admin.social-media.connect')->withErrors(['connection'=>'Page authorization could not be completed. Please reconnect and check provider permissions.'])
+        $fallback = 'Page authorization could not be completed. Please reconnect and check provider permissions.';
+        return to_route('admin.social-media.connect')->withErrors(['connection'=>$error ? SocialPageConnectionFailure::safeMessage($error, $fallback) : $fallback])
             ->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
     }
 
@@ -58,13 +60,13 @@ final class AdminSocialPageOAuthController extends Controller
             || $request->has('error') || !is_string($code) || !preg_match('/\A[\x21-\x7E]{1,4096}\z/',$code)) return $this->fail();
         try {
             $pages=$oauth->discover($provider,$code);
-            if (!$pages) return $this->fail();
+            if (!$pages) return $this->fail(new SocialPageConnectionFailure('empty'));
             $key='social-page-oauth:'.bin2hex(random_bytes(32));
             $pending=['provider'=>$provider,'user'=>(string)$request->user()->id,'expires'=>now()->addMinutes(10)->timestamp,'pages'=>$pages];
             Cache::put($key,Crypt::encryptString(json_encode($pending,JSON_THROW_ON_ERROR)),now()->addMinutes(10));
             $this->clearPick($request);
             $request->session()->put(self::PICK,$key);
-        } catch (Throwable) { return $this->fail(); }
+        } catch (Throwable $error) { return $this->fail($error); }
         return to_route('admin.social-media.oauth.choose')->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
     }
 
@@ -114,7 +116,7 @@ final class AdminSocialPageOAuthController extends Controller
                     ]);
                 }
             },3);
-        } catch (Throwable) { return $this->fail(); }
+        } catch (Throwable $error) { return $this->fail($error); }
         return to_route('admin.social-media.index')->with('status',count($selected).' Page connection(s) verified. Nothing has been published.');
     }
 }

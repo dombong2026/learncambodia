@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 use App\Models\SocialPublishingPost;
 use App\Support\PagePublishing;
+use App\Support\SocialPageConnectionFailure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,8 +63,8 @@ final class AdminSocialPublishingController extends Controller
             SocialPublishingPage::updateOrCreate(['provider' => $data['provider'], 'page_id' => $data['page_id']], [
                 'name' => $name, 'access_token' => $data['password'], 'verified_at' => now(), 'connected_by' => $request->user()->id, 'token_expires_at' => null,
             ]);
-        } catch (Throwable) {
-            return to_route('admin.social-media.connect')->withErrors(['connection' => 'Page verification failed. Check the Page ID, token and provider permissions.']);
+        } catch (Throwable $error) {
+            return to_route('admin.social-media.connect')->withErrors(['connection' => SocialPageConnectionFailure::safeMessage($error, 'Page verification failed. Check the Page ID, token and provider permissions.')]);
         }
         return to_route('admin.social-media.index')->with('status', 'Page connection verified.');
     }

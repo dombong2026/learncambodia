@@ -37,6 +37,39 @@ final class SocialPublishingTest extends TestCase
         $this->assertDatabaseCount('social_publishing_pages',0);
     }
 
+    public function test_connection_diagnostics_are_actionable_and_do_not_expose_provider_secrets(): void
+    {
+        $this->admin();
+        Http::preventStrayRequests();
+        $cases = [
+            [401, 'Access token rejected'],
+            [403, 'Provider access denied'],
+            [426, 'Provider API version is not supported'],
+            [429, 'Provider rate limit reached'],
+            [503, 'Provider service is temporarily unavailable'],
+        ];
+        $sequence = Http::sequence();
+        foreach ($cases as [$status, $message]) {
+            $sequence->push(['message'=>'provider-private-secret'], $status);
+        }
+        $sequence->push(['elements'=>[]]);
+        Http::fake(['https://api.linkedin.com/rest/organizationAcls*'=>$sequence]);
+        foreach ($cases as [$status, $message]) {
+            $this->post(route('admin.social-media.pages.store'), ['provider'=>'linkedin','page_id'=>'789','password'=>'private-test-token'])
+                ->assertRedirect(route('admin.social-media.connect'))->assertSessionHasErrors('connection');
+            $error = session('errors')->first('connection');
+            $this->assertStringContainsString($message, $error);
+            $this->assertStringNotContainsString('provider-private-secret', $error);
+            $this->assertStringNotContainsString('private-test-token', $error);
+        }
+        $this->post(route('admin.social-media.pages.store'), ['provider'=>'linkedin','page_id'=>'789','password'=>'private-test-token'])
+            ->assertSessionHasErrors('connection');
+        $this->assertStringContainsString('Organization administrator access was not verified', session('errors')->first('connection'));
+        $this->assertDatabaseCount('social_publishing_pages', 0);
+        $this->assertDatabaseCount('social_publishing_posts', 0);
+        Http::assertSentCount(6);
+    }
+
     public function test_facebook_draft_requires_explicit_confirmation_and_cannot_be_republished(): void
     {
         $this->admin();

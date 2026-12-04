@@ -40,8 +40,9 @@ final class PagePublishing
         if ($provider === 'facebook') {
             // A member token resolves to the member, not this Page; category is a Page field.
             $response = $http->get($this->facebook().'/me', ['fields' => 'id,name,category']);
-            if (!$response->successful() || (string) $response->json('id') !== $id || !is_string($response->json('category')) || blank($response->json('category')) || !is_string($response->json('name')) || blank($response->json('name'))) {
-                throw new RuntimeException('Page authorization not verified.');
+            SocialPageConnectionFailure::check($response, 'facebook');
+            if ((string) $response->json('id') !== $id || !is_string($response->json('category')) || blank($response->json('category')) || !is_string($response->json('name')) || blank($response->json('name'))) {
+                throw new SocialPageConnectionFailure('identity');
             }
             return mb_substr($response->json('name'), 0, 255);
         }
@@ -50,7 +51,8 @@ final class PagePublishing
         // Never follow a provider-supplied URL. Use a bounded, fixed-host finder.
         for ($start = 0; $start < 500; $start += 50) {
             $response = $http->get('https://api.linkedin.com/rest/organizationAcls', ['q' => 'roleAssignee', 'state' => 'APPROVED', 'start' => $start, 'count' => 50]);
-            if (!$response->successful() || !is_array($response->json('elements'))) break;
+            SocialPageConnectionFailure::check($response, 'linkedin');
+            if (!is_array($response->json('elements'))) throw new SocialPageConnectionFailure('request');
             foreach ($response->json('elements') as $role) {
                 if (($role['organizationTarget'] ?? $role['organization'] ?? null) === $urn
                     && ($role['state'] ?? null) === 'APPROVED'
@@ -61,10 +63,11 @@ final class PagePublishing
             }
             if (count($response->json('elements')) < 50) break;
         }
-        if (!$authorized) throw new RuntimeException('Organization authorization not verified.');
+        if (!$authorized) throw new SocialPageConnectionFailure('role');
         $organization = $http->get('https://api.linkedin.com/rest/organizations/'.$id);
-        if (!$organization->successful() || (string) $organization->json('id') !== $id || !is_string($organization->json('localizedName')) || blank($organization->json('localizedName'))) {
-            throw new RuntimeException('Organization name not verified.');
+        SocialPageConnectionFailure::check($organization, 'linkedin');
+        if ((string) $organization->json('id') !== $id || !is_string($organization->json('localizedName')) || blank($organization->json('localizedName'))) {
+            throw new SocialPageConnectionFailure('name');
         }
         return mb_substr($organization->json('localizedName'), 0, 255);
     }

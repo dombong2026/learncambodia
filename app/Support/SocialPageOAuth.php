@@ -49,8 +49,9 @@ final class SocialPageOAuth
         ], '', '&', PHP_QUERY_RFC3986);
     }
 
-    private function token($response): string
+    private function token($response, string $provider): string
     {
+        SocialPageConnectionFailure::check($response, $provider);
         $token = $response->json('access_token');
         if (!$response->successful() || !is_string($token) || !preg_match('/\A[\x21-\x7E]{1,8192}\z/', $token)) {
             throw new RuntimeException('Authorization exchange failed.');
@@ -71,16 +72,17 @@ final class SocialPageOAuth
         $params = ['client_id'=>$c['client_id'],'client_secret'=>$c['client_secret'],'redirect_uri'=>$c['redirect_uri'],'code'=>$code];
         $pages = [];
         if ($provider === 'facebook') {
-            $short = $this->token($this->http()->get($this->facebook().'/oauth/access_token',$params));
+            $short = $this->token($this->http()->get($this->facebook().'/oauth/access_token',$params), 'facebook');
             $long = $this->token($this->http()->get($this->facebook().'/oauth/access_token',[
                 'grant_type'=>'fb_exchange_token','client_id'=>$c['client_id'],'client_secret'=>$c['client_secret'],'fb_exchange_token'=>$short,
-            ]));
+            ]), 'facebook');
             $after = null;
             for ($i=0;$i<5;$i++) {
                 $query = ['fields'=>'id,name,access_token,tasks','limit'=>50];
                 if ($after !== null) $query['after']=$after;
                 $res = $this->http()->withToken($long)->get($this->facebook().'/me/accounts',$query);
-                if (!$res->successful() || !is_array($res->json('data'))) throw new RuntimeException('Page discovery failed.');
+                SocialPageConnectionFailure::check($res, 'facebook');
+                if (!is_array($res->json('data'))) throw new SocialPageConnectionFailure('request');
                 foreach ($res->json('data') as $row) {
                     if (!is_array($row)) continue;
                     $id=(string)($row['id']??''); $token=$row['access_token']??null; $name=$row['name']??null;
@@ -96,13 +98,14 @@ final class SocialPageOAuth
             }
         } else {
             $res = $this->http()->asForm()->post('https://www.linkedin.com/oauth/v2/accessToken',$params+['grant_type'=>'authorization_code']);
-            $token = $this->token($res);
+            $token = $this->token($res, 'linkedin');
             $seconds = filter_var($res->json('expires_in'), FILTER_VALIDATE_INT);
             if (!$seconds || $seconds<=0 || $seconds>31536000) throw new RuntimeException('Invalid token expiry.');
             $expiry=now()->addSeconds($seconds)->getTimestamp();
             for ($start=0;$start<250;$start+=50) {
                 $acl=$this->linkedin($token)->get('https://api.linkedin.com/rest/organizationAcls',['q'=>'roleAssignee','state'=>'APPROVED','start'=>$start,'count'=>50]);
-                if (!$acl->successful() || !is_array($acl->json('elements'))) throw new RuntimeException('Organization discovery failed.');
+                SocialPageConnectionFailure::check($acl, 'linkedin');
+                if (!is_array($acl->json('elements'))) throw new SocialPageConnectionFailure('request');
                 foreach ($acl->json('elements') as $role) {
                     if (!is_array($role) || ($role['state']??null)!=='APPROVED' || !in_array($role['role']??null,['ADMINISTRATOR','CONTENT_ADMINISTRATOR','CONTENT_ADMIN'],true)) continue;
                     $urn=$role['organizationTarget']??$role['organization']??'';

@@ -21,7 +21,7 @@
             @endforeach
             </div>
             @if($native->isEmpty())
-                <p class="sm-muted">Native connection is not configured. Use an approved Page publishing token below.</p>
+                <p class="sm-muted">Native connection is not configured. Ask your administrator to configure Page OAuth, or use an approved publishing access token below.</p>
             @endif
             <details @if($native->isEmpty()) open @endif>
             <summary>Manual Page connection</summary>
@@ -29,7 +29,7 @@
             <form method="post" action="{{ route('admin.social-media.pages.store') }}" class="sm-form" autocomplete="off">@csrf
                 <label>Platform<select name="provider" required><option value="facebook">Facebook Page</option><option value="linkedin">LinkedIn organization Page</option></select></label>
                 <label>Numeric Page or organization ID<input name="page_id" inputmode="numeric" pattern="[1-9][0-9]{0,29}" required maxlength="30"></label>
-                <label>Publishing access token<input name="password" type="password" required autocomplete="new-password" maxlength="8192"><small>Stored encrypted. Never displayed again.</small></label>
+                <label>Publishing access token<input name="password" type="password" required autocomplete="new-password" maxlength="8192"><small>Use an OAuth access token, not a client ID or client secret. Stored encrypted. Never displayed again.</small></label>
                 <button class="sm-button sm-primary" type="submit">Verify and connect Page</button>
             </form>
             </details>
@@ -37,8 +37,8 @@
         <aside class="sm-panel">
             <h2>Required permissions</h2>
             <h3>Facebook Pages</h3><p class="sm-muted">A Page access token with pages_manage_posts, pages_read_engagement and pages_show_list. The token must resolve to the selected Page.</p>
-            <h3>LinkedIn Pages</h3><p class="sm-muted">An approved organization publishing integration with w_organization_social, organization access verification and a supported administrator role.</p>
-            <p class="sm-muted">Renew expired credentials by reconnecting the same Page. No groups, personal profiles, ads or direct messages are supported.</p>
+            <h3>LinkedIn Pages</h3><p class="sm-muted">An approved organization publishing integration with rw_organization_admin and w_organization_social, organization access verification and a supported administrator role.</p>
+            <p class="sm-muted">Connect multiple authorized Pages. Select up to 10 Pages per OAuth connection or publishing batch. Renew expired credentials by reconnecting the same Page. No groups, personal profiles, ads or direct messages are supported.</p>
         </aside>
     </div>
 </div>
