@@ -14,7 +14,7 @@
         <form method="post" action="{{ route('admin.social-media.batches.confirm',$batch) }}" class="sm-form">@csrf
             @foreach($posts as $post)
                 <article class="sm-preview">
-                    <div class="sm-page"><span class="sm-provider" data-provider="{{ $post->page->provider }}">{{ $post->page->provider==='facebook'?'f':'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ ucfirst($post->page->provider) }} Page · {{ $post->page->connected()?'Connected':'Disconnected' }}</small></div></div>
+                    <div class="sm-page"><span class="sm-provider" data-provider="{{ $post->page->provider }}">{{ $post->page->provider==='facebook'?'f':'in' }}</span><div class="sm-page-info"><strong>{{ $post->page->name }}</strong><small>{{ $post->page->destinationLabel() }} · {{ $post->page->connected()?'Connected':'Disconnected' }}</small></div></div>
                     <p class="sm-post-body">{{ $post->body }}</p>
                     @if($post->video)<video class="sm-video-preview" controls playsinline preload="metadata" src="{{ route('admin.social-media.posts.video',$post) }}"></video>@endif
                     @if($post->photos)<div class="sm-preview-photos">@foreach($post->photos as $i=>$photo)<img src="{{ route('admin.social-media.posts.photo',[$post,$i]) }}" alt="Attached photo {{ $i+1 }}">@endforeach</div>@endif
@@ -22,7 +22,7 @@
                     <input type="hidden" name="revisions[{{ $post->public_id }}]" value="{{ $post->revision() }}">
                 </article>
             @endforeach
-            @if(config('social-publishing.enabled') && config('social-publishing.scheduler_enabled') && $posts->every(fn($post)=>$post->page->connected()))
+            @if(config('social-publishing.enabled') && config('social-publishing.scheduler_enabled') && $posts->every(fn($post)=>$post->page->publishable()))
                 <label>Schedule (optional · Cambodia time)<input type="datetime-local" name="scheduled_at"><small>Leave empty to queue for immediate processing by the scheduler.</small></label>
                 <label class="sm-check"><input type="checkbox" name="confirm" value="1" required> I approve the exact saved content for public publication on all listed Pages.</label>
                 <button class="sm-button sm-primary" type="submit">Confirm all Pages</button>

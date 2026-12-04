@@ -9,7 +9,7 @@ final class SocialPageOAuth
 {
     public static function settings(string $provider): array
     {
-        abort_unless(in_array($provider, ['facebook', 'linkedin'], true), 404);
+        abort_unless(in_array($provider, ['facebook', 'linkedin', 'linkedin-member'], true), 404);
         return (array) config('social-page-oauth.'.$provider, []);
     }
 
@@ -17,7 +17,7 @@ final class SocialPageOAuth
     {
         $c = self::settings($provider);
         $url = parse_url((string) ($c['redirect_uri'] ?? ''));
-        return config('social-page-oauth.enabled') && !blank($c['client_id'] ?? null)
+        return ($provider === 'linkedin-member' ? ($c['enabled'] ?? false) : config('social-page-oauth.enabled')) && !blank($c['client_id'] ?? null)
             && !blank($c['client_secret'] ?? null) && ($url['scheme'] ?? '') === 'https'
             && !empty($url['host'])
             && !isset($url['user']) && !isset($url['pass']) && !isset($url['query']) && !isset($url['fragment'])
@@ -45,7 +45,11 @@ final class SocialPageOAuth
         return $base.'?'.http_build_query([
             'client_id'=>$c['client_id'], 'redirect_uri'=>$c['redirect_uri'],
             'response_type'=>'code','state'=>$state,
-            'scope'=>$provider === 'facebook' ? 'pages_show_list,pages_read_engagement,pages_manage_posts' : 'rw_organization_admin w_organization_social',
+            'scope'=>match ($provider) {
+                'facebook' => 'pages_show_list,pages_read_engagement,pages_manage_posts',
+                'linkedin-member' => 'openid profile w_member_social',
+                default => 'rw_organization_admin w_organization_social',
+            },
         ], '', '&', PHP_QUERY_RFC3986);
     }
 
@@ -102,6 +106,14 @@ final class SocialPageOAuth
             $seconds = filter_var($res->json('expires_in'), FILTER_VALIDATE_INT);
             if (!$seconds || $seconds<=0 || $seconds>31536000) throw new RuntimeException('Invalid token expiry.');
             $expiry=now()->addSeconds($seconds)->getTimestamp();
+            if ($provider === 'linkedin-member') {
+                $scope = $res->json('scope');
+                if ($scope !== null && (!is_string($scope) || array_diff(['openid','profile','w_member_social'], preg_split('/[\s,]+/', trim($scope)) ?: []))) {
+                    throw new SocialPageConnectionFailure('permission');
+                }
+                $profile = app(LinkedInMemberPublishing::class)->identity($token);
+                return [$profile + ['token'=>$token,'expires_at'=>$expiry]];
+            }
             for ($start=0;$start<250;$start+=50) {
                 $acl=$this->linkedin($token)->get('https://api.linkedin.com/rest/organizationAcls',['q'=>'roleAssignee','state'=>'APPROVED','start'=>$start,'count'=>50]);
                 SocialPageConnectionFailure::check($acl, 'linkedin');

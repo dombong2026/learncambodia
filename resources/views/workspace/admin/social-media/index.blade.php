@@ -1,7 +1,7 @@
 @extends('layouts.workspace')
 @section('title', 'Social Media Manager')
 @section('heading', 'Social Media Manager')
-@section('description', 'Create and publish updates to authorized Facebook and LinkedIn Pages only.')
+@section('description', 'Create and publish updates to authorized social destinations.')
 @push('workspace_styles')
     <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
 @endpush
@@ -21,16 +21,17 @@
     @if(($counts['processing'] ?? 0)>0)<a class="sm-link" href="{{ route('admin.social-media.index',['status'=>'processing']) }}">{{ $counts['processing'] }} video(s) processing</a>@endif
     <div class="sm-columns">
         <section class="sm-panel">
-            <div class="sm-heading"><h2>Compose post</h2><span>Page only</span></div>
+            <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Page only' }}</span></div>
             <p class="sm-muted">Write an update, add photos or a video, then review your selected Pages.</p>
             @if($pages->contains(fn ($page) => $page->connected()))
                 <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form">@csrf
                     <fieldset class="sm-destinations"><legend>Publish to Pages</legend>
                         @foreach($pages->filter(fn ($page) => $page->connected()) as $page)
-                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',[])))> {{ ucfirst($page->provider) }} · {{ $page->name }}</label>
+                            <label class="sm-check"><input type="checkbox" name="page_ids[]" value="{{ $page->id }}" @checked(in_array($page->id, (array)old('page_ids',[])))> {{ $page->destinationLabel() }} · {{ $page->name }}</label>
                         @endforeach
                     </fieldset>
                     <label>Post content<textarea name="body" rows="8" maxlength="3000" required placeholder="Share a LearnCambodia update…">{{ old('body') }}</textarea></label>
+                    @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">LinkedIn personal profiles currently accept text and links only; do not select media with that destination.</p>@endif
                     <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including Media Library selections.</small></label>
                     @if($media->isNotEmpty())
                         <details><summary>Choose from Media Library</summary><div class="sm-media-grid">
@@ -53,8 +54,8 @@
             <div class="sm-heading"><h2>Connected Pages</h2><a href="{{ route('admin.social-media.connect') }}" class="sm-link">Manage connections</a></div>
             @forelse($pages as $page)
                 <div class="sm-page">
-                    <span class="sm-provider" data-provider="{{ $page->provider }}" aria-label="{{ ucfirst($page->provider) }}">{{ $page->provider === 'facebook' ? 'f' : 'in' }}</span>
-                    <div class="sm-page-info"><strong>{{ $page->name }}</strong><small>{{ ucfirst($page->provider) }} Page · {{ $page->page_id }}</small><small>{{ $page->connected() ? 'Verified connection' : ($page->token_expires_at?->isPast() ? 'Connection expired' : 'Disconnected') }}</small></div>
+                    <span class="sm-provider" data-provider="{{ $page->provider }}" aria-label="{{ $page->destinationLabel() }}">{{ $page->provider === 'facebook' ? 'f' : 'in' }}</span>
+                    <div class="sm-page-info"><strong>{{ $page->name }}</strong><small>{{ $page->destinationLabel() }} @if($page->provider!=='linkedin-member') · {{ $page->page_id }} @endif</small><small>{{ $page->connected() ? 'Verified connection' : ($page->token_expires_at?->isPast() ? 'Connection expired' : 'Disconnected') }}</small></div>
                     @if($page->connected())
                         <form action="{{ route('admin.social-media.pages.disconnect',$page) }}" method="post">@csrf @method('DELETE')
                             <button type="submit" class="sm-button">Disconnect</button>
@@ -64,7 +65,7 @@
                     @endif
                 </div>
             @empty
-                <p class="sm-muted">No Pages connected. Personal profiles are not supported.</p>
+                <p class="sm-muted">No Pages connected. Connect a Page or your LinkedIn personal profile.</p>
             @endforelse
         </section>
     </div>
@@ -72,7 +73,7 @@
         <div class="sm-heading"><h2>Post history</h2><a href="{{ route('admin.social-media.index') }}" class="sm-link">All posts</a></div>
         @forelse($posts as $post)
             <article class="sm-history">
-                <div class="sm-page-info"><strong>{{ $post->page->name }} · {{ ucfirst($post->page->provider) }}</strong><p>{{ \Illuminate\Support\Str::limit($post->body, 180) }}</p><small>{{ $post->created_at->format('d M Y, H:i') }} · {{ ucfirst($post->status) }} @if($post->scheduled_at) · {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia) @endif</small></div>
+                <div class="sm-page-info"><strong>{{ $post->page->name }} · {{ $post->page->destinationLabel() }}</strong><p>{{ \Illuminate\Support\Str::limit($post->body, 180) }}</p><small>{{ $post->created_at->format('d M Y, H:i') }} · {{ ucfirst($post->status) }} @if($post->scheduled_at) · {{ $post->scheduled_at->timezone(config('social-publishing.timezone'))->format('d M Y, H:i') }} (Cambodia) @endif</small></div>
                 @if($post->status==='draft' && $post->batch_id)<a class="sm-link" href="{{ route('admin.social-media.batches.review',$post->batch_id) }}">Review all Pages</a>@endif
                 @if($publishedUrl=$post->publishedUrl())<a class="sm-link" href="{{ $publishedUrl }}" target="_blank" rel="noopener noreferrer">View published post</a>@endif
                 <a class="sm-button" href="{{ route('admin.social-media.posts.review',$post) }}">{{ $post->status === 'draft' ? 'Review draft' : 'View details' }}</a>

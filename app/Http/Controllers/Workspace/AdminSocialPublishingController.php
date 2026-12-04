@@ -34,9 +34,9 @@ final class AdminSocialPublishingController extends Controller
     public function index(Request $request): View
     {
         $status = $request->validate(['status' => ['nullable', 'in:draft,scheduled,processing,publishing,published,rejected,uncertain,cancelled']])['status'] ?? '';
-        $pages = SocialPublishingPage::query()->orderBy('provider')->orderBy('name')->get();
-        $posts = SocialPublishingPost::with('page')->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(15)->withQueryString();
-        $counts = SocialPublishingPost::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $pages = SocialPublishingPage::query()->manageableBy($request->user()->id)->orderBy('provider')->orderBy('name')->get();
+        $posts = SocialPublishingPost::with('page')->manageableBy($request->user()->id)->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(15)->withQueryString();
+        $counts = SocialPublishingPost::query()->manageableBy($request->user()->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $media = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
         $videos = AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
         return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos'));
@@ -74,6 +74,7 @@ final class AdminSocialPublishingController extends Controller
         $this->confirmed($request);
         DB::transaction(function () use ($page): void {
             $locked = SocialPublishingPage::lockForUpdate()->findOrFail($page->id);
+            abort_unless($locked->manageableBy(auth()->id()),404);
             $locked->update(['access_token' => null, 'verified_at' => null, 'token_expires_at' => null]);
         });
         return to_route('admin.social-media.index')->with('status', 'Page disconnected. Publication history retained.');
@@ -90,7 +91,11 @@ final class AdminSocialPublishingController extends Controller
             'video'=>['nullable','file','mimetypes:video/mp4','max:20480'], 'video_media_id'=>['nullable','integer','min:1'],
         ]);
         $pages = SocialPublishingPage::whereIn('id',$data['page_ids'])->get();
+        abort_unless($pages->every(fn ($page)=>$page->manageableBy($request->user()->id)),404);
         abort_unless($pages->every(fn ($page)=>$page->connected()),422,'Connect all selected Pages first.');
+        if ($pages->contains(fn ($page)=>$page->provider==='linkedin-member') && ($request->hasFile('photos') || !empty($data['media_ids']) || $request->hasFile('video') || !empty($data['video_media_id']))) {
+            throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles currently support text and links only. Remove attachments or select Pages only.']);
+        }
         if (($request->hasFile('video') || !empty($data['video_media_id'])) && ($request->hasFile('photos') || !empty($data['media_ids']))) {
             throw ValidationException::withMessages(['video'=>'Choose photos or one video, not both.']);
         }
@@ -115,7 +120,7 @@ final class AdminSocialPublishingController extends Controller
     public function batchReview(Request $request, string $batch): View
     {
         $posts=SocialPublishingPost::with('page')->where('batch_id',$batch)->where('status','draft')->orderBy('id')->get();
-        abort_if($posts->isEmpty(),404);
+        abort_if($posts->isEmpty() || !$posts->every(fn ($post)=>$post->page->manageableBy($request->user()->id)),404);
         return view('workspace.admin.social-media.batch-review',compact('posts','batch'));
     }
 
@@ -139,7 +144,8 @@ final class AdminSocialPublishingController extends Controller
             foreach ($posts as $post) {
                 abort_unless(isset($data['revisions'][$post->public_id])
                     && hash_equals($post->revision(),$data['revisions'][$post->public_id])
-                    && $pages->get($post->social_publishing_page_id)?->connected(),409,'Draft changed or a Page disconnected. Review again.');
+                    && $pages->get($post->social_publishing_page_id)?->publishable()
+                    && $pages->get($post->social_publishing_page_id)?->manageableBy($request->user()->id),409,'Draft changed or a Page disconnected. Review again.');
             }
             foreach ($posts as $post) {
                 $post->update(['status'=>'scheduled','scheduled_at'=>$when,'published_by'=>$request->user()->id]);
@@ -151,6 +157,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function photo(SocialPublishingPost $post, int $photo, SocialPostPhotos $photos): Response
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $file = ($post->photos ?? [])[$photo] ?? null;
         abort_unless($file,404);
         return response($photos->bytes($file),200,['Content-Type'=>$file['mime'],'Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff']);
@@ -158,17 +165,20 @@ final class AdminSocialPublishingController extends Controller
 
     public function video(Request $request, SocialPublishingPost $post, SocialPostVideo $video): Response
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         abort_unless($post->video,404);
         return ManagedFiles::response($request,$video->path($post->video),['Content-Type'=>'video/mp4','Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff'],true);
     }
 
     public function review(SocialPublishingPost $post): View
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         return view('workspace.admin.social-media.review', ['post' => $post->load('page')]);
     }
 
     public function update(Request $request, SocialPublishingPost $post): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $data = $request->validate(['body' => ['required', 'string', 'max:3000']]);
         abort_unless(SocialPublishingPost::whereKey($post->id)->where('status', 'draft')->update(['body' => $data['body']]) === 1, 409);
         return to_route('admin.social-media.posts.review', $post)->with('status', 'Draft updated.');
@@ -176,6 +186,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function publish(Request $request, SocialPublishingPost $post, SocialPostDelivery $delivery): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $this->confirmed($request);
         abort_unless(config('social-publishing.enabled'),403,'Live publishing is disabled.');
         $data = $request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64'],'scheduled_at'=>['nullable','date_format:Y-m-d\TH:i']]);
@@ -185,7 +196,7 @@ final class AdminSocialPublishingController extends Controller
             if ($when->lte(now()) || $when->gt(now()->addDays(90))) return back()->withErrors(['scheduled_at'=>'Choose a future time within 90 days.']);
             DB::transaction(function () use ($post,$request,$data,$when): void {
                 $locked = SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
-                abort_unless($locked->status==='draft' && hash_equals($locked->revision(),$data['revision']) && $locked->page->connected(),409);
+                abort_unless($locked->status==='draft' && hash_equals($locked->revision(),$data['revision']) && $locked->page->publishable() && $locked->page->manageableBy($request->user()->id),409);
                 $locked->update(['status'=>'scheduled','scheduled_at'=>$when,'published_by'=>$request->user()->id]);
             },3);
             return to_route('admin.social-media.posts.review',$post)->with('status','Post scheduled. Nothing has been published yet.');
@@ -196,6 +207,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function destroyDraft(Request $request, SocialPublishingPost $post): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $this->confirmed($request);
         $data=$request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64']]);
         DB::transaction(function () use ($post,$data): void {
@@ -210,6 +222,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function duplicateDraft(Request $request, SocialPublishingPost $post): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $this->confirmed($request);
         $copy=DB::transaction(function () use ($post,$request): SocialPublishingPost {
             $locked=SocialPublishingPost::lockForUpdate()->findOrFail($post->id);
@@ -227,6 +240,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function reschedule(Request $request, SocialPublishingPost $post): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $this->confirmed($request);
         abort_unless(config('social-publishing.enabled') && config('social-publishing.scheduler_enabled'),403);
         $data=$request->validate(['confirm'=>['accepted'],'revision'=>['required','string','size:64'],'scheduled_at'=>['required','date_format:Y-m-d\TH:i'],'previous_schedule'=>['required','integer']]);
@@ -239,6 +253,7 @@ final class AdminSocialPublishingController extends Controller
                 && hash_equals($locked->revision(),$data['revision']),409,'Schedule changed or already processing.');
             $page=SocialPublishingPage::lockForUpdate()->findOrFail($locked->social_publishing_page_id);
             abort_unless($page->connected(),409,'Reconnect the destination Page first.');
+            abort_unless($page->publishable() && $page->manageableBy($request->user()->id),409);
             $locked->update(['scheduled_at'=>$when,'published_by'=>$request->user()->id]);
         },3);
         return to_route('admin.social-media.posts.review',$post)->with('status','Publication rescheduled. Nothing has been published yet.');
@@ -246,6 +261,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function checkVideo(Request $request, SocialPublishingPost $post, SocialPostDelivery $delivery): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $this->confirmed($request);
         abort_unless(config('social-publishing.enabled'),403);
         abort_unless($post->video && in_array($post->status,['processing','uncertain'],true),409);
@@ -260,6 +276,7 @@ final class AdminSocialPublishingController extends Controller
 
     public function cancel(Request $request, SocialPublishingPost $post): RedirectResponse
     {
+        abort_unless($post->page->manageableBy(auth()->id()),404);
         $this->confirmed($request);
         abort_unless(SocialPublishingPost::whereKey($post->id)->whereIn('status',['scheduled','processing'])->update(['status'=>'cancelled'])===1,409);
         return to_route('admin.social-media.posts.review',$post)->with('status','Scheduled post cancelled.');

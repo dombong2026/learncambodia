@@ -27,3 +27,22 @@ Native discovery returns up to 50 Facebook Pages or 25 LinkedIn organizations pe
 Only enable SOCIAL_PAGE_OAUTH_ENABLED after the exact callback, server credentials, provider approvals and secure logging have been verified. Keep publishing and scheduling disabled. Refresh Laravel's configuration cache with the site's PHP runtime after authorized environment changes. Test connection and selection only; do not create a real post.
 
 Connection errors use fixed messages for invalid/expired token, permission, API version, rate limit, service availability, Page identity and organization role. No raw provider response, token or exception text is displayed. A successful Page identity/role check alone is not a guarantee of actual publishing permission; confirm scopes in the provider dashboard.
+
+
+## LinkedIn personal profile (UI.21.8)
+
+Use the original developer app with Share on LinkedIn and Sign In with LinkedIn using OpenID Connect. This is separate from organization OAuth and existing website sign-in.
+
+```dotenv
+SOCIAL_LINKEDIN_MEMBER_OAUTH_ENABLED=false
+SOCIAL_LINKEDIN_MEMBER_CLIENT_ID=
+SOCIAL_LINKEDIN_MEMBER_CLIENT_SECRET=
+SOCIAL_LINKEDIN_MEMBER_REDIRECT_URI=https://learncambodia.com/dashboard/social-media/oauth/linkedin-member/callback
+SOCIAL_LINKEDIN_MEMBER_PUBLISHING_ENABLED=false
+```
+
+Register the exact callback, use the app's real credentials privately, and check openid, profile and w_member_social. OAuth can be enabled independently of Page OAuth. Keep the global publishing and scheduler switches and member publishing switch false for connection-only testing. Never log callback query strings, tokens or client secrets. The OAuth token exchange uses the authenticated member's UserInfo subject to construct a person URN; manual member IDs/tokens are not accepted. Select and confirm the discovered profile before saving. The connecting administrator alone can access or use the profile, including drafts and scheduled delivery; an existing profile cannot be transferred to another administrator. Reconnect before expiry; no automatic refresh. Existing Page permissions and behavior are unchanged. No additional schema migration is needed beyond PR #186's existing migrations.
+
+Initial member publishing is text and URLs in the message only, via the documented Share on LinkedIn UGC endpoint. Images, videos and rich link previews are not accepted for member destinations in this phase. Real provider compatibility and user consent must be verified before enabling member publication. No connection operation sends a public post.
+
+Reference: https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/share-on-linkedin

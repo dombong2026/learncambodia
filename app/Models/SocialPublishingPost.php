@@ -30,10 +30,15 @@ final class SocialPublishingPost extends Model
                 return 'https://www.facebook.com/'.$this->page->page_id.'/posts/'.explode('_',$id,2)[1];
             }
         }
-        if ($this->page->provider==='linkedin' && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/',$id)) {
+        if (in_array($this->page->provider,['linkedin','linkedin-member'],true) && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/',$id)) {
             return 'https://www.linkedin.com/feed/update/'.rawurlencode($id).'/';
         }
         return null;
+    }
+
+    public function scopeManageableBy($query, $userId)
+    {
+        return $query->whereHas('page',fn ($page)=>$page->manageableBy($userId));
     }
 
     public function getRouteKeyName(): string { return 'public_id'; }

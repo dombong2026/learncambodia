@@ -35,6 +35,7 @@ final class PagePublishing
 
     public function verify(string $provider, string $id, string $token): string
     {
+        if ($provider==='linkedin-member') return app(LinkedInMemberPublishing::class)->verify($id,$token);
         $this->assertPage($provider, $id);
         $http = $this->client($provider, $token);
         if ($provider === 'facebook') {
@@ -192,6 +193,7 @@ final class PagePublishing
 
     public function publish(string $provider, string $id, string $token, string $body, array $photos = [], ?array $video = null): array
     {
+        if ($provider==='linkedin-member') return app(LinkedInMemberPublishing::class)->publish($id,$token,$body,$photos,$video);
         $this->assertPage($provider, $id);
         if (!config('social-publishing.enabled')) throw new RuntimeException('Publishing disabled.');
         $http = $this->client($provider, $token);

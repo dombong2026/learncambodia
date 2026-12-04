@@ -12,11 +12,11 @@
     <div class="sm-columns">
         <section class="sm-panel">
             <h2>Connect a Page</h2>
-            @php($native = collect(['facebook','linkedin'])->filter(fn ($provider) => \App\Support\SocialPageOAuth::available($provider)))
+            @php($native = collect(['facebook','linkedin','linkedin-member'])->filter(fn ($provider) => \App\Support\SocialPageOAuth::available($provider)))
             <div class="sm-connect-options">
             @foreach($native as $provider)
                 <form method="post" action="{{ route('admin.social-media.oauth.start',$provider) }}" class="sm-form">@csrf
-                    <button class="sm-button" type="submit"><span class="sm-provider" data-provider="{{ $provider }}" aria-hidden="true">{{ $provider === 'facebook' ? 'f' : 'in' }}</span> Connect with {{ ucfirst($provider) }}</button>
+                    <button class="sm-button" type="submit"><span class="sm-provider" data-provider="{{ $provider }}" aria-hidden="true">{{ $provider === 'facebook' ? 'f' : 'in' }}</span> {{ $provider==='linkedin-member' ? 'Connect LinkedIn personal profile' : 'Connect with '.ucfirst($provider) }}</button>
                 </form>
             @endforeach
             </div>
@@ -37,8 +37,9 @@
         <aside class="sm-panel">
             <h2>Required permissions</h2>
             <h3>Facebook Pages</h3><p class="sm-muted">A Page access token with pages_manage_posts, pages_read_engagement and pages_show_list. The token must resolve to the selected Page.</p>
+            <h3>LinkedIn personal profile</h3><p class="sm-muted">Connect your own profile using Share on LinkedIn (openid, profile, w_member_social). Text and links only. Only the connecting administrator may use it. @if(!\App\Support\SocialPageOAuth::available('linkedin-member')) Personal profile OAuth is not configured. @endif</p>
             <h3>LinkedIn Pages</h3><p class="sm-muted">An approved organization publishing integration with rw_organization_admin and w_organization_social, organization access verification and a supported administrator role.</p>
-            <p class="sm-muted">Connect multiple authorized Pages. Select up to 10 Pages per OAuth connection or publishing batch. Renew expired credentials by reconnecting the same Page. No groups, personal profiles, ads or direct messages are supported.</p>
+            <p class="sm-muted">Connect multiple authorized Pages. Select up to 10 Pages per OAuth connection or publishing batch. Renew expired credentials by reconnecting the same Page. No Facebook personal profiles, groups, ads or direct messages are supported.</p>
         </aside>
     </div>
 </div>

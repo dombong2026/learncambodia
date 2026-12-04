@@ -97,9 +97,10 @@ final class AdminSocialPageOAuthController extends Controller
     public function save(Request $request, PagePublishing $publishing)
     {
         $this->confirmed($request);
-        $validated=$request->validate(['page_ids'=>['required','array','min:1','max:10'],'page_ids.*'=>['required','string','distinct','regex:/\A[1-9][0-9]{0,29}\z/']]);
         $data=$this->pending($request,true);
         if (!$data) return $this->fail();
+        $member=$data['provider']==='linkedin-member';
+        $validated=$request->validate(['page_ids'=>['required','array','min:1',$member?'max:1':'max:10'],'page_ids.*'=>['required','string','distinct',$member?'regex:/\A[A-Za-z0-9_-]{1,40}\z/':'regex:/\A[1-9][0-9]{0,29}\z/']]);
         $selected=array_values(array_filter($data['pages'],fn($page)=>in_array($page['id'],$validated['page_ids'],true)));
         if (count($selected)!==count($validated['page_ids'])) return $this->fail();
         try {
@@ -110,13 +111,23 @@ final class AdminSocialPageOAuthController extends Controller
             unset($page);
             DB::transaction(function () use ($selected,$data,$request): void {
                 foreach ($selected as $page) {
-                    SocialPublishingPage::updateOrCreate(['provider'=>$data['provider'],'page_id'=>$page['id']],[
+                    $identity=['provider'=>$data['provider'],'page_id'=>$page['id']];
+                    if ($data['provider']==='linkedin-member') {
+                        // The first authorizing administrator owns the profile; never transfer ownership.
+                        $existing=SocialPublishingPage::firstOrCreate($identity,['name'=>$page['name'],'connected_by'=>$request->user()->id]);
+                        $existing=SocialPublishingPage::lockForUpdate()->findOrFail($existing->id);
+                        abort_unless($existing->manageableBy($request->user()->id) && hash_equals($existing->page_id,$page['id']),403);
+                        $existing->update(['name'=>$page['name'],'access_token'=>$page['token'],'verified_at'=>now(),
+                            'token_expires_at'=>now()->setTimestamp($page['expires_at'])]);
+                        continue;
+                    }
+                    SocialPublishingPage::updateOrCreate($identity,[
                         'name'=>$page['name'],'access_token'=>$page['token'],'verified_at'=>now(),'connected_by'=>$request->user()->id,
                         'token_expires_at'=>$page['expires_at']===null ? null : now()->setTimestamp($page['expires_at']),
                     ]);
                 }
             },3);
         } catch (Throwable $error) { return $this->fail($error); }
-        return to_route('admin.social-media.index')->with('status',count($selected).' Page connection(s) verified. Nothing has been published.');
+        return to_route('admin.social-media.index')->with('status',$member?'LinkedIn personal profile connected. Nothing has been published.':count($selected).' Page connection(s) verified. Nothing has been published.');
     }
 }

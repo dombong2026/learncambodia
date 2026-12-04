@@ -22,7 +22,7 @@ final class SocialPostDelivery
             } elseif ($locked->status !== 'scheduled' || !$locked->scheduled_at || $locked->scheduled_at->isFuture()) return null;
             $user = $actor ?? User::find($locked->published_by);
             $page = SocialPublishingPage::lockForUpdate()->findOrFail($locked->social_publishing_page_id);
-            if (!$user?->isActiveAccount() || !AdminAccess::can($user,'social-publishing') || !$page->connected()) {
+            if (!$user?->isActiveAccount() || !AdminAccess::can($user,'social-publishing') || !$page->publishable() || !$page->manageableBy($user?->id)) {
                 if ($revision !== null) abort(409,'Page disconnected or permission removed.');
                 $locked->update(['status'=>'rejected']);
                 return null;
@@ -41,7 +41,7 @@ final class SocialPostDelivery
         }
         // Recheck local connection after the read-only remote verification.
         $fresh = $page->fresh();
-        if (!$fresh?->connected() || !hash_equals($token,$fresh->access_token) || !config('social-publishing.enabled')) {
+        if (!$fresh?->publishable() || !$fresh->manageableBy($post->fresh()?->published_by) || !hash_equals($token,$fresh->access_token) || !config('social-publishing.enabled')) {
             $post->update(['status'=>'rejected']);
             return 'rejected';
         }
