@@ -169,4 +169,42 @@ final class SocialPublishingWorkflowTest extends TestCase
         $this->assertDatabaseCount('social_publishing_posts', 1);
         Http::assertNothingSent();
     }
+
+    public function test_content_calendar_uses_cambodia_boundaries_and_accessible_destinations_only(): void
+    {
+        $this->signInPublisher();
+        $scheduled = $this->draft();
+        $scheduled->update(['body'=>'Calendar scheduled midnight','status'=>'scheduled',
+            'scheduled_at'=>\Illuminate\Support\Carbon::parse('2026-12-03 17:05:00','UTC')]);
+        $published = $this->draft('linkedin','789');
+        $published->update(['body'=>'Calendar published event','status'=>'published',
+            'published_at'=>\Illuminate\Support\Carbon::parse('2026-12-04 06:32:00','UTC')]);
+        $outside = $this->draft('facebook','987');
+        $outside->update(['body'=>'Calendar outside month','status'=>'scheduled',
+            'scheduled_at'=>\Illuminate\Support\Carbon::parse('2026-12-31 17:00:00','UTC')]);
+        $private = $this->draft('linkedin-member','private-calendar');
+        $private->page->update(['connected_by'=>User::factory()->create(['role'=>'admin'])->id,'token_expires_at'=>now()->addDay()]);
+        $private->update(['body'=>'Calendar private event','status'=>'scheduled','scheduled_at'=>$scheduled->scheduled_at]);
+        $url = route('admin.social-media.index');
+        $this->get($url.'?calendar=month&calendar_date=2026-12-04')->assertOk()
+            ->assertViewHas('calendar', fn ($calendar) => collect($calendar['days'])->first(fn ($day) => $day['date']->toDateString() === '2026-12-04')['posts']->pluck('id')->all() === [$scheduled->id,$published->id])
+            ->assertSee('Content calendar')->assertSee('00:05')->assertSee('13:32')
+            ->assertDontSee('Calendar private event');
+        $this->get($url.'?calendar=week&calendar_date=2026-12-04&destination='.$published->social_publishing_page_id)->assertOk()
+            ->assertViewHas('calendar', fn ($calendar) => count($calendar['days']) === 7 && collect($calendar['days'])->sum(fn ($day) => $day['posts']->count()) === 1)
+            ->assertDontSee('Calendar scheduled midnight');
+        Http::assertNothingSent();
+    }
+
+    public function test_composer_starter_templates_and_known_expiry_warning_are_rendered_without_provider_calls(): void
+    {
+        $this->signInPublisher();
+        $post = $this->draft();
+        $post->page->update(['token_expires_at'=>now()->addDays(3)]);
+        $this->get(route('admin.social-media.index'))->assertOk()
+            ->assertSee('Post templates and hashtag groups')->assertSee('Course announcement')
+            ->assertSee('Selected attachments')->assertSee('Expires within 7 days')
+            ->assertSee('social-publishing-composer.js');
+        Http::assertNothingSent();
+    }
 }
