@@ -123,16 +123,32 @@ final class PagePublishing
         throw new RuntimeException('Image not ready.');
     }
 
-    private function linkedInVideo(string $id, string $token, string $bytes): ?string
+    private function linkedinVideoOwner(string $provider,string $id): string
     {
-        $owner='urn:li:organization:'.$id;
+        if ($provider==='linkedin-member') {
+            if (!LinkedInMemberPublishing::validId($id) || !config('social-publishing.enabled')
+                || !config('social-publishing.linkedin_member_enabled') || !config('social-publishing.linkedin_member_video_enabled')
+                || !config('social-publishing.scheduler_enabled')) throw new RuntimeException('Member video unavailable.');
+            return 'urn:li:person:'.$id;
+        }
+        $this->assertPage('linkedin',$id);
+        if ($provider!=='linkedin') throw new RuntimeException('Invalid video destination.');
+        return 'urn:li:organization:'.$id;
+    }
+
+    private function linkedInVideo(string $id, string $token, string $bytes,string $provider='linkedin'): ?string
+    {
+        $owner=$this->linkedinVideoOwner($provider,$id);
+        if ($provider==='linkedin-member') $this->rememberFailure('video_initialize','LinkedIn video initialization did not complete.');
         $size=strlen($bytes);
         $init=$this->client('linkedin',$token)->post('https://api.linkedin.com/rest/videos?action=initializeUpload',[
             'initializeUploadRequest'=>['owner'=>$owner,'fileSizeBytes'=>$size,'uploadCaptions'=>false,'uploadThumbnail'=>false],
         ]);
+        if ($provider==='linkedin-member') $this->rememberFailure('video_initialize','LinkedIn returned invalid or unsuccessful video initialization.',$init);
         $urn=$init->json('value.video'); $instructions=$init->json('value.uploadInstructions'); $uploadToken=$init->json('value.uploadToken');
         if (!$init->successful() || !is_string($urn) || !preg_match('/\Aurn:li:video:[A-Za-z0-9_-]+\z/',$urn)
             || !is_array($instructions) || !$instructions || count($instructions)>32 || !is_string($uploadToken) || strlen($uploadToken)>8192) throw new RuntimeException('Video initialization failed.');
+        if ($provider==='linkedin-member') $this->rememberFailure('video_upload','LinkedIn returned invalid video upload instructions.',$init);
         $next=0; $parts=[];
         // Validate the complete ordered partition before uploading any bytes.
         foreach ($instructions as $instruction) {
@@ -142,33 +158,52 @@ final class PagePublishing
                 || !$parsed || ($parsed['scheme']??'')!=='https'||($parsed['host']??'')!=='www.linkedin.com'
                 || isset($parsed['user'])||isset($parsed['pass'])||isset($parsed['port'])||isset($parsed['fragment'])
                 || !str_starts_with($parsed['path']??'','/dms-uploads/') || strlen($url)>8192) throw new RuntimeException('Invalid video upload instructions.');
+            if ($provider==='linkedin-member' && ($parsed['path']??'')!=='/dms-uploads/'.substr($urn,strlen('urn:li:video:')).'/uploadedVideo')
+                throw new RuntimeException('Invalid member video upload destination.');
             $next=$last+1;
         }
         if ($next!==$size) throw new RuntimeException('Incomplete video partition.');
         foreach ($instructions as $instruction) {
+            if ($provider==='linkedin-member') $this->rememberFailure('video_upload','LinkedIn binary video upload did not complete.');
             // Signed upload URLs require no member bearer token.
             $upload=Http::connectTimeout(5)->timeout(30)->withOptions(['allow_redirects'=>false])
                 ->withBody(substr($bytes,$instruction['firstByte'],$instruction['lastByte']-$instruction['firstByte']+1),'application/octet-stream')
                 ->put($instruction['uploadUrl']);
+            if ($provider==='linkedin-member') $this->rememberFailure('video_upload','LinkedIn did not confirm the video part upload.',$upload);
             $etag=trim((string)$upload->header('ETag'),'"');
             if (!$upload->successful() || !preg_match('/\A[\x21-\x7E]{1,2048}\z/',$etag)) throw new RuntimeException('Video part upload failed.');
             $parts[]=$etag;
         }
+        if ($provider==='linkedin-member') $this->rememberFailure('video_finalize','LinkedIn video finalization did not complete.');
         $final=$this->client('linkedin',$token)->post('https://api.linkedin.com/rest/videos?action=finalizeUpload',[
             'finalizeUploadRequest'=>['video'=>$urn,'uploadToken'=>$uploadToken,'uploadedPartIds'=>$parts],
         ]);
-        if (!$final->successful()) throw new RuntimeException('Video finalization failed.');
+        if ($provider==='linkedin-member') $this->rememberFailure('video_finalize','LinkedIn did not confirm video finalization.',$final);
+        if (!$final->successful() || ($provider==='linkedin-member' && $final->status()===202)) throw new RuntimeException('Video finalization failed.');
+        if ($provider==='linkedin-member') $this->failure=null;
         // Keep the finalized asset identifier so later checks never re-upload it.
         return $urn;
     }
 
-    public function linkedinVideoState(string $id,string $token,string $urn): string
+    public function linkedinVideoState(string $id,string $token,string $urn,string $provider='linkedin'): string
     {
-        $this->assertPage('linkedin',$id);
+        $this->failure=null;
+        $owner=$this->linkedinVideoOwner($provider,$id);
         if (!preg_match('/\Aurn:li:video:[A-Za-z0-9_-]+\z/',$urn)) return 'failed';
         $asset=$this->client('linkedin',$token)->get('https://api.linkedin.com/rest/videos/'.rawurlencode($urn));
-        if (!$asset->successful()) return 'pending';
-        if ($asset->json('owner')!=='urn:li:organization:'.$id) return 'failed';
+        if (!$asset->successful()) {
+            if ($provider==='linkedin-member') {
+                $this->rememberFailure('video_processing','LinkedIn video status was not accessible.',$asset);
+                if (in_array($asset->status(),[400,401,403,422],true)) return 'failed';
+            }
+            return 'pending';
+        }
+        if ($asset->json('owner')!==$owner || ($provider==='linkedin-member' && $asset->json('id')!==$urn)) {
+            if ($provider==='linkedin-member') $this->rememberFailure('video_processing','LinkedIn video ownership or identifier did not match.',$asset);
+            return 'failed';
+        }
+        if ($provider==='linkedin-member' && $asset->json('status')==='PROCESSING_FAILED')
+            $this->rememberFailure('video_processing','LinkedIn reported video processing failure.',$asset);
         return match ($asset->json('status')) {
             'AVAILABLE'=>'ready',
             'PROCESSING_FAILED'=>'failed',
@@ -176,17 +211,20 @@ final class PagePublishing
         };
     }
 
-    public function publishPreparedLinkedInVideo(string $id,string $token,string $body,string $urn): array
+    public function publishPreparedLinkedInVideo(string $id,string $token,string $body,string $urn,string $provider='linkedin'): array
     {
-        $this->assertPage('linkedin',$id);
+        $this->failure=null;
+        $owner=$this->linkedinVideoOwner($provider,$id);
         if (!config('social-publishing.enabled') || !preg_match('/\Aurn:li:video:[A-Za-z0-9_-]+\z/',$urn)) throw new RuntimeException('Video publication unavailable.');
+        if ($provider==='linkedin-member') $this->rememberFailure('feed_publish','LinkedIn video post submission did not complete.');
         $response=$this->client('linkedin',$token)->post('https://api.linkedin.com/rest/posts',[
-            'author'=>'urn:li:organization:'.$id,'commentary'=>$body,'visibility'=>'PUBLIC',
+            'author'=>$owner,'commentary'=>$body,'visibility'=>'PUBLIC',
             'distribution'=>['feedDistribution'=>'MAIN_FEED','targetEntities'=>[],'thirdPartyDistributionChannels'=>[]],
             'lifecycleState'=>'PUBLISHED','isReshareDisabledByAuthor'=>false,'content'=>['media'=>['id'=>$urn]],
         ]);
         $remote=$response->header('x-restli-id');
-        if ($response->status()===201 && is_string($remote) && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/',$remote)) return ['published',$remote];
+        if ($response->status()===201 && is_string($remote) && preg_match('/\Aurn:li:(share|ugcPost):[0-9]+\z/',$remote)) { $this->failure=null; return ['published',$remote]; }
+        if ($provider==='linkedin-member') $this->rememberFailure('feed_publish','LinkedIn did not return a confirmed member video post ID.',$response);
         return [in_array($response->status(),[400,401,403,404,422],true)?'rejected':'uncertain',null];
     }
 
@@ -222,6 +260,18 @@ final class PagePublishing
     {
         $this->failure=null;
         if ($provider==='linkedin-member') {
+            if ($video!==null) {
+                if ($photos || !LinkedInMemberPublishing::validId($id) || !config('social-publishing.enabled')
+                    || !config('social-publishing.linkedin_member_enabled') || !config('social-publishing.linkedin_member_video_enabled')
+                    || !config('social-publishing.scheduler_enabled')) return ['rejected',null];
+                try {
+                    $this->rememberFailure('video_snapshot','The saved LinkedIn video failed its integrity check.');
+                    $bytes=app(SocialPostVideo::class)->bytes($video);
+                    $urn=$this->linkedInVideo($id,$token,$bytes,'linkedin-member');
+                } catch (\Throwable) { return ['rejected',null]; }
+                // Persist finalized asset; scheduler rechecks authorization before public write.
+                return $urn===null ? ['rejected',null] : ['processing',$urn];
+            }
             $member=app(LinkedInMemberPublishing::class);
             try { return $member->publish($id,$token,$body,$photos,$video); }
             finally { $this->failure=$member->failureDetails(); }
