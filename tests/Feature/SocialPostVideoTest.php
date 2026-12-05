@@ -133,6 +133,7 @@ final class SocialPostVideoTest extends TestCase
         config()->set('social-publishing.enabled',true);
         config()->set('social-publishing.scheduler_enabled',true);
         config()->set('social-publishing.linkedin_member_enabled',true);
+        config()->set('social-publishing.linkedin_member_images_enabled',true);
         config()->set('social-publishing.linkedin_member_video_enabled',true);
         return SocialPublishingPage::create(['provider'=>'linkedin-member','page_id'=>'Member_A7','name'=>'Member',
             'access_token'=>'member-token','verified_at'=>now(),'connected_by'=>auth()->id(),'token_expires_at'=>now()->addHour()]);
@@ -188,6 +189,8 @@ final class SocialPostVideoTest extends TestCase
         ]);
         $post=SocialPublishingPost::create(['public_id'=>(string)\Illuminate\Support\Str::ulid(),'social_publishing_page_id'=>$member->id,
             'body'=>'Member video','video'=>$video,'created_by'=>auth()->id(),'status'=>'draft']);
+        // Review the persisted JSON representation, as the actual HTTP review route does.
+        $post->refresh();
         $delivery=app(\App\Support\SocialPostDelivery::class);
         $this->assertSame('processing',$delivery->deliver($post,auth()->user(),$post->revision()));
         $this->assertSame('urn:li:video:abc',$post->fresh()->video_asset_id);
