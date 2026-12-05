@@ -11,24 +11,31 @@
     @include('workspace.admin.social-media.status')
     <div class="sm-columns">
         <section class="sm-panel">
-            <h2>Connect a Page</h2>
+            @php
+                $requestedProvider = request()->query('provider');
+                $requestedPage = request()->query('page_id');
+                $reconnect = in_array($requestedProvider,['facebook','linkedin'],true) && is_string($requestedPage) && preg_match('/\A[1-9][0-9]{0,29}\z/',$requestedPage);
+            @endphp
+            <h2>{{ $reconnect ? 'Reconnect a Page' : 'Connect a Page' }}</h2>
+            @if($reconnect)<p class="sm-muted">Reconnect the same Page to renew its authorization without removing its drafts or publication history.</p>@endif
             @php($native = collect(['facebook','linkedin','linkedin-member'])->filter(fn ($provider) => \App\Support\SocialPageOAuth::available($provider)))
             <div class="sm-connect-options">
             @foreach($native as $provider)
                 <form method="post" action="{{ route('admin.social-media.oauth.start',$provider) }}" class="sm-form">@csrf
-                    <button class="sm-button" type="submit"><span class="sm-provider" data-provider="{{ $provider }}" aria-hidden="true">{{ $provider === 'facebook' ? 'f' : 'in' }}</span> {{ $provider==='linkedin-member' ? 'Connect LinkedIn personal profile' : 'Connect with '.ucfirst($provider) }}</button>
+                    <button class="sm-button" type="submit"><span class="sm-provider" data-provider="{{ $provider }}" aria-hidden="true">{{ $provider === 'facebook' ? 'f' : 'in' }}</span> {{ $provider==='linkedin-member' ? 'Connect LinkedIn personal profile' : ($reconnect && $provider===$requestedProvider ? 'Reconnect with ' : 'Connect with ').ucfirst($provider) }}</button>
                 </form>
             @endforeach
             </div>
             @if($native->isEmpty())
                 <p class="sm-muted">Native connection is not configured. Ask your administrator to configure Page OAuth, or use an approved publishing access token below.</p>
             @endif
-            <details @if($native->isEmpty()) open @endif>
+            @if(!\App\Support\SocialPageOAuth::available('facebook'))<p class="sm-muted">Facebook native authorization requires a configured Page OAuth app and callback URL. Manual Page access tokens do not use the OAuth callback.</p>@endif
+            <details @if($native->isEmpty() || $reconnect) open @endif>
             <summary>Manual Page connection</summary>
             <p class="sm-muted">Verify Page ownership and access using a publishing token.</p>
             <form method="post" action="{{ route('admin.social-media.pages.store') }}" class="sm-form" autocomplete="off">@csrf
-                <label>Platform<select name="provider" required><option value="facebook">Facebook Page</option><option value="linkedin">LinkedIn organization Page</option></select></label>
-                <label>Numeric Page or organization ID<input name="page_id" inputmode="numeric" pattern="[1-9][0-9]{0,29}" required maxlength="30"></label>
+                <label>Platform<select name="provider" required><option value="facebook" @selected($reconnect && $requestedProvider==='facebook')>Facebook Page</option><option value="linkedin" @selected($reconnect && $requestedProvider==='linkedin')>LinkedIn organization Page</option></select></label>
+                <label>Numeric Page or organization ID<input name="page_id" value="{{ $reconnect ? $requestedPage : '' }}" inputmode="numeric" pattern="[1-9][0-9]{0,29}" required maxlength="30"></label>
                 <label>Publishing access token<input name="password" type="password" required autocomplete="new-password" maxlength="8192"><small>Use an OAuth access token, not a client ID or client secret. Stored encrypted. Never displayed again.</small></label>
                 <button class="sm-button sm-primary" type="submit">Verify and connect Page</button>
             </form>

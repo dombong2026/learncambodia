@@ -8,7 +8,7 @@ use RuntimeException;
 /** Only fixed, application-owned messages may be shown to an administrator. */
 final class SocialPageConnectionFailure extends RuntimeException
 {
-    public function __construct(private readonly string $reason)
+    public function __construct(private readonly string $reason, private readonly ?int $httpStatus = null, private readonly ?int $providerCode = null, private readonly ?int $providerSubcode = null)
     {
         parent::__construct('Social Page connection failed.');
     }
@@ -29,12 +29,15 @@ final class SocialPageConnectionFailure extends RuntimeException
             $status === 404 => 'not_found',
             default => 'request',
         };
-        throw new self($reason);
+        $subcode = $provider === 'facebook' ? $response->json('error.error_subcode') : null;
+        throw new self($reason,$status,
+            is_int($code) && $code>=0 && $code<=2147483647 ? $code : null,
+            is_int($subcode) && $subcode>=0 && $subcode<=2147483647 ? $subcode : null);
     }
 
     public function guidance(): string
     {
-        return match ($this->reason) {
+        $message = match ($this->reason) {
             'token' => 'Access token rejected. Reconnect with a valid, unexpired publishing access token.',
             'permission' => 'Provider access denied. Check approved publishing permissions and your Page administrator role.',
             'version' => 'Provider API version is not supported. Ask an administrator to check the configured API version.',
@@ -48,6 +51,11 @@ final class SocialPageConnectionFailure extends RuntimeException
             'request' => 'Provider rejected the connection request. Check token permissions, application approval and callback configuration.',
             default => 'Page verification failed. Check the Page ID, token and provider permissions.',
         };
+        $details=[];
+        if ($this->httpStatus!==null) $details[]='HTTP '.$this->httpStatus;
+        if ($this->providerCode!==null) $details[]='provider code '.$this->providerCode;
+        if ($this->providerSubcode!==null) $details[]='subcode '.$this->providerSubcode;
+        return $message.($details ? ' ('.implode(', ',$details).')' : '');
     }
 
     public static function safeMessage(\Throwable $error, string $fallback): string

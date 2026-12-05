@@ -251,4 +251,27 @@ final class SocialPublishingTest extends TestCase
         $this->assertSame('rejected',$post->fresh()->status);
         Http::assertSentCount(2);
     }
+
+    public function test_reconnect_is_available_for_saved_page_and_preserves_failed_connection(): void
+    {
+        $this->admin();
+        config()->set('social-page-oauth.enabled',false);
+        Http::preventStrayRequests();
+        Http::fake(['https://graph.facebook.com/*/me*'=>Http::response([
+            'error'=>['code'=>100,'error_subcode'=>33,'message'=>'provider-private-secret'],
+        ],400)]);
+        $page=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Example Page','access_token'=>'old-private-token','verified_at'=>now()]);
+        $this->get(route('admin.social-media.destinations'))->assertOk()
+            ->assertSee('Reconnect')->assertSee('remote access not currently checked')->assertDontSee('old-private-token');
+        $this->get(route('admin.social-media.connect',['provider'=>'facebook','page_id'=>'123']))->assertOk()
+            ->assertSee('Reconnect a Page')->assertSee('value="123"',false)->assertSee('Facebook native authorization requires');
+        $this->post(route('admin.social-media.pages.store'),['provider'=>'facebook','page_id'=>'123','password'=>'new-private-token'])
+            ->assertRedirect(route('admin.social-media.connect'))->assertSessionHasErrors('connection');
+        $message=session('errors')->first('connection');
+        $this->assertStringContainsString('HTTP 400, provider code 100, subcode 33',$message);
+        $this->assertStringNotContainsString('provider-private-secret',$message);
+        $this->assertStringNotContainsString('new-private-token',$message);
+        $this->assertSame('old-private-token',$page->fresh()->access_token);
+        Http::assertSentCount(1);
+    }
 }
