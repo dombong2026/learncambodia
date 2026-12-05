@@ -221,7 +221,11 @@ final class PagePublishing
     public function publish(string $provider, string $id, string $token, string $body, array $photos = [], ?array $video = null): array
     {
         $this->failure=null;
-        if ($provider==='linkedin-member') return app(LinkedInMemberPublishing::class)->publish($id,$token,$body,$photos,$video);
+        if ($provider==='linkedin-member') {
+            $member=app(LinkedInMemberPublishing::class);
+            try { return $member->publish($id,$token,$body,$photos,$video); }
+            finally { $this->failure=$member->failureDetails(); }
+        }
         $this->assertPage($provider, $id);
         if (!config('social-publishing.enabled')) throw new RuntimeException('Publishing disabled.');
         $http = $this->client($provider, $token);
