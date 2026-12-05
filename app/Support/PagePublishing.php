@@ -3,11 +3,38 @@
 namespace App\Support;
 
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 final class PagePublishing
 {
+    private ?array $failure = null;
+
+    /** Diagnostic metadata is application-owned text and bounded numeric provider codes only. */
+    public function failureDetails(): ?array { return $this->failure; }
+
+    private function rememberFailure(string $stage, string $message, ?Response $response = null): void
+    {
+        $this->failure = ['stage'=>$stage,'message'=>$message];
+        if ($response) {
+            $this->failure['http_status']=$response->status();
+            foreach (['code','error_subcode'] as $key) {
+                $value=$response->json('error.'.$key);
+                if (is_int($value) && $value>=0 && $value<=2147483647) $this->failure[$key]=$value;
+            }
+        }
+    }
+
+    private function responseFailure(string $stage, Response $response, string $fallback): void
+    {
+        try { SocialPageConnectionFailure::check($response,'facebook'); }
+        catch (SocialPageConnectionFailure $failure) {
+            $fallback=$failure->guidance();
+        }
+        $this->rememberFailure($stage,$fallback,$response);
+    }
+
     private function client(string $provider, string $token): PendingRequest
     {
         $client = Http::withToken($token)->acceptJson()->connectTimeout(5)->timeout(20)->withOptions(['allow_redirects' => false]);
@@ -193,6 +220,7 @@ final class PagePublishing
 
     public function publish(string $provider, string $id, string $token, string $body, array $photos = [], ?array $video = null): array
     {
+        $this->failure=null;
         if ($provider==='linkedin-member') return app(LinkedInMemberPublishing::class)->publish($id,$token,$body,$photos,$video);
         $this->assertPage($provider, $id);
         if (!config('social-publishing.enabled')) throw new RuntimeException('Publishing disabled.');
@@ -213,25 +241,35 @@ final class PagePublishing
             if ($state!=='ready') return ['processing',$videoUrn];
             return $this->publishPreparedLinkedInVideo($id,$token,$body,$videoUrn);
         }
+        $stage='photo_snapshot';
         try {
             foreach ($photos as $photo) {
+                $stage='photo_snapshot';
                 $bytes = app(SocialPostPhotos::class)->bytes($photo);
+                $stage='photo_upload';
                 if ($provider === 'facebook') {
                     $uploaded = $this->client('facebook',$token)->attach('source',$bytes,$photo['mime'] === 'image/png' ? 'photo.png' : 'photo.jpg',['Content-Type'=>$photo['mime']])->post($this->facebook().'/'.$id.'/photos',['published'=>'false']);
                     $asset = $uploaded->json('id');
-                    if (!$uploaded->successful() || !is_string($asset) || !preg_match('/\A[0-9]+\z/',$asset)) throw new RuntimeException('Photo upload failed.');
+                    if (!$uploaded->successful() || !is_string($asset) || !preg_match('/\A[0-9]+\z/',$asset)) {
+                        $this->responseFailure('photo_upload',$uploaded,'Facebook did not return a valid unpublished photo ID.');
+                        return ['rejected',null];
+                    }
                     $images[] = $asset;
                 } else {
                     $images[] = $this->linkedInImage($id,$token,$bytes,$photo['mime']);
                 }
             }
-        } catch (\Throwable) { return ['rejected',null]; } // only unpublished assets have been uploaded
+        } catch (\Throwable) {
+            $this->rememberFailure($stage,$stage==='photo_snapshot'?'The saved photo could not be read or failed its integrity check.':'The provider did not confirm the unpublished photo upload.');
+            return ['rejected',null];
+        } // only unpublished assets have been uploaded
         if ($provider === 'facebook') {
             $payload = ['message'=>$body];
             foreach ($images as $i=>$asset) $payload['attached_media['.$i.']'] = json_encode(['media_fbid'=>$asset],JSON_THROW_ON_ERROR);
             $response = $http->asForm()->post($this->facebook().'/'.$id.'/feed', $payload);
             $remote = $response->json('id');
             if ($response->successful() && is_string($remote) && preg_match('/\A'.preg_quote($id, '/').'_[0-9]+\z/', $remote)) return ['published', $remote];
+            $this->responseFailure('feed_publish',$response,'Facebook did not return a confirmed Page post ID.');
         } else {
             $payload = [
                 'author' => 'urn:li:organization:'.$id,

@@ -15,14 +15,16 @@
 @section('heading', $sectionTitle)
 @section('description', $sectionDescription)
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=10">
     @if($section === 'create')
         <script defer src="{{ asset('js/social-publishing-composer.js') }}?v=3"></script>
         <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=5"></script>
     @endif
 @endpush
 @section('heading_action')
-    @if($section === 'destinations')
+    @if($section === 'create' && $pages->contains(fn($page)=>$page->connected()))
+        <button type="submit" form="sm-create-post" class="sm-button sm-primary"><x-workspace-icon name="check" /> Save and review</button>
+    @elseif($section === 'destinations')
         <a class="sm-button sm-primary" href="{{ route('admin.social-media.connect') }}"><x-workspace-icon name="link" /> Connect destination</a>
     @elseif($section !== 'create')
         <a class="sm-button sm-primary" href="{{ route('admin.social-media.create') }}"><x-workspace-icon name="pen-square" /> Create Post</a>

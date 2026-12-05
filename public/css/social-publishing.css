@@ -97,3 +97,10 @@
 .sm-editor textarea{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.55}
 .sm-editor-toolbar{max-width:100%;min-width:0;flex-wrap:wrap}
 .sm-content-table .sm-content-state{text-align:center;color:var(--sm-muted);padding:1rem;white-space:normal}
+
+/* UI.31 — use the entire preview width for a single attachment. */
+.sm-compose-sidebar .sm-featured-grid>div:only-child,.sm-preview-photos>img:only-child{grid-column:1/-1}
+.sm-compose-sidebar .sm-featured-grid img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.sm-preview-photos>img:only-child{display:block;width:100%;height:auto;aspect-ratio:auto;max-height:32rem;object-fit:contain}
+.sm-preview-photos:has(>img:only-child){max-height:none;overflow:visible}
+.sm-compose-footer{justify-content:flex-start}

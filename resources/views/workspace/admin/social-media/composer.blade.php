@@ -2,7 +2,7 @@
             <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Social publishing' }}</span></div>
             <p class="sm-muted">Write an update, insert learning content links, add supported media, then review your destinations.</p>
             @if($connectedPages->isNotEmpty())
-                <form method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form sm-create-form" data-sm-composer>@csrf
+                <form id="sm-create-post" method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form sm-create-form" data-sm-composer>@csrf
                     <div class="sm-compose-main">
                     <fieldset class="sm-destinations"><legend>Publish to destinations</legend>
                         @foreach($connectedPages as $page)
@@ -59,7 +59,7 @@
                     <div class="sm-attachment-preview" data-sm-attachments aria-label="Selected attachments"></div>
                     <small data-sm-media-notice role="status"></small>
                     </aside>
-                    <div class="sm-actions sm-compose-footer"><small>Maximum 3,000 characters. Nothing is sent when saving a draft.</small><button type="submit" class="sm-button sm-primary">Save and review</button></div>
+                    <div class="sm-actions sm-compose-footer"><small>Maximum 3,000 characters. Nothing is sent when saving a draft.</small></div>
                 </form>
             @else
                 <div class="sm-empty">Connect an authorized Page to start composing.<a href="{{ route('admin.social-media.connect') }}" class="sm-button">Connect Page</a></div>

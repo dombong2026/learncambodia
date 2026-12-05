@@ -208,4 +208,47 @@ final class SocialPublishingTest extends TestCase
         Http::assertSentCount(3);
         Http::assertSent(fn(Request $r)=>str_ends_with($r->url(),'/123/feed') && str_contains(urldecode($r->body()),'attached_media[0]'));
     }
+
+    public function test_photo_upload_rejection_reports_safe_stage_and_never_creates_feed_post(): void
+    {
+        $this->admin();
+        config()->set('filesystems.managed','local');
+        config()->set('social-publishing.enabled',true);
+        Storage::fake('local');
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://graph.facebook.com/*/me*'=>Http::response(['id'=>'123','name'=>'Example Page','category'=>'Education'],200),
+            'https://graph.facebook.com/*/123/photos'=>Http::response(['error'=>['code'=>190,'error_subcode'=>463,'message'=>'private-provider-response']],400),
+        ]);
+        $page=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Example Page','access_token'=>'private-token','verified_at'=>now()]);
+        $this->post(route('admin.social-media.posts.store'),['page_id'=>$page->id,'body'=>'Photo update','photos'=>[UploadedFile::fake()->image('sample.png',100,100)]])->assertRedirect();
+        $post=SocialPublishingPost::sole();
+        $this->post(route('admin.social-media.posts.publish',$post),['confirm'=>'1','revision'=>$post->revision()])->assertRedirect()->assertSessionHasErrors('publication');
+        $message=session('errors')->first('publication');
+        $this->assertStringContainsString('Photo upload: Access token rejected',$message);
+        $this->assertStringNotContainsString('private-provider-response',$message);
+        $this->assertStringNotContainsString('private-token',$message);
+        $this->assertSame('rejected',$post->fresh()->status);
+        Http::assertSentCount(2);
+        $this->post(route('admin.social-media.posts.publish',$post),['confirm'=>'1','revision'=>$post->revision()])->assertStatus(409);
+        Http::assertSentCount(2);
+    }
+
+    public function test_feed_rejection_reports_permissions_without_repeating_provider_write(): void
+    {
+        $this->admin();
+        config()->set('social-publishing.enabled',true);
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://graph.facebook.com/*/me*'=>Http::response(['id'=>'123','name'=>'Example Page','category'=>'Education'],200),
+            'https://graph.facebook.com/*/123/feed'=>Http::response(['error'=>['code'=>200,'message'=>'private-provider-response']],403),
+        ]);
+        $page=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Example Page','access_token'=>'private-token','verified_at'=>now()]);
+        $this->post(route('admin.social-media.posts.store'),['page_id'=>$page->id,'body'=>'Text update'])->assertRedirect();
+        $post=SocialPublishingPost::sole();
+        $this->post(route('admin.social-media.posts.publish',$post),['confirm'=>'1','revision'=>$post->revision()])->assertRedirect()->assertSessionHasErrors('publication');
+        $this->assertStringContainsString('Feed publication: Provider access denied',session('errors')->first('publication'));
+        $this->assertSame('rejected',$post->fresh()->status);
+        Http::assertSentCount(2);
+    }
 }

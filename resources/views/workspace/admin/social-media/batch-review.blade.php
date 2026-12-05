@@ -3,7 +3,7 @@
 @section('heading','Review all Pages')
 @section('description','Review each destination before approving this group of drafts.')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=10">
 @endpush
 @section('content')
 <div class="sm-manager">

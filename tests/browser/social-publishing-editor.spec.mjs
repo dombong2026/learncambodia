@@ -11,6 +11,10 @@ test('Create Post picker and social text tools initialize and work across conten
     await page.goto('/dashboard/social-media/create?lang=en');
     const editor=page.locator('[data-sm-editor]');
     await expect(editor).toBeVisible();
+    const save=page.getByRole('button',{name:'Save and review',exact:true});
+    await expect(save).toHaveCount(1);
+    await expect(save).toHaveAttribute('form','sm-create-post');
+    expect(await save.evaluate(el=>el.form?.matches('[data-sm-composer]'))).toBe(true);
     const picker=editor.locator('[data-sm-picker]');
     const results=picker.locator('[data-sm-content-results]');
     const body=editor.locator('textarea[name="body"]');
@@ -47,6 +51,8 @@ test('Create Post picker and social text tools initialize and work across conten
     await expect(body).toHaveValue(/QA course[\s\S]*Public summary[\s\S]*#LearnCambodia/);
     await expect(page.locator('input[name="featured_refs[]"]')).toHaveCount(1);
     await expect(page.locator('[data-sm-featured-items]')).toContainText('QA course');
+    const coverGrid=page.locator('[data-sm-featured-items]');
+    expect(await coverGrid.evaluate(el=>el.firstElementChild.getBoundingClientRect().width>=el.getBoundingClientRect().width-2)).toBe(true);
     await page.locator('[data-sm-featured-items]').getByRole('button',{name:/Remove/}).click();
     await expect(page.locator('input[name="featured_refs[]"]')).toHaveCount(0);
     const plain='Hello https://learncambodia.com/courses #LearnCambodia @Learner';

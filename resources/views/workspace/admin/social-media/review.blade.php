@@ -2,7 +2,7 @@
 @section('title','Review Page post')
 @section('heading','Review Page post')
 @push('workspace_styles')
-    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=10">
     <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=5"></script>
 @endpush
 @section('content')

@@ -284,7 +284,11 @@ final class AdminSocialPublishingController extends Controller
             return to_route('admin.social-media.posts.review',$post)->with('status','Post scheduled. Nothing has been published yet.');
         }
         $status = $delivery->deliver($post,$request->user(),$data['revision']);
-        return to_route('admin.social-media.posts.review',$post)->with('status',match($status) {'published'=>'Page post published.','processing'=>'Video uploaded. Waiting for provider processing.',default=>'Publication not confirmed. Check the Page before creating another post.'});
+        $redirect=to_route('admin.social-media.posts.review',$post);
+        if (in_array($status,['rejected','uncertain'],true)) {
+            return $redirect->withErrors(['publication'=>$delivery->failureGuidance()??'Publication not confirmed. Check the Page before creating another post.']);
+        }
+        return $redirect->with('status',match($status) {'published'=>'Page post published.','processing'=>'Video uploaded. Waiting for provider processing.',default=>'Publication not confirmed. Check the Page before creating another post.'});
     }
 
     public function destroyDraft(Request $request, SocialPublishingPost $post): RedirectResponse
