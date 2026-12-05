@@ -80,26 +80,7 @@ final class SocialPageOAuth
             $long = $this->token($this->http()->get($this->facebook().'/oauth/access_token',[
                 'grant_type'=>'fb_exchange_token','client_id'=>$c['client_id'],'client_secret'=>$c['client_secret'],'fb_exchange_token'=>$short,
             ]), 'facebook');
-            $after = null;
-            for ($i=0;$i<5;$i++) {
-                $query = ['fields'=>'id,name,access_token,tasks','limit'=>50];
-                if ($after !== null) $query['after']=$after;
-                $res = $this->http()->withToken($long)->get($this->facebook().'/me/accounts',$query);
-                SocialPageConnectionFailure::check($res, 'facebook');
-                if (!is_array($res->json('data'))) throw new SocialPageConnectionFailure('request');
-                foreach ($res->json('data') as $row) {
-                    if (!is_array($row)) continue;
-                    $id=(string)($row['id']??''); $token=$row['access_token']??null; $name=$row['name']??null;
-                    if (!preg_match('/\A[1-9][0-9]{0,29}\z/',$id) || !is_string($token) || !preg_match('/\A[\x21-\x7E]{1,8192}\z/',$token)
-                        || !is_string($name) || blank($name) || !is_array($row['tasks']??null)
-                        || !array_intersect($row['tasks'],['CREATE_CONTENT','MANAGE','PROFILE_PLUS_CREATE_CONTENT','PROFILE_PLUS_FULL_CONTROL'])) continue;
-                    $pages[$id]=['id'=>$id,'name'=>mb_substr($name,0,255),'token'=>$token,'expires_at'=>null];
-                    if (count($pages)>=50) break 2;
-                }
-                $next=$res->json('paging.cursors.after');
-                if (!$res->json('paging.next') || !is_string($next) || strlen($next)>2048 || $next===$after) break;
-                $after=$next;
-            }
+            return $this->discoverFacebookUserToken($long);
         } else {
             $res = $this->http()->asForm()->post('https://www.linkedin.com/oauth/v2/accessToken',$params+['grant_type'=>'authorization_code']);
             $token = $this->token($res, 'linkedin');
@@ -132,6 +113,34 @@ final class SocialPageOAuth
                 if (count($acl->json('elements'))<50) break;
             }
         }
+        return array_values($pages);
+    }
+
+    /** A temporary user token, already authorized by Meta, needs no local OAuth callback. */
+    public function discoverFacebookUserToken(string $userToken): array
+    {
+        if (!preg_match('/\A[\x21-\x7E]{1,8192}\z/',$userToken)) throw new SocialPageConnectionFailure('token');
+        $pages=[];
+            $after = null;
+            for ($i=0;$i<5;$i++) {
+                $query = ['fields'=>'id,name,access_token,tasks','limit'=>50];
+                if ($after !== null) $query['after']=$after;
+                $res = $this->http()->withToken($userToken)->get($this->facebook().'/me/accounts',$query);
+                SocialPageConnectionFailure::check($res, 'facebook');
+                if (!is_array($res->json('data'))) throw new SocialPageConnectionFailure('request');
+                foreach ($res->json('data') as $row) {
+                    if (!is_array($row)) continue;
+                    $id=(string)($row['id']??''); $token=$row['access_token']??null; $name=$row['name']??null;
+                    if (!preg_match('/\A[1-9][0-9]{0,29}\z/',$id) || !is_string($token) || !preg_match('/\A[\x21-\x7E]{1,8192}\z/',$token)
+                        || !is_string($name) || blank($name) || !is_array($row['tasks']??null)
+                        || !array_intersect($row['tasks'],['CREATE_CONTENT','MANAGE','PROFILE_PLUS_CREATE_CONTENT','PROFILE_PLUS_FULL_CONTROL'])) continue;
+                    $pages[$id]=['id'=>$id,'name'=>mb_substr($name,0,255),'token'=>$token,'expires_at'=>null];
+                    if (count($pages)>=50) break 2;
+                }
+                $next=$res->json('paging.cursors.after');
+                if (!$res->json('paging.next') || !is_string($next) || strlen($next)>2048 || $next===$after) break;
+                $after=$next;
+            }
         return array_values($pages);
     }
 }

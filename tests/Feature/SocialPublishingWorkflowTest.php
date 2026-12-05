@@ -205,7 +205,7 @@ final class SocialPublishingWorkflowTest extends TestCase
         $this->get(route('admin.social-media.create'))->assertOk()->assertSee('data-sm-composer',false)->assertDontSee('Filter post history')->assertDontSee('Manage connections');
         $this->get(route('admin.social-media.posts.index'))->assertOk()->assertSee('Filter post history')->assertDontSee('data-sm-composer',false);
         $this->get(route('admin.social-media.calendar'))->assertOk()->assertViewHas('calendar',fn($calendar)=>$calendar['mode']==='month')->assertDontSee('data-sm-composer',false)->assertDontSee('Filter post history');
-        $this->get(route('admin.social-media.destinations'))->assertOk()->assertSee('Verified connection')->assertDontSee('data-sm-composer',false);
+        $this->get(route('admin.social-media.destinations'))->assertOk()->assertSee('remote access not currently checked')->assertSee('Reconnect')->assertDontSee('data-sm-composer',false);
         $this->assertDatabaseCount('social_publishing_posts',1);
         Http::assertNothingSent();
     }

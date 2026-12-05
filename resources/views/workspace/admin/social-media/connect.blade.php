@@ -30,7 +30,16 @@
                 <p class="sm-muted">Native connection is not configured. Ask your administrator to configure Page OAuth, or use an approved publishing access token below.</p>
             @endif
             @if(!\App\Support\SocialPageOAuth::available('facebook'))<p class="sm-muted">Facebook native authorization requires a configured Page OAuth app and callback URL. Manual Page access tokens do not use the OAuth callback.</p>@endif
-            <details @if($native->isEmpty() || $reconnect) open @endif>
+            <section class="sm-form">
+                <h3>Discover Facebook Pages</h3>
+                <p class="sm-muted">Generate a User Access Token in Meta Graph API Explorer using your authorized app. Request pages_show_list, pages_read_engagement and pages_manage_posts. Select which discovered Pages to connect. The user token is not retained; only selected Page tokens are stored encrypted.</p>
+                <a class="sm-link" href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener noreferrer">Open Graph API Explorer</a>
+                <form method="post" action="{{ route('admin.social-media.facebook.discover') }}" class="sm-form" autocomplete="off">@csrf
+                    <label>Temporary User Access Token<input type="password" name="password" required maxlength="8192" autocomplete="new-password"><small>Use a valid User Access Token, not an App Secret or Page token. Expired tokens must be renewed.</small></label>
+                    <button type="submit" class="sm-button sm-primary">Discover Pages</button>
+                </form>
+            </section>
+            <details @if($reconnect && $requestedProvider==='linkedin') open @endif>
             <summary>Manual Page connection</summary>
             <p class="sm-muted">Verify Page ownership and access using a publishing token.</p>
             <form method="post" action="{{ route('admin.social-media.pages.store') }}" class="sm-form" autocomplete="off">@csrf

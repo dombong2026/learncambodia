@@ -135,4 +135,47 @@ final class SocialPageOAuthTest extends TestCase
         $this->actingAs(User::factory()->create(['role'=>'student']))
             ->post(route('admin.social-media.oauth.start','linkedin'))->assertForbidden();
     }
+
+    public function test_user_token_discovery_works_without_native_oauth_and_reconnects_existing_page(): void
+    {
+        $this->administrator();
+        config()->set('social-page-oauth.enabled',false);
+        config()->set('social-page-oauth.facebook',[]);
+        $old=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Learning Page','access_token'=>'old-page-token','verified_at'=>now()]);
+        Http::fake([
+            'https://graph.facebook.com/*/me/accounts*'=>Http::response(['data'=>[
+                ['id'=>'123','name'=>'Learning Page','tasks'=>['CREATE_CONTENT'],'access_token'=>'new-page-token'],
+                ['id'=>'456','name'=>'Read only Page','tasks'=>['ANALYZE'],'access_token'=>'readonly-token'],
+            ]]),
+            'https://graph.facebook.com/*/me?*'=>Http::response(['id'=>'123','name'=>'Learning Page','category'=>'Education']),
+        ]);
+        $this->post(route('admin.social-media.facebook.discover'),['password'=>'temporary-user-token'])->assertRedirect(route('admin.social-media.oauth.choose'));
+        $this->assertSame('old-page-token',$old->fresh()->access_token);
+        $key=session('social-page-oauth.pick');
+        $this->assertIsString(Cache::get($key));
+        $this->assertStringNotContainsString('new-page-token',Cache::get($key));
+        $this->assertStringNotContainsString('temporary-user-token',Cache::get($key));
+        $this->get(route('admin.social-media.oauth.choose'))->assertOk()->assertSee('Learning Page')->assertDontSee('Read only Page')->assertDontSee('new-page-token')->assertDontSee('temporary-user-token');
+        $this->post(route('admin.social-media.oauth.save'),['page_ids'=>['123']])->assertRedirect(route('admin.social-media.index'));
+        $this->assertSame('new-page-token',$old->fresh()->access_token);
+        $this->assertDatabaseCount('social_publishing_pages',1);
+        $this->assertDatabaseCount('social_publishing_posts',0);
+        $this->assertNull(Cache::get($key));
+        Http::assertSentCount(2);
+    }
+
+    public function test_expired_user_token_does_not_change_existing_pages_or_flash_secrets(): void
+    {
+        $this->administrator();
+        config()->set('social-page-oauth.enabled',false);
+        Http::fake(['https://graph.facebook.com/*/me/accounts*'=>Http::response(['error'=>['code'=>190,'message'=>'private-provider-message']],400)]);
+        $old=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Learning Page','access_token'=>'old-page-token','verified_at'=>now()]);
+        $this->post(route('admin.social-media.facebook.discover'),['password'=>'expired-user-token'])->assertRedirect(route('admin.social-media.connect'))->assertSessionHasErrors('connection');
+        $this->assertStringContainsString('Access token rejected',session('errors')->first('connection'));
+        $this->assertStringNotContainsString('private-provider-message',session('errors')->first('connection'));
+        $this->assertNull(session('social-page-oauth.pick'));
+        $this->assertNull(session('_old_input.password'));
+        $this->assertSame('old-page-token',$old->fresh()->access_token);
+        Http::assertSentCount(1);
+    }
 }

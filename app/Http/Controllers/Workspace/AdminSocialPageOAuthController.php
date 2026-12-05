@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 final class AdminSocialPageOAuthController extends Controller
@@ -48,6 +49,33 @@ final class AdminSocialPageOAuthController extends Controller
         return redirect()->away($url)->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
     }
 
+    public function discoverFacebook(Request $request, SocialPageOAuth $oauth)
+    {
+        $this->confirmed($request);
+        $this->clearPick($request);
+        $request->session()->forget(self::FLOW);
+        // Password field intentionally avoids Laravel's default old-input flashing.
+        $validator=Validator::make($request->only('password'),[
+            'password'=>['required','string','max:8192','regex:/\A[\x21-\x7E]+\z/'],
+        ]);
+        if ($validator->fails()) return $this->fail(new SocialPageConnectionFailure('token'));
+        try {
+            $pages=$oauth->discoverFacebookUserToken($validator->validated()['password']);
+            if (!$pages) return $this->fail(new SocialPageConnectionFailure('empty'));
+            $this->savePick($request,'facebook',$pages,true);
+        } catch (Throwable $error) { return $this->fail($error); }
+        return to_route('admin.social-media.oauth.choose')->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
+    }
+
+    private function savePick(Request $request,string $provider,array $pages,bool $manual=false): void
+    {
+        $key='social-page-oauth:'.bin2hex(random_bytes(32));
+        $pending=['provider'=>$provider,'user'=>(string)$request->user()->id,'expires'=>now()->addMinutes(10)->timestamp,'pages'=>$pages,'manual'=>$manual];
+        Cache::put($key,Crypt::encryptString(json_encode($pending,JSON_THROW_ON_ERROR)),now()->addMinutes(10));
+        $this->clearPick($request);
+        $request->session()->put(self::PICK,$key);
+    }
+
     public function callback(Request $request, string $provider, SocialPageOAuth $oauth)
     {
         $this->confirmed($request);
@@ -61,11 +89,7 @@ final class AdminSocialPageOAuthController extends Controller
         try {
             $pages=$oauth->discover($provider,$code);
             if (!$pages) return $this->fail(new SocialPageConnectionFailure('empty'));
-            $key='social-page-oauth:'.bin2hex(random_bytes(32));
-            $pending=['provider'=>$provider,'user'=>(string)$request->user()->id,'expires'=>now()->addMinutes(10)->timestamp,'pages'=>$pages];
-            Cache::put($key,Crypt::encryptString(json_encode($pending,JSON_THROW_ON_ERROR)),now()->addMinutes(10));
-            $this->clearPick($request);
-            $request->session()->put(self::PICK,$key);
+            $this->savePick($request,$provider,$pages);
         } catch (Throwable $error) { return $this->fail($error); }
         return to_route('admin.social-media.oauth.choose')->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
     }
@@ -79,7 +103,7 @@ final class AdminSocialPageOAuthController extends Controller
             if (!is_string($encrypted)) return null;
             $data=json_decode(Crypt::decryptString($encrypted),true,512,JSON_THROW_ON_ERROR);
             if ($data['user']!==(string)$request->user()->id || $data['expires']<=now()->timestamp
-                || !SocialPageOAuth::available($data['provider'])) return null;
+                || (!(($data['manual']??false)===true && $data['provider']==='facebook') && !SocialPageOAuth::available($data['provider']))) return null;
             return $data;
         } catch (Throwable) { return null; }
     }

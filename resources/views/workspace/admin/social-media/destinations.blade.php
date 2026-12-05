@@ -22,7 +22,7 @@
                             </form>
                         @elseif($page->provider!=='linkedin-member')
                             <a class="sm-button" href="{{ route('admin.social-media.connect',['provider'=>$page->provider,'page_id'=>$page->page_id]) }}">Reconnect</a>
-                            <small>Native authorization is not configured.</small>
+                            <small>{{ $page->provider==='facebook' ? 'Discover Pages with a fresh User Access Token.' : 'Native authorization is not configured.' }}</small>
                         @else
                             <small>Configure LinkedIn personal profile OAuth to reconnect.</small>
                         @endif
