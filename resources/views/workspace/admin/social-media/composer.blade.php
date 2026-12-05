@@ -21,7 +21,9 @@
                     </details>
                     @include('workspace.admin.social-media.editor', ['editorBody'=>old('body',''), 'editorId'=>'compose'])
                     <small data-sm-compose-notice role="status"></small>
-                    @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">LinkedIn personal profiles accept text and links@if(config('social-publishing.linkedin_member_images_enabled')), one photo@endif@if(config('social-publishing.linkedin_member_video_enabled') && config('social-publishing.scheduler_enabled')) or one MP4 video (up to 20 MB). Video posts wait for processing before publication.@else. Video is not supported yet.@endif Multiple photos are not supported.</p>@endif
+                    @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))
+                        <p class="sm-muted">{{ 'LinkedIn personal profiles accept text and links'.(config('social-publishing.linkedin_member_images_enabled') ? ', one photo' : '').(config('social-publishing.linkedin_member_video_enabled') && config('social-publishing.scheduler_enabled') ? ' or one MP4 video (up to 20 MB). Video posts wait for processing before publication.' : '. Video is not supported yet.').' Multiple photos are not supported.' }}</p>
+                    @endif
                     </div>
                     <aside class="sm-compose-sidebar" aria-label="Post media attachments">
                     <div class="sm-heading"><h2>Post media</h2><span>Optional</span></div>
