@@ -34,6 +34,7 @@
     const hasVideo=()=>Boolean(video.files.length || form.querySelector('select[name="video_media_id"]')?.value);
     const hasMember=()=>Boolean(form.querySelector('input[name="page_ids[]"][data-provider="linkedin-member"]:checked'));
     const memberImages=form.dataset.memberImages==='1';
+    const memberVideo=form.dataset.memberVideo==='1';
     const photoLimit=()=>hasMember() ? (memberImages ? 1 : 0) : 4;
     function renderFeatured(){
         featuredItems.replaceChildren();
@@ -81,9 +82,9 @@
         if (images.length + libraryPhotos + featuredPhotos > 4) problems.push('Choose at most four photos, including Media Library selections.');
         if ((images.length || libraryPhotos || featuredPhotos) && (clips.length || libraryVideo)) problems.push('Choose photos or one video, not both.');
         if (hasMember()) {
-            if (!memberImages && (images.length || libraryPhotos || featuredPhotos || clips.length || libraryVideo)) problems.push('LinkedIn personal profiles accept text and links only.');
+            if (!memberImages && (images.length || libraryPhotos || featuredPhotos)) problems.push('LinkedIn personal profiles do not support photos when member images are disabled.');
             if (memberImages && images.length+libraryPhotos+featuredPhotos>1) problems.push('LinkedIn personal profiles support one photo per post.');
-            if (memberImages && (clips.length || libraryVideo)) problems.push('LinkedIn personal profiles do not support video yet.');
+            if (!memberVideo && (clips.length || libraryVideo)) problems.push('LinkedIn personal profiles do not support video yet.');
         }
         if (featured().some(input=>manual().some(other=>other.value===input.dataset.mediaId))) problems.push('Remove duplicate featured and Media Library selections.');
         if (clips.length && libraryVideo) problems.push('Choose one video source.');
