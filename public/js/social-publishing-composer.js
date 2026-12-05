@@ -119,6 +119,59 @@
     form.addEventListener('change', event => {
         if (event.target.matches('input[name="photos[]"], input[name="video"], input[name="media_ids[]"], select[name="video_media_id"], input[name="page_ids[]"]')) render();
     });
+    const library=form.querySelector('[data-sm-library]');
+    if(library){
+        const query=library.querySelector('[data-sm-library-query]'),type=library.querySelector('[data-sm-library-type]');
+        const grid=library.querySelector('[data-sm-library-photos]'),videos=library.querySelector('[data-sm-library-videos]');
+        const status=library.querySelector('[data-sm-library-status]'),more=library.querySelector('[data-sm-library-more]');
+        const videoSelect=form.querySelector('select[name="video_media_id"]');
+        let page=1,active=null;
+        async function search(append=false){
+            if(active)active.abort();
+            const controller=new AbortController();active=controller;
+            if(!append)page=1;
+            const isVideo=type.value==='video';
+            grid.hidden=isVideo;videos.hidden=!isVideo;more.disabled=true;
+            status.textContent='Searching media…';
+            try{
+                const url=new URL(library.dataset.url,location.href);
+                url.searchParams.set('q',query.value.trim());url.searchParams.set('type',type.value);url.searchParams.set('page',String(page));
+                const response=await fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'},signal:controller.signal});
+                if(!response.ok)throw Error();
+                const data=await response.json();if(active!==controller)return;
+                if(!append){
+                    for(const row of grid.querySelectorAll('[data-media-row]')){if(!row.querySelector('input').checked)row.remove();else row.hidden=false;}
+                    videos.replaceChildren();
+                }
+                for(const item of data.items){
+                    const url=new URL(item.url,location.href);if(url.origin!==location.origin)continue;
+                    const id=String(item.id);if(!/^\d+$/.test(id))continue;
+                    if(isVideo){
+                        if(!Array.from(videoSelect.options).some(o=>o.value===id)){const option=new Option(item.name,id);videoSelect.add(option);}
+                        if(Array.from(videos.children).some(r=>r.dataset.id===id))continue;
+                        const row=document.createElement('div');row.dataset.id=id;row.className='sm-library-video-row';
+                        const name=document.createElement('small');name.textContent=item.name;
+                        const button=document.createElement('button');button.type='button';button.className='sm-button';button.textContent='Select';
+                        button.addEventListener('click',()=>{videoSelect.value=id;videoSelect.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Video selected: '+item.name;});
+                        row.append(name,button);videos.append(row);
+                    }else{
+                        if(Array.from(grid.querySelectorAll('input')).some(input=>input.value===id))continue;
+                        const row=document.createElement('label');row.className='sm-media-choice';row.dataset.mediaRow='';
+                        const img=document.createElement('img');img.src=url.href;img.alt='';img.loading='lazy';
+                        const span=document.createElement('span');const input=document.createElement('input');input.type='checkbox';input.name='media_ids[]';input.value=id;
+                        span.append(input,document.createTextNode(' '+item.name));row.append(img,span);grid.append(row);
+                    }
+                }
+                status.textContent=data.items.length?'Select media. Checked photos remain selected across searches.':'No matching supported media. Existing selections are retained.';
+                more.hidden=!data.has_more;more.textContent='Load more';render();
+            }catch(error){if(error.name!=='AbortError'&&active===controller){status.textContent='Media search unavailable. Try again.';if(append)page--;}}
+            finally{if(active===controller)more.disabled=false;}
+        }
+        library.querySelector('[data-sm-library-search]').addEventListener('click',()=>search());
+        query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
+        type.addEventListener('change',()=>search());
+        more.addEventListener('click',()=>{if(more.textContent==='Browse more')search();else{page++;search(true);}});
+    }
     window.addEventListener('pagehide', clearPreview);
     window.addEventListener('pageshow', render);
     render();
