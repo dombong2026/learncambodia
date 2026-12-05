@@ -37,8 +37,8 @@
                         <small data-sm-featured-notice role="status"></small>
                     </div>
                     <label>Photos (optional)<input type="file" name="photos[]" accept="image/jpeg,image/png" multiple><small>Up to four JPEG or PNG photos, 5 MB each, including featured images and Media Library selections.</small></label>
-                    @if(\App\Support\AdminAccess::can(auth()->user(),\'media\'))
-                        <section class="sm-library-panel" data-sm-library data-url="{{ route(\'admin.social-media.media.search\') }}">
+                    @if(\App\Support\AdminAccess::can(auth()->user(),'media'))
+                        <section class="sm-library-panel" data-sm-library data-url="{{ route('admin.social-media.media.search') }}">
                         <h3>Media Library</h3>
                         <div class="sm-library-tools"><label class="sm-sr-only" for="sm-library-query">Search media</label><input id="sm-library-query" type="search" maxlength="100" placeholder="Search media by filename" data-sm-library-query><button type="button" class="sm-button" data-sm-library-search aria-label="Search Media Library" title="Search Media Library"><x-workspace-icon name="search"/></button></div>
                         <label>Media type<select data-sm-library-type><option value="photo">Photos</option><option value="video">Videos</option></select></label>
@@ -53,7 +53,7 @@
                         </section>
                     @endif
                     <label>Video (optional)<input type="file" name="video" accept="video/mp4"><small>One MP4 up to 20 MB, instead of photos.</small></label>
-                    @if(\App\Support\AdminAccess::can(auth()->user(),\'media\'))
+                    @if(\App\Support\AdminAccess::can(auth()->user(),'media'))
                         <label>Or select a video from Media Library<select name="video_media_id"><option value="">No video selected</option>@foreach($videos as $clip)<option value="{{ $clip->id }}" @selected((string)old('video_media_id') === (string)$clip->id)>{{ $clip->original_name }}</option>@endforeach</select></label>
                     @endif
                     <div class="sm-attachment-preview" data-sm-attachments aria-label="Selected attachments"></div>
