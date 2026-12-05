@@ -92,3 +92,8 @@
 @media(max-width:76rem){.sm-create-form{grid-template-columns:minmax(0,1fr) minmax(14rem,18rem)}.sm-content-filters{grid-template-columns:minmax(0,1fr) auto}.sm-content-filters label:first-child{grid-column:1/-1}}
 @media(max-width:62rem){.sm-create-form{grid-template-columns:minmax(0,1fr)}.sm-compose-sidebar{grid-column:1}.sm-content-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto}.sm-content-filters label:first-child{grid-column:auto}}
 @media(max-width:40rem){.sm-content-filters{grid-template-columns:1fr}.sm-content-table td:last-child{white-space:normal}.sm-content-table .sm-button{margin:.2rem 0}.sm-emoji-options{left:auto;right:0}}
+
+/* Social copy stays plain text; long public URLs must wrap inside the composer. */
+.sm-editor textarea{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.55}
+.sm-editor-toolbar{max-width:100%;min-width:0;flex-wrap:wrap}
+.sm-content-table .sm-content-state{text-align:center;color:var(--sm-muted);padding:1rem;white-space:normal}

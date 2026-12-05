@@ -3,6 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\ContentEntry;
+use App\Models\Category;
+use App\Models\Course;
+use App\Models\EditorMedia;
+use App\Models\LibraryItem;
+use Illuminate\Support\Str;
 use App\Models\CourseExam;
 use App\Models\ExamType;
 use App\Models\User;
@@ -49,6 +54,17 @@ final class SocialPublishingContentTest extends TestCase
             ->assertJsonCount(1,'items')->assertJsonPath('items.0.post_text',fn($text)=>str_contains($text,'ចំនួនសំណួរ: 1') && str_contains($text,$khmer->publicUrl()));
         $this->getJson(route('admin.social-media.content.search',['type'=>'exam','q'=>'中文']))->assertOk()
             ->assertJsonCount(1,'items')->assertJsonPath('items.0.post_text',fn($text)=>str_contains($text,'题目数量: 1') && str_contains($text,$chinese->publicUrl()));
+        $category=Category::create(['code'=>'SMQA','slug'=>'social-picker-qa','name'=>'Social picker QA','is_published'=>true,'sort_order'=>1,'group'=>'english-courses']);
+        $course=Course::create(['category_id'=>$category->id,'title'=>'Social picker course','slug'=>'social-picker-course','summary'=>'Course public summary','status'=>'published','published_at'=>now(),'created_by'=>$admin->id]);
+        $file=EditorMedia::create(['context'=>'student-library','uploaded_by'=>$admin->id,'path'=>'editor-media/social-picker-book.pdf','mime'=>'application/pdf','original_name'=>'Book.pdf','size'=>20]);
+        $book=new LibraryItem(['title'=>'Social picker book','kind'=>'book','access'=>'open','status'=>'published','language'=>'English','page_count'=>3,'author'=>'QA Author']);
+        $book->public_id=(string)Str::ulid();$book->file()->associate($file);$book->save();
+        CourseExam::create(['kind'=>'exam','exam_type_id'=>$examType->id,'title'=>'Social picker exam','published'=>true] + $assessmentDefaults);
+        $items=$this->getJson(route('admin.social-media.content.search',['type'=>'all','q'=>'Social picker']))->assertOk()->assertJsonCount(5,'items')->json('items');
+        $this->assertSame(['course','quiz','exam','article','book'],array_column($items,'type'));
+        foreach(['course','quiz','exam','article','book'] as $kind){
+            $this->getJson(route('admin.social-media.content.search',['type'=>$kind,'q'=>'Social picker']))->assertOk()->assertJsonCount(1,'items')->assertJsonPath('items.0.type',$kind);
+        }
         $this->assertDatabaseCount('social_publishing_posts',0);
         $this->getJson(route('admin.social-media.content.search',['type'=>'invalid']))->assertUnprocessable();
         $this->actingAs(User::factory()->create(['role'=>'admin','admin_permissions'=>['media']]));

@@ -115,6 +115,10 @@ jobs:
         with:
           node-version: "22.16.0"
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Validate social publishing JavaScript syntax
+        run: |
+          node --check public/js/social-publishing-editor.js
+          node --check public/js/social-publishing-composer.js
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Start isolated Laravel browser fixture
@@ -144,6 +148,11 @@ jobs:
                 "password" => \Illuminate\Support\Facades\Hash::make("Only-A-CI-Browser-Fixture-2026!"),
             ]);
             $user->forceFill(["role"=>"admin"])->save();
+            // Synthetic destination: draft composer browser tests never send a post.
+            \App\Models\SocialPublishingPage::create([
+                'provider'=>'facebook','page_id'=>'999999999','name'=>'CI Social Page',
+                'access_token'=>'ci-disposable-not-a-provider-token','verified_at'=>now(),'connected_by'=>$user->id,
+            ]);
             $app->make(\Database\Seeders\LearningCategoryArticleSeeder::class)->run($user->id);
             // UI.16: exercise populated responsive course cards in the disposable browser DB.
             $fixturePath = realpath(database_path("database.sqlite"));

@@ -12,6 +12,10 @@
             return c;
         }).join('').replace(/([A-Za-z0-9])[\u0332\u0336]/g,'$1');
     }
+    // Preserve machine-readable links, hashtags and mentions when styling ordinary text.
+    function protectTokens(text, transform) {
+        return text.split(/(https?:\/\/[^\s]+|www\.[^\s]+|[#@][\p{L}\p{M}\p{N}_]+)/gu).map((part,index)=>index%2?part:transform(part)).join('');
+    }
     function stylize(text, action) {
         const plain = unstyle(text);
         if (action === 'clear') return plain;
@@ -68,7 +72,7 @@
                 if(action==='undo'||action==='redo'){restore(cursor+(action==='undo'?-1:1));return;}
                 if(styles[action]||['underline','strike','clear'].includes(action)){
                     if(!selected){notice.textContent='Select text first.';body.focus();return;}
-                    const next=stylize(selected,action);
+                    const next=protectTokens(selected,text=>stylize(text,action));
                     if(next===selected){notice.textContent='No applicable styled characters in this selection.';body.focus();return;}
                     insert(next,body.selectionStart,body.selectionEnd,true);return;
                 }
@@ -79,7 +83,7 @@
                 }
                 if(['upper','lower','trim'].includes(action)){
                     if(!selected){notice.textContent='Select text first.';body.focus();return;}
-                    const next=action==='upper'?selected.toLocaleUpperCase():action==='lower'?selected.toLocaleLowerCase():selected.split('\n').map(line=>line.trim().replace(/[ \t]+/g,' ')).join('\n').replace(/\n{3,}/g,'\n\n');
+                    const next=action==='upper'?protectTokens(selected,text=>text.toLocaleUpperCase()):action==='lower'?protectTokens(selected,text=>text.toLocaleLowerCase()):selected.split('\n').map(line=>line.trim().replace(/[ \t]+/g,' ')).join('\n').replace(/\n{3,}/g,'\n\n');
                     insert(next,body.selectionStart,body.selectionEnd,true);return;
                 }
                 if(action==='link'){
@@ -88,8 +92,13 @@
                     try{const url=new URL(value);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error();insert((selected?selected+'\n':'')+url.href);}catch{notice.textContent='Enter a valid HTTP or HTTPS link.';}
                     return;
                 }
+                if(action==='hashtag'){
+                    const tag=unstyle(selected).replace(/[^\p{L}\p{M}\p{N}_]/gu,'');
+                    if(!tag){notice.textContent='Select the words to turn into a hashtag.';body.focus();return;}
+                    insert('#'+tag);return;
+                }
                 const lines=selected.split('\n');
-                const text=({heading:()=> (selected||'Heading')+'\n',bullets:()=>lines.map(l=>'• '+l).join('\n'),numbers:()=>lines.map((l,i)=>(i+1)+'. '+l).join('\n'),checklist:()=>lines.map(l=>'☐ '+l).join('\n'),indent:()=>lines.map(l=>'    '+l).join('\n'),quote:()=>lines.map(l=>'❝ '+l).join('\n'),divider:()=> '\n──────────\n',hashtag:()=> '#'+selected.replace(/[^\p{L}\p{N}_]/gu,'')})[action];
+                const text=({heading:()=> (selected||'Heading')+'\n',bullets:()=>lines.map(l=>'• '+l).join('\n'),numbers:()=>lines.map((l,i)=>(i+1)+'. '+l).join('\n'),checklist:()=>lines.map(l=>'☐ '+l).join('\n'),indent:()=>lines.map(l=>'    '+l).join('\n'),quote:()=>lines.map(l=>'❝ '+l).join('\n'),divider:()=> '\n──────────\n'})[action];
                 if(text)insert(text());
             });
         });
@@ -100,20 +109,30 @@
         const results=editor.querySelector('[data-sm-content-results]');
         const status=editor.querySelector('[data-sm-content-status]');
         const more=editor.querySelector('[data-sm-content-more]');
+        if(!picker || !type || !query || !results || !status || !more)return;
         let page=1, active, loaded=false, timer;
+        function showState(message){
+            const row=document.createElement('tr'),cell=document.createElement('td');
+            cell.colSpan=3;cell.className='sm-content-state';cell.textContent=message;
+            row.append(cell);results.replaceChildren(row);
+        }
         async function search(append=false){
             if(active)active.abort();
             const controller=new AbortController();active=controller;
-            if(!append){page=1;results.replaceChildren();}
-            more.hidden=true; status.textContent='Searching published content…';
-            const url=new URL(editor.dataset.smSearchUrl,location.href);
-            url.searchParams.set('type',type.value);url.searchParams.set('q',query.value.trim());url.searchParams.set('page',String(page));
+            if(!append){page=1;loaded=false;showState('Loading published content…');}
+            more.hidden=true;more.disabled=true;status.textContent='Searching published content…';
             try{
+                const url=new URL(editor.dataset.smSearchUrl,location.href);
+                if(url.origin!==location.origin)throw Error('Search origin mismatch');
+                url.searchParams.set('type',type.value);url.searchParams.set('q',query.value.trim());url.searchParams.set('page',String(page));
                 const response=await fetch(url,{headers:{Accept:'application/json'},credentials:'same-origin',signal:controller.signal});
                 if(!response.ok)throw Error('Search failed');
                 const data=await response.json();
                 if(active!==controller)return;
+                if(!Array.isArray(data.items))throw Error('Invalid search response');
+                if(!append)results.replaceChildren();
                 for(const item of data.items){
+                    if(!item || typeof item.title!=='string' || !['course','quiz','exam','article','book'].includes(item.type) || typeof item.url!=='string')continue;
                     const row=document.createElement('tr');
                     const info=document.createElement('td');
                     const typeCell=document.createElement('td');
@@ -121,11 +140,13 @@
                     const title=document.createElement('strong');title.textContent=item.title;
                     const label=document.createElement('small');label.textContent=item.type.charAt(0).toUpperCase()+item.type.slice(1);
                     const link=document.createElement('a');link.textContent='Open';link.className='sm-link';
-                    const target=new URL(item.url,location.href);
-                    if(target.origin!==location.origin||!['http:','https:'].includes(target.protocol))continue;
+                    let target;
+                    try{target=new URL(item.url,location.href);}
+                    catch{continue;}
+                    if(target.origin!==location.origin||!['http:','https:'].includes(target.protocol)||target.username||target.password)continue;
                     link.href=target.href;link.target='_blank';link.rel='noopener noreferrer';
                     info.append(title);typeCell.append(label);
-                    if(editor.closest('[data-sm-composer']) && item.featured_photo){
+                    if(editor.closest('[data-sm-composer]') && item.featured_photo){
                         const cover=document.createElement('small');cover.textContent='Featured image available';info.append(cover);
                     }
                     const add=document.createElement('button');add.type='button';add.className='sm-button';add.textContent='Add post';
@@ -152,15 +173,24 @@
                     actions.append(link,add);row.append(info,typeCell,actions);results.append(row);
                 }
                 loaded=true;more.hidden=!data.has_more;
-                status.textContent=results.childElementCount?results.childElementCount+' result(s) shown. Add an editable promotional post.':'No matching published content.';
-            }catch(error){if(error.name!=='AbortError'&&active===controller){status.textContent='Search unavailable. Please try again.';if(append)page--;}}
+                const total=results.childElementCount;
+                status.textContent=total?total+' result(s) shown. Add an editable promotional post.':'No matching published content.';
+                if(!total)showState('No matching published content. Try another title or content type.');
+            }catch(error){
+                if(error.name!=='AbortError'&&active===controller){
+                    status.textContent='Search unavailable. Please try again.';
+                    if(append){page--;more.hidden=false;}
+                    else showState('Unable to load content. Select Search to retry.');
+                }
+            }finally{if(active===controller)more.disabled=false;}
         }
         function reset(){clearTimeout(timer);search();}
         picker.addEventListener('toggle',()=>{if(picker.open&&!loaded)reset();});
         type.addEventListener('change',reset);
-        query.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>search(),300);});
+        query.addEventListener('input',()=>{clearTimeout(timer);if(active)active.abort();loaded=false;more.hidden=true;showState('Searching published content…');timer=setTimeout(()=>search(),300);});
         query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();reset();}});
         editor.querySelector('[data-sm-content-search]').addEventListener('click',reset);
-        more.addEventListener('click',()=>{page++;search(true);});
+        more.addEventListener('click',()=>{if(more.disabled)return;page++;search(true);});
+        if(picker.open)reset();
     });
 })();
