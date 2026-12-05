@@ -352,6 +352,8 @@ test('assessment shows question, rich editor, media, options and explanation; sa
     await question.locator('[data-question-field="media_kind"]').selectOption('image');
     await question.locator('[data-question-field="feedback"]').fill('The third-person subject requires -s.');
     await page.locator('#cs-save-draft-panel').click();
+    // The routed save is asynchronous; wait for the captured request before inspecting it.
+    await expect.poll(() => submissions.length).toBe(1);
     expect(submissions).toHaveLength(1);
     const q=submissions[0].rows[0].questions[0];
     expect(q.prompt).toBe('Complete the sentence.');

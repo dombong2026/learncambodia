@@ -22,6 +22,7 @@ final class WorkspaceMenu
                 ['appearance','Appearance','palette',['appearance']],
                 ['page-manager','Page Manager','files',['page-manager']],
                 ['post-manager','Post Manager','newspaper',['post-manager']],
+                ['social-media','Social Media Manager','megaphone',[]],
                 ['policy-center','Policy Center','shield',['policy-center']],
                 ['support-center','Support Center','headphones',['support-center']],
                 ['course-manager','Course Manager','book',['courses','category','course-appearance']],
@@ -82,6 +83,20 @@ final class WorkspaceMenu
                     'key' => 'student-library', 'label' => 'Library Manager',
                     'route' => 'admin.library.index', 'icon' => 'library-big', 'section_title' => 'Content',
                 ];
+            }
+            if ($role === 'admin' && $key === 'social-media' && Route::has('admin.social-media.index')) {
+                foreach ([
+                    ['overview','Overview','index','social-overview'],
+                    ['create','Create Post','create','social-compose'],
+                    ['posts','All Posts','posts.index','social-posts'],
+                    ['calendar','Content Calendar','calendar','social-calendar'],
+                    ['destinations','Connected Destinations','destinations','social-destinations'],
+                ] as [$itemKey,$label,$routeKey,$itemIcon]) {
+                    $routeName = 'admin.social-media.'.$routeKey;
+                    if (Route::has($routeName)) {
+                        $items[] = ['key'=>$itemKey,'label'=>$label,'route'=>$routeName,'icon'=>$itemIcon,'section_title'=>'Social Media Manager'];
+                    }
+                }
             }
             if ($role === 'student' && $key === 'learning' && Route::has('account.library.index')) {
                 $items[] = [

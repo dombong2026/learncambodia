@@ -47,7 +47,7 @@ class PremiumDashboardTest extends TestCase
         foreach (['admin','student','instructor','developer'] as $role) {
             $groups = WorkspaceMenu::groups($role);
             $this->assertGreaterThan(0, count($groups));
-            $this->assertLessThanOrEqual($role==='admin' ? 14 : 7, count($groups));
+            $this->assertLessThanOrEqual($role==='admin' ? 15 : 7, count($groups));
             foreach ($groups as $group) {
                 $this->assertNotEmpty($group['items']);
                 foreach ($group['items'] as $item) {
@@ -72,6 +72,11 @@ class PremiumDashboardTest extends TestCase
     {
         $groups = collect(WorkspaceMenu::groups('admin'))->keyBy('key');
         $this->assertSame(['Home', 'About', 'Contact', 'Media Library', 'Library Manager'], array_column($groups['content']['items'], 'label'));
+        $this->assertSame(['Overview','Create Post','All Posts','Content Calendar','Connected Destinations'], array_column($groups['social-media']['items'], 'label'));
+        $this->assertSame(['admin.social-media.index','admin.social-media.create','admin.social-media.posts.index','admin.social-media.calendar','admin.social-media.destinations'], array_column($groups['social-media']['items'], 'route'));
+        $this->assertSame(['social-overview','social-compose','social-posts','social-calendar','social-destinations'], array_column($groups['social-media']['items'], 'icon'));
+        $keys = $groups->keys()->all();
+        $this->assertSame(array_search('post-manager', $keys) + 1, array_search('social-media', $keys));
         $this->assertSame(['Appearance Overview', 'Header', 'Menu', 'Footer', 'Typography', 'Authentication'],
             array_column($groups['appearance']['items'], 'label'));
         $this->assertSame('admin.appearance.edit', WorkspaceMenu::find('admin', 'appearance', 'home')['route']);

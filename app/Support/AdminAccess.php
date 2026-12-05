@@ -25,6 +25,7 @@ final class AdminAccess
         'reviews' => 'Reviews, enrollments, gradebook and academic evidence',
         'reports' => 'Learning reports',
         'settings' => 'System settings',
+        'social-publishing' => 'Publish posts to authorized Facebook and LinkedIn Pages',
     ];
 
     private const ROUTE_PREFIXES = [
@@ -43,6 +44,7 @@ final class AdminAccess
         'reviews' => ['admin.reviews.', 'admin.academic.', 'admin.homework.', 'admin.public-profiles.'],
         'reports' => ['admin.learning.report'],
         'settings' => ['admin.system-settings.'],
+        'social-publishing' => ['admin.social-media.'],
     ];
 
     public static function grants(User $user): array

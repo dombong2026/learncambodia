@@ -93,8 +93,8 @@ test('browser-admin permission consent displays short-lived token once and suppo
     await expect(page.locator('#mcp-browser-auth-dialog')).toBeHidden();
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Revoke'}).click();
-    expect(revocations).toBe(1);
     await expect(page.locator('[data-mcp-session-id="77"]')).toHaveCount(0);
+    expect(revocations).toBe(1);
 });
 
 test('consent cannot issue token without explicit approval checkbox',async({page})=>{
