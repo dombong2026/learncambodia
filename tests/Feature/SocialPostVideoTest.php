@@ -192,8 +192,10 @@ final class SocialPostVideoTest extends TestCase
         $this->assertSame('processing',$delivery->deliver($post,auth()->user(),$post->revision()));
         $this->assertSame('urn:li:video:abc',$post->fresh()->video_asset_id);
         Http::assertNotSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/rest/posts');
-        $this->assertSame('processing',$delivery->resumeVideo($post));
-        $this->assertSame('published',$delivery->resumeVideo($post));
+        $this->artisan('social-media:publish-due')->assertExitCode(0);
+        $this->assertSame('processing',$post->fresh()->status);
+        $this->artisan('social-media:publish-due')->assertExitCode(0);
+        $this->assertSame('published',$post->fresh()->status);
         $this->assertSame('urn:li:share:789',$post->fresh()->remote_id);
         $this->assertSame('skipped',$delivery->resumeVideo($post));
         Http::assertSent(fn(Request $r)=>str_contains($r->url(),'initializeUpload') && $r['initializeUploadRequest']['owner']==='urn:li:person:Member_A7');
@@ -252,5 +254,28 @@ final class SocialPostVideoTest extends TestCase
         $third->update(['published_by'=>User::factory()->create(['role'=>'admin'])->id]);
         $this->assertSame('rejected',$delivery->resumeVideo($third));
         $this->assertCount(1,Http::recorded(fn(Request $r)=>$r->method()==='POST'));
+    }
+
+    public function test_member_video_status_forbidden_and_disabled_processing_are_terminal_without_publication(): void
+    {
+        $member=$this->memberVideo();
+        Http::fake([
+            'https://api.linkedin.com/v2/userinfo'=>Http::response(['sub'=>'Member_A7','name'=>'Member']),
+            'https://api.linkedin.com/rest/videos/urn%3Ali%3Avideo%3Aabc'=>Http::response(['message'=>'private provider detail'],403),
+        ]);
+        $make=fn()=>SocialPublishingPost::create(['public_id'=>(string)\Illuminate\Support\Str::ulid(),'social_publishing_page_id'=>$member->id,
+            'body'=>'Member video','video'=>$this->savedVideo(),'created_by'=>auth()->id(),'published_by'=>auth()->id(),
+            'status'=>'processing','attempted_at'=>now(),'video_asset_id'=>'urn:li:video:abc']);
+        $post=$make();
+        $delivery=app(\App\Support\SocialPostDelivery::class);
+        $this->assertSame('rejected',$delivery->resumeVideo($post));
+        $this->assertStringContainsString('Video processing',$delivery->failureGuidance());
+        $this->assertStringNotContainsString('private provider detail',$delivery->failureGuidance());
+        Http::assertSentCount(2);
+        $this->assertSame('skipped',$delivery->resumeVideo($post));
+        $second=$make();
+        config()->set('social-publishing.linkedin_member_video_enabled',false);
+        $this->assertSame('rejected',$delivery->resumeVideo($second));
+        Http::assertSentCount(2);
     }
 }
