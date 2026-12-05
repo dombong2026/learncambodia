@@ -72,6 +72,16 @@
                     if(next===selected){notice.textContent='No applicable styled characters in this selection.';body.focus();return;}
                     insert(next,body.selectionStart,body.selectionEnd,true);return;
                 }
+                if(action==='selectall'){body.focus();body.select();return;}
+                if(action==='copy'){
+                    if(!navigator.clipboard?.writeText){notice.textContent='Select text and use your device copy command.';return;}
+                    navigator.clipboard.writeText(selected||body.value).then(()=>{notice.textContent='Text copied.';},()=>{notice.textContent='Copy unavailable. Use your device copy command.';});return;
+                }
+                if(['upper','lower','trim'].includes(action)){
+                    if(!selected){notice.textContent='Select text first.';body.focus();return;}
+                    const next=action==='upper'?selected.toLocaleUpperCase():action==='lower'?selected.toLocaleLowerCase():selected.split('\n').map(line=>line.trim().replace(/[ \t]+/g,' ')).join('\n').replace(/\n{3,}/g,'\n\n');
+                    insert(next,body.selectionStart,body.selectionEnd,true);return;
+                }
                 if(action==='link'){
                     const value=window.prompt('Enter a public HTTPS or HTTP link','https://');
                     if(!value)return;
@@ -79,11 +89,11 @@
                     return;
                 }
                 const lines=selected.split('\n');
-                const text=({heading:()=> (selected||'Heading')+'\n',bullets:()=>lines.map(l=>'• '+l).join('\n'),numbers:()=>lines.map((l,i)=>(i+1)+'. '+l).join('\n'),quote:()=>lines.map(l=>'❝ '+l).join('\n'),divider:()=> '\n──────────\n',hashtag:()=> '#'+selected.replace(/[^\p{L}\p{N}_]/gu,'')})[action];
+                const text=({heading:()=> (selected||'Heading')+'\n',bullets:()=>lines.map(l=>'• '+l).join('\n'),numbers:()=>lines.map((l,i)=>(i+1)+'. '+l).join('\n'),checklist:()=>lines.map(l=>'☐ '+l).join('\n'),indent:()=>lines.map(l=>'    '+l).join('\n'),quote:()=>lines.map(l=>'❝ '+l).join('\n'),divider:()=> '\n──────────\n',hashtag:()=> '#'+selected.replace(/[^\p{L}\p{N}_]/gu,'')})[action];
                 if(text)insert(text());
             });
         });
-        editor.querySelector('[data-sm-emoji]').addEventListener('change',e=>{if(e.target.value)insert(e.target.value);e.target.value='';});
+        editor.querySelectorAll('[data-sm-emoji-value]').forEach(button=>button.addEventListener('click',()=>{if(insert(button.dataset.smEmojiValue))button.closest('details').open=false;}));
         const picker=editor.querySelector('[data-sm-picker]');
         const type=editor.querySelector('[data-sm-content-type]');
         const query=editor.querySelector('[data-sm-content-query]');
@@ -104,15 +114,17 @@
                 const data=await response.json();
                 if(active!==controller)return;
                 for(const item of data.items){
-                    const row=document.createElement('div');row.className='sm-content-result';
-                    const info=document.createElement('div');
+                    const row=document.createElement('tr');
+                    const info=document.createElement('td');
+                    const typeCell=document.createElement('td');
+                    const actions=document.createElement('td');
                     const title=document.createElement('strong');title.textContent=item.title;
                     const label=document.createElement('small');label.textContent=item.type.charAt(0).toUpperCase()+item.type.slice(1);
                     const link=document.createElement('a');link.textContent='Open';link.className='sm-link';
                     const target=new URL(item.url,location.href);
                     if(target.origin!==location.origin||!['http:','https:'].includes(target.protocol))continue;
                     link.href=target.href;link.target='_blank';link.rel='noopener noreferrer';
-                    info.append(title,label,link);
+                    info.append(title);typeCell.append(label);
                     if(editor.closest('[data-sm-composer']) && item.featured_photo){
                         const cover=document.createElement('small');cover.textContent='Featured image available';info.append(cover);
                     }
@@ -137,7 +149,7 @@
                             status.textContent='Promotional post added. '+(detail.message||'Review and edit before saving.');
                         }
                     });
-                    row.append(info,add);results.append(row);
+                    actions.append(link,add);row.append(info,typeCell,actions);results.append(row);
                 }
                 loaded=true;more.hidden=!data.has_more;
                 status.textContent=results.childElementCount?results.childElementCount+' result(s) shown. Add an editable promotional post.':'No matching published content.';
