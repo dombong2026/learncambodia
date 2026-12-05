@@ -99,6 +99,19 @@ final class AdminSocialPublishingController extends Controller
         return view('workspace.admin.social-media.index', compact('pages', 'posts', 'counts', 'status','media','videos','postSearch','destination','calendar','section','featuredSelections'));
     }
 
+    public function mediaSearch(Request $request): \Illuminate\Http\JsonResponse
+    {
+        abort_unless($request->user()?->isActiveAccount() && AdminAccess::can($request->user(),'social-publishing') && AdminAccess::can($request->user(),'media'),403);
+        $input = $request->validate(['type'=>['required','in:photo,video'],'q'=>['nullable','string','max:100'],'page'=>['nullable','integer','min:1','max:100']]);
+        $video = $input['type'] === 'video';
+        $term = trim($input['q'] ?? '');
+        $page = (int)($input['page'] ?? 1);
+        $query = EditorMedia::where('context','library')->whereIn('mime',$video ? ['video/mp4'] : SocialPostPhotos::MIMES)->where('size','<=',$video ? SocialPostVideo::MAX : 5242880);
+        if ($term !== '') $query->whereRaw("original_name LIKE ? ESCAPE '!'", ['%'.str_replace(['!','%','_'],['!!','!%','!_'],$term).'%']);
+        $items = $query->latest('id')->offset(($page-1)*24)->limit(25)->get(['id','original_name','mime']);
+        return response()->json(['items'=>$items->take(24)->map(fn($item)=>['id'=>$item->id,'name'=>$item->original_name,'url'=>route('editor-media.show',$item)])->values(),'has_more'=>$items->count()>24 && $page<100])->header('Cache-Control','private, no-store');
+    }
+
     public function connectForm(): View
     {
         return view('workspace.admin.social-media.connect');
