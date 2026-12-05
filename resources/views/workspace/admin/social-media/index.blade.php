@@ -17,7 +17,7 @@
 @push('workspace_styles')
     <link rel="stylesheet" href="{{ asset('css/social-publishing.css') }}?v=11">
     @if($section === 'create')
-        <script defer src="{{ asset('js/social-publishing-composer.js') }}?v=3"></script>
+        <script defer src="{{ asset('js/social-publishing-composer.js') }}?v=4"></script>
         <script defer src="{{ asset('js/social-publishing-editor.js') }}?v=5"></script>
     @endif
 @endpush
