@@ -221,4 +221,32 @@ final class SocialPublishingWorkflowTest extends TestCase
         $this->get(route('admin.social-media.destinations'))->assertOk()->assertSee('Expires within 7 days');
         Http::assertNothingSent();
     }
+
+    public function test_create_post_has_compact_media_sidebar_svg_controls_and_private_media_search(): void
+    {
+        $this->signInPublisher();
+        $this->draft();
+        $response = $this->get(route('admin.social-media.create'))->assertOk()
+            ->assertSee('sm-compose-main',false)->assertSee('sm-compose-sidebar',false)
+            ->assertSee('sm-content-table',false)->assertSee('data-sm-format="checklist"',false)
+            ->assertSee('data-sm-library-search',false);
+        $this->assertMatchesRegularExpression('/data-sm-format="bold"[^>]*>\s*<svg/', $response->getContent());
+        $make = fn($name,$context,$mime,$size)=>\App\Models\EditorMedia::create(['uploaded_by'=>auth()->id(),'context'=>$context,'path'=>'qa/'.\Illuminate\Support\Str::uuid(),'original_name'=>$name,'mime'=>$mime,'size'=>$size]);
+        $photo = $make('Composer QA 100% cover.png','library','image/png',1024);
+        $make('Composer QA 100x cover.png','library','image/png',1024);
+        $make('Composer QA 100% private.png','editorial','image/png',1024);
+        $make('Composer QA 100% oversized.png','library','image/png',5242881);
+        $video = $make('Composer QA movie.mp4','library','video/mp4',1024);
+        $url = route('admin.social-media.media.search');
+        $this->getJson($url.'?type=photo&q='.rawurlencode('Composer QA 100%'))->assertOk()
+            ->assertJsonCount(1,'items')->assertJsonPath('items.0.id',$photo->id)
+            ->assertJsonMissingPath('items.0.path');
+        $this->getJson($url.'?type=video&q=Composer%20QA')->assertOk()
+            ->assertJsonCount(1,'items')->assertJsonPath('items.0.id',$video->id);
+        $this->getJson($url.'?type=invalid')->assertUnprocessable();
+        $this->actingAs(User::factory()->create(['role'=>'admin','admin_permissions'=>['social-publishing']]));
+        $this->getJson($url.'?type=photo')->assertForbidden();
+        $this->assertDatabaseCount('social_publishing_posts',1);
+        Http::assertNothingSent();
+    }
 }
