@@ -70,6 +70,17 @@ final class AdminSocialPublishingController extends Controller
         $counts = SocialPublishingPost::query()->manageableBy($request->user()->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $media = $section === 'create' && AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->latest('id')->limit(50)->get() : collect();
         $videos = $section === 'create' && AdminAccess::can($request->user(),'media') ? EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->latest('id')->limit(50)->get() : collect();
+        // Preserve valid older selections after validation redirects, even beyond the recent library page.
+        if ($section === 'create' && AdminAccess::can($request->user(),'media')) {
+            $oldIds = array_slice(array_values(array_filter((array)$request->old('media_ids',[]), fn($id)=>is_scalar($id) && ctype_digit((string)$id))),0,4);
+            if ($oldIds !== []) {
+                $media = $media->merge(EditorMedia::where('context','library')->whereIn('mime',SocialPostPhotos::MIMES)->where('size','<=',5242880)->whereIn('id',$oldIds)->get())->unique('id')->values();
+            }
+            $oldVideo = $request->old('video_media_id');
+            if (is_scalar($oldVideo) && ctype_digit((string)$oldVideo)) {
+                $videos = $videos->merge(EditorMedia::where('context','library')->where('mime','video/mp4')->where('size','<=',SocialPostVideo::MAX)->whereKey($oldVideo)->get())->unique('id')->values();
+            }
+        }
         $featuredSelections = $section === 'create' ? SocialFeaturedPhoto::restore($request->old('featured_refs',[])) : [];
         $calendar = null;
         if ($section === 'calendar') {
