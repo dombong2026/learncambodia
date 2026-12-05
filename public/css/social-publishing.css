@@ -62,3 +62,33 @@
 .sm-featured-grid>div{display:grid;gap:.35rem;border:1px solid var(--sm-line);border-radius:.6rem;padding:.5rem;min-width:0;overflow-wrap:anywhere}
 .sm-featured-grid img{width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--sm-soft);border-radius:.35rem}
 .sm-featured-grid strong{font-size:.85rem}
+
+/* UI.29 — create-post workspace: editor and independent attachment sidebar. */
+.sm-create-form{grid-template-columns:minmax(0,1fr) minmax(16rem,21rem);align-items:start;gap:1rem}
+.sm-compose-main,.sm-compose-sidebar{display:grid;gap:.85rem;min-width:0}
+.sm-compose-sidebar{border:1px solid var(--sm-line);border-radius:.85rem;background:var(--sm-soft);padding:.85rem}
+.sm-compose-sidebar h2,.sm-compose-sidebar h3{margin:0}.sm-compose-footer{grid-column:1/-1;border-top:1px solid var(--sm-line);padding-top:.85rem}
+.sm-create-form .sm-editor textarea{height:16rem;min-height:12rem;max-height:60vh}
+.sm-editor-toolbar{padding:.4rem;border:1px solid var(--sm-line);border-radius:.65rem;background:var(--sm-soft);gap:.25rem}
+.sm-editor-toolbar .sm-tool{width:2.15rem;height:2.15rem;min-height:2.15rem;min-width:2.15rem;padding:.45rem;text-decoration:none}
+.sm-editor-toolbar .sm-tool svg{width:1.15rem;height:1.15rem;flex:none}
+.sm-emoji-menu{position:relative}.sm-emoji-menu summary{list-style:none;cursor:pointer}.sm-emoji-menu summary::-webkit-details-marker{display:none}
+.sm-emoji-options{position:absolute;z-index:5;top:100%;left:0;display:grid;grid-template-columns:repeat(5,2rem);gap:.2rem;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:.6rem;padding:.4rem;box-shadow:0 8px 20px #0002}
+.sm-emoji-options .sm-button{padding:.2rem;min-height:2rem}
+.sm-content-picker{border-color:var(--sm-line);padding:.7rem}.sm-content-picker summary{padding:.15rem 0}
+.sm-content-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:.4rem}
+.sm-manager .sm-content-results{display:block;max-height:19rem;overflow:auto;border:1px solid var(--sm-line);border-radius:.6rem}
+.sm-content-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.82rem;text-align:left}
+.sm-content-table th{position:sticky;top:0;z-index:1;background:var(--sm-soft);color:var(--sm-muted);font-weight:650;text-align:left;padding:.55rem}
+.sm-content-table td{padding:.45rem .55rem;border-top:1px solid var(--sm-line);vertical-align:middle;overflow-wrap:anywhere}
+.sm-content-table td:first-child{min-width:8rem}.sm-content-table td:first-child small{display:block;font-size:.7rem}
+.sm-content-table td:last-child{white-space:nowrap}.sm-content-table .sm-button{min-height:1.9rem;padding:.3rem .45rem;font-size:.75rem;margin-left:.4rem}.sm-content-table .sm-link{font-size:.75rem;text-decoration:none}
+.sm-library-panel{display:grid;gap:.5rem;border:1px solid var(--sm-line);border-radius:.65rem;padding:.65rem;background:var(--sm-surface)}
+.sm-library-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem}.sm-library-panel [hidden]{display:none!important}
+.sm-library-panel .sm-media-grid{max-height:18rem;gap:.4rem;overscroll-behavior:contain}.sm-library-panel .sm-media-choice{background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:.5rem;padding:.35rem}.sm-library-panel .sm-media-choice img{aspect-ratio:16/9;object-fit:cover}
+.sm-library-video-row{display:flex;align-items:center;justify-content:space-between;gap:.3rem;border-bottom:1px solid var(--sm-line);padding:.4rem 0;overflow-wrap:anywhere}
+.sm-library-video-row .sm-button{flex:none;padding:.25rem .4rem;min-height:1.8rem}
+.sm-compose-sidebar .sm-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:76rem){.sm-create-form{grid-template-columns:minmax(0,1fr) minmax(14rem,18rem)}.sm-content-filters{grid-template-columns:minmax(0,1fr) auto}.sm-content-filters label:first-child{grid-column:1/-1}}
+@media(max-width:62rem){.sm-create-form{grid-template-columns:minmax(0,1fr)}.sm-compose-sidebar{grid-column:1}.sm-content-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto}.sm-content-filters label:first-child{grid-column:auto}}
+@media(max-width:40rem){.sm-content-filters{grid-template-columns:1fr}.sm-content-table td:last-child{white-space:normal}.sm-content-table .sm-button{margin:.2rem 0}.sm-emoji-options{left:auto;right:0}}
