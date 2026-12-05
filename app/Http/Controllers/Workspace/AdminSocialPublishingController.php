@@ -53,7 +53,19 @@ final class AdminSocialPublishingController extends Controller
         $status = $filters['status'] ?? '';
         $postSearch = trim($filters['post_search'] ?? '');
         $destination = isset($filters['destination']) ? (int) $filters['destination'] : null;
-        $pages = SocialPublishingPage::query()->manageableBy($request->user()->id)->orderBy('provider')->orderBy('name')->get();
+        $pageQuery = SocialPublishingPage::query()->manageableBy($request->user()->id)->orderBy('provider')->orderBy('name');
+        if ($section === 'destinations') {
+            $size = $request->query('per_page', '10');
+            $perPage = is_scalar($size) && in_array((string) $size, ['5','10','25','50'], true) ? (int) $size : 10;
+            $requested = $request->query('page', '1');
+            $number = is_scalar($requested) ? filter_var($requested, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]) : false;
+            $last = max(1, (int) ceil($pageQuery->count() / $perPage));
+            $pages = $pageQuery->orderBy('id')->paginate($perPage, ['*'], 'page', min($number ?: 1, $last))
+                ->appends(['per_page'=>$perPage]);
+            if (is_string($request->query('lang'))) $pages->appends(['lang'=>$request->query('lang')]);
+        } else {
+            $pages = $pageQuery->get();
+        }
         $query = SocialPublishingPost::with('page')->manageableBy($request->user()->id)
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($destination !== null, fn ($q) => $q->where('social_publishing_page_id', $destination));

@@ -165,4 +165,61 @@ final class LinkedInMemberPublishingTest extends TestCase
         $this->assertSame('rejected',$post->fresh()->status);
         Http::assertSentCount(1);
     }
+
+    public function test_destination_table_paginates_only_accessible_connections_and_keeps_composer_complete(): void
+    {
+        $owner=$this->admin();
+        $member=$this->member($owner);
+        Http::preventStrayRequests();
+        Http::fake();
+        for ($i=1; $i<=12; $i++) {
+            SocialPublishingPage::create([
+                'provider'=>'facebook','page_id'=>(string)(1000+$i),
+                'name'=>sprintf('Destination %02d',$i),'access_token'=>'private-page-token',
+                'verified_at'=>now(),'connected_by'=>$owner->id,
+            ]);
+        }
+        SocialPublishingPage::create([
+            'provider'=>'linkedin-member','page_id'=>'Other_Member','name'=>'Private Other Profile',
+            'access_token'=>'private-other-token','connected_by'=>User::factory()->create(['role'=>'admin'])->id,
+            'verified_at'=>now(),'token_expires_at'=>now()->addHour(),
+        ]);
+        $route='admin.social-media.destinations';
+        $first=$this->get(route($route,['per_page'=>5,'page'=>1,'lang'=>'en']))
+            ->assertOk()->assertSee('Destination 01')->assertSee('Destination 05')
+            ->assertDontSee('Destination 06')->assertDontSee('Private Other Profile')
+            ->assertDontSee('private-page-token')->assertSee('Rows per page')->assertSee('Go to')
+            ->assertSee('rel="next"',false)->assertSee('aria-disabled="true"',false);
+        $p=$first->viewData('pages');
+        $this->assertSame(13,$p->total());
+        $this->assertSame(5,$p->perPage());
+        $this->assertSame(1,$p->currentPage());
+        parse_str(parse_url($p->nextPageUrl(),PHP_URL_QUERY),$params);
+        $this->assertSame(['per_page'=>'5','lang'=>'en','page'=>'2'],array_intersect_key($params,array_flip(['per_page','lang','page'])));
+        $second=$this->get(route($route,['per_page'=>5,'page'=>2]))
+            ->assertOk()->assertSee('Destination 06')->assertSee('Destination 10')
+            ->assertDontSee('Destination 01')->assertSee('rel="prev"',false);
+        $this->assertSame(6,$second->viewData('pages')->firstItem());
+        $last=$this->get(route($route,['per_page'=>5,'page'=>999999]))
+            ->assertOk()->assertSee('Member Example')->assertDontSee('Private Other Profile')
+            ->assertDontSee('Member_A7')->assertDontSee('member-token');
+        $this->assertSame(3,$last->viewData('pages')->currentPage());
+        $this->assertSame(13,$last->viewData('pages')->lastItem());
+        $invalid=$this->get(route($route,['per_page'=>999,'page'=>-1]))->assertOk();
+        $this->assertSame(10,$invalid->viewData('pages')->perPage());
+        $this->assertSame(1,$invalid->viewData('pages')->currentPage());
+        $composer=$this->get(route('admin.social-media.create'))->assertOk();
+        $this->assertCount(13,$composer->viewData('pages'));
+        $this->assertTrue($composer->viewData('pages')->contains('id',$member->id));
+        Http::assertNothingSent();
+    }
+
+    public function test_destination_table_empty_state_is_safe(): void
+    {
+        $this->admin();
+        $response=$this->get(route('admin.social-media.destinations',['page'=>200,'per_page'=>5]))
+            ->assertOk()->assertSee('No Pages connected')->assertSee('Showing 0–0 of 0 destinations');
+        $this->assertSame(1,$response->viewData('pages')->currentPage());
+        $this->assertSame(0,$response->viewData('pages')->total());
+    }
 }
