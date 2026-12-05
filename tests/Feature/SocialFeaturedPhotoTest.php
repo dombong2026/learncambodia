@@ -25,7 +25,9 @@ final class SocialFeaturedPhotoTest extends TestCase
             $image=imagecreatetruecolor(160,90);
             ob_start();imagewebp($image);$bytes=ob_get_clean();
         } else {
-            $bytes=file_get_contents(UploadedFile::fake()->image('cover.png',160,90)->getRealPath());
+            $upload=UploadedFile::fake()->image('cover.png',160,90);
+            $bytes=file_get_contents($upload->getRealPath());
+            $this->assertIsString($bytes);
         }
         $path='editor-media/'.uniqid('cover-').'.'.$extension;
         Storage::disk('local')->put($path,$bytes);
