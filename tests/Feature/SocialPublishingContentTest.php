@@ -54,8 +54,8 @@ final class SocialPublishingContentTest extends TestCase
             ->assertJsonCount(1,'items')->assertJsonPath('items.0.post_text',fn($text)=>str_contains($text,'ចំនួនសំណួរ: 1') && str_contains($text,$khmer->publicUrl()));
         $this->getJson(route('admin.social-media.content.search',['type'=>'exam','q'=>'中文']))->assertOk()
             ->assertJsonCount(1,'items')->assertJsonPath('items.0.post_text',fn($text)=>str_contains($text,'题目数量: 1') && str_contains($text,$chinese->publicUrl()));
-        $category=Category::create(['code'=>'SMQA','slug'=>'social-picker-qa','name'=>'Social picker QA','is_published'=>true,'sort_order'=>1,'group'=>'english-courses']);
-        $course=Course::create(['category_id'=>$category->id,'title'=>'Social picker course','slug'=>'social-picker-course','summary'=>'Course public summary','status'=>'published','published_at'=>now(),'created_by'=>$admin->id]);
+        $category=Category::create(['code'=>'SMQA','slug'=>'social-picker-qa','name'=>'Social picker QA','description'=>'Public category fixture for the social content picker.','is_published'=>true,'sort_order'=>1,'group'=>'english-courses']);
+        $course=Course::create(['category_id'=>$category->id,'title'=>'Social picker course','slug'=>'social-picker-course','summary'=>'Course public summary','description'=>'Public course description for the social content picker.','status'=>'published','published_at'=>now(),'created_by'=>$admin->id]);
         $file=EditorMedia::create(['context'=>'student-library','uploaded_by'=>$admin->id,'path'=>'editor-media/social-picker-book.pdf','mime'=>'application/pdf','original_name'=>'Book.pdf','size'=>20]);
         $book=new LibraryItem(['title'=>'Social picker book','kind'=>'book','access'=>'open','status'=>'published','language'=>'English','page_count'=>3,'author'=>'QA Author']);
         $book->public_id=(string)Str::ulid();$book->file()->associate($file);$book->save();
