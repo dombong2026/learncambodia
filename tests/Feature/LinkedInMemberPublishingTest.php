@@ -284,6 +284,31 @@ final class LinkedInMemberPublishingTest extends TestCase
             && $r['specificContent']['com.linkedin.ugc.ShareContent']['media']===[['status'=>'READY','media'=>'urn:li:digitalmediaAsset:Asset_123']]);
     }
 
+
+    public function test_observed_member_synchronous_upload_path_preserves_url_and_publishes_once(): void
+    {
+        $owner=$this->admin();
+        $this->enableMemberImages();
+        $photos=app(SocialPostPhotos::class)->snapshot([UploadedFile::fake()->image('cover.png')],[],$owner);
+        $bytes=app(SocialPostPhotos::class)->bytes($photos[0]);
+        // Synthetic opaque segments and query; no real signed URL or token.
+        $url='https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=1&ut=test-signature';
+        Http::fake([
+            'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
+            $url=>Http::response('',201),
+            'https://api.linkedin.com/v2/ugcPosts'=>Http::response([],201,['X-Restli-Id'=>'urn:li:share:789']),
+        ]);
+        $service=app(LinkedInMemberPublishing::class);
+        $this->assertSame(['published','urn:li:share:789'],$service->publish('Member_A7','member-token','Image',$photos,null));
+        $this->assertNull($service->failureDetails());
+        Http::assertSentCount(3);
+        Http::assertSent(fn(Request $r)=>$r->url()===$url && $r->method()==='PUT'
+            && $r->hasHeader('Authorization','Bearer member-token')
+            && $r->hasHeader('media-type-family','STILLIMAGE') && $r->body()===$bytes);
+        Http::assertSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/v2/ugcPosts'
+            && $r['specificContent']['com.linkedin.ugc.ShareContent']['media']===[['status'=>'READY','media'=>'urn:li:digitalmediaAsset:Asset_123']]);
+    }
+
     public function test_member_images_reject_extra_photos_videos_and_disabled_feature(): void
     {
         $member=$this->member($this->admin());
@@ -317,10 +342,15 @@ final class LinkedInMemberPublishingTest extends TestCase
             'https://api.linkedin.com/mediaUpload/Other_Asset/feedshare-uploadedImage/0?sync=1',
             'https://api.linkedin.com/mediaUpload/Asset_123/feedshare-uploadedImage/0?sync=0',
             'https://www.linkedin.com:444/dms-uploads/Asset_123/feedshare-uploadedImage/0?sync=1',
+            'https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Other_Asset/uploaded-image/opaqueB/0?sync=1',
+            'https://www.linkedin.com/dms-uploads/sp/async/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=1',
+            'https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=0',
+            'https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/%2F/0?sync=1',
+            'https://www.linkedin.com.evil.example/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=1',
         ] as $url) {
             $this->assertSame(['rejected',null],app(LinkedInMemberPublishing::class)->publish('Member_A7','member-token','Image',$photos,null));
         }
-        Http::assertSentCount(4);
+        Http::assertSentCount(9);
     }
 
     public function test_member_image_upload_failure_never_creates_text_fallback_and_missing_receipt_is_uncertain(): void
@@ -339,7 +369,9 @@ final class LinkedInMemberPublishingTest extends TestCase
             };
         });
         $service=app(LinkedInMemberPublishing::class);
-        $this->assertSame(['rejected',null],$service->publish('Member_A7','member-token','Image',$photos,null));
+        $provider=app(\App\Support\PagePublishing::class);
+        $this->assertSame(['rejected',null],$provider->publish('linkedin-member','Member_A7','member-token','Image',$photos,null));
+        $this->assertSame(['stage'=>'photo_upload','message'=>'LinkedIn did not confirm binary image upload.','http_status'=>403],$provider->failureDetails());
         Http::assertSentCount(2);
         $uploadStatus=201;
         $this->assertSame(['uncertain',null],$service->publish('Member_A7','member-token','Image',$photos,null));
