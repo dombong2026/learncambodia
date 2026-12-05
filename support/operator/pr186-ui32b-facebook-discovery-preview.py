@@ -74,7 +74,7 @@ require(os.geteuid() == 0, 'RUN_AS_ROOT')
 require(SITE.is_dir() and SITE.resolve() == SITE, 'INVALID_SITE')
 lock = open('/var/lock/learncambodia-pr186-incremental.lock','a')
 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-report = Path(tempfile.mkdtemp(prefix='pr186-ui32b-facebook-discovery-preview.',dir='/var/backups/learncambodia'))
+report = Path(tempfile.mkdtemp(prefix='pr186-ui32b-facebook-discovery-preview-v2.',dir='/var/backups/learncambodia'))
 print('REPORT='+str(report),flush=True)
 env = os.environ.copy()
 if Path('/root/learncambodia-github-auth/gh').is_dir():
@@ -252,13 +252,47 @@ if (!method_exists(App\Support\SocialPageOAuth::class,'discoverFacebookUserToken
 """)
         print('USER_TOKEN_DISCOVERY_AND_RECONNECT_UI=PASS',flush=True)
         newroutes=routes()
-        require(not oldroutes-newroutes,'EXISTING_ROUTE_CHANGED')
-        added=[json.loads(x) for x in newroutes-oldroutes]
-        def discovery_route(x):
-            return x['name']=='admin.social-media.facebook.discover' and x['uri']=='dashboard/social-media/facebook/discover' and x['method']=='POST' and x['action'].endswith('AdminSocialPageOAuthController@discoverFacebook') and 'throttle:6,1,social-facebook-discover' in (x.get('middleware') or [])
-        require(all(discovery_route(x) for x in added),'UNEXPECTED_ROUTE_ADDITION')
-        matches=[json.loads(x) for x in newroutes if json.loads(x)['name']=='admin.social-media.facebook.discover']
-        require(len(matches)==1 and discovery_route(matches[0]),'FACEBOOK_DISCOVERY_ROUTE_MISSING')
+        added=[json.loads(x) for x in sorted(newroutes-oldroutes)]
+        removed=[json.loads(x) for x in sorted(oldroutes-newroutes)]
+        (report/'route-delta.json').write_text(json.dumps({'added':added,'removed':removed},indent=2))
+        require(not removed,'EXISTING_ROUTE_CHANGED')
+        name='admin.social-media.facebook.discover'
+        matches=[json.loads(x) for x in newroutes if json.loads(x)['name']==name]
+        require(len(matches)==1,'FACEBOOK_DISCOVERY_ROUTE_COUNT')
+        match=matches[0]
+        require(match['uri']=='dashboard/social-media/facebook/discover' and match['method']=='POST'
+                and match['action']==r'App\Http\Controllers\Workspace\AdminSocialPageOAuthController@discoverFacebook','FACEBOOK_DISCOVERY_ROUTE_IDENTITY')
+        require(len(added)==(0 if any(json.loads(x)['name']==name for x in oldroutes) else 1)
+                and all(x==match for x in added),'UNEXPECTED_ROUTE_ADDITION')
+        # Laravel route:list may display resolved classes instead of raw aliases.
+        # Compare both raw and effective middleware with the existing authenticated
+        # OAuth start route, allowing only the intended throttle bucket difference.
+        middleware=json.loads(php(BOOT+r"""
+$router=app('router');
+$routes=$router->getRoutes();
+$reference=$routes->getByName('admin.social-media.oauth.start');
+$discovery=$routes->getByName('admin.social-media.facebook.discover');
+if (!$reference || !$discovery) exit(62);
+echo json_encode([
+    'reference_raw'=>$reference->gatherMiddleware(),
+    'discovery_raw'=>$discovery->gatherMiddleware(),
+    'reference_effective'=>$router->gatherRouteMiddleware($reference),
+    'discovery_effective'=>$router->gatherRouteMiddleware($discovery),
+    'reference_domain'=>$reference->getDomain(),
+    'discovery_domain'=>$discovery->getDomain(),
+],JSON_THROW_ON_ERROR);
+"""))
+        (report/'discovery-middleware.json').write_text(json.dumps(middleware,indent=2))
+        raw=middleware['reference_raw']
+        actual=middleware['discovery_raw']
+        require(all(x in raw for x in ('web','auth','role:admin','throttle:6,1,social-oauth-start')),'REFERENCE_ROUTE_GUARDS_MISSING')
+        require(actual==[x.replace('throttle:6,1,social-oauth-start','throttle:6,1,social-facebook-discover') for x in raw],'FACEBOOK_DISCOVERY_RAW_MIDDLEWARE_MISMATCH')
+        effective=middleware['reference_effective']
+        suffix=':6,1,social-oauth-start'
+        require(sum(isinstance(x,str) and x.endswith(suffix) for x in effective)==1,'REFERENCE_RESOLVED_THROTTLE_MISSING')
+        require(middleware['discovery_effective']==[x.replace(suffix,':6,1,social-facebook-discover') for x in effective],'FACEBOOK_DISCOVERY_EFFECTIVE_MIDDLEWARE_MISMATCH')
+        require(middleware['discovery_domain']==middleware['reference_domain'],'FACEBOOK_DISCOVERY_DOMAIN_MISMATCH')
+        print('FACEBOOK_DISCOVERY_RAW_AND_EFFECTIVE_MIDDLEWARE=PASS',flush=True)
         print('EXISTING_ROUTES_PRESERVED=PASS; FACEBOOK_DISCOVERY_ROUTE=PASS',flush=True)
         require(navigation_inventory()==oldmenu,'NAVIGATION_DRIFT')
         require(all(state(r)==v['after'] for r,v in MANIFEST.items()),'FINAL_BLOB_MISMATCH')
