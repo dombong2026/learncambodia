@@ -165,7 +165,8 @@ final class SocialPublishingWorkflowTest extends TestCase
         $this->signInPublisher();
         $post = $this->draft();
         $response = $this->get(route('admin.social-media.create'))->assertOk();
-        $this->assertMatchesRegularExpression('/name="page_ids\[\]" value="'.$post->social_publishing_page_id.'"\s+checked/', $response->getContent());
+        $pattern='/<input\b(?=[^>]*\sname="page_ids\[\]")(?=[^>]*\svalue="'.$post->social_publishing_page_id.'")(?=[^>]*\schecked(?=\s|\/?>))[^>]*>/';
+        $this->assertSame(1,preg_match_all($pattern,$response->getContent()));
         $this->assertDatabaseCount('social_publishing_posts', 1);
         Http::assertNothingSent();
     }
