@@ -187,8 +187,17 @@ final class AdminSocialPublishingController extends Controller
         $pages = SocialPublishingPage::whereIn('id',$data['page_ids'])->get();
         abort_unless($pages->every(fn ($page)=>$page->manageableBy($request->user()->id)),404);
         abort_unless($pages->every(fn ($page)=>$page->connected()),422,'Connect all selected Pages first.');
-        if ($pages->contains(fn ($page)=>$page->provider==='linkedin-member') && ($request->hasFile('photos') || !empty($data['media_ids']) || !empty($data['featured_refs']) || $request->hasFile('video') || !empty($data['video_media_id']))) {
-            throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles currently support text and links only. Remove attachments or select Pages only.']);
+        if ($pages->contains(fn ($page)=>$page->provider==='linkedin-member')) {
+            $photoCount=count($request->file('photos',[]) ?? [])+count($data['media_ids'] ?? [])+count($data['featured_refs'] ?? []);
+            if ($request->hasFile('video') || !empty($data['video_media_id'])) {
+                throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles do not support video yet. Remove the video or select Pages only.']);
+            }
+            if ($photoCount && !config('social-publishing.linkedin_member_images_enabled')) {
+                throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles currently support text and links only. Remove attachments or select Pages only.']);
+            }
+            if ($photoCount>1) {
+                throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles support one photo per post. Remove extra photos or select Pages only.']);
+            }
         }
         if (($request->hasFile('video') || !empty($data['video_media_id'])) && ($request->hasFile('photos') || !empty($data['media_ids']) || !empty($data['featured_refs']))) {
             throw ValidationException::withMessages(['video'=>'Choose photos or one video, not both.']);

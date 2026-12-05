@@ -2,7 +2,7 @@
             <div class="sm-heading"><h2>Compose post</h2><span>{{ $pages->contains(fn($page)=>$page->provider==='linkedin-member') ? 'Pages and profiles' : 'Social publishing' }}</span></div>
             <p class="sm-muted">Write an update, insert learning content links, add supported media, then review your destinations.</p>
             @if($connectedPages->isNotEmpty())
-                <form id="sm-create-post" method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form sm-create-form" data-sm-composer>@csrf
+                <form id="sm-create-post" method="post" enctype="multipart/form-data" action="{{ route('admin.social-media.posts.store') }}" class="sm-form sm-create-form" data-sm-composer data-member-images="{{ config('social-publishing.linkedin_member_images_enabled') ? '1' : '0' }}">@csrf
                     <div class="sm-compose-main">
                     <fieldset class="sm-destinations"><legend>Publish to destinations</legend>
                         @foreach($connectedPages as $page)
@@ -21,7 +21,7 @@
                     </details>
                     @include('workspace.admin.social-media.editor', ['editorBody'=>old('body',''), 'editorId'=>'compose'])
                     <small data-sm-compose-notice role="status"></small>
-                    @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">LinkedIn personal profiles currently accept text and links only; do not select media with that destination.</p>@endif
+                    @if($pages->contains(fn($page)=>$page->provider==='linkedin-member'))<p class="sm-muted">{{ config('social-publishing.linkedin_member_images_enabled') ? 'LinkedIn personal profiles accept text, links and one photo. Video and multiple photos are not supported yet.' : 'LinkedIn personal profiles currently accept text and links only; do not select media with that destination.' }}</p>@endif
                     </div>
                     <aside class="sm-compose-sidebar" aria-label="Post media attachments">
                     <div class="sm-heading"><h2>Post media</h2><span>Optional</span></div>

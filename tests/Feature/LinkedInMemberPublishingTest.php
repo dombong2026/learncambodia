@@ -10,6 +10,9 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use App\Support\SocialPostPhotos;
+use App\Support\LinkedInMemberPublishing;
 use Tests\TestCase;
 
 final class LinkedInMemberPublishingTest extends TestCase
@@ -221,5 +224,160 @@ final class LinkedInMemberPublishingTest extends TestCase
             ->assertOk()->assertSee('No Pages connected')->assertSee('Showing 0–0 of 0 destinations');
         $this->assertSame(1,$response->viewData('pages')->currentPage());
         $this->assertSame(0,$response->viewData('pages')->total());
+    }
+
+    private function enableMemberImages(): void
+    {
+        config()->set('filesystems.managed','local');
+        Storage::fake('local');
+        config()->set('social-publishing.enabled',true);
+        config()->set('social-publishing.linkedin_member_enabled',true);
+        config()->set('social-publishing.linkedin_member_images_enabled',true);
+        Http::preventStrayRequests();
+    }
+
+    private function imageRegistration(string $url): array
+    {
+        return ['value'=>[
+            'asset'=>'urn:li:digitalmediaAsset:Asset_123',
+            'uploadMechanism'=>['com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest'=>[
+                'uploadUrl'=>$url,'headers'=>['media-type-family'=>'STILLIMAGE'],
+            ]],
+        ]];
+    }
+
+    public function test_member_image_uses_private_snapshot_and_confirms_single_publication(): void
+    {
+        $owner=$this->admin();
+        $member=$this->member($owner);
+        $this->enableMemberImages();
+        $url='https://api.linkedin.com/mediaUpload/Asset_123/feedshare-uploadedImage/0?sync=1';
+        Http::fake([
+            'https://api.linkedin.com/v2/userinfo'=>Http::response(['sub'=>'Member_A7','name'=>'Member Example']),
+            'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
+            $url=>Http::response('',201),
+            'https://api.linkedin.com/v2/ugcPosts'=>Http::response([],201,['X-Restli-Id'=>'urn:li:share:456']),
+        ]);
+        $this->post(route('admin.social-media.posts.store'),[
+            'page_ids'=>[$member->id],'body'=>'Learning with an image https://learncambodia.com',
+            'photos'=>[UploadedFile::fake()->image('cover.png',40,30)],
+        ])->assertRedirect();
+        $post=SocialPublishingPost::sole();
+        $this->assertCount(1,$post->photos);
+        $bytes=app(SocialPostPhotos::class)->bytes($post->photos[0]);
+        Http::assertNothingSent();
+        $publish=route('admin.social-media.posts.publish',$post);
+        $payload=['confirm'=>'1','revision'=>$post->revision()];
+        $this->post($publish,$payload)->assertRedirect();
+        $this->assertSame('published',$post->fresh()->status);
+        $this->assertSame('urn:li:share:456',$post->fresh()->remote_id);
+        $this->post($publish,$payload)->assertStatus(409);
+        Http::assertSentCount(4);
+        Http::assertSent(fn(Request $r)=>str_contains($r->url(),'/v2/assets?')
+            && $r['registerUploadRequest']['owner']==='urn:li:person:Member_A7'
+            && $r['registerUploadRequest']['supportedUploadMechanism']===['SYNCHRONOUS_UPLOAD']);
+        Http::assertSent(fn(Request $r)=>$r->url()===$url && $r->method()==='PUT'
+            && $r->hasHeader('Authorization','Bearer member-token') && $r->body()===$bytes);
+        Http::assertSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/v2/ugcPosts'
+            && $r['author']==='urn:li:person:Member_A7'
+            && $r['specificContent']['com.linkedin.ugc.ShareContent']['shareMediaCategory']==='IMAGE'
+            && $r['specificContent']['com.linkedin.ugc.ShareContent']['media']===[['status'=>'READY','media'=>'urn:li:digitalmediaAsset:Asset_123']]);
+    }
+
+
+    public function test_observed_member_synchronous_upload_path_preserves_url_and_publishes_once(): void
+    {
+        $owner=$this->admin();
+        $this->enableMemberImages();
+        $photos=app(SocialPostPhotos::class)->snapshot([UploadedFile::fake()->image('cover.png')],[],$owner);
+        $bytes=app(SocialPostPhotos::class)->bytes($photos[0]);
+        // Synthetic opaque segments and query; no real signed URL or token.
+        $url='https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=1&ut=test-signature';
+        Http::fake([
+            'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
+            $url=>Http::response('',201),
+            'https://api.linkedin.com/v2/ugcPosts'=>Http::response([],201,['X-Restli-Id'=>'urn:li:share:789']),
+        ]);
+        $service=app(LinkedInMemberPublishing::class);
+        $this->assertSame(['published','urn:li:share:789'],$service->publish('Member_A7','member-token','Image',$photos,null));
+        $this->assertNull($service->failureDetails());
+        Http::assertSentCount(3);
+        Http::assertSent(fn(Request $r)=>$r->url()===$url && $r->method()==='PUT'
+            && $r->hasHeader('Authorization','Bearer member-token')
+            && $r->hasHeader('media-type-family','STILLIMAGE') && $r->body()===$bytes);
+        Http::assertSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/v2/ugcPosts'
+            && $r['specificContent']['com.linkedin.ugc.ShareContent']['media']===[['status'=>'READY','media'=>'urn:li:digitalmediaAsset:Asset_123']]);
+    }
+
+    public function test_member_images_reject_extra_photos_videos_and_disabled_feature(): void
+    {
+        $member=$this->member($this->admin());
+        $this->enableMemberImages();
+        Http::fake();
+        $payload=['page_ids'=>[$member->id],'body'=>'Image post'];
+        $this->post(route('admin.social-media.posts.store'),$payload+[
+            'photos'=>[UploadedFile::fake()->image('one.png'),UploadedFile::fake()->image('two.png')],
+        ])->assertSessionHasErrors('body');
+        $this->post(route('admin.social-media.posts.store'),$payload+['video_media_id'=>1])->assertSessionHasErrors('body');
+        config()->set('social-publishing.linkedin_member_images_enabled',false);
+        $this->post(route('admin.social-media.posts.store'),$payload+[
+            'photos'=>[UploadedFile::fake()->image('one.png')],
+        ])->assertSessionHasErrors('body');
+        $this->assertDatabaseCount('social_publishing_posts',0);
+        Http::assertNothingSent();
+    }
+
+    public function test_member_image_upload_rejects_untrusted_urls_and_async_registration_without_posting(): void
+    {
+        $owner=$this->admin();
+        $this->enableMemberImages();
+        $photos=app(SocialPostPhotos::class)->snapshot([UploadedFile::fake()->image('cover.png')],[],$owner);
+        $url='';
+        Http::fake(function (Request $r) use (&$url) {
+            $this->assertSame('https://api.linkedin.com/v2/assets?action=registerUpload',$r->url());
+            return Http::response($this->imageRegistration($url));
+        });
+        foreach ([
+            'https://evil.example/mediaUpload/Asset_123/feedshare-uploadedImage/0?sync=1',
+            'https://api.linkedin.com/mediaUpload/Other_Asset/feedshare-uploadedImage/0?sync=1',
+            'https://api.linkedin.com/mediaUpload/Asset_123/feedshare-uploadedImage/0?sync=0',
+            'https://www.linkedin.com:444/dms-uploads/Asset_123/feedshare-uploadedImage/0?sync=1',
+            'https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Other_Asset/uploaded-image/opaqueB/0?sync=1',
+            'https://www.linkedin.com/dms-uploads/sp/async/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=1',
+            'https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=0',
+            'https://www.linkedin.com/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/%2F/0?sync=1',
+            'https://www.linkedin.com.evil.example/dms-uploads/sp/sync/opaqueA/Asset_123/uploaded-image/opaqueB/0?sync=1',
+        ] as $url) {
+            $this->assertSame(['rejected',null],app(LinkedInMemberPublishing::class)->publish('Member_A7','member-token','Image',$photos,null));
+        }
+        Http::assertSentCount(9);
+    }
+
+    public function test_member_image_upload_failure_never_creates_text_fallback_and_missing_receipt_is_uncertain(): void
+    {
+        $owner=$this->admin();
+        $this->enableMemberImages();
+        $photos=app(SocialPostPhotos::class)->snapshot([UploadedFile::fake()->image('cover.png')],[],$owner);
+        $url='https://www.linkedin.com/dms-uploads/Asset_123/feedshare-uploadedImage/0?sync=1';
+        $uploadStatus=403;
+        Http::fake(function (Request $r) use ($url,&$uploadStatus) {
+            return match ($r->url()) {
+                'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
+                $url=>Http::response('',$uploadStatus),
+                'https://api.linkedin.com/v2/ugcPosts'=>Http::response([],201),
+                default=>throw new \RuntimeException('Unexpected provider request.'),
+            };
+        });
+        $service=app(LinkedInMemberPublishing::class);
+        $provider=app(\App\Support\PagePublishing::class);
+        $this->assertSame(['rejected',null],$provider->publish('linkedin-member','Member_A7','member-token','Image',$photos,null));
+        $this->assertSame(['stage'=>'photo_upload','message'=>'LinkedIn did not confirm binary image upload.','http_status'=>403],$provider->failureDetails());
+        Http::assertSentCount(2);
+        $uploadStatus=201;
+        $this->assertSame(['uncertain',null],$service->publish('Member_A7','member-token','Image',$photos,null));
+        Http::assertSentCount(5);
+        Storage::disk('local')->put($photos[0]['path'],'changed bytes');
+        $this->assertSame(['rejected',null],$service->publish('Member_A7','member-token','Image',$photos,null));
+        Http::assertSentCount(5);
     }
 }

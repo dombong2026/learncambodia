@@ -33,9 +33,11 @@
     const manual=()=>Array.from(form.querySelectorAll('input[name="media_ids[]"]:checked'));
     const hasVideo=()=>Boolean(video.files.length || form.querySelector('select[name="video_media_id"]')?.value);
     const hasMember=()=>Boolean(form.querySelector('input[name="page_ids[]"][data-provider="linkedin-member"]:checked'));
+    const memberImages=form.dataset.memberImages==='1';
+    const photoLimit=()=>hasMember() ? (memberImages ? 1 : 0) : 4;
     function renderFeatured(){
         featuredItems.replaceChildren();
-        featuredCount.textContent=featured().length+' / 4';
+        featuredCount.textContent=featured().length+' / '+photoLimit();
         for(const input of featured()){
             const card=document.createElement('div');
             const img=document.createElement('img');img.src=input.dataset.preview;img.alt=input.dataset.title;img.loading='lazy';
@@ -56,9 +58,9 @@
         try {previewUrl=new URL(cover.preview_url,location.href);if(previewUrl.origin!==location.origin||!['http:','https:'].includes(previewUrl.protocol))throw Error();}
         catch {message('Featured image is unavailable. Choose a photo manually.');return;}
         if(featured().some(input=>input.dataset.mediaId===String(cover.media_id)) || manual().some(input=>input.value===String(cover.media_id))){message('This featured image is already selected.');return;}
-        if(hasMember()){message('Text added. LinkedIn personal profiles do not support attachments.');return;}
+        if(hasMember()&&!memberImages){message('Text added. LinkedIn personal profiles do not support attachments.');return;}
         if(hasVideo()){message('Text added. Remove the selected video before adding a photo.');return;}
-        if(photos.files.length+manual().length+featured().length>=4){message('Text added. Four-photo limit reached; remove a photo to attach another cover.');return;}
+        if(photos.files.length+manual().length+featured().length>=photoLimit()){message(hasMember()?'Text added. LinkedIn personal profiles support one photo; remove a photo to attach another cover.':'Text added. Four-photo limit reached; remove a photo to attach another cover.');return;}
         const input=document.createElement('input');input.type='hidden';input.name='featured_refs[]';input.value=cover.ref;
         input.dataset.mediaId=String(cover.media_id);input.dataset.preview=previewUrl.href;input.dataset.title=cover.title;input.dataset.mime=cover.mime;
         featuredInputs.append(input);render();message('Featured image attached. Review or remove it below.');
@@ -78,7 +80,11 @@
         const problems = [];
         if (images.length + libraryPhotos + featuredPhotos > 4) problems.push('Choose at most four photos, including Media Library selections.');
         if ((images.length || libraryPhotos || featuredPhotos) && (clips.length || libraryVideo)) problems.push('Choose photos or one video, not both.');
-        if (hasMember() && (images.length || libraryPhotos || featuredPhotos || clips.length || libraryVideo)) problems.push('LinkedIn personal profiles accept text and links only.');
+        if (hasMember()) {
+            if (!memberImages && (images.length || libraryPhotos || featuredPhotos || clips.length || libraryVideo)) problems.push('LinkedIn personal profiles accept text and links only.');
+            if (memberImages && images.length+libraryPhotos+featuredPhotos>1) problems.push('LinkedIn personal profiles support one photo per post.');
+            if (memberImages && (clips.length || libraryVideo)) problems.push('LinkedIn personal profiles do not support video yet.');
+        }
         if (featured().some(input=>manual().some(other=>other.value===input.dataset.mediaId))) problems.push('Remove duplicate featured and Media Library selections.');
         if (clips.length && libraryVideo) problems.push('Choose one video source.');
         if (images.some(file => !['image/jpeg','image/png'].includes(file.type) || file.size > 5*1024*1024)) problems.push('Each photo must be JPEG or PNG and at most 5 MB.');

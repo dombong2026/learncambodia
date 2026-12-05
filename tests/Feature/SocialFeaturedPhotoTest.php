@@ -86,4 +86,35 @@ final class SocialFeaturedPhotoTest extends TestCase
         $this->assertSame($original,Storage::disk('local')->get($cover->path));
         Http::assertNothingSent();
     }
+
+    public function test_member_and_facebook_share_featured_snapshot_and_member_accepts_library_photo(): void
+    {
+        config()->set('filesystems.managed','local');
+        config()->set('social-publishing.linkedin_member_images_enabled',true);
+        Storage::fake('local');
+        Http::fake();
+        $admin=User::factory()->create(['role'=>'admin']);
+        $this->actingAs($admin);
+        $cover=$this->cover($admin,'image/webp');
+        $original=Storage::disk('local')->get($cover->path);
+        $this->article($admin,$cover,'LinkedIn featured WebP');
+        $page=SocialPublishingPage::create(['provider'=>'facebook','page_id'=>'123','name'=>'Test Page','access_token'=>'test','verified_at'=>now()]);
+        $member=SocialPublishingPage::create(['provider'=>'linkedin-member','page_id'=>'Member_A7','name'=>'Member','access_token'=>'member-token','connected_by'=>$admin->id,'verified_at'=>now(),'token_expires_at'=>now()->addHour()]);
+        $ref=$this->getJson(route('admin.social-media.content.search',['type'=>'article','q'=>'LinkedIn featured']))->assertOk()->json('items.0.featured_photo.ref');
+        $this->get(route('admin.social-media.create'))->assertOk()->assertSee('data-member-images="1"',false);
+        $this->post(route('admin.social-media.posts.store'),['page_ids'=>[$page->id,$member->id],'body'=>'Mixed promotion','featured_refs'=>[$ref]])->assertRedirect();
+        $posts=SocialPublishingPost::orderBy('id')->get();
+        $this->assertCount(2,$posts);
+        $this->assertSame($posts[0]->photos,$posts[1]->photos);
+        $this->assertSame('image/jpeg',$posts[0]->photos[0]['mime']);
+        $this->assertSame($original,Storage::disk('local')->get($cover->path));
+        $library=$this->cover($admin);
+        $this->post(route('admin.social-media.posts.store'),['page_ids'=>[$member->id],'body'=>'Library promotion','media_ids'=>[$library->id]])->assertRedirect();
+        $post=SocialPublishingPost::latest('id')->firstOrFail();
+        $this->assertSame($member->id,$post->social_publishing_page_id);
+        $this->assertSame(Storage::disk('local')->get($library->path),app(SocialPostPhotos::class)->bytes($post->photos[0]));
+        $this->post(route('admin.social-media.posts.store'),['page_ids'=>[$page->id,$member->id],'body'=>'Too many','featured_refs'=>[$ref],'media_ids'=>[$library->id]])->assertSessionHasErrors('body');
+        $this->assertDatabaseCount('social_publishing_posts',3);
+        Http::assertNothingSent();
+    }
 }
