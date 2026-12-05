@@ -15,6 +15,7 @@ Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPubl
     Route::get('/calendar', 'index')->name('calendar');
     Route::get('/destinations', 'index')->name('destinations');
     Route::get('/content-search', [\App\Http\Controllers\Workspace\SocialPublishingContentController::class, '__invoke'])->middleware('throttle:60,1')->name('content.search');
+    Route::get('/media-search', 'mediaSearch')->middleware('throttle:60,1')->name('media.search');
     Route::get('/pages/connect', 'connectForm')->middleware('password.confirm')->name('connect');
     Route::post('/pages', 'connect')->middleware('throttle:6,1,social-connect')->name('pages.store');
     Route::delete('/pages/{page}', 'disconnect')->whereNumber('page')->middleware('throttle:10,1')->name('pages.disconnect');
