@@ -27,7 +27,7 @@
                     <div class="sm-heading"><h2>Post media</h2><span>Optional</span></div>
                     <div data-sm-featured class="sm-featured-area" aria-label="Selected featured images">
                         <div class="sm-heading"><h3>Featured image attachments</h3><small data-sm-featured-count>0 / 4</small></div>
-                        <p class="sm-muted">Images from selected published content are attached automatically. Remove a cover to replace it with another photo below. WebP covers are converted when you save.</p>
+                        <p class="sm-muted">Selected content covers attach automatically. Remove any unwanted cover. WebP covers convert on save.</p>
                         <div class="sm-featured-grid" data-sm-featured-items></div>
                         <div data-sm-featured-inputs>
                             @foreach($featuredSelections as $cover)
@@ -54,7 +54,7 @@
                     @endif
                     <label>Video (optional)<input type="file" name="video" accept="video/mp4"><small>One MP4 up to 20 MB, instead of photos.</small></label>
                     @if(\App\Support\AdminAccess::can(auth()->user(),'media'))
-                        <label>Or select a video from Media Library<select name="video_media_id"><option value="">No video selected</option>@foreach($videos as $clip)<option value="{{ $clip->id }}" @selected((string)old('video_media_id') === (string)$clip->id)>{{ $clip->original_name }}</option>@endforeach</select></label>
+                        <label>Or select a video from Media Library<select name="video_media_id"><option value="">No video selected</option>@foreach($videos as $clip)<option value="{{ $clip->id }}" data-preview="{{ route('editor-media.show',$clip) }}" @selected((string)old('video_media_id') === (string)$clip->id)>{{ $clip->original_name }}</option>@endforeach</select></label>
                     @endif
                     <div class="sm-attachment-preview" data-sm-attachments aria-label="Selected attachments"></div>
                     <small data-sm-media-notice role="status"></small>
