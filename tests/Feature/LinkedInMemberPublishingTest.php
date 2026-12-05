@@ -307,16 +307,20 @@ final class LinkedInMemberPublishingTest extends TestCase
         $owner=$this->admin();
         $this->enableMemberImages();
         $photos=app(SocialPostPhotos::class)->snapshot([UploadedFile::fake()->image('cover.png')],[],$owner);
+        $url='';
+        Http::fake(function (Request $r) use (&$url) {
+            $this->assertSame('https://api.linkedin.com/v2/assets?action=registerUpload',$r->url());
+            return Http::response($this->imageRegistration($url));
+        });
         foreach ([
             'https://evil.example/mediaUpload/Asset_123/feedshare-uploadedImage/0?sync=1',
             'https://api.linkedin.com/mediaUpload/Other_Asset/feedshare-uploadedImage/0?sync=1',
             'https://api.linkedin.com/mediaUpload/Asset_123/feedshare-uploadedImage/0?sync=0',
             'https://www.linkedin.com:444/dms-uploads/Asset_123/feedshare-uploadedImage/0?sync=1',
         ] as $url) {
-            Http::fake(['https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url))]);
             $this->assertSame(['rejected',null],app(LinkedInMemberPublishing::class)->publish('Member_A7','member-token','Image',$photos,null));
-            Http::assertSentCount(1);
         }
+        Http::assertSentCount(4);
     }
 
     public function test_member_image_upload_failure_never_creates_text_fallback_and_missing_receipt_is_uncertain(): void
@@ -325,23 +329,23 @@ final class LinkedInMemberPublishingTest extends TestCase
         $this->enableMemberImages();
         $photos=app(SocialPostPhotos::class)->snapshot([UploadedFile::fake()->image('cover.png')],[],$owner);
         $url='https://www.linkedin.com/dms-uploads/Asset_123/feedshare-uploadedImage/0?sync=1';
-        Http::fake([
-            'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
-            $url=>Http::response('',403),
-        ]);
+        $uploadStatus=403;
+        Http::fake(function (Request $r) use ($url,&$uploadStatus) {
+            return match ($r->url()) {
+                'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
+                $url=>Http::response('',$uploadStatus),
+                'https://api.linkedin.com/v2/ugcPosts'=>Http::response([],201),
+                default=>throw new \RuntimeException('Unexpected provider request.'),
+            };
+        });
         $service=app(LinkedInMemberPublishing::class);
         $this->assertSame(['rejected',null],$service->publish('Member_A7','member-token','Image',$photos,null));
         Http::assertSentCount(2);
-        Http::fake([
-            'https://api.linkedin.com/v2/assets?action=registerUpload'=>Http::response($this->imageRegistration($url)),
-            $url=>Http::response('',201),
-            'https://api.linkedin.com/v2/ugcPosts'=>Http::response([],201),
-        ]);
+        $uploadStatus=201;
         $this->assertSame(['uncertain',null],$service->publish('Member_A7','member-token','Image',$photos,null));
-        Http::assertSentCount(3);
+        Http::assertSentCount(5);
         Storage::disk('local')->put($photos[0]['path'],'changed bytes');
-        Http::fake();
         $this->assertSame(['rejected',null],$service->publish('Member_A7','member-token','Image',$photos,null));
-        Http::assertNothingSent();
+        Http::assertSentCount(5);
     }
 }
