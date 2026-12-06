@@ -92,4 +92,29 @@ final class EditableFooterColumnsTest extends TestCase
         $this->actingAs(User::factory()->create())->post('/dashboard/appearance/footer',['footer_columns'=>$columns])
             ->assertForbidden();
     }
+
+    public function test_live_heritage_photo_is_preferred_when_both_assets_exist_and_svg_is_the_fallback(): void
+    {
+        $original=public_path();
+        $temporary=sys_get_temp_dir().'/lc-footer-'.bin2hex(random_bytes(8));
+        mkdir($temporary.'/css',0700,true);
+        mkdir($temporary.'/images/heritage',0700,true);
+        try {
+            app()->usePublicPath($temporary);
+            $this->assertStringContainsString('<svg data-footer-heritage',view('partials.footer')->render());
+            file_put_contents($temporary.'/css/footer-angkor-photo-v2.css','/* test fixture */');
+            $this->assertStringContainsString('<svg data-footer-heritage',view('partials.footer')->render());
+            file_put_contents($temporary.'/images/heritage/angkor-wat-ambralina-9b34b81e.jpg','test fixture');
+            $html=view('partials.footer')->render();
+            $this->assertStringContainsString('<img data-footer-heritage',$html);
+            $this->assertStringContainsString('footer-angkor-photo-v2.css',$html);
+            $this->assertStringContainsString('angkor-wat-ambralina-9b34b81e.jpg',$html);
+            $this->assertStringNotContainsString('<svg data-footer-heritage',$html);
+            $this->assertStringContainsString('data-footer-columns',$html);
+            $this->assertStringContainsString('data-footer-social',$html);
+        } finally {
+            app()->usePublicPath($original);
+            \Illuminate\Support\Facades\File::deleteDirectory($temporary);
+        }
+    }
 }

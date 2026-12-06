@@ -1,5 +1,13 @@
 <footer class="public-site-footer border-t border-slate-800 bg-slate-950 text-slate-200">
     {{-- Decorative heritage artwork: no links, no external assets, no accessible duplicate content. --}}
+    @if(is_file(public_path('css/footer-angkor-photo-v2.css')) && is_file(public_path('images/heritage/angkor-wat-ambralina-9b34b81e.jpg')))
+    <link rel="stylesheet" href="{{ asset('css/footer-angkor-photo-v2.css') }}">
+    {{-- Actual photograph: Ambralina, Angkor wat 2025 reflet.jpg, CC0 1.0.
+         https://commons.wikimedia.org/wiki/File:Angkor_wat_2025_reflet.jpg --}}
+    <img data-footer-heritage aria-hidden="true" alt="" class="lc-footer-heritage lc-footer-heritage-photo"
+         src="{{ asset('images/heritage/angkor-wat-ambralina-9b34b81e.jpg') }}"
+         width="2048" height="1542" loading="lazy" decoding="async" draggable="false">
+    @else
     <svg data-footer-heritage aria-hidden="true" focusable="false" class="lc-footer-heritage" viewBox="0 0 1200 370" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
         <defs>
             <linearGradient id="lc-aw-stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".72"/><stop offset="1" stop-color="currentColor" stop-opacity=".22"/></linearGradient>
@@ -30,6 +38,7 @@
         <g mask="url(#lc-aw-reflection-mask)"><use href="#lc-aw-temple" transform="translate(0 606) scale(1 -1)"/></g>
         <g stroke="currentColor" opacity=".22" fill="none"><path d="M100 306H1100M210 314H990M320 328H880M405 340H795M480 351H720"/></g>
     </svg>
+    @endif
     <div data-footer-columns class="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-10 px-4 py-12 sm:gap-x-8 sm:px-6 md:grid-cols-4 lg:gap-x-10 lg:px-8">
         @if($customFooter = \App\Support\FooterColumns::approved())
             @foreach($customFooter as $columnIndex=>$column)
