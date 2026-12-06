@@ -155,9 +155,26 @@ final class SocialPostVideoTest extends TestCase
         $this->assertCount(2,$posts);
         $this->assertSame($posts[0]->video,$posts[1]->video);
         $this->assertSame($bytes,app(SocialPostVideo::class)->bytes($posts[0]->video));
-        $this->post(route('admin.social-media.posts.store'),['page_ids'=>[$member->id],'body'=>'Direct video',
-            'video'=>UploadedFile::fake()->createWithContent('member.mp4',$bytes)])->assertRedirect();
-        $this->assertSame($bytes,app(SocialPostVideo::class)->bytes(SocialPublishingPost::latest('id')->firstOrFail()->video));
+        // Use a real temporary file and content-derived MIME detection rather than
+        // the fake file's extension-derived MIME mapping (which may report application/mp4).
+        $path=tempnam(sys_get_temp_dir(),'member-video-');
+        $this->assertIsString($path);
+        try {
+            $this->assertSame(strlen($bytes),file_put_contents($path,$bytes));
+            $upload=new UploadedFile($path,'member.mp4','video/mp4',UPLOAD_ERR_OK,true);
+            $this->assertSame('video/mp4',$upload->getMimeType());
+            $response=$this->post(route('admin.social-media.posts.store'),['page_ids'=>[$member->id],'body'=>'Direct video','video'=>$upload]);
+            $response->assertSessionHasNoErrors();
+            $direct=SocialPublishingPost::where('body','Direct video')->sole();
+            $response->assertRedirect(route('admin.social-media.posts.review',$direct));
+            $this->assertSame($member->id,$direct->social_publishing_page_id);
+            $this->assertSame('draft',$direct->status);
+            $this->assertSame($bytes,app(SocialPostVideo::class)->bytes($direct->video));
+            $this->assertNotSame($posts[0]->video['path'],$direct->video['path']);
+            $this->assertDatabaseCount('social_publishing_posts',3);
+        } finally {
+            unlink($path);
+        }
         config()->set('social-publishing.linkedin_member_video_enabled',false);
         $this->post(route('admin.social-media.posts.store'),$payload)->assertSessionHasErrors('body');
         $this->assertDatabaseCount('social_publishing_posts',3);
