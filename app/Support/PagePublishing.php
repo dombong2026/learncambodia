@@ -136,6 +136,23 @@ final class PagePublishing
         return 'urn:li:organization:'.$id;
     }
 
+    /** Member video routes observed in provider initialization; preserve signed URLs verbatim. */
+    public static function validMemberVideoUploadUrl(string $url,string $urn): bool
+    {
+        if (strlen($url)>8192 || preg_match('/[\x00-\x20\x7F\\\\]/',$url)
+            || !preg_match('/\Aurn:li:video:([A-Za-z0-9_-]+)\z/',$urn,$asset)) return false;
+        $parsed=parse_url($url);
+        if (!$parsed || ($parsed['scheme']??'')!=='https' || ($parsed['host']??'')!=='www.linkedin.com'
+            || isset($parsed['user']) || isset($parsed['pass']) || isset($parsed['port']) || isset($parsed['fragment'])
+            || ($parsed['query']??'')==='') return false;
+        $path=$parsed['path']??'';
+        if ($path==='/dms-uploads/'.$asset[1].'/uploadedVideo') return true;
+        // Live initialization inspection: two opaque 2-character segments,
+        // exact asset identifier, uploadedVideo, and opaque 15-character suffix.
+        // These are structure checks, not guessed literal provider values.
+        return (bool)preg_match('~\A/dms-uploads/[A-Za-z0-9_-]{2}/[A-Za-z0-9_-]{2}/'.preg_quote($asset[1],'~').'/uploadedVideo/[A-Za-z0-9_-]{15}\z~',$path);
+    }
+
     private function linkedInVideo(string $id, string $token, string $bytes,string $provider='linkedin'): ?string
     {
         $owner=$this->linkedinVideoOwner($provider,$id);
@@ -158,7 +175,7 @@ final class PagePublishing
                 || !$parsed || ($parsed['scheme']??'')!=='https'||($parsed['host']??'')!=='www.linkedin.com'
                 || isset($parsed['user'])||isset($parsed['pass'])||isset($parsed['port'])||isset($parsed['fragment'])
                 || !str_starts_with($parsed['path']??'','/dms-uploads/') || strlen($url)>8192) throw new RuntimeException('Invalid video upload instructions.');
-            if ($provider==='linkedin-member' && ($parsed['path']??'')!=='/dms-uploads/'.substr($urn,strlen('urn:li:video:')).'/uploadedVideo')
+            if ($provider==='linkedin-member' && !self::validMemberVideoUploadUrl($url,$urn))
                 throw new RuntimeException('Invalid member video upload destination.');
             $next=$last+1;
         }
