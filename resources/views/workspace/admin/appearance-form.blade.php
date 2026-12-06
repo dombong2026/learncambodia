@@ -2,6 +2,11 @@
 @section('title', (\App\Support\Appearance::LABELS[$section] ?? ucfirst($section)) . ' Appearance')
 @section('heading', ucfirst($section) . ' Appearance')
 @section('description', 'Edit reviewed page headings and section copy. Public pages change only after independent approval; no unsafe scripts or third-party integrations.')
+@if($section==='footer')
+    @push('workspace_styles')
+        <script defer src="{{ asset('js/footer-columns-editor.js') }}?v=1"></script>
+    @endpush
+@endif
 @section('content')
 <div class="w-full">
     <div class="mb-5 flex flex-wrap gap-3">
@@ -21,6 +26,9 @@
     @else
     <form method="POST" action="{{ route('admin.appearance.store', $section) }}" class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         @csrf
+        @if($section==='footer')
+            @include('workspace.admin.footer-columns-editor')
+        @endif
         <div class="grid gap-6 lg:grid-cols-2">
             @foreach($fields as $key => $type)
                 <div>

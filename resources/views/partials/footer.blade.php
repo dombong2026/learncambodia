@@ -31,6 +31,22 @@
         <g stroke="currentColor" opacity=".22" fill="none"><path d="M100 306H1100M210 314H990M320 328H880M405 340H795M480 351H720"/></g>
     </svg>
     <div data-footer-columns class="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-10 px-4 py-12 sm:gap-x-8 sm:px-6 md:grid-cols-4 lg:gap-x-10 lg:px-8">
+        @if($customFooter = \App\Support\FooterColumns::approved())
+            @foreach($customFooter as $columnIndex=>$column)
+                <div data-footer-editable-column="{{ $columnIndex+1 }}">
+                    @if($columnIndex===0)
+                        <h2 class="mb-5 text-base font-bold text-white"><x-brand-logo surface="adaptive" height="h-8" imageClass="max-w-[195px]" /></h2>
+                    @endif
+                    @if($column['title']!=='')<h2 class="mb-5 text-base font-bold text-white">{{ $column['title'] }}</h2>@endif
+                    @if($column['description']!=='')<p class="mb-5 text-sm leading-relaxed text-slate-300">{{ $column['description'] }}</p>@endif
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        @foreach($column['links'] as $link)
+                            <li><a class="hover:text-white focus-visible:rounded-sm" href="{{ $link['url'] }}">{{ $link['label'] }}</a>@if($link['label2']!=='') <span aria-hidden="true">&amp;</span> <a class="hover:text-white focus-visible:rounded-sm" href="{{ $link['url2'] }}">{{ $link['label2'] }}</a>@endif</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        @else
         <div><h2 class="mb-5 text-base font-bold text-white"><x-brand-logo surface="adaptive" height="h-8" imageClass="max-w-[195px]" /></h2>
             @if($tagline = \App\Support\PlatformBranding::text('tagline'))
                 <p class="mb-5 text-sm leading-relaxed text-slate-300">{{ $tagline }}</p>
@@ -65,6 +81,7 @@
             <li><a class="hover:text-white" href="{{ route('policies.index') }}">Policy Center</a></li>
             <li><a class="hover:text-white" href="{{ route('information.show','privacy') }}">Privacy</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white" href="{{ route('information.show','terms') }}">Terms</a></li>
         </ul></div>
+        @endif
     </div>
     @php
         // Real social sharing actions, not unverified brand profiles. Share the

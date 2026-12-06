@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppearanceRevision;
 use App\Models\Course;
 use App\Support\Appearance;
+use App\Support\FooterColumns;
 use App\Support\ApprovalAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,9 @@ class AdminAppearanceController extends Controller
         return view($section === 'home' ? 'workspace.admin.home-studio-settings' : 'workspace.admin.appearance-form', [
             'approvedVersion' => $section === 'home' ? (AppearanceRevision::approved()->where('section','home')->max('id') ?? 0) : 0,
             'pendingRevision' => $pendingRevision,
+            'footerColumns' => $section==='footer'
+                ? ($revision?->settings['footer_columns'] ?? FooterColumns::approved() ?? FooterColumns::defaults()) : null,
+            'footerVersion' => $section==='footer' ? ($revision?->id ?? AppearanceRevision::approved()->where('section','footer')->max('id') ?? 0) : 0,
             'role' => 'admin', 'section' => $section, 'revision' => $revision,
             'settings' => array_replace(Appearance::approved($section), $revision?->settings ?? []),
             'fields' => Appearance::fields($section),
@@ -92,6 +96,10 @@ class AdminAppearanceController extends Controller
             }
         }
 
+        if ($section==='footer' && $request->has('footer_columns')) {
+            $data['footer_columns']=FooterColumns::validate($request->input('footer_columns'));
+        }
+
         DB::transaction(function () use ($section, $data, $request): void {
             if (AppearanceRevision::query()->where('section', $section)
                 ->where('status', 'pending_review')->exists()) {
@@ -111,6 +119,17 @@ class AdminAppearanceController extends Controller
                     ?? $source?->settings['home_layout']
                     ?? Appearance::value('home', 'home_layout');
 
+            }
+
+            if ($section==='footer') {
+                $source=AppearanceRevision::where('section','footer')->where('status','draft')->latest('id')->lockForUpdate()->first()
+                    ?? AppearanceRevision::approved()->where('section','footer')->latest('id')->lockForUpdate()->first();
+                if (isset($data['footer_columns']) && (string)$request->input('footer_settings_version') !== (string)($source?->id ?? 0)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['appearance'=>'Footer changed. Reload the page before saving.']);
+                }
+                if (!isset($data['footer_columns']) && isset($source?->settings['footer_columns'])) {
+                    $data['footer_columns']=$source->settings['footer_columns'];
+                }
             }
 
             AppearanceRevision::create([
