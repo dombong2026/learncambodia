@@ -298,4 +298,48 @@ final class SocialPostVideoTest extends TestCase
         $this->assertSame('rejected',$delivery->resumeVideo($second));
         Http::assertSentCount(2);
     }
+
+    public function test_observed_member_video_route_preserves_signed_url_and_validates_asset_binding(): void
+    {
+        $member=$this->memberVideo();
+        $video=$this->savedVideo();
+        $urn='urn:li:video:abc';
+        $url='https://www.linkedin.com/dms-uploads/aB/9z/abc/uploadedVideo/Aa0123456789_-B?sau=fixture%2Bsignature&part=1';
+        $legacy='https://www.linkedin.com/dms-uploads/abc/uploadedVideo?sau=legacy';
+        $this->assertTrue(PagePublishing::validMemberVideoUploadUrl($url,$urn));
+        $this->assertTrue(PagePublishing::validMemberVideoUploadUrl($legacy,$urn));
+        foreach ([
+            str_replace('https://','http://',$url),
+            str_replace('www.linkedin.com','www.linkedin.com.example.invalid',$url),
+            str_replace('www.linkedin.com','www.linkedin.com:443',$url),
+            str_replace('www.linkedin.com','user@www.linkedin.com',$url),
+            str_replace('/abc/','/wrong/',$url),
+            str_replace('/abc/','/%61bc/',$url),
+            str_replace('/aB/','/../',$url),
+            str_replace('/9z/','/9zz/',$url),
+            str_replace('/aB/','/a%42/',$url),
+            str_replace('uploadedVideo','uploadedImage',$url),
+            str_replace('Aa0123456789_-B','Aa0123456789_-',$url),
+            str_replace('Aa0123456789_-B','Aa0123456789_-BB',$url),
+            str_replace('Aa0123456789_-B','Aa0123456789_/B',$url),
+            str_replace('/abc/','/abc/extra/',$url),
+            strtok($url,'?'),
+            $url.'#fragment',
+            $url."\n",
+        ] as $invalid) $this->assertFalse(PagePublishing::validMemberVideoUploadUrl($invalid,$urn));
+        Http::fake([
+            'https://api.linkedin.com/rest/videos?action=initializeUpload'=>Http::response(['value'=>[
+                'video'=>$urn,'uploadToken'=>'','uploadInstructions'=>[
+                    ['firstByte'=>0,'lastByte'=>$video['size']-1,'uploadUrl'=>$url],
+                ],
+            ]]),
+            'https://www.linkedin.com/dms-uploads/*'=>Http::response('',200,['ETag'=>'"part-1"']),
+            'https://api.linkedin.com/rest/videos?action=finalizeUpload'=>Http::response([],200),
+        ]);
+        $provider=app(PagePublishing::class);
+        $this->assertSame(['processing',$urn],$provider->publish('linkedin-member',$member->page_id,'member-token','Video',[],$video));
+        Http::assertSent(fn(Request $r)=>$r->url()===$url && $r->method()==='PUT' && !$r->hasHeader('Authorization') && $r->body()===$this->sampleMp4());
+        Http::assertSentCount(3);
+        Http::assertNotSent(fn(Request $r)=>$r->url()==='https://api.linkedin.com/rest/posts');
+    }
 }
