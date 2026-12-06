@@ -21,7 +21,7 @@ class AdminAppearanceController extends Controller
             ->map(fn ($section) => [
                 'key' => $section,
                 'approved' => AppearanceRevision::approved()->where('section', $section)->exists(),
-                'pending' => AppearanceRevision::where('section', $section)
+                'pending' => $section !== 'footer' && AppearanceRevision::where('section', $section)
                     ->where('status', 'pending_review')->exists(),
             ]);
 
@@ -40,12 +40,21 @@ class AdminAppearanceController extends Controller
         $pendingRevision = AppearanceRevision::query()->where('section', $section)
             ->where('status', 'pending_review')->latest('id')->first();
 
+        $footerSource = null;
+        if ($section === 'footer') {
+            $footerSource = AppearanceRevision::where('section', 'footer')
+                ->whereIn('status', ['draft', 'pending_review', 'approved'])->latest('id')->first();
+            $revision = $footerSource && $footerSource->status !== 'approved' ? $footerSource : null;
+            // Legacy pending footer changes remain editable, without publishing on GET.
+            $pendingRevision = null;
+        }
+
         return view($section === 'home' ? 'workspace.admin.home-studio-settings' : 'workspace.admin.appearance-form', [
             'approvedVersion' => $section === 'home' ? (AppearanceRevision::approved()->where('section','home')->max('id') ?? 0) : 0,
             'pendingRevision' => $pendingRevision,
             'footerColumns' => $section==='footer'
-                ? ($revision?->settings['footer_columns'] ?? FooterColumns::approved() ?? FooterColumns::defaults()) : null,
-            'footerVersion' => $section==='footer' ? ($revision?->id ?? AppearanceRevision::approved()->where('section','footer')->max('id') ?? 0) : 0,
+                ? ($footerSource?->settings['footer_columns'] ?? FooterColumns::approved() ?? FooterColumns::defaults()) : null,
+            'footerVersion' => $section==='footer' ? ($footerSource?->id ?? 0) : 0,
             'role' => 'admin', 'section' => $section, 'revision' => $revision,
             'settings' => array_replace(Appearance::approved($section), $revision?->settings ?? []),
             'fields' => Appearance::fields($section),
@@ -96,8 +105,8 @@ class AdminAppearanceController extends Controller
             }
         }
 
-        if ($section==='footer' && $request->has('footer_columns')) {
-            $data['footer_columns']=FooterColumns::validate($request->input('footer_columns'));
+        if ($section === 'footer') {
+            return $this->saveFooter($request, $data);
         }
 
         DB::transaction(function () use ($section, $data, $request): void {
@@ -121,16 +130,6 @@ class AdminAppearanceController extends Controller
 
             }
 
-            if ($section==='footer') {
-                $source=AppearanceRevision::where('section','footer')->where('status','draft')->latest('id')->lockForUpdate()->first()
-                    ?? AppearanceRevision::approved()->where('section','footer')->latest('id')->lockForUpdate()->first();
-                if (isset($data['footer_columns']) && (string)$request->input('footer_settings_version') !== (string)($source?->id ?? 0)) {
-                    throw \Illuminate\Validation\ValidationException::withMessages(['appearance'=>'Footer changed. Reload the page before saving.']);
-                }
-                if (!isset($data['footer_columns']) && isset($source?->settings['footer_columns'])) {
-                    $data['footer_columns']=$source->settings['footer_columns'];
-                }
-            }
 
             AppearanceRevision::create([
                 'section' => $section,
@@ -144,11 +143,62 @@ class AdminAppearanceController extends Controller
             ->with('status', 'Appearance draft saved; public pages are unchanged.');
     }
 
+    private function saveFooter(Request $request, array $data): RedirectResponse
+    {
+        $action = $request->validate([
+            'footer_action' => ['sometimes', 'required', 'in:save,publish'],
+        ])['footer_action'] ?? 'save';
+        $publish = $action === 'publish';
+        if ($request->has('footer_columns') || $publish) {
+            $data['footer_columns'] = FooterColumns::validate($request->input('footer_columns'));
+            $request->validate(['footer_settings_version' => ['required', 'integer', 'min:0']]);
+        }
+
+        DB::transaction(function () use ($request, $data, $publish): void {
+            $source = AppearanceRevision::where('section', 'footer')
+                ->whereIn('status', ['draft', 'pending_review', 'approved'])
+                ->latest('id')->lockForUpdate()->first();
+            if (isset($data['footer_columns']) && (string)$request->input('footer_settings_version') !== (string)($source?->id ?? 0)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'appearance' => 'Footer changed. Reload the page before saving.',
+                ]);
+            }
+            // Keep old note-only clients compatible without clearing configured links.
+            if (!isset($data['footer_columns'])) {
+                $existing = $source?->settings['footer_columns'] ?? FooterColumns::approved();
+                if ($existing !== null) $data['footer_columns'] = FooterColumns::validate($existing);
+            }
+
+            $revision = AppearanceRevision::create([
+                'section' => 'footer',
+                'settings' => $data,
+                'status' => $publish ? 'approved' : 'draft',
+                'created_by' => $request->user()->id,
+                'reviewed_by' => $publish ? $request->user()->id : null,
+                'reviewed_at' => $publish ? now() : null,
+                'review_note' => $publish ? 'Direct administrator footer publication.' : null,
+            ]);
+
+            // Retain history, including old pending revisions, without requiring a reviewer.
+            AppearanceRevision::where('section', 'footer')->where('id', '<', $revision->id)
+                ->whereIn('status', $publish ? ['draft', 'pending_review', 'approved'] : ['draft', 'pending_review'])
+                ->update(['status' => 'superseded']);
+
+            ApprovalAudit::record('appearance', $revision->id, $request->user(),
+                $publish ? 'activate' : 'save', null, $revision->status,
+                $publish ? 'Footer published by administrator.' : 'Footer draft saved.');
+        }, 3);
+
+        return redirect()->route('admin.appearance.edit', 'footer')
+            ->with('status', $publish ? 'Footer is now live.' : 'Footer saved. Click Go Live to publish your changes.');
+    }
+
     public function submit(Request $request, AppearanceRevision $revision): RedirectResponse
     {
         DB::transaction(function () use ($request, $revision): void {
             $locked = AppearanceRevision::query()->whereKey($revision->id)
                 ->lockForUpdate()->firstOrFail();
+            abort_if($locked->section === 'footer', 409, 'Use Go Live in Footer Appearance.');
             abort_unless($locked->status === 'draft', 409);
             abort_if(AppearanceRevision::where('section', $locked->section)
                 ->where('status', 'pending_review')->exists(), 409);

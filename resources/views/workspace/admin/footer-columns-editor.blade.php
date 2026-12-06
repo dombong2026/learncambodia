@@ -2,7 +2,7 @@
     <input type="hidden" name="footer_settings_version" value="{{ $footerVersion }}">
     <div>
         <h2 class="text-lg font-extrabold">Footer columns</h2>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Edit all four columns, including headings, descriptions and menu links. The brand logo, heritage artwork and social sharing bar stay unchanged. Save and submit for approval to update the public footer.</p>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Edit all four columns, including headings, descriptions and menu links. The brand logo, heritage artwork and social sharing bar stay unchanged. Save keeps changes private. Go Live saves and publishes them immediately.</p>
         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Use internal paths starting with / or complete HTTP(S) URLs. Each row may contain one link or an optional second link. Up to 12 rows per column.</p>
     </div>
     @if($errors->any())

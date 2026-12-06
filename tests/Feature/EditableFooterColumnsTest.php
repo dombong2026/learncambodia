@@ -17,7 +17,7 @@ final class EditableFooterColumnsTest extends TestCase
         return User::factory()->create(['role'=>'admin']);
     }
 
-    public function test_four_columns_are_editable_and_publish_only_after_independent_approval(): void
+    public function test_four_columns_are_editable_and_same_admin_can_save_and_go_live(): void
     {
         $author=$this->admin();
         $reviewer=$this->admin();
@@ -45,12 +45,14 @@ final class EditableFooterColumnsTest extends TestCase
         $this->get('/?lang=en')->assertOk()->assertDontSee('Reviewed learning links');
         $this->get('/dashboard/appearance/footer?lang=en')->assertOk()->assertSee('Reviewed learning links');
         $this->postJson('/dashboard/appearance/footer',$data)->assertUnprocessable()->assertJsonValidationErrors('appearance');
-        $this->post('/dashboard/appearance/revisions/'.$revision->id.'/submit')->assertRedirect();
-        $this->post('/dashboard/reviews/appearance/'.$revision->id,['decision'=>'approve'])->assertForbidden();
-        $this->actingAs($reviewer)->get('/dashboard/reviews?focus=appearance')->assertOk()
-            ->assertSee('Reviewed learning links')->assertSee('https://example.org/study');
-        $this->post('/dashboard/reviews/appearance/'.$revision->id,['decision'=>'approve'])->assertRedirect();
-        $this->assertSame('approved',$revision->fresh()->status);
+        $this->post('/dashboard/appearance/revisions/'.$revision->id.'/submit')->assertStatus(409);
+        $this->get('/dashboard/appearance/footer?lang=en')->assertOk()->assertSee('Go Live')->assertDontSee('Review & activation');
+        $this->post('/dashboard/appearance/footer',array_replace($data,['footer_settings_version'=>$revision->id,'footer_action'=>'publish']))
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('superseded',$revision->fresh()->status);
+        $revision=AppearanceRevision::where('section','footer')->where('status','approved')->sole();
+        $this->assertSame($author->id,$revision->reviewed_by);
+        $this->assertDatabaseHas('approval_events',['subject_type'=>'appearance','subject_id'=>$revision->id,'action'=>'activate','actor_id'=>$author->id]);
         foreach (['/?lang=en','/categories?lang=en','/cefr?lang=en'] as $url) {
             $html=$this->get($url)->assertOk()->assertSee('Reviewed learning links')
                 ->assertSee('New footer description')->assertSee('href="/courses"',false)
@@ -85,8 +87,8 @@ final class EditableFooterColumnsTest extends TestCase
         $this->post('/dashboard/appearance/footer',['footer_settings_version'=>0,'footer_columns'=>$columns])
             ->assertRedirect()->assertSessionHasNoErrors();
         $revision=AppearanceRevision::where('section','footer')->sole();
-        $this->post('/dashboard/appearance/revisions/'.$revision->id.'/submit')->assertRedirect();
-        $this->actingAs($reviewer)->post('/dashboard/reviews/appearance/'.$revision->id,['decision'=>'approve'])->assertRedirect();
+        $this->post('/dashboard/appearance/footer',['footer_settings_version'=>$revision->id,'footer_columns'=>$columns,'footer_action'=>'publish'])
+            ->assertRedirect()->assertSessionHasNoErrors();
         $this->get('/?lang=en')->assertOk()->assertDontSee('<script>alert(1)</script>',false)
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;',false);
         $this->actingAs(User::factory()->create())->post('/dashboard/appearance/footer',['footer_columns'=>$columns])
@@ -116,5 +118,35 @@ final class EditableFooterColumnsTest extends TestCase
             app()->usePublicPath($original);
             \Illuminate\Support\Facades\File::deleteDirectory($temporary);
         }
+    }
+
+    public function test_pending_footer_is_editable_and_never_auto_publishes_or_requires_review(): void
+    {
+        $author=$this->admin();
+        $reviewer=$this->admin();
+        $columns=FooterColumns::defaults();
+        $columns[1]['title']='Existing live links';
+        $live=AppearanceRevision::create(['section'=>'footer','settings'=>['footer_columns'=>FooterColumns::validate($columns)],'status'=>'approved','created_by'=>$author->id]);
+        $columns[1]['title']='Recovered pending links';
+        $pending=AppearanceRevision::create(['section'=>'footer','settings'=>['footer_columns'=>FooterColumns::validate($columns)],'status'=>'pending_review','created_by'=>$author->id,'submitted_at'=>now()]);
+        $this->actingAs($author)->get('/dashboard/appearance/footer?lang=en')->assertOk()
+            ->assertSee('Recovered pending links')->assertSee('Go Live')->assertDontSee('awaiting independent review');
+        $this->assertSame('pending_review',$pending->fresh()->status);
+        $this->get('/?lang=en')->assertOk()->assertSee('Existing live links')->assertDontSee('Recovered pending links');
+        $this->actingAs($reviewer)->get('/dashboard/reviews?focus=appearance')->assertOk()->assertDontSee('Recovered pending links');
+        $this->post('/dashboard/reviews/appearance/'.$pending->id,['decision'=>'approve'])->assertStatus(409);
+        $this->actingAs($author)->post('/dashboard/appearance/footer',['footer_columns'=>$columns,'footer_settings_version'=>$pending->id,'footer_action'=>'save'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $draft=AppearanceRevision::where('section','footer')->where('status','draft')->sole();
+        $this->assertSame('superseded',$pending->fresh()->status);
+        $this->assertSame('approved',$live->fresh()->status);
+        $this->postJson('/dashboard/appearance/footer',['footer_columns'=>$columns,'footer_settings_version'=>$pending->id,'footer_action'=>'publish'])
+            ->assertUnprocessable()->assertJsonValidationErrors('appearance');
+        $this->post('/dashboard/appearance/footer',['footer_columns'=>$columns,'footer_settings_version'=>$draft->id,'footer_action'=>'publish'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('superseded',$live->fresh()->status);
+        $this->assertSame('superseded',$draft->fresh()->status);
+        $this->assertSame(1,AppearanceRevision::where('section','footer')->where('status','approved')->count());
+        $this->get('/?lang=en')->assertOk()->assertSee('Recovered pending links')->assertDontSee('Existing live links');
     }
 }

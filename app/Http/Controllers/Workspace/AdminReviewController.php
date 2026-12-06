@@ -33,7 +33,7 @@ class AdminReviewController extends Controller
             'courses' => Course::where('status', 'pending_review')
                 ->with('category', 'creator:id,public_id')->orderBy('submitted_at')->orderBy('id')
                 ->paginate(self::COURSE_PAGE_SIZE, ['*'], 'courses_page'),
-            'appearances' => AppearanceRevision::where('status', 'pending_review')
+            'appearances' => AppearanceRevision::where('status', 'pending_review')->where('section', '!=', 'footer')
                 ->with('creator')->orderBy('submitted_at')
                 ->paginate(10, ['*'], 'appearance_page'),
             'enrollments' => CourseEnrollment::where('status', 'pending')
@@ -156,6 +156,7 @@ class AdminReviewController extends Controller
             $locked = AppearanceRevision::whereKey($revision->id)
                 ->lockForUpdate()->firstOrFail();
 
+            abort_if($locked->section === 'footer', 409, 'Use Go Live in Footer Appearance.');
             abort_unless($locked->status === 'pending_review', 409);
             abort_unless($locked->created_by !== $request->user()->id, 403,
                 'A separate administrator must review appearance changes.');
