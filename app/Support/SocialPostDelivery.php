@@ -17,7 +17,7 @@ final class SocialPostDelivery
 
     private function reportFailure(SocialPublishingPost $post,string $stage,string $message,array $codes=[]): void
     {
-        $labels=['verify'=>'Page verification','connection_changed'=>'Connection recheck','photo_snapshot'=>'Saved photo validation','photo_upload'=>'Photo upload','feed_publish'=>'Feed publication','delivery'=>'Publication'];
+        $labels=['verify'=>'Page verification','connection_changed'=>'Connection recheck','photo_snapshot'=>'Saved photo validation','photo_upload'=>'Photo upload','video_snapshot'=>'Saved video validation','video_initialize'=>'Video initialization','video_upload'=>'Video upload','video_finalize'=>'Video finalization','video_processing'=>'Video processing','feed_publish'=>'Feed publication','delivery'=>'Publication'];
         $this->failureGuidance=($labels[$stage]??'Publication').': '.$message.' Check the destination before creating another post. This attempt will not be retried automatically.';
         // Do not record tokens, provider messages, response bodies, text, or image data.
         $context=['post'=>$post->public_id,'stage'=>$stage,'message'=>$message];
@@ -80,28 +80,37 @@ final class SocialPostDelivery
         $actor=User::find($current->published_by);
         $asset=$current->video_asset_id;
         $query=fn()=>SocialPublishingPost::whereKey($current->id)->where('status','processing')->where('video_asset_id',$asset);
-        // Only the originally approved organization and active publisher may resume.
-        if ($page->provider!=='linkedin' || !$actor?->isActiveAccount() || !AdminAccess::can($actor,'social-publishing')
-            || !$page->connected() || !$current->attempted_at || $current->attempted_at->lte(now()->subDay())) {
+        // Only the originally approved destination and active publisher may resume.
+        $member=$page->provider==='linkedin-member';
+        $memberEnabled=fn()=>config('social-publishing.linkedin_member_video_enabled') && config('social-publishing.scheduler_enabled');
+        if (!in_array($page->provider,['linkedin','linkedin-member'],true) || !$actor?->isActiveAccount() || !AdminAccess::can($actor,'social-publishing')
+            || !$page->publishable() || !$page->manageableBy($actor?->id) || ($member && !$memberEnabled())
+            || !$current->attempted_at || $current->attempted_at->lte(now()->subDay())) {
             $query()->update(['status'=>'rejected']);
             return 'rejected';
         }
         $token=$page->access_token;
         try {
-            $this->provider->verify('linkedin',$page->page_id,$token);
-            $state=$this->provider->linkedinVideoState($page->page_id,$token,$asset);
+            $this->provider->verify($page->provider,$page->page_id,$token);
+            $state=$this->provider->linkedinVideoState($page->page_id,$token,$asset,$page->provider);
         } catch (Throwable) { $query()->update(['updated_at'=>now()]); return 'processing'; }
         if ($state==='failed') {
             $query()->update(['status'=>'rejected']);
+            if ($member) {
+                $failure=$this->provider->failureDetails()??[];
+                $this->reportFailure($current,$failure['stage']??'video_processing',$failure['message']??'LinkedIn did not confirm video readiness.',$failure);
+            }
             return 'rejected';
         }
         if ($state!=='ready') { $query()->update(['updated_at'=>now()]); return 'processing'; }
-        $claimed=DB::transaction(function () use ($current,$page,$token,$asset): bool {
+        $claimed=DB::transaction(function () use ($current,$page,$token,$asset,$member,$memberEnabled): bool {
             $locked=SocialPublishingPost::lockForUpdate()->findOrFail($current->id);
-            if ($locked->status!=='processing' || $locked->video_asset_id!==$asset || $locked->revision()!==$current->revision()) return false;
+            if ($locked->status!=='processing' || $locked->video_asset_id!==$asset || $locked->revision()!==$current->revision()
+                || $locked->social_publishing_page_id!==$current->social_publishing_page_id || $locked->published_by!==$current->published_by) return false;
             $fresh=SocialPublishingPage::lockForUpdate()->findOrFail($page->id);
             $user=User::find($locked->published_by);
-            if (!$fresh->connected() || !hash_equals($token,$fresh->access_token) || !$user?->isActiveAccount()
+            if (!$fresh->publishable() || !$fresh->manageableBy($user?->id) || $fresh->provider!==$page->provider || $fresh->page_id!==$page->page_id
+                || !hash_equals($token,$fresh->access_token) || !$user?->isActiveAccount() || ($member && !$memberEnabled())
                 || !AdminAccess::can($user,'social-publishing') || !config('social-publishing.enabled')
                 || !$locked->attempted_at || $locked->attempted_at->lte(now()->subDay())) return false;
             // Commit the one-time public write claim BEFORE contacting the provider.
@@ -109,11 +118,15 @@ final class SocialPostDelivery
             return true;
         },3);
         if (!$claimed) return 'skipped';
-        try { [$status,$remote]=$this->provider->publishPreparedLinkedInVideo($page->page_id,$token,$current->body,$asset); }
+        try { [$status,$remote]=$this->provider->publishPreparedLinkedInVideo($page->page_id,$token,$current->body,$asset,$page->provider); }
         catch (Throwable) { $status='uncertain'; $remote=null; }
         SocialPublishingPost::whereKey($current->id)->where('status','publishing')->update([
             'status'=>$status,'remote_id'=>$remote,'published_at'=>$status==='published'?now():null,
         ]);
+        if ($member && in_array($status,['rejected','uncertain'],true)) {
+            $failure=$this->provider->failureDetails()??[];
+            $this->reportFailure($current,$failure['stage']??'feed_publish',$failure['message']??'LinkedIn did not confirm video publication.',$failure);
+        }
         return $status;
     }
 

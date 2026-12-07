@@ -189,7 +189,7 @@ final class AdminSocialPublishingController extends Controller
         abort_unless($pages->every(fn ($page)=>$page->connected()),422,'Connect all selected Pages first.');
         if ($pages->contains(fn ($page)=>$page->provider==='linkedin-member')) {
             $photoCount=count($request->file('photos',[]) ?? [])+count($data['media_ids'] ?? [])+count($data['featured_refs'] ?? []);
-            if ($request->hasFile('video') || !empty($data['video_media_id'])) {
+            if (($request->hasFile('video') || !empty($data['video_media_id'])) && (!config('social-publishing.linkedin_member_video_enabled') || !config('social-publishing.scheduler_enabled'))) {
                 throw ValidationException::withMessages(['body'=>'LinkedIn personal profiles do not support video yet. Remove the video or select Pages only.']);
             }
             if ($photoCount && !config('social-publishing.linkedin_member_images_enabled')) {
