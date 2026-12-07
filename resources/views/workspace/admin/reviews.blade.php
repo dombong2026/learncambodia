@@ -32,6 +32,22 @@
             <p class="mt-2 text-sm text-slate-500">Submitted by {{ $revision->creator?->name }} · {{ $revision->submitted_at?->format('Y-m-d H:i') }}</p>
             <dl class="mt-5 grid gap-2 rounded-2xl bg-slate-50 p-5 dark:bg-slate-950">
             @foreach($revision->settings as $key=>$value)
+                @if($key==='footer_columns' && is_array($value))
+                    <div class="grid gap-4 md:grid-cols-2">
+                        @foreach($value as $number=>$column)
+                            <div class="min-w-0 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                                <dt class="font-bold">Column {{ $number+1 }} · {{ $column['title'] ?: 'Brand' }}</dt>
+                                <dd class="mt-2 text-sm break-words">{{ $column['description'] }}</dd>
+                                <dd><ul class="mt-2 space-y-2 text-sm break-all">
+                                    @foreach($column['links'] as $link)
+                                        <li>{{ $link['label'] }} — {{ $link['url'] }}@if($link['label2']) &amp; {{ $link['label2'] }} — {{ $link['url2'] }}@endif</li>
+                                    @endforeach
+                                </ul></dd>
+                            </div>
+                        @endforeach
+                    </div>
+                    @continue
+                @endif
                 <div class="flex flex-wrap gap-2 text-sm"><dt class="min-w-32 font-bold">{{ ucwords(str_replace('_',' ',$key)) }}</dt><dd class="min-w-0 flex-1 break-words text-slate-500">{{ is_bool($value) ? ($value ? 'Enabled' : 'Disabled') : $value }}</dd></div>
             @endforeach
             </dl>

@@ -1,7 +1,7 @@
 @extends('layouts.workspace')
 @section('title','Appearance Management')
 @section('heading','Appearance Management')
-@section('description','Manage page-specific copy and global visual settings. Every public change is reviewed independently before activation.')
+@section('description','Manage page-specific copy and global visual settings. Footer changes can go live directly; other reviewed content retains independent approval.')
 @section('content')
 @php
     $pageSections = $sections->filter(fn($s)=>in_array($s['key'],['categories','single_category','author','about','contact'],true));
@@ -19,7 +19,7 @@
     $pageIcons = ['categories'=>'tags','single_category'=>'book-open','author'=>'pen-square','about'=>'info','contact'=>'inbox'];
 @endphp
 <div class="rounded-2xl border border-[#e4d0a4] bg-[#fff8e9] px-6 py-5 text-sm leading-8 text-[#765524] dark:border-[#7e6437] dark:bg-[#413620] dark:text-[#f6d38e]">
-    Pages share the existing global header/footer. This manager can edit safe text and presentation settings, but cannot inject HTML, scripts, external integrations, or publish content without a second administrator's approval.
+    Pages share the existing global header/footer. This manager can edit safe text and presentation settings, but cannot inject HTML, scripts, external integrations, or bypass the independent review required for other reviewed content. The Footer Manager supports direct publishing.
 </div>
 <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
     <h2 class="text-xl font-bold">Website Skins</h2>
