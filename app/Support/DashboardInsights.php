@@ -6,6 +6,8 @@ use App\Models\AcademicEvidenceReview;
 use App\Models\AppearanceRevision;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
+use App\Models\CourseBookmark;
+use App\Models\ExamAttempt;
 use App\Models\CourseHomeworkAssignment;
 use App\Models\CourseInstructorAssignment;
 use App\Models\HomeworkSubmission;
@@ -88,8 +90,9 @@ final class DashboardInsights
             ->whereHas('course', fn ($query) => $query->published())
             ->with(['course' => fn ($query) => $query->withCount('lessons')])
             ->withCount(['lessonProgress as completed_lessons_count' =>
-                fn ($query) => $query->whereNotNull('completed_at')])
-            ->orderByDesc('id')->limit(4)->get();
+                fn ($query) => $query->whereNotNull('completed_at')
+                    ->whereHas('lesson.module', fn ($module) => $module->whereColumn('course_modules.course_id', 'course_enrollments.course_id'))])
+            ->orderByDesc('updated_at')->orderByDesc('id')->limit(4)->get();
 
         $upcoming = CourseHomeworkAssignment::published()
             ->whereNotNull('due_at')->where('due_at','>=',now())
@@ -104,7 +107,7 @@ final class DashboardInsights
         $practice = PracticeAttempt::query()
             ->whereHas('enrollment',fn($query)=>$query->where('student_id',$id))
             ->with('quiz.course.category')
-            ->orderByDesc('submitted_at')->limit(50)->get();
+            ->orderByDesc('submitted_at')->orderByDesc('id')->limit(50)->get();
 
         $performance = $practice->groupBy(fn($attempt) =>
             $attempt->quiz?->course?->category?->name ?? __('dashboard.uncategorized'))
@@ -122,15 +125,70 @@ final class DashboardInsights
         $submitted = HomeworkSubmission::query()
             ->where('submitted_at','>=',now()->subDays(35)->startOfDay())
             ->whereHas('enrollment',$scope)->pluck('submitted_at');
-        $dates = $completed->concat($attempted)->concat($submitted)
+        // Only this student's submitted assessments; course results retain the
+        // same approved/published enrollment boundary as the existing player.
+        $assessmentHistory = ExamAttempt::query()->whereNotNull('submitted_at')
+            ->where(fn ($query) => $query
+                ->where(fn ($standalone) => $standalone->whereNull('course_enrollment_id')
+                    ->where('student_id', $id))
+                ->orWhereHas('enrollment', fn ($enrollment) => $scope($enrollment)
+                    ->whereHas('course', fn ($course) => $course->published())));
+        $assessmentDates = (clone $assessmentHistory)
+            ->where('submitted_at', '>=', now()->subDays(35)->startOfDay())->pluck('submitted_at');
+        $dates = $completed->concat($attempted)->concat($submitted)->concat($assessmentDates)
             ->map(fn($date)=>Carbon::parse($date)->toDateString())->unique()->flip();
         $today = now()->startOfDay();
         $streak = 0;
-        $cursor = $dates->has($today->toDateString()) ? $today : $today->copy()->subDay();
+        $cursor = $dates->has($today->toDateString()) ? $today->copy() : $today->copy()->subDay();
         while ($dates->has($cursor->toDateString()) && $streak < 35) {
             $streak++;
             $cursor->subDay();
         }
+
+        $recentResults = (clone $assessmentHistory)->whereHas('exam')
+            ->with('exam:id,title,kind')->orderByDesc('submitted_at')->orderByDesc('id')->limit(6)->get()
+            ->map(fn (ExamAttempt $attempt) => [
+                'title' => $attempt->snapshot['title'] ?? $attempt->exam->title,
+                'kind' => $attempt->exam->kind === 'quiz' ? 'quiz' : 'exam',
+                'score' => $attempt->score,
+                'date' => $attempt->submitted_at,
+                'url' => $attempt->course_enrollment_id
+                    ? route('account.exam-attempts.show', [$attempt->course_enrollment_id, $attempt])
+                    : route($attempt->resultRoute(), $attempt),
+            ]);
+        $recentPractice = $practice->filter(fn ($attempt) => $attempt->quiz && $attempt->submitted_at)
+            ->take(6)->map(fn ($attempt) => [
+                'title' => $attempt->quiz->title,
+                'kind' => 'practice',
+                'score' => $attempt->score_percent,
+                'date' => $attempt->submitted_at,
+                'url' => route('account.practice.result', [$attempt->enrollment_id, $attempt->quiz, $attempt]),
+            ]);
+        $recentResults = $recentResults->concat($recentPractice)->sortByDesc('date')->take(6)->values();
+
+        $bookmarks = CourseBookmark::query()->where('student_id', $id)
+            ->whereHas('course', fn ($course) => $course->discoverable());
+        $savedCount = (clone $bookmarks)->count();
+        $savedCourses = (clone $bookmarks)->with('course.category')->latest('id')->limit(3)->get();
+
+        // Reuse the catalogue's discoverability rules. Recommendations are
+        // category-based, not inferred proficiency or an AI-generated score.
+        $categoryIds = $activeCourses->pluck('course.category_id')
+            ->concat($savedCourses->pluck('course.category_id'))->filter()->unique()->values()->all();
+        $recommendations = Course::discoverable()
+            ->whereNotIn('id', CourseEnrollment::where('student_id', $id)->select('course_id'))
+            ->whereNotIn('id', CourseBookmark::where('student_id', $id)->select('course_id'))
+            ->with('category')
+            ->when($categoryIds !== [], fn ($query) => $query->orderByRaw(
+                'case when category_id in ('.implode(',', array_fill(0, count($categoryIds), '?')).') then 0 else 1 end',
+                $categoryIds))
+            ->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get();
+
+        $studyWeek = collect(range(6, 0))->map(function (int $daysAgo) use ($dates, $today): array {
+            $day = $today->copy()->subDays($daysAgo);
+            return ['date' => $day->toDateString(), 'label' => $day->translatedFormat('D'),
+                'active' => $dates->has($day->toDateString())];
+        })->all();
 
         return [
             'role'=>'student','heading'=>__('dashboard.student_heading'),
@@ -157,6 +215,11 @@ final class DashboardInsights
             'activeCourses'=>$activeCourses,
             'upcoming'=>$upcoming,
             'performance'=>$performance,
+            'recentResults'=>$recentResults,
+            'savedCount'=>$savedCount,
+            'savedCourses'=>$savedCourses,
+            'recommendations'=>$recommendations,
+            'studyWeek'=>$studyWeek,
         ];
     }
 
