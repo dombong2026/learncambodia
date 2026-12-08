@@ -142,4 +142,90 @@ final class StandaloneAssessmentTest extends TestCase
                 ->assertDontSee('Revision practice')->assertDontSee('Reveal answer and explanation')->assertDontSee('Correct answer');
         }
     }
+
+    public function test_enhanced_exam_feedback_is_private_until_check_and_preserves_locked_answer(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create();
+        $other = User::factory()->create();
+        $type = ExamType::create(['name' => 'Detailed feedback', 'kind' => 'exam']);
+        $question = [
+            'format' => 'choice', 'prompt' => 'Pick the best answer', 'points' => 1,
+            'a' => 'First', 'b' => 'Second', 'c' => 'Third', 'd' => 'Fourth', 'correct' => 'd',
+            'feedback' => 'General learning note', 'feedback_a' => 'Wrong reason A',
+            'feedback_b' => 'Wrong reason B', 'feedback_c' => 'Wrong reason C',
+            'feedback_d' => 'Correct reason D', 'feedback_reference' => 'Official reference',
+        ];
+        $this->actingAs($admin)->post(route('admin.exams.store'), [
+            'title' => 'Detailed feedback exam', 'exam_type_id' => $type->id,
+            'time_limit' => 120, 'passing_percent' => 80, 'attempt_limit' => 2,
+            'published' => 1, 'live_feedback' => 1, 'pricing' => ['model' => 'free'],
+            'questions_payload' => json_encode([$question], JSON_THROW_ON_ERROR),
+        ])->assertSessionHasNoErrors();
+        $exam = CourseExam::sole();
+        $this->assertSame('Wrong reason B', $exam->questions[0]['feedback_b']);
+        $this->assertSame('Official reference', $exam->questions[0]['feedback_reference']);
+        $this->actingAs($student)->post(route('account.assessment-attempts.start', $exam))->assertRedirect();
+        $attempt = ExamAttempt::sole();
+        $show = route('account.assessment-attempts.show', $attempt);
+        $feedback = route('account.assessment-attempts.feedback', $attempt);
+        $this->get($show)->assertOk()->assertDontSee('Wrong reason B')->assertDontSee('Correct reason D')
+            ->assertDontSee('Official reference')->assertDontSee('General learning note');
+        $this->actingAs($other)->postJson($feedback, ['question' => 0, 'answer' => 'b'])->assertNotFound();
+        $expected = [
+            'correct' => false, 'feedback' => 'General learning note', 'answer' => 'b',
+            'choice_feedback' => [
+                'selected_key' => 'b', 'selected_answer' => 'B. Second', 'selected_feedback' => 'Wrong reason B',
+                'correct_key' => 'd', 'correct_answer' => 'D. Fourth', 'correct_feedback' => 'Correct reason D',
+                'reference' => 'Official reference',
+            ],
+        ];
+        $this->actingAs($student)->postJson($feedback, ['question' => 0, 'answer' => 'b'])
+            ->assertOk()->assertExactJson($expected);
+        $this->postJson($feedback, ['question' => 0, 'answer' => 'd'])->assertOk()->assertExactJson($expected);
+        $this->get($show)->assertOk()->assertSee('Wrong reason B')->assertSee('Correct reason D')
+            ->assertDontSee('Wrong reason A')->assertDontSee('Wrong reason C');
+        $this->post(route('account.assessment-attempts.submit', $attempt), ['answers' => [0 => 'd']])->assertRedirect($show);
+        $this->assertSame('b', $attempt->fresh()->answers[0]);
+        $this->assertEquals(0, $attempt->fresh()->score);
+        $this->get($show)->assertOk()->assertSee('Wrong reason B')->assertSee('Correct reason D')->assertSee('Official reference');
+    }
+
+    public function test_revision_preserves_detailed_choice_feedback_and_attempt_ownership(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create();
+        $other = User::factory()->create();
+        $type = ExamType::create(['name' => 'Revision feedback', 'kind' => 'quiz']);
+        $question = [
+            'format' => 'choice', 'prompt' => 'Revision feedback question', 'points' => 1,
+            'a' => 'Correct choice', 'b' => 'Wrong choice', 'correct' => 'a',
+            'feedback_a' => 'Correct option explanation', 'feedback_b' => 'Wrong option explanation',
+            'feedback_reference' => 'Revision reference',
+        ];
+        $this->actingAs($admin)->post(route('admin.quizzes-manager.store'), [
+            'title' => 'Revision feedback quiz', 'exam_type_id' => $type->id,
+            'time_limit' => 90, 'passing_percent' => 80, 'attempt_limit' => 1,
+            'published' => 1, 'live_feedback' => 1,
+            'questions_payload' => json_encode([$question], JSON_THROW_ON_ERROR),
+        ])->assertSessionHasNoErrors();
+        $quiz = CourseExam::sole();
+        $this->actingAs($student)->post(route('account.assessment-attempts.start', $quiz))->assertRedirect();
+        $attempt = ExamAttempt::sole();
+        $show = route('account.assessment-attempts.show', $attempt);
+        $revision = $show.'?review=revision';
+        $this->get($revision)->assertOk()->assertDontSee('Correct option explanation')
+            ->assertDontSee('Wrong option explanation')->assertDontSee('Revision reference');
+        $this->postJson(route('account.assessment-attempts.feedback', $attempt), ['question' => 0, 'answer' => 'b'])
+            ->assertOk()->assertJsonPath('choice_feedback.correct_feedback', 'Correct option explanation');
+        $this->post(route('account.assessment-attempts.submit', $attempt), ['answers' => [0 => 'a']])->assertRedirect($show);
+        $this->assertSame('b', $attempt->fresh()->answers[0]);
+        $before = $attempt->fresh()->getRawOriginal();
+        $this->get($revision)->assertOk()->assertSee('assessment-revision-reveal', false)
+            ->assertSeeInOrder(['Reveal answer and explanation', 'Wrong option explanation', 'Correct option explanation', 'Revision reference']);
+        $this->assertSame($before, $attempt->fresh()->getRawOriginal());
+        $this->assertDatabaseCount('exam_attempts', 1);
+        $this->actingAs($other)->get($revision)->assertNotFound();
+    }
+
 }

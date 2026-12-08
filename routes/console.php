@@ -53,6 +53,63 @@ Artisan::command('exams:publish-expanded-specialized-practice', function () {
     }
 })->purpose('Publish twenty additional English practice exams with 50 questions and a 120-minute timer');
 
+Artisan::command('exams:populate-general-knowledge-feedback {--apply : Write the verified feedback to the existing draft}', function () {
+    $pack = json_decode(file_get_contents(base_path('support/exam-feedback/general-knowledge-720152.json')), true, 512, JSON_THROW_ON_ERROR);
+    try {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($pack) {
+            $exam = \App\Models\CourseExam::query()->lockForUpdate()->findOrFail($pack['exam_id']);
+            if ((int) $exam->public_id !== $pack['public_id'] || $exam->title !== $pack['title']
+                || $exam->kind !== 'exam' || $exam->published || $exam->course_id !== null
+                || !$exam->live_feedback || (int) $exam->featured_media_id !== $pack['featured_media_id']) {
+                throw new \RuntimeException('Target identity, draft status, live feedback or featured media changed. No updates applied.');
+            }
+            $questions = $exam->questions;
+            if (count($questions) !== 100 || count($pack['questions']) !== 100) {
+                throw new \RuntimeException('Expected exactly 100 existing questions.');
+            }
+            $changed = 0;
+            foreach ($pack['questions'] as $index => $entry) {
+                $current = $questions[$index];
+                foreach ($entry['identity'] as $field => $expected) {
+                    if (($current[$field] ?? null) !== $expected) {
+                        throw new \RuntimeException('Question '.($index + 1).' field '.$field.' changed. No updates applied.');
+                    }
+                }
+                $feedback = $entry['feedback'];
+                $fields = ['feedback_a', 'feedback_b', 'feedback_c', 'feedback_d', 'feedback_reference'];
+                if (array_diff($fields, array_keys($feedback)) || array_diff(array_keys($feedback), $fields)) {
+                    throw new \RuntimeException('Feedback pack has unexpected fields.');
+                }
+                foreach ($feedback as $key => $reason) {
+                    if (!is_string($reason) || blank($reason) || mb_strlen($reason) > ($key === 'feedback_reference' ? 500 : 800)) {
+                        throw new \RuntimeException('Invalid feedback for question '.($index + 1));
+                    }
+                    if (filled($current[$key] ?? null) && $current[$key] !== $reason) {
+                        throw new \RuntimeException('Existing detailed feedback differs for question '.($index + 1).'. No updates applied.');
+                    }
+                    $questions[$index][$key] = $reason;
+                }
+                if ($questions[$index] !== $current) {
+                    $changed++;
+                }
+            }
+            if ($this->option('apply') && $changed > 0) {
+                $exam->update(['questions' => $questions]);
+                $this->info('APPLIED: 100 questions, 400 option explanations, 100 reference/context fields. Cover, settings and existing attempts unchanged.');
+            } elseif ($changed === 0) {
+                $this->info('ALREADY_APPLIED: all detailed feedback matches.');
+            } else {
+                $this->info('DRY_RUN_PASS: 100 questions, 400 option explanations, 100 reference/context fields. No changes made.');
+            }
+
+            return 0;
+        });
+    } catch (\Throwable $error) {
+        $this->error('Feedback import rejected: '.$error->getMessage());
+        return 1;
+    }
+})->purpose('Safely enrich existing draft exam 720152 without changing its question identities or cover');
+
 
 Artisan::command('social-media:publish-due', function () {
     if (!config('social-publishing.enabled') || !config('social-publishing.scheduler_enabled')) {

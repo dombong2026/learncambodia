@@ -38,7 +38,7 @@
             <x-assessment-pdf-resources :attempt="$attempt" />
             <p class="mt-3">Time remaining: <output data-exam-countdown data-expires="{{ $attempt->expires_at->getTimestamp() }}" class="font-bold tabular-nums"></output></p>
         </section>
-        <form data-exam-attempt method="post" action="{{ route('guest-assessments.submit', $attempt) }}" class="mt-5 space-y-4">
+        <form data-exam-attempt method="post" action="{{ route('guest-assessments.submit', $attempt) }}" @if($guestFeedbackAllowed ?? false) data-feedback-url="{{ route('guest-assessments.feedback', [$attempt, 'lang' => app()->getLocale()]) }}" @endif class="mt-5 space-y-4">
             @csrf
             @include('partials.assessment-navigation')
             @foreach($attempt->snapshot['questions'] as $index => $question)

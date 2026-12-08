@@ -9,6 +9,12 @@
         default => array_filter(collect($question)->only('a','b','c','d')->all(), 'filled'),
     };
     $scored = \App\Support\AssessmentQuestions::scored($question);
+    $isChoice = \App\Support\AssessmentQuestions::hasChoiceFeedback($question);
+    $isGuest = $guestAttempt ?? false;
+    $eraPractice = (int) $attempt->exam?->public_id === 351997;
+    $showFeedback = $isGuest ? ($guestFeedbackAllowed ?? false) && $format === 'choice' : ($attempt->snapshot['live_feedback'] ?? false);
+    $choiceReview = (!$editable && $showFeedback)
+        ? \App\Support\AssessmentQuestions::choiceFeedback($question, (string) $saved) : null;
 @endphp
 <fieldset id="assessment-question-{{ $index + 1 }}" style="scroll-margin-top:8rem" data-attempt-question="{{ $index }}" @if(!$editable) data-answer-locked @endif class="workspace-panel space-y-3 p-5">
     <legend class="max-w-full break-words px-2 font-bold">{{ $index + 1 }}. {{ $question['prompt'] }}</legend>
@@ -56,9 +62,11 @@
         <output data-order-status role="status" class="text-sm"></output>
     @else
         @foreach($choices as $choice => $text)
-            <label class="flex items-start gap-3 rounded-lg border border-slate-300 p-3 text-sm dark:border-slate-700">
+            <label @if($isChoice) data-exam-choice="{{ $choice }}" @endif class="flex items-start gap-3 rounded-lg border p-3 text-sm {{ $choiceReview && $choice === $choiceReview['correct_key'] ? 'border-green-600 ring-1 ring-green-600' : ($choiceReview && $choice === $choiceReview['selected_key'] ? 'border-red-600 ring-1 ring-red-600' : 'border-slate-300 dark:border-slate-700') }}">
                 <input data-exam-answer class="mt-0.5" type="radio" name="answers[{{ $index }}]" value="{{ $choice }}" @checked((string)$choice === $value) @disabled(!$editable)>
-                <span class="min-w-0 break-words">{{ $text }}</span>
+                <span class="min-w-0 break-words">@if($isChoice)<strong>{{ strtoupper($choice) }}.</strong> @endif{{ $text }}
+                    @if($isChoice)<span data-exam-choice-state @if(!$choiceReview || ($choice !== $choiceReview['correct_key'] && $choice !== $choiceReview['selected_key'])) hidden @endif class="block font-semibold">{{ $choiceReview && $choice === $choiceReview['correct_key'] ? __('learning_reader.correct_answer') : ($choiceReview && $choice === $choiceReview['selected_key'] ? __('learning_reader.incorrect') : '') }}</span>@endif
+                </span>
             </label>
         @endforeach
     @endif
@@ -69,10 +77,13 @@
             data-choose="{{ __('learning_reader.choose') }}" data-checking="{{ __('learning_reader.checking') }}"
             data-error="{{ __('learning_reader.error') }}" data-locked="{{ __('learning_reader.locked') }}"></span>
     @endif
-    @if(($attempt->snapshot['live_feedback'] ?? false) && $scored && !\App\Support\AssessmentQuestions::manual($question))
+    @if($showFeedback && $scored && !\App\Support\AssessmentQuestions::manual($question))
         @if($editable)
-            <button type="button" data-exam-check class="rounded-lg border px-3 py-1.5 text-sm font-semibold">{{ __('learning_reader.check') }}</button>
+            <button type="button" data-exam-check class="rounded-lg border px-3 py-1.5 text-sm font-semibold">{{ __($eraPractice ? 'learning_reader.check_now' : 'learning_reader.check') }}</button>
         @endif
-        <p data-exam-feedback class="text-sm" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $question['feedback'] ?? '' }}@endif</p>
+        <p data-exam-feedback class="text-sm whitespace-pre-wrap" role="status">@if(!$editable){{ \App\Support\AssessmentQuestions::correct($question, $saved) ? __('learning_reader.correct') : __('learning_reader.incorrect') }} {{ $eraPractice && $format === 'choice' && $choiceReview === null ? \App\Support\GuestAssessment::practiceFeedbackText($question) : (($question['feedback'] ?? null) === ($choiceReview['correct_feedback'] ?? null) ? '' : ($question['feedback'] ?? '')) }}@endif</p>
+        @if($isChoice)
+            @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
+        @endif
     @endif
 </fieldset>

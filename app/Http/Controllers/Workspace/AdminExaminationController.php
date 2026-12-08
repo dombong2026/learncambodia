@@ -98,7 +98,7 @@ final class AdminExaminationController extends Controller
             'published' => ['sometimes', 'boolean'], 'live_feedback' => ['sometimes', 'boolean'],
             'guest_enabled' => ['sometimes', 'boolean'],
             'questions' => ['required', 'array', 'list', 'min:1', $kind === 'quiz' ? 'max:50' : 'max:200'],
-            'questions.*' => ['array:format,prompt,a,b,c,d,correct,points,passage,media_id,feedback'],
+            'questions.*' => ['array:format,prompt,a,b,c,d,correct,points,passage,media_id,feedback,feedback_a,feedback_b,feedback_c,feedback_d,feedback_reference'],
             'questions.*.format' => ['sometimes', Rule::in(array_keys(AssessmentQuestions::FORMATS))],
             'questions.*.prompt' => ['required', 'string', 'max:600'],
             'questions.*.a' => ['nullable', 'string', 'max:300'],
@@ -109,6 +109,11 @@ final class AdminExaminationController extends Controller
             'questions.*.passage' => ['nullable', 'string', 'max:12000'],
             'questions.*.media_id' => ['nullable', 'integer', 'min:1'],
             'questions.*.feedback' => ['nullable', 'string', 'max:800'],
+            'questions.*.feedback_a' => ['nullable', 'string', 'max:800'],
+            'questions.*.feedback_b' => ['nullable', 'string', 'max:800'],
+            'questions.*.feedback_c' => ['nullable', 'string', 'max:800'],
+            'questions.*.feedback_d' => ['nullable', 'string', 'max:800'],
+            'questions.*.feedback_reference' => ['nullable', 'string', 'max:500'],
             'questions.*.points' => ['required', 'integer', 'between:1,100'],
         ]);
         $data['questions'] = AssessmentQuestions::validate($data['questions']);

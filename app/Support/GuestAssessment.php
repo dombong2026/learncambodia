@@ -36,6 +36,21 @@ final class GuestAssessment
             && self::compatible($exam->course_id, $exam->pricing, $exam->questions ?? []);
     }
 
+    // Narrow rollout for the explicitly requested ERA practice examination.
+    // Other anonymous assessments retain their existing no-feedback policy.
+    public static function practiceFeedbackAllowed(CourseExam $exam): bool
+    {
+        return (int) $exam->public_id === 351997 && $exam->kind === 'exam'
+            && (bool) $exam->live_feedback;
+    }
+
+    public static function practiceFeedbackText(array $question): string
+    {
+        $key = $question['correct'] ?? '';
+        $answer = $question[$key] ?? '';
+        return trim(__('learning_reader.correct_answer').': '.$answer."\n".($question['feedback'] ?? ''));
+    }
+
     public static function identity(Request $request, bool $create = false): ?string
     {
         if ($request->user() || !$request->hasSession()) {

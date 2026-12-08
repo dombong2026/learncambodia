@@ -241,7 +241,9 @@ final class McpOAuthStandaloneAssessment
         $roundtrip = self::nativeSettings(['instructions' => $plain])['instructions_html'] ?? '';
         return $html !== $roundtrip || $exam->media()->exists()
             || collect($exam->questions ?? [])->contains(static fn ($q) => !in_array($q['format'] ?? 'choice', self::FORMATS, true)
-                || !empty($q['media_id']));
+                || !empty($q['media_id'])
+                || collect(['feedback_a', 'feedback_b', 'feedback_c', 'feedback_d', 'feedback_reference'])
+                    ->contains(static fn ($field) => filled($q[$field] ?? null)));
     }
 
     private static function digest(array $data): string

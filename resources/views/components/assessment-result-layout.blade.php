@@ -92,6 +92,8 @@
                             'choice', 'reading', 'listening' => $options[$answer] ?? $answer,
                             default => $answer,
                         };
+                        $choiceReview = ($attempt->snapshot['live_feedback'] ?? false)
+                            ? \App\Support\AssessmentQuestions::choiceFeedback($question, $answer) : null;
                         $feedback = \App\Support\AssessmentQuestions::manual($question)
                             ? ($attempt->grading[$index]['feedback'] ?? null)
                             : ($question['feedback'] ?? null);
@@ -125,18 +127,26 @@
                                 @endif
                                 <details class="assessment-revision-reveal">
                                     <summary>{{ __('assessment_experience.reveal') }}</summary>
-                                    <p class="assessment-result-response"><strong>{{ __('learning_reader.correct_answer') }}</strong> {{ $correctAnswer }}</p>
-                                    @if(filled($feedback))
+                                    @if($choiceReview)
+                                        @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
+                                    @else
+                                        <p class="assessment-result-response"><strong>{{ __('learning_reader.correct_answer') }}</strong> {{ $correctAnswer }}</p>
+                                    @endif
+                                    @if(filled($feedback) && $feedback !== ($choiceReview['correct_feedback'] ?? null))
                                         <p class="assessment-result-response"><strong>{{ __('learning_reader.explanation') }}</strong> {{ $feedback }}</p>
                                     @endif
                                 </details>
                             @else
                                 <p class="assessment-review-outcome">{{ __('specialized_exam.review_'.$statuses[$index]) }}</p>
-                                <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
-                                @if($correctAnswer !== null)
-                                    <p class="assessment-result-response"><strong>{{ __('learning_reader.correct_answer') }}</strong> {{ $correctAnswer }}</p>
+                                @if($choiceReview)
+                                    @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
+                                @else
+                                    <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
+                                    @if($correctAnswer !== null)
+                                        <p class="assessment-result-response"><strong>{{ __('learning_reader.correct_answer') }}</strong> {{ $correctAnswer }}</p>
+                                    @endif
                                 @endif
-                                @if(filled($feedback))
+                                @if(filled($feedback) && $feedback !== ($choiceReview['correct_feedback'] ?? null))
                                     <p class="assessment-result-response"><strong>{{ __('specialized_exam.feedback') }}</strong> {{ $feedback }}</p>
                                 @endif
                             @endif
