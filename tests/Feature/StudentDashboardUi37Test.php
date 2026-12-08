@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\DashboardInsights;
 use App\Support\DashboardShowcase;
 use Database\Seeders\CategorySeeder;
+use Database\Seeders\CefrLevelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,7 +47,7 @@ final class StudentDashboardUi37Test extends TestCase
 
     public function test_dashboard_reuses_owned_learning_records_and_discoverable_recommendations(): void
     {
-        $this->seed(CategorySeeder::class);
+        $this->seed([CategorySeeder::class, CefrLevelSeeder::class]);
         $student = User::factory()->create(['role' => 'student']);
         $other = User::factory()->create(['role' => 'student']);
         $author = User::factory()->create(['role' => 'admin']);
