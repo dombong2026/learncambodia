@@ -95,11 +95,24 @@ final class StudentDashboardUi37Test extends TestCase
             'course_exam_id' => $exam->id, 'student_id' => $actor->id,
             'snapshot' => ['title' => $title, 'kind' => 'quiz', 'viewer_mode' => 'specialized'],
             'answers' => [], 'expires_at' => now()->addHour(), 'submitted_at' => $date, 'score' => $score,
-            'passed' => $score === null ? null : $score >= 70,
+            'passed' => $score !== null && $score >= 70,
         ]);
         $attempt = $makeAttempt($student, 'My submitted quiz', now()->subDays(2), 90);
         $makeAttempt($other, 'Foreign private result', now()->subDay(), 20);
         $makeAttempt($student, 'Unsubmitted result', null, null);
+
+        $courseType = ExamType::create(['name' => 'UI37 exam type', 'kind' => 'exam']);
+        $courseExam = CourseExam::create(['course_id' => $course->id, 'exam_type_id' => $courseType->id,
+            'title' => 'Course exam fixture', 'kind' => 'exam', 'questions' => [], 'time_limit' => 60,
+            'passing_percent' => 70, 'attempt_limit' => 2, 'published' => true]);
+        $makeCourseAttempt = fn (CourseEnrollment $enrollment, string $title, int $score) => ExamAttempt::create([
+            'course_exam_id' => $courseExam->id, 'course_enrollment_id' => $enrollment->id,
+            'student_id' => null, 'snapshot' => ['title' => $title, 'kind' => 'exam', 'viewer_mode' => 'default'],
+            'answers' => [], 'expires_at' => now()->addHour(), 'submitted_at' => now()->subDays(3),
+            'score' => $score, 'passed' => $score >= 70,
+        ]);
+        $courseAttempt = $makeCourseAttempt($own, 'My course exam', 85);
+        $makeCourseAttempt($foreign, 'Foreign course exam', 25);
 
         $data = DashboardInsights::student($student);
         $showcase = DashboardShowcase::forRole('student', $data, $student);
@@ -110,15 +123,16 @@ final class StudentDashboardUi37Test extends TestCase
         $this->assertSame(1, $data['savedCount']);
         $this->assertSame([$saved->id], $data['savedCourses']->pluck('course_id')->all());
         $this->assertSame([$related->id, $unrelated->id], $data['recommendations']->modelKeys());
-        $this->assertSame([80, 90], $data['recentResults']->pluck('score')->map(fn ($score) => (int) $score)->all());
-        $this->assertSame(route($attempt->resultRoute(), $attempt), $data['recentResults']->last()['url']);
-        $this->assertSame(2, count(array_filter($data['studyWeek'], fn ($day) => $day['active'])));
+        $this->assertSame([80, 90, 85], $data['recentResults']->pluck('score')->map(fn ($score) => (int) $score)->all());
+        $this->assertSame(route($attempt->resultRoute(), $attempt), $data['recentResults'][1]['url']);
+        $this->assertSame(route('account.exam-attempts.show', [$own, $courseAttempt]), $data['recentResults']->last()['url']);
+        $this->assertSame(3, count(array_filter($data['studyWeek'], fn ($day) => $day['active'])));
         $this->assertFalse($data['studyWeek'][5]['active']);
 
         $this->actingAs($student)->get(route('account.overview', ['lang' => 'en']))
-            ->assertOk()->assertSee('My submitted quiz')->assertSee('Course practice fixture')
+            ->assertOk()->assertSee('My submitted quiz')->assertSee('Course practice fixture')->assertSee('My course exam')
             ->assertSee('ui37-saved')->assertSee('ui37-related')
-            ->assertDontSee('Foreign private result')->assertDontSee('Unsubmitted result')
+            ->assertDontSee('Foreign private result')->assertDontSee('Unsubmitted result')->assertDontSee('Foreign course exam')
             ->assertDontSee('ui37-private-draft');
     }
 }
