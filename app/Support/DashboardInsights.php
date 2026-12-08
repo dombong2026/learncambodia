@@ -138,7 +138,7 @@ final class DashboardInsights
             ->map(fn($date)=>Carbon::parse($date)->toDateString())->unique()->flip();
         $today = now()->startOfDay();
         $streak = 0;
-        $cursor = $dates->has($today->toDateString()) ? $today : $today->copy()->subDay();
+        $cursor = $dates->has($today->toDateString()) ? $today->copy() : $today->copy()->subDay();
         while ($dates->has($cursor->toDateString()) && $streak < 35) {
             $streak++;
             $cursor->subDay();
