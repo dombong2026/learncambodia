@@ -40,6 +40,7 @@
         </section>
         <form data-exam-attempt method="post" action="{{ route('guest-assessments.submit', $attempt) }}" class="mt-5 space-y-4">
             @csrf
+            @include('partials.assessment-navigation')
             @foreach($attempt->snapshot['questions'] as $index => $question)
                 @include('workspace.student.assessment-question', ['guestAttempt' => true])
             @endforeach
