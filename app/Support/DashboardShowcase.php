@@ -98,6 +98,9 @@ final class DashboardShowcase
     private static function student(array $data, ?User $actor): array
     {
         $courses = $data['activeCourses'];
+        $resume = $courses->first(fn ($enrollment) =>
+            (int) $enrollment->completed_lessons_count < (int) $enrollment->course->lessons_count)
+            ?? $courses->first();
         $rings = [];
         foreach ($courses->take(2) as $enrollment) {
             $total = max(0, (int) ($enrollment->course?->lessons_count ?? 0));
@@ -125,9 +128,10 @@ final class DashboardShowcase
             'status' => __('dashboard.study_streak'),
             'status_count' => $data['stats'][4]['value'],
             'feature_title' => __('dashboard.feature_student'),
-            'feature_description' => __('dashboard.self_reported'),
-            'feature_url' => route('account.progress.index'),
-            'feature_link' => __('dashboard.resume_learning'),
+            'feature_description' => $resume?->course?->title ?? __('dashboard.no_course_detail'),
+            'feature_url' => $resume ? route('account.enrollments.show', $resume) : route('account.courses.index'),
+            'feature_link' => $resume ? __('dashboard.resume_learning') : __('dashboard.browse_catalogue'),
+            'status_url' => route('account.progress.index'),
             'rings' => $rings,
             'timeline_title' => __('dashboard.student_planner'),
             'timeline' => array_slice($schedule,0,4),
