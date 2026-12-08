@@ -41,7 +41,7 @@ final class StandaloneAssessmentTest extends TestCase
             ['format' => 'speaking', 'prompt' => 'Introduce yourself'],
             ['format' => 'fill', 'prompt' => 'The capital is ____', 'correct' => 'Phnom Penh|PP'],
         ];
-        $data = ['title' => 'Independent language quiz', 'exam_type_id' => $type->id, 'time_limit' => 9,
+        $data = ['title' => 'Independent language quiz', 'exam_type_id' => $type->id, 'time_limit' => 60,
             'passing_percent' => 70, 'attempt_limit' => 1, 'gamified' => 1, 'live_feedback' => 1, 'published' => 1,
             'public_requirement' => 'Have headphones ready.', 'content_language' => 'English and Mandarin',
             'questions_payload' => json_encode(array_map(fn ($question) => $question + ['points' => 1], $questions))];
@@ -49,7 +49,10 @@ final class StandaloneAssessmentTest extends TestCase
         $quiz = CourseExam::sole();
         $this->assertNull($quiz->course_id);
         $this->assertSame('quiz', $quiz->kind);
-        $this->post(route('admin.quizzes-manager.store'), array_replace($data, ['time_limit' => 31]))->assertSessionHasErrors('time_limit');
+        $this->assertSame(60, (int) $quiz->time_limit);
+        $this->patch(route('admin.quizzes-manager.update', $quiz), array_replace($data, ['time_limit' => 90]))->assertSessionHasNoErrors();
+        $this->assertSame(90, (int) $quiz->fresh()->time_limit);
+        $this->post(route('admin.quizzes-manager.store'), array_replace($data, ['time_limit' => 91]))->assertSessionHasErrors('time_limit');
         $this->get(route('admin.exams.edit', $quiz))->assertNotFound();
 
         $this->actingAs($student)->get(route('assessments.quizzes'))->assertOk()->assertSee($quiz->title);
@@ -63,7 +66,11 @@ final class StandaloneAssessmentTest extends TestCase
         $show = route('account.assessment-attempts.show', $attempt);
         $feedback = route('account.assessment-attempts.feedback', $attempt);
         $this->post(route('account.assessment-attempts.start', $quiz))->assertRedirect($show);
-        $this->get($show)->assertOk()->assertHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()')->assertSee('A reading passage.')->assertSee('Strongly agree')->assertDontSee('Review this choice.');
+        $this->get($show)->assertOk()->assertHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()')->assertSee('A reading passage.')->assertSee('Strongly agree')->assertDontSee('Review this choice.')
+            ->assertSee('data-assessment-navigation', false)->assertSee('href="#assessment-question-9"', false)
+            ->assertDontSee('Revision practice');
+        $this->assertSame(90, (int) round($attempt->created_at->diffInMinutes($attempt->expires_at)));
+        $this->get($show.'?review=revision')->assertOk()->assertDontSee('Reveal answer and explanation');
         $this->get($audio->json('url'))->assertOk();
         $this->actingAs($other)->get($show)->assertNotFound();
         $this->postJson($feedback, ['question' => 0, 'answer' => 'a'])->assertNotFound();
@@ -74,7 +81,15 @@ final class StandaloneAssessmentTest extends TestCase
             'answers' => [0 => 'a', 1 => 'a', 2 => 'My written response', 3 => 'true', 4 => 'b,a', 5 => '4', 6 => 'a', 8 => 'PP'],
             'recordings' => [7 => UploadedFile::fake()->createWithContent('speak.wav', $wav)],
         ])->assertRedirect($show);
-        $this->get($show)->assertOk()->assertSee('Waiting for writing or speaking grades');
+        $this->get($show)->assertOk()->assertSee('Waiting for writing or speaking grades')->assertSee('Revision practice');
+        $before = $attempt->fresh()->getRawOriginal();
+        $this->get($show.'?review=revision')->assertOk()
+            ->assertSee('Pick one')->assertSee('Reveal answer and explanation')->assertSee('Review this choice.')
+            ->assertDontSee('Write a response')->assertDontSee('How much do you agree?');
+        $this->assertSame($before, $attempt->fresh()->getRawOriginal());
+        $this->assertDatabaseCount('exam_attempts', 1);
+        $this->actingAs($other)->get($show.'?review=revision')->assertNotFound();
+        $this->actingAs($student);
         $this->get($audio->json('url'))->assertForbidden();
         $recording = route('assessments.recording', [$attempt, 7]);
         $this->actingAs($other)->get($recording)->assertNotFound();
@@ -122,6 +137,9 @@ final class StandaloneAssessmentTest extends TestCase
             $this->actingAs($student)->post($start)->assertRedirect();
             $attempt = ExamAttempt::where('course_exam_id', $exam->id)->sole();
             $this->postJson(route('account.assessment-attempts.feedback', $attempt), ['question' => 0, 'answer' => 'a'])->assertNotFound();
+            $this->post(route('account.assessment-attempts.submit', $attempt), ['answers' => [0 => 'b']])->assertRedirect();
+            $this->get(route('account.assessment-attempts.show', [$attempt, 'review' => 'revision']))->assertOk()
+                ->assertDontSee('Revision practice')->assertDontSee('Reveal answer and explanation')->assertDontSee('Correct answer');
         }
     }
 }
