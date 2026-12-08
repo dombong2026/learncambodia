@@ -127,9 +127,10 @@ final class DashboardInsights
             ->whereHas('enrollment',$scope)->pluck('submitted_at');
         // Only this student's submitted assessments; course results retain the
         // same approved/published enrollment boundary as the existing player.
-        $assessmentHistory = ExamAttempt::query()->where('student_id', $id)
-            ->whereNotNull('submitted_at')
-            ->where(fn ($query) => $query->whereNull('course_enrollment_id')
+        $assessmentHistory = ExamAttempt::query()->whereNotNull('submitted_at')
+            ->where(fn ($query) => $query
+                ->where(fn ($standalone) => $standalone->whereNull('course_enrollment_id')
+                    ->where('student_id', $id))
                 ->orWhereHas('enrollment', fn ($enrollment) => $scope($enrollment)
                     ->whereHas('course', fn ($course) => $course->published())));
         $assessmentDates = (clone $assessmentHistory)
