@@ -176,3 +176,10 @@
 }
 .assessment-result-next svg { flex: none; }
 .assessment-result :is(.assessment-review-tabs, .assessment-result-next) a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* UI.38: local, skin-inheriting self-check revision controls. */
+.assessment-revision-options { margin: .65rem 0; padding-inline-start: 1.3rem; list-style: disc; color: var(--result-muted); overflow-wrap: anywhere; }
+.assessment-revision-options li { margin-block: .25rem; white-space: pre-wrap; }
+.assessment-revision-reveal { margin-top: .75rem; padding: .65rem .8rem; border: 1px solid var(--result-border); border-radius: .65rem; background: var(--result-number); }
+.assessment-revision-reveal summary { cursor: pointer; font-size: .875rem; font-weight: 750; min-height: 2.75rem; align-content: center; }
+.assessment-revision-reveal summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
