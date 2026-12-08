@@ -91,7 +91,7 @@ final class AdminExaminationController extends Controller
             'public_requirement' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'content_language' => ['sometimes', 'nullable', 'string', 'max:100'],
             'instructions' => ['nullable', 'string', 'max:15000'],
-            'time_limit' => ['required', 'integer', $kind === 'quiz' ? 'between:1,30' : 'between:1,240'],
+            'time_limit' => ['required', 'integer', $kind === 'quiz' ? 'between:1,90' : 'between:1,240'],
             'passing_percent' => ['required', 'integer', 'between:1,100'],
             'attempt_limit' => ['required', 'integer', 'between:1,10'],
             'shuffle' => ['sometimes', 'boolean'], 'gamified' => ['sometimes', 'boolean'],
