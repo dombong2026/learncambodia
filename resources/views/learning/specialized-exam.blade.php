@@ -18,7 +18,7 @@
     @vite('resources/js/workspace.ts')
     <link rel="stylesheet" href="{{ asset('css/specialized-exam.css') }}?v=4">
     @if(isset($attempt) && $attempt->submitted_at)
-        <link rel="stylesheet" href="{{ asset('css/assessment-results.css') }}?v=2">
+        <link rel="stylesheet" href="{{ asset('css/assessment-results.css') }}?v=3">
     @endif
 @endpush
 
