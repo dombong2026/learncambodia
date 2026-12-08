@@ -216,11 +216,7 @@
                 action="{{ route('specialized-exams.attempts.submit', $attempt) }}"
                 data-feedback-url="{{ route('specialized-exams.attempts.feedback', $attempt) }}">
                 @csrf
-                @if($attempt->snapshot['gamified'])
-                    <label><span data-exam-progress></span>
-                        <progress data-exam-meter value="0" max="{{ count($attempt->snapshot['questions']) }}"></progress>
-                    </label>
-                @endif
+            @include('partials.assessment-navigation')
                 @foreach($attempt->snapshot['questions'] as $index => $question)
                     <div class="specialized-exam-question">
                         @include('workspace.student.assessment-question')
