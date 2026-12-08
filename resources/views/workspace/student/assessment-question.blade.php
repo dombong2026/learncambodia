@@ -10,7 +10,7 @@
     };
     $scored = \App\Support\AssessmentQuestions::scored($question);
 @endphp
-<fieldset data-attempt-question="{{ $index }}" @if(!$editable) data-answer-locked @endif class="workspace-panel space-y-3 p-5">
+<fieldset id="assessment-question-{{ $index + 1 }}" style="scroll-margin-top:8rem" data-attempt-question="{{ $index }}" @if(!$editable) data-answer-locked @endif class="workspace-panel space-y-3 p-5">
     <legend class="max-w-full break-words px-2 font-bold">{{ $index + 1 }}. {{ $question['prompt'] }}</legend>
     <p class="text-xs text-slate-500 dark:text-slate-400">{{ $scored ? trans_choice('learning_reader.points', $question['points']) : __('learning_reader.unscored') }}</p>
     @if($format === 'reading')
