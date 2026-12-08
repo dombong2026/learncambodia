@@ -64,7 +64,7 @@
                         @endforeach
                     </select>
                 </label>
-                @foreach(['time_limit'=>['Time limit (minutes)',$quiz ? 5 : 60,$quiz ? 30 : 240], 'passing_percent'=>['Pass score (%)',70,100], 'attempt_limit'=>['Attempts allowed',2,10]] as $field=>[$label,$default,$maximum])
+                @foreach(['time_limit'=>['Time limit (minutes)',$quiz ? 5 : 60,$quiz ? 90 : 240], 'passing_percent'=>['Pass score (%)',70,100], 'attempt_limit'=>['Attempts allowed',2,10]] as $field=>[$label,$default,$maximum])
                     <label class="builder-field">{{ $label }}
                         <input name="{{ $field }}" type="number" min="1" max="{{ $maximum }}" value="{{ old($field, $exam->$field ?? $default) }}" required>
                     </label>
