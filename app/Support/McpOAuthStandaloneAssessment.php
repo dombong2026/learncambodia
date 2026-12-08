@@ -95,7 +95,7 @@ final class McpOAuthStandaloneAssessment
                 'settings.exam_type_id' => ['required', 'integer', 'min:1'],
                 'settings.title' => ['required', 'string', 'max:160'],
                 'settings.instructions' => ['present', 'nullable', 'string', 'max:15000'],
-                'settings.time_limit' => ['required', 'integer', $args['kind'] === 'quiz' ? 'between:1,30' : 'between:1,240'],
+                'settings.time_limit' => ['required', 'integer', $args['kind'] === 'quiz' ? 'between:1,90' : 'between:1,240'],
                 'settings.passing_percent' => ['required', 'integer', 'between:1,100'],
                 'settings.attempt_limit' => ['required', 'integer', 'between:1,10'],
                 'settings.shuffle' => ['required', 'boolean'],
