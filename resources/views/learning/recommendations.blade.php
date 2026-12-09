@@ -4,7 +4,6 @@
 @section('content')
 @php
     $a=\App\Support\Appearance::approved('recommendations');
-    $approvedCount=$enrollments->where('status','approved')->count();
 @endphp
 <x-learning-hero :title="$a['hero_heading']" :subtitle="$a['hero_intro']" eyebrow="Recommendations / Learning pathways" icon="compass"
     :action-url="'#recommended-courses'" action-label="Explore learning pathways"
@@ -12,16 +11,71 @@
         ['value'=>$student?number_format($approvedCount):'—','label'=>'Your approved course enrollments','icon'=>'book-open'],
         ['value'=>$student?number_format($completedLessons):'—','label'=>'Your completed lessons','icon'=>'check-check'],
     ]"/>
+@if($student)
+<x-learning-section id="my-learning-path" :title="__('learning_path.heading')" :subtitle="__('learning_path.intro')" eyebrow="Learn Cambodia" tone="mist"
+    :action-url="route('account.progress.index', ['lang' => app()->getLocale()])" :action-label="__('learning_path.full_progress')">
+    <div class="grid gap-7 lg:grid-cols-2">
+        <div class="rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-700 dark:bg-[#173655]" data-learning-path-resume>
+            <h3 class="text-xl font-black">{{ __('learning_path.continue') }}</h3>
+            <div class="mt-5 space-y-3">
+                @forelse($resumeCourses as $enrollment)
+                    @php
+                        $total = $enrollment->course->lessons_count;
+                        $completed = min($total, $enrollment->completed_lessons_count);
+                        $percent = $total > 0 ? (int) round(100 * $completed / $total) : 0;
+                    @endphp
+                    <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                        <p class="break-words text-sm font-bold">{{ $enrollment->course->title }}</p>
+                        <p class="mt-2 text-xs text-slate-500 dark:text-slate-300">{{ __('learning_path.lesson_count', ['completed' => $completed, 'total' => $total]) }}</p>
+                        <div class="mt-3 flex items-center gap-4">
+                            <progress class="h-3 w-full flex-1 accent-blue-700" value="{{ $completed }}" max="{{ max(1, $total) }}" aria-label="{{ __('learning_path.progress') }}">{{ $percent }}%</progress>
+                            <span class="text-xs font-bold tabular-nums">{{ $percent }}%</span>
+                        </div>
+                        <a class="mt-3 inline-block text-sm font-bold underline" href="{{ route('account.enrollments.show', [$enrollment, 'lang' => app()->getLocale()]) }}">{{ $total > 0 && $completed === $total ? __('learning_path.review_course') : __('learning_path.continue') }}</a>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500 dark:text-slate-300">{{ __('learning_path.no_courses') }}</p>
+                    <a href="{{ route('courses.index', ['lang' => app()->getLocale()]) }}" class="mt-3 inline-block text-sm font-bold underline">{{ __('learning_path.browse') }}</a>
+                @endforelse
+            </div>
+        </div>
+        <div class="rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-700 dark:bg-[#173655]" data-learning-path-revision>
+            <h3 class="text-xl font-black">{{ __('learning_path.revision') }}</h3>
+            <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">{{ __('learning_path.revision_intro') }}</p>
+            <div class="mt-5 space-y-3">
+                @forelse($revisionAttempts as $attempt)
+                    @php
+                        $review = ($attempt->snapshot['kind'] ?? 'exam') === 'quiz' && ($attempt->snapshot['live_feedback'] ?? false) ? 'revision' : 'mistakes';
+                    @endphp
+                    <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                        <p class="break-words text-sm font-bold">{{ $attempt->exam->title }}</p>
+                        <p class="mt-2 text-xs text-slate-500 dark:text-slate-300">{{ __('learning_path.score', ['score' => $attempt->score]) }}</p>
+                        <a class="mt-3 inline-block text-sm font-bold underline" href="{{ route($attempt->resultRoute(), [$attempt, 'review' => $review, 'lang' => app()->getLocale()]) }}">{{ __('learning_path.review_result') }}</a>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500 dark:text-slate-300">{{ __('learning_path.no_revision') }}</p>
+                @endforelse
+            </div>
+            <a class="mt-5 inline-block text-sm font-bold underline" href="{{ route('account.practice.history', ['lang' => app()->getLocale()]) }}">{{ __('learning_path.practice_history') }}</a>
+            @if($focusLevel)
+                <div class="mt-6 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                    <p class="text-sm font-bold">{{ __('learning_path.focus', ['level' => $focusLevel]) }}</p>
+                    <p class="mt-2 text-xs leading-7 text-slate-500 dark:text-slate-300">{{ __('learning_path.focus_note') }}</p>
+                    <a class="mt-3 inline-block text-sm font-bold underline" href="{{ route('cefr.index', ['practice' => $focusLevel, 'lang' => app()->getLocale()]) }}">{{ __('learning_path.level_practice') }}</a>
+                </div>
+            @endif
+        </div>
+    </div>
+</x-learning-section>
+@endif
 <x-learning-section id="recommended-courses" :title="$a['courses_heading']" eyebrow="Relevant learning opportunities" tone="white" :action-url="route('courses.index')" action-label="All published courses"
-    :subtitle="$student && $enrollments->isNotEmpty()
-        ? 'These matching courses share a category with your existing enrollments. This is a transparent category-based recommendation, not an AI judgment or official placement.'
-        : 'Explore genuinely published study opportunities. Sign in and enroll to receive category-based learning suggestions from your own study history.'">
+    :subtitle="$matchingCategories ? __('learning_path.related') : ($student ? __('learning_path.discovery') : 'Explore genuinely published study opportunities. Sign in and enroll to receive category-based learning suggestions from your own study history.')">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ui17-grid">
         @forelse($suggestions as $course)
             <x-public-course-card :course="$course" :show-corner-icon="false" :home-card="true"/>
         @empty
             <div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-[#f8fafc] p-10 text-sm leading-8 text-slate-600 dark:border-slate-700 dark:bg-[#163454] dark:text-slate-300">
-                No additional published course currently matches your enrolled learning categories.
+                {{ __('learning_path.no_suggestions') }}
                 <a href="{{ route('categories.index') }}" class="ml-1 font-black text-[#a87a29] underline">Explore different subjects</a>.
             </div>
         @endforelse
@@ -54,6 +108,9 @@
                         <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                             <p class="text-sm font-bold">{{ $attempt->quiz?->title }}</p>
                             <p class="mt-2 text-xs text-slate-500 dark:text-slate-300">{{ $attempt->score_percent }}% practice score · {{ $attempt->passed?'Meets quiz threshold':'More study may help' }}</p>
+                            @if($attempt->quiz && $attempt->enrollment && $attempt->quiz->course_id === $attempt->enrollment->course_id && $attempt->passed === false)
+                                <a class="mt-3 inline-block text-sm font-bold underline" href="{{ route('account.practice.result', [$attempt->enrollment, $attempt->quiz, $attempt, 'lang' => app()->getLocale()]) }}">{{ __('learning_path.review_result') }}</a>
+                            @endif
                         </div>
                     @empty<p class="text-sm leading-7 text-slate-500">You have not submitted a practice quiz yet.</p>@endforelse
                 </div>
@@ -79,7 +136,7 @@
     <div class="grid gap-5 md:grid-cols-2">
         <div class="premium-card rounded-3xl border border-slate-200 bg-[#f8fafc] p-7 dark:border-slate-700 dark:bg-[#193759]">
             <h3 class="text-lg font-black">Own learning interests</h3>
-            <p class="mt-3 text-sm leading-8 text-slate-600 dark:text-slate-300">Once you enroll, the system suggests other currently published courses from the same approved subject categories. Previously requested courses are excluded from suggestions.</p>
+            <p class="mt-3 text-sm leading-8 text-slate-600 dark:text-slate-300">{{ __('learning_path.rules') }}</p>
         </div>
         <div class="premium-card rounded-3xl border border-slate-200 bg-[#f8fafc] p-7 dark:border-slate-700 dark:bg-[#193759]">
             <h3 class="text-lg font-black">No automated high-stakes profiling</h3>

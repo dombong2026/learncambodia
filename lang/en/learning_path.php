@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'heading' => 'My learning path',
+    'intro' => 'Continue your approved courses and review your own recent assessment results.',
+    'full_progress' => 'View full progress',
+    'continue' => 'Continue learning',
+    'lesson_count' => ':completed of :total lessons completed',
+    'progress' => 'Lesson completion progress',
+    'review_course' => 'Review course',
+    'no_courses' => 'No approved courses yet.',
+    'browse' => 'Browse courses',
+    'revision' => 'Suggested revision',
+    'revision_intro' => 'Review recent assessments that did not meet their passing threshold. Reviewing does not consume another attempt.',
+    'score' => 'Score: :score%',
+    'review_result' => 'Review result',
+    'no_revision' => 'No recent graded assessments need revision based on this rule.',
+    'practice_history' => 'My practice history',
+    'focus' => 'Course focus: :level',
+    'focus_note' => 'This level comes from your recent approved course, not a proficiency or placement result.',
+    'level_practice' => 'Explore level practice',
+    'related' => 'Suggested courses share an approved enrollment category; matching course levels are shown first when available.',
+    'discovery' => 'Explore other published courses. Previously requested courses are excluded.',
+    'no_suggestions' => 'No additional published courses are currently available.',
+    'rules' => 'Suggestions use approved enrollment categories and explicit course levels when available, with public discovery as a fallback. All previously requested courses are excluded.',
+];
