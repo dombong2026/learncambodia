@@ -48,10 +48,12 @@
                 <button type="button" data-editor-command="removeFormat" class="rich-tool" title="Clear formatting">Clear</button>
                 <button type="button" data-editor-command="undo" class="rich-tool" title="Undo" aria-label="Undo">↶</button>
                 <button type="button" data-editor-command="redo" class="rich-tool" title="Redo" aria-label="Redo">↷</button>
+                @unless($context === 'email')
                 <label class="rich-tool inline-flex cursor-pointer items-center" title="{{ $lessonEditor ? 'Upload an image, video, audio file or document' : 'Insert image, audio or video' }}">
                     {{ $lessonEditor ? 'Upload' : 'Media' }}
                     <input data-editor-upload type="file" accept="image/jpeg,image/png,image/gif,image/webp,audio/mpeg,audio/ogg,audio/wav,video/mp4,video/webm{{ $lessonEditor ? ',.pdf,.doc,.docx,.xls,.xlsx' : '' }}" class="sr-only" aria-label="{{ $lessonEditor ? 'Upload lesson file' : 'Upload an image, audio or video' }}">
                 </label>
+                @endunless
                 @if($lessonEditor)
                     <button type="button" data-lesson-insert="youtube" class="rich-tool">YouTube</button>
                     <button type="button" data-lesson-insert="code" class="rich-tool">Code</button>

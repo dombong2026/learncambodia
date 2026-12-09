@@ -195,6 +195,7 @@ final class WorkspaceMenu
             'system-settings/mcp' => 'terminal',
             'system-settings/openai' => 'braces',
             'system-settings/smtp' => 'smtp-envelope',
+            'system-settings/email-templates' => 'smtp-envelope',
             'system-settings/cloud-storage' => 'cloud-storage',
             'system-settings/player' => 'headphones',
             'academic-quality/gradebook' => 'chart-line',
