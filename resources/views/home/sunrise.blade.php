@@ -47,9 +47,10 @@
                     <a class="sr-button sr-primary" href="{{ auth()->check() ? route(auth()->user()->homeRouteName()) : route('courses.index') }}">{{ auth()->check() ? __('sunrise.workspace') : __('pages.browse_courses') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
                     <a class="sr-button sr-outline" href="{{ route('cefr.index') }}">{{ __('pages.find_your_level') }}</a>
                 </div>
-                <form class="sr-search" action="{{ route('courses.index') }}" method="GET" role="search">
-                    <label for="sunrise-search" class="sr-only">{{ __('frontend.search_courses') }}</label>
-                    <input id="sunrise-search" name="q" type="search" maxlength="80" placeholder="{{ __('pages.hero_search') }}">
+                <form class="sr-search" action="{{ route('public.search') }}" method="GET" role="search">
+                    <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
+                    <label for="sunrise-search" class="sr-only">{{ __('frontend.global_search_label') }}</label>
+                    <input id="sunrise-search" name="q" type="search" maxlength="200" placeholder="{{ __('frontend.global_search_placeholder') }}">
                     <button type="submit">{{ __('pages.search') }}</button>
                 </form>
             </div>

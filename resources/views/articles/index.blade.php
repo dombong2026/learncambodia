@@ -36,7 +36,7 @@
                     <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
                     @if($category)<input type="hidden" name="category" value="{{ $category->slug }}">@endif
                     <label for="blog-search" class="sr-only">Search published articles</label>
-                    <input id="blog-search" name="q" type="search" maxlength="80" value="{{ $search }}" placeholder="Search articles">
+                    <input id="blog-search" name="q" type="search" maxlength="200" value="{{ $search }}" placeholder="Search articles">
                     <button type="submit">Search</button>
                     @if($search !== '')<a href="{{ $index }}#article-directory">Clear</a>@endif
                 </form>

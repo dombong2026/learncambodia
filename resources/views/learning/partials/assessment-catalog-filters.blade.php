@@ -8,7 +8,7 @@
     <div class="assessment-filter-toolbar">
         <div class="assessment-filter-search">
             <label class="sr-only" for="assessment-search">{{ $searchLabel }}</label>
-            <input id="assessment-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80" placeholder="{{ $searchLabel }}">
+            <input id="assessment-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="200" placeholder="{{ $searchLabel }}">
             <button type="submit" aria-label="{{ __('pages.search') }}">
                 <x-workspace-icon name="search" class="h-4 w-4" />
                 <span>{{ __('pages.search') }}</span>

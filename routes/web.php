@@ -122,7 +122,8 @@ Route::post('/install/unlock', [InstallController::class, 'unlock'])
 Route::post('/install/complete', [InstallController::class, 'complete'])
     ->middleware('throttle:3,1')->name('install.complete');
 
-Route::get('/', [CatalogController::class, 'home'])->name('home');
+Route::get('/', [CatalogController::class, 'home'])->middleware('cache.headers:private;no_store')->name('home');
+Route::get('/search', [CatalogController::class, 'search'])->middleware('cache.headers:private;no_store')->name('public.search');
 Route::get('/promo-player/media/{media}', [\App\Http\Controllers\Workspace\AdminPromoPlayerController::class, 'media'])
     ->whereUuid('media')->name('promo-player.media');
 Route::get('/brand/assets/{slot}/{version}', [BrandAssetController::class, 'image'])
@@ -132,14 +133,14 @@ Route::get('/instructors', [PublicPeopleController::class, 'instructors'])->name
 Route::get('/instructors/{profile}', [PublicPeopleController::class, 'instructor'])->name('instructors.show');
 Route::get('/students', [PublicPeopleController::class, 'students'])->name('students.index');
 Route::get('/students/{profile}', [PublicPeopleController::class, 'student'])->name('students.show');
-Route::get('/courses', [PublicCourseController::class, 'index'])->name('courses.index');
+Route::get('/courses', [PublicCourseController::class, 'index'])->middleware('cache.headers:private;no_store')->name('courses.index');
 Route::get('/courses/{course:slug}', [PublicCourseController::class, 'show'])->name('courses.show');
 require __DIR__.'/student-library.php';
 Route::get('/reading', [LearningHubController::class,'reading'])->name('learning.reading');
 Route::get('/exam-catalog', [LearningHubController::class,'exams'])->name('learning.exams');
 Route::get('/exam-catalog/{course:slug}', [LearningHubController::class,'exam'])->name('learning.exam.show');
-Route::get('/assessments/exams', [AssessmentAccessController::class, 'catalog'])->name('assessments.exams');
-Route::get('/assessments/quizzes', [AssessmentAccessController::class, 'catalog'])->name('assessments.quizzes');
+Route::get('/assessments/exams', [AssessmentAccessController::class, 'catalog'])->middleware('cache.headers:private;no_store')->name('assessments.exams');
+Route::get('/assessments/quizzes', [AssessmentAccessController::class, 'catalog'])->middleware('cache.headers:private;no_store')->name('assessments.quizzes');
 Route::get('/assessments/{exam}', [AssessmentAccessController::class, 'show'])->name('assessments.show');
 Route::prefix('specialized-exams')->name('specialized-exams.')->controller(StudentExaminationController::class)->group(function (): void {
     Route::get('/attempts/{attempt}', 'showSpecialized')->whereNumber('attempt')->name('attempts.show');
@@ -180,7 +181,7 @@ Route::get('/help-center', [PublicHelpController::class,'index'])->name('help.in
 Route::get('/help-center/{kind}/{entry}', [PublicHelpController::class,'show'])->name('help.show');
 Route::get('/verify-certificate', CertificateVerificationController::class)
     ->middleware('throttle:30,1,certificate-verification')->name('certificates.verify');
-Route::get('/articles', [PublicArticleController::class, 'index'])->name('articles.index');
+Route::get('/articles', [PublicArticleController::class, 'index'])->middleware('cache.headers:private;no_store')->name('articles.index');
 Route::get('/articles/{article}', [PublicArticleController::class, 'show'])->name('articles.show');
 Route::get('/categories', [CatalogController::class, 'index'])->name('categories.index');
 Route::get('/categories/{category}', [CatalogController::class, 'show'])->name('categories.show');
