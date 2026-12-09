@@ -87,6 +87,7 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
       ['Security', '.system-settings-row:first-of-type'],
       ['Social Auth', '#social-providers'],
       ['SMTP', '#smtp-unlock-heading, #smtp-heading'],
+      ['Email Templates', '#email-subject'],
       ['MCP Management', '[data-mcp-manager]'],
       ['OpenAI API', '#openai-settings-heading'],
       ['Player Settings', '#audio-settings-heading'],
@@ -119,7 +120,7 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
       }
 
       await expect(settings.locator('a[data-workspace-link]')).toHaveText([
-        'Branding', 'Security', 'Social Auth', 'SMTP',
+        'Branding', 'Security', 'Social Auth', 'SMTP', 'Email Templates',
         'Cloud Storage', 'MCP Management', 'OpenAI API', 'Player Settings',
       ]);
 
@@ -185,6 +186,14 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
 
       await expect(page.locator('[data-workspace-content]').locator(selector))
         .toBeVisible();
+
+      if (label === 'Email Templates') {
+        await expect(page.locator('#email-subject')).toHaveValue('[[platform_name]] SMTP test');
+        await expect(page.locator('[data-rich-editor][data-editor-context="email"]')).toHaveCount(3);
+        await expect(page.getByTitle('Desktop email preview', { exact: true })).toBeVisible();
+        await page.getByText('Mobile preview', { exact: true }).click();
+        await expect(page.getByTitle('Mobile email preview', { exact: true })).toBeVisible();
+      }
 
       if (label === 'MCP Management') {
         const viewport = page.viewportSize();
