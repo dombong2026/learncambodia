@@ -227,6 +227,37 @@ final class McpOAuthStandaloneAssessmentTest extends TestCase
         $this->assertDatabaseCount('mcp_assessment_owners', 2);
     }
 
+    public function test_quiz_duration_expansion_preserves_mcp_draft_ownership_and_bounds(): void
+    {
+        $payload = $this->fixture('quiz', 1);
+        $payload['settings']['time_limit'] = 60;
+        $created = Builder::execute($this->actor, 'create_draft_assessment', $payload);
+        $args = ['kind' => 'quiz', 'assessment_id' => $created['resource_id']];
+        $read = Builder::execute($this->actor, 'get_draft_assessment', $args);
+        $this->assertSame(60, (int) $read['settings']['time_limit']);
+        $settings = $read['settings'];
+        $settings['time_limit'] = 90;
+        $updated = Builder::execute($this->actor, 'update_draft_assessment_settings', $args + [
+            'request_id' => (string) Str::uuid(), 'expected_version' => $read['version'], 'settings' => $settings,
+        ]);
+        $record = CourseExam::findOrFail($created['resource_id']);
+        $this->assertSame(90, (int) $record->time_limit);
+        $this->assertFalse($record->published);
+        $this->assertSame($read['questions'], $record->questions);
+
+        $settings['time_limit'] = 91;
+        try {
+            Builder::execute($this->actor, 'update_draft_assessment_settings', $args + [
+                'request_id' => (string) Str::uuid(), 'expected_version' => $updated['version'], 'settings' => $settings,
+            ]);
+            $this->fail('Quiz duration cap bypassed.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('settings.time_limit', $exception->errors());
+        }
+        $this->assertSame(90, (int) $record->fresh()->time_limit);
+        $this->assertDatabaseCount('mcp_assessment_owners', 1);
+    }
+
     public function test_owned_cover_attachment_and_rich_content_protection(): void
     {
         $payload = $this->fixture('quiz', 1);

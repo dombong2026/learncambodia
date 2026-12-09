@@ -27,6 +27,19 @@
             <audio controls preload="none" @if(isset($question['media_id'])) src="{{ route('editor-media.show', $question['media_id']) }}" @else hidden @endif></audio>
             <p data-exam-upload-status class="text-sm" role="status"></p>
         </div>
+        <details data-exam-choice-feedback class="sm:col-span-2 rounded-lg border border-slate-300 p-3 dark:border-slate-700">
+            <summary class="cursor-pointer font-semibold">{{ __('learning_reader.explanation') }} — A / B / C / D</summary>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                @foreach(['a','b','c','d'] as $choice)
+                    <label class="builder-field">Feedback {{ strtoupper($choice) }}
+                        <textarea name="questions[{{ $index }}][feedback_{{ $choice }}]" rows="3" maxlength="800">{{ $question['feedback_'.$choice] ?? '' }}</textarea>
+                    </label>
+                @endforeach
+                <label class="builder-field sm:col-span-2">{{ __('learning_reader.reference') }}
+                    <textarea name="questions[{{ $index }}][feedback_reference]" rows="2" maxlength="500">{{ $question['feedback_reference'] ?? '' }}</textarea>
+                </label>
+            </div>
+        </details>
         <label class="builder-field sm:col-span-2">Answer feedback (optional)
             <textarea name="questions[{{ $index }}][feedback]" rows="2" maxlength="800">{{ $question['feedback'] ?? '' }}</textarea>
         </label>

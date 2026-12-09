@@ -11,6 +11,23 @@
         $statuses[$index] = $status;
         $counts[$status]++;
     }
+    // Reveal keys only after submission of an explicitly live-feedback quiz.
+    // Existing caller authorization and the separate guest policy are unchanged.
+    $canRevise = (bool) $attempt->submitted_at
+        && ($attempt->snapshot['kind'] ?? 'exam') === 'quiz'
+        && ($attempt->snapshot['live_feedback'] ?? false);
+    $revisionFormats = ['choice', 'reading', 'boolean', 'order', 'short', 'fill'];
+    $revisionIndices = [];
+    if ($canRevise) {
+        foreach ($attempt->snapshot['questions'] as $index => $question) {
+            if (in_array($statuses[$index], ['incorrect', 'unanswered'], true)
+                && in_array($question['format'] ?? 'choice', $revisionFormats, true)
+                && filled($question['correct'] ?? null)) {
+                $revisionIndices[] = $index;
+            }
+        }
+    }
+    $reviewingRevision = $canRevise && request()->query('review') === 'revision';
     $reviewingMistakes = request()->query('review') === 'mistakes';
     $next = \App\Support\AssessmentCatalog::nextPractice($attempt, request()->user());
 @endphp
@@ -43,15 +60,23 @@
         <section class="assessment-result-questions" aria-labelledby="assessment-questionnaire-title">
             <h2 id="assessment-questionnaire-title">{{ __('specialized_exam.questionnaire') }}</h2>
             <div class="assessment-review-tabs">
-                <a href="{{ request()->fullUrlWithoutQuery('review') }}#assessment-questionnaire-title" @if(!$reviewingMistakes) aria-current="true" @endif>{{ __('specialized_exam.all_questions') }}</a>
-                <a href="{{ request()->fullUrlWithQuery(['review' => 'mistakes']) }}#assessment-questionnaire-title" @if($reviewingMistakes) aria-current="true" @endif>{{ __('specialized_exam.review_mistakes') }}</a>
+                <a href="{{ request()->fullUrlWithoutQuery('review') }}#assessment-questionnaire-title" @if(!$reviewingMistakes && !$reviewingRevision) aria-current="true" @endif>{{ __('specialized_exam.all_questions') }}</a>
+                <a href="{{ request()->fullUrlWithQuery(['review' => 'mistakes']) }}#assessment-questionnaire-title" @if($reviewingMistakes) aria-current="true" @endif>{{ __('specialized_exam.review_mistakes') }} ({{ $counts['incorrect'] + $counts['unanswered'] + $counts['partial'] }})</a>
+                @if($canRevise)
+                    <a href="{{ request()->fullUrlWithQuery(['review' => 'revision']) }}#assessment-questionnaire-title" @if($reviewingRevision) aria-current="true" @endif>{{ __('assessment_experience.revision') }} ({{ count($revisionIndices) }})</a>
+                @endif
             </div>
             @if($reviewingMistakes && !$counts['incorrect'] && !$counts['unanswered'] && !$counts['partial'])
                 <p>{{ __('specialized_exam.no_mistakes') }}</p>
             @endif
+            @if($reviewingRevision)
+                <p class="assessment-result-response">{{ __('assessment_experience.revision_help') }}</p>
+                @if($revisionIndices === [])<p>{{ __('assessment_experience.no_revision') }}</p>@endif
+            @endif
             <ol>
                 @foreach($attempt->snapshot['questions'] as $index => $question)
                     @continue($reviewingMistakes && !in_array($statuses[$index], $mistakeStatuses, true))
+                    @continue($reviewingRevision && !in_array($index, $revisionIndices, true))
                     @php
                         $answer = (string) ($attempt->answers[$index] ?? '');
                         $format = $question['format'] ?? 'choice';
@@ -67,18 +92,63 @@
                             'choice', 'reading', 'listening' => $options[$answer] ?? $answer,
                             default => $answer,
                         };
+                        $choiceReview = ($attempt->snapshot['live_feedback'] ?? false)
+                            ? \App\Support\AssessmentQuestions::choiceFeedback($question, $answer) : null;
                         $feedback = \App\Support\AssessmentQuestions::manual($question)
                             ? ($attempt->grading[$index]['feedback'] ?? null)
                             : ($question['feedback'] ?? null);
+                        $correctAnswer = null;
+                        if ($canRevise && in_array($format, $revisionFormats, true) && filled($question['correct'] ?? null)) {
+                            $key = $question['correct'];
+                            $correctAnswer = match($format) {
+                                'boolean' => __($key === 'true' ? 'specialized_exam.answer_yes' : 'specialized_exam.answer_no'),
+                                'choice', 'reading' => $options[$key] ?? null,
+                                'order' => implode(' → ', array_map(fn ($item) => $options[trim($item)] ?? trim($item), explode(',', $key))),
+                                default => implode(' / ', array_map('trim', explode('|', $key))),
+                            };
+                        }
                     @endphp
                     <li class="assessment-result-question" data-review-status="{{ $statuses[$index] }}">
-                        <span class="assessment-result-number" aria-hidden="true">{{ $loop->iteration }}</span>
+                        <span class="assessment-result-number" aria-hidden="true">{{ $index + 1 }}</span>
                         <div>
                             <p class="assessment-result-prompt">{{ $question['prompt'] }}</p>
-                            <p class="assessment-review-outcome">{{ __('specialized_exam.review_'.$statuses[$index]) }}</p>
-                            <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
-                            @if(filled($feedback))
-                                <p class="assessment-result-response"><strong>{{ __('specialized_exam.feedback') }}</strong> {{ $feedback }}</p>
+                            @if($reviewingRevision)
+                                @if($format === 'reading' && filled($question['passage'] ?? null))
+                                    <p class="assessment-result-response">{{ $question['passage'] }}</p>
+                                @endif
+                                @if(in_array($format, ['choice', 'reading', 'order'], true))
+                                    <ul class="assessment-revision-options">
+                                        @foreach(array_filter($options, 'filled') as $option)
+                                            <li>{{ $option }}</li>
+                                        @endforeach
+                                    </ul>
+                                @elseif($format === 'boolean')
+                                    <p class="assessment-result-response">{{ __('specialized_exam.answer_yes') }} / {{ __('specialized_exam.answer_no') }}</p>
+                                @endif
+                                <details class="assessment-revision-reveal">
+                                    <summary>{{ __('assessment_experience.reveal') }}</summary>
+                                    @if($choiceReview)
+                                        @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
+                                    @else
+                                        <p class="assessment-result-response"><strong>{{ __('learning_reader.correct_answer') }}</strong> {{ $correctAnswer }}</p>
+                                    @endif
+                                    @if(filled($feedback) && $feedback !== ($choiceReview['correct_feedback'] ?? null))
+                                        <p class="assessment-result-response"><strong>{{ __('learning_reader.explanation') }}</strong> {{ $feedback }}</p>
+                                    @endif
+                                </details>
+                            @else
+                                <p class="assessment-review-outcome">{{ __('specialized_exam.review_'.$statuses[$index]) }}</p>
+                                @if($choiceReview)
+                                    @include('partials.assessment-choice-feedback', ['choiceReview' => $choiceReview])
+                                @else
+                                    <p class="assessment-result-response"><strong>{{ __('specialized_exam.your_answer') }}</strong> {{ $response }}</p>
+                                    @if($correctAnswer !== null)
+                                        <p class="assessment-result-response"><strong>{{ __('learning_reader.correct_answer') }}</strong> {{ $correctAnswer }}</p>
+                                    @endif
+                                @endif
+                                @if(filled($feedback) && $feedback !== ($choiceReview['correct_feedback'] ?? null))
+                                    <p class="assessment-result-response"><strong>{{ __('specialized_exam.feedback') }}</strong> {{ $feedback }}</p>
+                                @endif
                             @endif
                         </div>
                     </li>

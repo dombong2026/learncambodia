@@ -5,7 +5,7 @@
 @endpush
 @if($attempt->submitted_at)
     @push(isset($lesson) ? 'focused-scripts' : 'workspace_styles')
-        <link rel="stylesheet" href="{{ asset('css/assessment-results.css') }}?v=2">
+        <link rel="stylesheet" href="{{ asset('css/assessment-results.css') }}?v=3">
     @endpush
 @endif
 @section('heading', $attempt->snapshot['title'])
@@ -67,11 +67,7 @@
         <form data-exam-attempt method="post" enctype="multipart/form-data" action="{{ $enrollment ? route('account.exam-attempts.submit', [$enrollment, $attempt] + $fromLesson) : route('account.assessment-attempts.submit', $attempt) }}"
             data-feedback-url="{{ $enrollment ? route('account.exam-attempts.feedback', [$enrollment, $attempt]) : route('account.assessment-attempts.feedback', $attempt) }}" class="mt-5 space-y-4">
             @csrf
-            @if($attempt->snapshot['gamified'])
-                <label class="block text-sm font-semibold"><span data-exam-progress></span>
-                    <progress data-exam-meter value="0" max="{{ count($attempt->snapshot['questions']) }}" class="mt-1 block w-full"></progress>
-                </label>
-            @endif
+            @include('partials.assessment-navigation')
             @foreach($attempt->snapshot['questions'] as $index => $question)
                 @include('workspace.student.assessment-question')
             @endforeach
