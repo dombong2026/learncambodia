@@ -25,7 +25,7 @@ final class AssessmentAccessController extends Controller
     {
         $kind = $request->routeIs('assessments.quizzes') ? 'quiz' : 'exam';
         $filters = array_filter($request->validate([
-            'q' => ['nullable', 'string', 'max:80'],
+            'q' => ['nullable', 'string', 'max:200'],
             'level' => ['nullable', Rule::in(AssessmentCatalog::LEVELS)],
             'skill' => ['nullable', Rule::in(array_keys(AssessmentCatalog::SKILLS))],
             'type' => ['nullable', 'integer', 'min:1'],
@@ -39,13 +39,14 @@ final class AssessmentAccessController extends Controller
         $items = $published
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $match) => $match->whereLike('title', '%'.$search.'%')
-                    ->orWhereHas('type', fn (Builder $type) => $type->whereLike('name', '%'.$search.'%')),
+                    ->orWhereHas('type', fn (Builder $type) => $type->whereLike('name', '%'.$search.'%'))
+                    ->when(preg_match('/^[1-9][0-9]{5}$/D', $search), fn (Builder $match) => $match->orWhere('public_id', (int) $search)),
             ))
             ->when($filters['level'] ?? null, AssessmentCatalog::level(...))
             ->when($filters['skill'] ?? null, AssessmentCatalog::skill(...))
             ->when($filters['type'] ?? null, fn (Builder $query, $type) => $query->where('exam_type_id', $type))
             ->when($filters['duration'] ?? null, fn (Builder $query, $duration) => $query->where('time_limit', '<=', $duration))
-            ->with(['type', 'featuredMedia'])->orderBy('title')->orderBy('id')->paginate(12)
+            ->with(['type', 'featuredMedia'])->orderByDesc('updated_at')->orderByDesc('id')->paginate(12)
             ->appends(['lang' => app()->getLocale()] + $filters)->fragment($kind === 'quiz' ? 'quiz-results' : 'exam-results');
 
         return view('learning.standalone-assessments', compact('items', 'kind', 'filters', 'types'));

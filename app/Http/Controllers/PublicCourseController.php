@@ -16,7 +16,7 @@ class PublicCourseController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->validate([
-            'q' => ['nullable','string','max:80'],
+            'q' => ['nullable','string','max:200'],
             'category' => ['nullable','string','max:100'],
             'level' => ['nullable',Rule::in(['A1','A2','B1','B2','C1','C2'])],
             'group' => ['nullable',Rule::in(array_keys(Category::GROUPS))],
@@ -35,6 +35,7 @@ class PublicCourseController extends Controller
             ->when($search !== '', fn ($query) => $query->where(function ($inner) use ($search) {
                 $inner->where('title','like','%'.$search.'%')
                     ->orWhere('summary','like','%'.$search.'%')
+                    ->when(preg_match('/^[1-9][0-9]{5}$/D', $search), fn ($match) => $match->orWhere('public_id', (int) $search))
                     ->orWhereHas('category',fn($categories)=>$categories
                         ->where('name','like','%'.$search.'%'));
             }))
@@ -44,7 +45,7 @@ class PublicCourseController extends Controller
             ->when($group, fn($query)=>$query->whereHas('category',fn($categories)=>
                 $categories->where('group',$group)->where('is_published',true)))
             ->when($mode, fn($query)=>$query->where('delivery_mode',$mode))
-            ->orderBy('title')->orderBy('id')->paginate(12)->withQueryString()
+            ->orderByDesc('published_at')->orderByDesc('id')->paginate(12)->withQueryString()
             ->appends(['lang' => app()->getLocale()])->fragment('course-results');
 
         $featuredInstructors = PublicProfile::visible()

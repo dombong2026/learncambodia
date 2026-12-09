@@ -47,4 +47,13 @@ return [
     'request_enrollment' => 'Request enrollment',
     'enrollment_requested' => 'Enrollment status',
     'view_my_enrollments' => 'View my enrollments',
+    'global_search_heading' => 'Search all learning resources',
+    'global_search_placeholder' => 'Search courses, exams, quizzes and articles',
+    'global_search_label' => 'Search',
+    'global_search_empty_course' => 'No courses match this search.',
+    'global_search_empty_exam' => 'No exams match this search.',
+    'global_search_empty_quiz' => 'No quizzes match this search.',
+    'global_search_empty_article' => 'No articles match this search.',
+    'global_search_view_exam' => 'View exam',
+    'global_search_view_quiz' => 'View quiz',
 ];

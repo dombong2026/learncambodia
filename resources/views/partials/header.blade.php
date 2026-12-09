@@ -35,10 +35,11 @@
                     </div>
                 </div>
             </div>
-        <form action="{{ route('courses.index') }}" method="GET" role="search" class="public-desktop-search relative min-w-0 w-full">
-            <label for="global-search" class="sr-only">{{ __('ui.search') }}</label>
+        <form action="{{ route('public.search') }}" method="GET" role="search" class="public-desktop-search relative min-w-0 w-full">
+            <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
+            <label for="global-search" class="sr-only">{{ __('frontend.global_search_label') }}</label>
             <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-            <input id="global-search" name="q" type="search" maxlength="80" value="{{ request('q', '') }}" placeholder="{{ __('frontend.search_placeholder') }}" class="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-12 pr-5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-900">
+            <input id="global-search" name="q" type="search" maxlength="200" value="{{ request('q', '') }}" placeholder="{{ __('frontend.global_search_placeholder') }}" class="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-12 pr-5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-900">
         </form>
             <nav class="lc-header-primary-links" data-header-primary-links aria-label="{{ __('frontend.study_navigation') }}">
                 @foreach($headerLinks as [$routeName, $label, $englishLabel, $related])
@@ -47,10 +48,10 @@
             </nav>
         </div>
         <div class="public-header-actions ml-auto flex shrink-0 items-center gap-2">
-            <button type="button" class="public-mobile-search-trigger public-mobile-search-toggle hidden" popovertarget="mobile-search-panel" aria-label="{{ __('ui.search') }}">
+            <button type="button" class="public-mobile-search-trigger public-mobile-search-toggle hidden" popovertarget="mobile-search-panel" aria-label="{{ __('frontend.global_search_label') }}">
                 <x-workspace-icon name="search" class="h-5 w-5" />
             </button>
-            <a class="public-mobile-search-trigger public-mobile-search-link hidden" href="{{ route('courses.index', ['lang' => app()->getLocale()]) }}" aria-label="{{ __('ui.search') }}">
+            <a class="public-mobile-search-trigger public-mobile-search-link hidden" href="{{ route('public.search', ['lang' => app()->getLocale()]) }}" aria-label="{{ __('frontend.global_search_label') }}">
                 <x-workspace-icon name="search" class="h-5 w-5" />
             </a>
             @include('partials.language-menu')
@@ -64,9 +65,9 @@
             </div>
         </div>
     </header>
-    <form id="mobile-search-panel" popover="auto" action="{{ route('courses.index') }}" method="GET" role="search" class="public-mobile-search-panel hidden">
-        <label for="mobile-search" class="sr-only">{{ __('ui.search') }}</label>
-        <input id="mobile-search" name="q" type="search" maxlength="80" value="{{ request('q', '') }}" placeholder="{{ __('frontend.search_placeholder') }}" autofocus>
+    <form id="mobile-search-panel" popover="auto" action="{{ route('public.search') }}" method="GET" role="search" class="public-mobile-search-panel hidden">
+        <label for="mobile-search" class="sr-only">{{ __('frontend.global_search_label') }}</label>
+        <input id="mobile-search" name="q" type="search" maxlength="200" value="{{ request('q', '') }}" placeholder="{{ __('frontend.global_search_placeholder') }}" autofocus>
         <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
         <button type="submit" aria-label="{{ __('pages.search') }}" class="public-mobile-search-submit">
             <x-workspace-icon name="search" class="h-5 w-5" />

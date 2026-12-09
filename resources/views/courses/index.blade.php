@@ -17,7 +17,7 @@
             <form method="GET" action="{{ route('courses.index') }}" role="search" class="mt-6 flex max-w-lg gap-2">
                 <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
                 <label for="catalog-hero-search" class="sr-only">{{ __('frontend.search_courses') }}</label>
-                <input id="catalog-hero-search" name="q" type="search" maxlength="80" value="{{ $search }}" placeholder="{{ __('frontend.search_placeholder') }}" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white px-4 py-3 text-sm text-[#132e57] outline-none focus:ring-2 focus:ring-[#f3c268]">
+                <input id="catalog-hero-search" name="q" type="search" maxlength="200" value="{{ $search }}" placeholder="{{ __('frontend.search_placeholder') }}" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white px-4 py-3 text-sm text-[#132e57] outline-none focus:ring-2 focus:ring-[#f3c268]">
                 <button type="submit" class="rounded-xl bg-[#f1c16a] px-5 py-3 text-sm font-black text-[#102e55] hover:bg-[#ffda94]">{{ __('pages.search') }}</button>
             </form>
             <a class="course-catalog-hero__link" href="{{ route('categories.index') }}">{{ __('pages.explore_subjects') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
@@ -33,7 +33,7 @@
             <div class="flex items-center justify-between"><h2 class="text-lg font-black text-[#10345f] dark:text-white">{{ __('pages.filters') }}</h2><a href="{{ route('courses.index') }}" class="text-xs font-bold text-[#895b1c] hover:underline dark:text-[#f3c36c]">{{ __('pages.clear') }}</a></div>
             <form method="GET" action="{{ route('courses.index') }}" class="mt-5 space-y-5">
                 <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
-                <div><label for="catalog-q" class="mb-2 block text-xs font-bold">{{ __('frontend.search_courses') }}</label><input id="catalog-q" name="q" type="search" maxlength="80" value="{{ $search }}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-[#0a2749]"></div>
+                <div><label for="catalog-q" class="mb-2 block text-xs font-bold">{{ __('frontend.search_courses') }}</label><input id="catalog-q" name="q" type="search" maxlength="200" value="{{ $search }}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-[#0a2749]"></div>
                 <div><label for="catalog-group" class="mb-2 block text-xs font-bold">{{ __('pages.subject_group') }}</label>
                     <select id="catalog-group" name="group" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-[#0a2749]">
                         <option value="">{{ __('pages.all_subjects') }}</option>
