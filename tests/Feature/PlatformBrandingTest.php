@@ -59,6 +59,42 @@ final class PlatformBrandingTest extends TestCase
         $this->get(route('brand.manifest'))->assertOk()->assertJsonPath('short_name', 'LCA Academy');
     }
 
+    public function test_legacy_brand_display_is_normalized_without_rewriting_identifiers(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->put(route('admin.system-settings.branding.update'), [
+            'name' => 'LearnCambodia',
+            'short_name' => 'LearnCambodia',
+            'translations' => [
+                'en' => [
+                    'meta_title' => 'LearnCambodia — English Courses & Exam Preparation',
+                    'meta_description' => 'LearnCambodia. Visit https://LearnCambodia.com or #LearnCambodia and @LearnCambodia.',
+                ],
+                'km' => ['meta_title' => 'LearnCambodia — Khmer'],
+                'zh' => ['meta_title' => 'LearnCambodia — Chinese'],
+            ],
+        ])->assertRedirect(route('admin.system-settings.branding'))
+            ->assertSessionHasNoErrors();
+
+        $this->get('/?lang=en')->assertOk()
+            ->assertSee('<title>Learn Cambodia — English Courses &amp; Exam Preparation</title>', false)
+            ->assertSee('<meta property="og:site_name" content="Learn Cambodia">', false)
+            ->assertSee('<meta name="application-name" content="Learn Cambodia">', false)
+            ->assertSee('Learn Cambodia. Visit https://LearnCambodia.com or #LearnCambodia and @LearnCambodia.');
+
+        $this->get('/?lang=km')->assertOk()
+            ->assertSee('<title>Learn Cambodia — Khmer</title>', false);
+        $this->get('/?lang=zh')->assertOk()
+            ->assertSee('<title>Learn Cambodia — Chinese</title>', false);
+
+        $this->get(route('brand.manifest'))->assertOk()
+            ->assertJsonPath('name', 'Learn Cambodia')
+            ->assertJsonPath('short_name', 'Learn Cambodia')
+            ->assertJsonPath('id', '/')
+            ->assertJsonPath('start_url', '/')
+            ->assertJsonPath('scope', '/');
+    }
+
     public function test_assets_are_validated_versioned_and_retained_on_text_only_updates(): void
     {
         Storage::fake('local');

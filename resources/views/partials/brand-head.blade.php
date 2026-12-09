@@ -5,7 +5,7 @@
     $appName = \App\Support\PlatformBranding::shortName();
     $manifestUrl = \App\Support\PlatformBranding::usesCustomManifest()
         ? route('brand.manifest')
-        : asset('brand/site.webmanifest').'?v=20261114';
+        : asset('brand/site.webmanifest').'?v=20261209';
 @endphp
 @if(! $favicon16['custom'] && ! $favicon32['custom'])
     <link rel="icon" href="{{ asset('brand/favicon.ico') }}?v=20261114" sizes="any">
