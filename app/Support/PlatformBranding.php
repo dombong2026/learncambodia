@@ -41,17 +41,21 @@ final class PlatformBranding
 
     public static function name(): string
     {
-        return self::settings()['name'] ?? config('learning.site_name', 'Learn Cambodia');
+        return self::displayText(self::settings()['name'] ?? config('learning.site_name', 'Learn Cambodia'));
     }
 
     public static function shortName(): string
     {
-        return self::settings()['short_name'] ?? 'LearnCambodia';
+        return self::displayText(self::settings()['short_name'] ?? 'Learn Cambodia');
     }
 
     public static function text(string $key, ?string $locale = null): ?string
     {
-        return self::settings()['translations'][$locale ?? app()->getLocale()][$key] ?? null;
+        $value = self::settings()['translations'][$locale ?? app()->getLocale()][$key] ?? null;
+
+        return $value !== null && in_array($key, ['tagline', 'meta_title', 'meta_description'], true)
+            ? self::displayText($value)
+            : $value;
     }
 
     public static function asset(string $slot): array
@@ -116,6 +120,12 @@ final class PlatformBranding
             },
             'image' => filled($pageImage) ? $pageImage : self::sharingImage(app()->getLocale())['url'],
         ];
+    }
+
+    // Only normalize curated display fields, never application identifiers or user content.
+    private static function displayText(string $value): string
+    {
+        return preg_replace('~(?<![\p{L}\p{N}_@#./\x5c-])LearnCambodia(?![\p{L}\p{N}_@/\x5c-]|\.[\p{L}\p{N}])~u', 'Learn Cambodia', $value) ?? $value;
     }
 
     private static function plainText(?string $value): string

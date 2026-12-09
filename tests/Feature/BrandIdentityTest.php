@@ -21,6 +21,8 @@ class BrandIdentityTest extends TestCase
             ->assertSee('brand/favicon-32.png', false)
             ->assertSee('brand/apple-touch-icon.png', false)
             ->assertSee('brand/site.webmanifest', false)
+            ->assertSee('<meta name="application-name" content="Learn Cambodia">', false)
+            ->assertSee('<meta name="apple-mobile-web-app-title" content="Learn Cambodia">', false)
             ->assertSee('brand/mstile-144x144.png', false);
     }
 
@@ -58,7 +60,7 @@ class BrandIdentityTest extends TestCase
             'android-chrome-512x512.png' => '16f778b450fb2a19beb6131365fd682039b3876270a2a480a266ad8356183ce8',
             'maskable-192x192.png' => 'd8c08a62d889138fe0d55439e9b583f39c1b4ebc0d8a113ee8dacc7cda4848fe',
             'maskable-512x512.png' => 'bc329d0eb87c0cb8d992f6eac55a2924f49340a8b6d538b0374185287beac9b6',
-            'site.webmanifest' => '68608f41ba7d0ee4e26b8b7f1603d9bd5ea50eb8a869267ff1885adbb547635c',
+            'site.webmanifest' => '6a13dec57ac92bb53ee67b05473796c92bc7f7c978e1635d8330441d9974c747',
         ];
 
         foreach ($approved as $filename => $sha256) {
@@ -76,7 +78,8 @@ class BrandIdentityTest extends TestCase
             hash_file('sha256', public_path('apple-touch-icon.png')),
         );
         $manifest = json_decode(file_get_contents(public_path('brand/site.webmanifest')), true);
-        $this->assertSame('LearnCambodia', $manifest['name']);
+        $this->assertSame('Learn Cambodia', $manifest['name']);
+        $this->assertSame('Learn Cambodia', $manifest['short_name']);
         $this->assertSame(['any', 'maskable'], array_values(array_unique(array_column($manifest['icons'], 'purpose'))));
     }
 

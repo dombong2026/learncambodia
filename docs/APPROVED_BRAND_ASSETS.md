@@ -2,7 +2,8 @@
 
 Brand mark: blue open book and graduation cap with gold tassel and band.
 
-The official wordmark spells LearnCambodia. On light backgrounds, Learn is NAVY
+The archived, approved November 14 wordmark spells LearnCambodia. The current textual
+brand name is Learn Cambodia; replacement visual assets require separate review. On light backgrounds, Learn is NAVY
 and Cambodia is GOLD. On dark backgrounds, ALL FIVE letters of Learn are WHITE
 (including L) and Cambodia is GOLD. Logos are transparent PNGs. The favicon
 uses only the education mark, never the wordmark.
@@ -13,7 +14,9 @@ SHA256: c5c485cb6c886672be4575ab779b20923b60cc0b69dc80dc05d0ee36af06bfbb.
 Included static assets: horizontal logos, PNG favicons at 16/32/48/96/128/192/
 256/512, multi-size favicon.ico, iOS Apple touch icon 180px, Android Chrome
 icons 192/512, PWA maskable 192/512, Windows tile 144, app icon source, and
-site.webmanifest. SHA256SUMS.json lists hash and size of all approved files.
+site.webmanifest. SHA256SUMS.json lists current hashes and sizes. On December 9,
+2026, only the manifest display names were updated to Learn Cambodia; the
+original ZIP and all approved binary image hashes remain unchanged.
 
 The app uses resources/views/partials/brand-head.blade.php on all public,
 auth and account layouts. The responsive x-brand-logo component chooses the
