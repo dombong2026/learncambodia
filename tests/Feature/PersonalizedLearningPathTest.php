@@ -84,7 +84,7 @@ final class PersonalizedLearningPathTest extends TestCase
         ]);
     }
 
-    private function attempt(User $student, CourseExam $exam, ?int $score, ?bool $passed, bool $submitted = true): ExamAttempt
+    private function attempt(User $student, CourseExam $exam, ?int $score, bool $passed, bool $submitted = true): ExamAttempt
     {
         return ExamAttempt::create([
             'course_exam_id' => $exam->id, 'student_id' => $student->id,
@@ -101,8 +101,8 @@ final class PersonalizedLearningPathTest extends TestCase
         $missedQuiz = $this->attempt($student, $this->assessment('Owned quiz to review'), 0, false);
         $missedExam = $this->attempt($student, $this->assessment('Owned exam to review', 'exam'), 0, false);
         $this->attempt($other, $this->assessment('Other private attempt'), 0, false);
-        $this->attempt($student, $this->assessment('Ungraded attempt'), null, null);
-        $this->attempt($student, $this->assessment('Active attempt'), null, null, false);
+        $this->attempt($student, $this->assessment('Ungraded attempt'), null, false);
+        $this->attempt($student, $this->assessment('Active attempt'), null, false, false);
         $improved = $this->assessment('Already improved');
         $this->attempt($student, $improved, 0, false);
         $this->attempt($student, $improved, 100, true);
