@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'heading' => '我的学习路径',
+    'intro' => '继续已获批准的课程，并查看自己的近期测评结果。',
+    'full_progress' => '查看全部进度',
+    'continue' => '继续学习',
+    'lesson_count' => '已完成 :completed / :total 节课',
+    'progress' => '课程完成进度',
+    'review_course' => '复习课程',
+    'no_courses' => '暂无已获批准的课程。',
+    'browse' => '浏览课程',
+    'revision' => '建议复习',
+    'revision_intro' => '复习近期未达到及格标准的测评。查看结果不会消耗新的考试次数。',
+    'score' => '成绩：:score%',
+    'review_result' => '查看结果',
+    'no_revision' => '根据此规则，近期没有需要复习的已评分测评。',
+    'practice_history' => '我的练习记录',
+    'focus' => '课程学习重点：:level',
+    'focus_note' => '此等级来自近期已获批准的课程，并非能力评估或分级测试结果。',
+    'level_practice' => '探索该等级的练习',
+    'related' => '推荐已获批准课程所属类别的其他课程，优先显示等级相符的课程。',
+    'discovery' => '探索其他已发布课程，排除曾申请报名的课程。',
+    'no_suggestions' => '目前没有其他已发布课程。',
+    'rules' => '推荐依据已获批准的课程类别及明确的课程等级，无匹配时展示公开课程，并排除曾申请报名的课程。',
+];

@@ -157,7 +157,7 @@ Route::prefix('specialized-exams')->name('specialized-exams.')->controller(Stude
 });
 Route::get('/exams/{exam}', [AssessmentAccessController::class, 'show'])->where('exam', '[1-9][0-9]{5}-[a-z0-9][a-z0-9-]*')->defaults('kind', 'exam')->name('public.exams.show');
 Route::get('/quizzes/{exam}', [AssessmentAccessController::class, 'show'])->where('exam', '[1-9][0-9]{5}-[a-z0-9][a-z0-9-]*')->defaults('kind', 'quiz')->name('public.quizzes.show');
-Route::get('/recommendations', [LearningHubController::class,'recommendations'])->name('learning.recommendations');
+Route::get('/recommendations', [LearningHubController::class,'recommendations'])->middleware('cache.headers:private;no_store')->name('learning.recommendations');
 Route::get('/leaderboard', [LearningHubController::class,'leaderboard'])->name('learning.leaderboard');
 Route::get('/course-watch', [LearningHubController::class,'watch'])->name('learning.watch');
 Route::get('/upload-studio', [LearningHubController::class,'studio'])->name('learning.studio');

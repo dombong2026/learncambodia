@@ -97,26 +97,72 @@ final class LearningHubController extends Controller
 
     public function recommendations(Request $request): View
     {
-        $student=$this->learner($request);
-        $enrollments=$student
-            ? CourseEnrollment::query()->where('student_id',$student->id)
-                ->whereHas('course',fn($q)=>$q->published())
-                ->with('course.category')->orderByDesc('id')->limit(12)->get()
-            : collect();
-        $courseIds=$enrollments->pluck('course_id')->all();
-        $categoryIds=$enrollments->pluck('course.category_id')->filter()->unique()->values()->all();
-        $suggestions=Course::discoverable()
-            ->when($courseIds!==[],fn($q)=>$q->whereNotIn('id',$courseIds))
-            ->when($categoryIds!==[],fn($q)=>$q->whereIn('category_id',$categoryIds))
-            ->with(['category', 'featuredMedia'])->withCount('lessons')->orderBy('title')->limit(9)->get();
-        $completedLessons=$student ? LessonProgress::query()
-            ->whereNotNull('completed_at')->whereHas('enrollment',fn($q)=>$q
-                ->where('student_id',$student->id))->count() : 0;
-        $attempts=$student ? PracticeAttempt::query()->whereHas('enrollment',fn($q)=>$q
-                ->where('student_id',$student->id))->with('quiz.course')
-                ->orderByDesc('submitted_at')->limit(5)->get() : collect();
-        return view('learning.recommendations',compact(
-            'student','enrollments','suggestions','completedLessons','attempts'
+        $student = $this->learner($request);
+        $enrollments = collect();
+        $resumeCourses = collect();
+        $attempts = collect();
+        $revisionAttempts = collect();
+        $approvedCount = 0;
+        $completedLessons = 0;
+        $focusLevel = null;
+        $matchingCategories = false;
+        $suggestionQuery = Course::discoverable();
+
+        if ($student) {
+            $owned = CourseEnrollment::query()->where('student_id', $student->id);
+            $published = (clone $owned)->whereHas('course', fn ($query) => $query->published());
+            $approved = (clone $published)->where('status', 'approved');
+            $approvedCount = (clone $approved)->count();
+            $enrollments = (clone $published)->with('course.category')->orderByDesc('id')->limit(12)->get();
+            $resumeCourses = (clone $approved)
+                ->with(['course' => fn ($query) => $query->with('category')->withCount('lessons')])
+                ->withCount(['lessonProgress as completed_lessons_count' => fn ($query) => $query
+                    ->whereNotNull('completed_at')->whereHas('lesson.module', fn ($module) =>
+                        $module->whereColumn('course_modules.course_id', 'course_enrollments.course_id'))])
+                ->orderByDesc('updated_at')->orderByDesc('id')->limit(6)->get();
+
+            $completedLessons = LessonProgress::query()->whereNotNull('completed_at')
+                ->whereIn('enrollment_id', (clone $approved)->select('id'))->count();
+            $levelCourse = (clone $approved)
+                ->whereHas('course', fn ($query) => $query->whereIn('cefr_level', \App\Support\AssessmentCatalog::LEVELS))
+                ->with('course:id,cefr_level')->orderByDesc('updated_at')->orderByDesc('id')->first();
+            $focusLevel = $levelCourse?->course?->cefr_level;
+            $categoryIds = Course::published()->whereIn('id', (clone $approved)->select('course_id'))
+                ->distinct()->pluck('category_id')->all();
+
+            // Exclude every prior enrollment, not just those displayed in the recent list.
+            $suggestionQuery->whereNotIn('id', (clone $owned)->select('course_id'));
+            if ($categoryIds !== []) {
+                $matching = (clone $suggestionQuery)->whereIn('category_id', $categoryIds);
+                if ((clone $matching)->exists()) {
+                    $suggestionQuery = $matching;
+                    $matchingCategories = true;
+                }
+            }
+
+            // Existing practice history remains available; revision links reuse owned result routes.
+            $attempts = PracticeAttempt::query()->whereHas('enrollment', fn ($query) =>
+                $query->where('student_id', $student->id))
+                ->with(['quiz.course', 'enrollment'])->orderByDesc('submitted_at')->orderByDesc('id')->limit(5)->get();
+
+            $revisionAttempts = \App\Models\ExamAttempt::query()
+                ->where('student_id', $student->id)->whereNull('course_enrollment_id')
+                ->whereNotNull('submitted_at')->whereNotNull('score')->whereHas('exam')
+                ->with('exam:id,title,kind')->orderByDesc('submitted_at')->orderByDesc('id')
+                ->limit(12)->get()->unique('course_exam_id')
+                ->filter(fn ($attempt) => $attempt->passed === false)->take(3)->values();
+        }
+
+        // CEFR is a course metadata preference only, never an inferred placement result.
+        if ($focusLevel !== null) {
+            $suggestionQuery->orderByRaw('CASE WHEN cefr_level = ? THEN 0 ELSE 1 END', [$focusLevel]);
+        }
+        $suggestions = $suggestionQuery->with(['category', 'featuredMedia'])->withCount('lessons')
+            ->orderBy('title')->orderBy('id')->limit(9)->get();
+
+        return view('learning.recommendations', compact(
+            'student', 'enrollments', 'suggestions', 'completedLessons', 'attempts',
+            'approvedCount', 'resumeCourses', 'revisionAttempts', 'focusLevel', 'matchingCategories'
         ));
     }
 
