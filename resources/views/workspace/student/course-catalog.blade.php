@@ -11,27 +11,37 @@
     </x-slot:empty-state>
     @foreach($courses as $course)
         @php
-            $page = route('courses.show', $course);
+            $locale = ['lang' => app()->getLocale()];
+            $page = route('courses.show', [$course] + $locale);
             $saved = in_array($course->id, $savedCourseIds, true);
             $enrollment = $enrollments->get($course->id);
             $quote = \App\Support\CoursePricing::quote($course->pricing);
             $price = match ($quote['model']) {
                 'paid' => \App\Support\CoursePricing::formatAmount($quote['amount_minor'], $quote['currency']),
-                'membership' => $quote['plan'].' membership',
-                default => 'Free',
+                'membership' => __('detail.membership_plan', ['plan' => $quote['plan']]),
+                default => __('detail.free'),
+            };
+            $status = $enrollment?->status === 'rejected' ? 'declined' : $enrollment?->status;
+            $statusLabel = $enrollment
+                ? (in_array($status, ['approved','pending','declined','cancelled'], true) ? __('enrollment.status_'.$status) : ucfirst($status))
+                : __('enrollment.available');
+            $primary = match ($status) {
+                'approved' => ['url' => route('account.enrollments.show', [$enrollment] + $locale), 'label' => __('enrollment.open_course')],
+                null => ['url' => $page, 'label' => __('enrollment.view_course')],
+                default => ['url' => route('account.enrollments.index', ['q' => $course->public_id] + $locale), 'label' => __('enrollment.view_status')],
             };
         @endphp
         <x-learning-manager-row :number="$courses->firstItem() + $loop->index" :record="$course"
             :category="$course->category?->name" :level="$course->cefr_level ?? 'All'" :measure="$course->modules_count"
-            :status="$enrollment ? ucfirst($enrollment->status) : 'Available'" :href="$page" :secondary="$price">
+             :status="$enrollment ? ucfirst($enrollment->status) : 'Available'" :status-label="$statusLabel" :href="$page" :secondary="$price" :primary-action="$primary">
             <a href="{{ $page }}">Preview</a>
             @if($enrollment?->status === 'approved')
-                <a href="{{ route('account.enrollments.show', $enrollment) }}">Open lessons</a>
+                <a href="{{ route('account.enrollments.show', [$enrollment] + $locale) }}">Open lessons</a>
             @elseif(!$enrollment)
-                <form method="post" action="{{ route('account.enrollments.store', $course) }}">
+                <form method="post" action="{{ route('account.enrollments.store', [$course] + $locale) }}">
                     @csrf
                     @if($quote['model'] !== 'free')<input type="hidden" name="pricing_quote" value="{{ json_encode($quote, JSON_THROW_ON_ERROR) }}">@endif
-                    <button type="submit">{{ $quote['model'] === 'free' ? __('detail.enroll') : __('frontend.request_enrollment') }}</button>
+                    <button type="submit">{{ $quote['model'] === 'free' ? __('detail.enroll_free') : __('frontend.request_enrollment') }}</button>
                 </form>
             @endif
             <form method="post" action="{{ route($saved ? 'account.saved-courses.destroy' : 'account.saved-courses.store', $course) }}">
