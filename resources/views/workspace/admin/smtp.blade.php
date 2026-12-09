@@ -15,7 +15,7 @@
                     @if($testError)
                         <p id="smtp-test-error" class="mt-1">{{ $testError }}</p>
                     @else
-                        <p class="mt-1">Check {{ $testRecipient }} for “LearnCambodia SMTP test”, including the spam folder.</p>
+                        <p class="mt-1">Check {{ $testRecipient }} for “Learn Cambodia SMTP test”, including the spam folder.</p>
                     @endif
                 </div>
                 <button id="smtp-test-feedback-close" type="button" aria-label="Dismiss test email result" class="rounded-lg p-1.5 focus-visible:outline-2">

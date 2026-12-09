@@ -117,8 +117,8 @@ final class AdminSmtpController extends Controller
                 return $redirect->with('smtp_test_error', 'Save an outbound mail configuration before sending a test email.');
             }
 
-            $sent = Mail::raw('This is a test email from LearnCambodia System Settings.', function ($message) use ($data): void {
-                $message->to($data['recipient'])->subject('LearnCambodia SMTP test');
+            $sent = Mail::raw('This is a test email from Learn Cambodia System Settings.', function ($message) use ($data): void {
+                $message->to($data['recipient'])->subject('Learn Cambodia SMTP test');
             });
             if ($sent === null) {
                 return $redirect->with('smtp_test_error', 'The mailer cancelled the test. Check the active transport and try again.');
