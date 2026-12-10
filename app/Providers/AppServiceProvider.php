@@ -53,6 +53,19 @@ class AppServiceProvider extends ServiceProvider
             Passport::$deviceCodeGrantEnabled = false;
             Passport::authorizationView('workspace.admin.mcp-oauth-consent');
         }
+        \Illuminate\Auth\Notifications\VerifyEmail::toMailUsing(static function ($user, string $url) {
+            $data = \App\Support\EmailTemplates::renderKey('email_verification', app()->getLocale(), $user->getEmailForVerification(),
+                ['recipient_name' => $user->name], $url);
+            return (new \Illuminate\Notifications\Messages\MailMessage)->subject($data['subject'])
+                ->view(['html' => 'mail.branded', 'text' => 'mail.plain'], $data);
+        });
+        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(static function ($user, string $token) {
+            $url = rtrim(config('app.url'), '/').route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false);
+            $data = \App\Support\EmailTemplates::renderKey('password_reset', app()->getLocale(), $user->getEmailForPasswordReset(),
+                ['recipient_name' => $user->name], $url);
+            return (new \Illuminate\Notifications\Messages\MailMessage)->subject($data['subject'])
+                ->view(['html' => 'mail.branded', 'text' => 'mail.plain'], $data);
+        });
         Event::listen(Login::class, function (Login $event): void {
             if ($event->guard === 'web' && request()->hasSession()) {
                 request()->session()->put('account_auth_version', (int) $event->user->account_auth_version);

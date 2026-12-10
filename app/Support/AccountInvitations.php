@@ -44,12 +44,10 @@ final class AccountInvitations
         }
 
         $url = rtrim(config('app.url'), '/').route('invitations.show', ['token' => $token, 'lang' => $invitation->locale], false);
-        $brand = PlatformBranding::name();
-        $body = __('invitations.mail_body', ['brand' => $brand, 'url' => $url], $invitation->locale);
-        $subject = __('invitations.mail_subject', ['brand' => $brand], $invitation->locale);
-
         try {
-            $sent = Mail::raw($body, fn ($message) => $message->to($invitation->email)->subject($subject));
+            $rendered = EmailTemplates::renderKey('account_invitation', $invitation->locale, $invitation->email, [], $url);
+            $sent = Mail::send(['html' => 'mail.branded', 'text' => 'mail.plain'], $rendered,
+                fn ($message) => $message->to($invitation->email)->subject($rendered['subject']));
         } catch (\Exception $error) {
             Log::warning('Invitation mail transport failed.', [
                 'user_id' => $invitation->user_id,
