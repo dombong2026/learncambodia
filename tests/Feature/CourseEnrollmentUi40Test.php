@@ -35,9 +35,17 @@ final class CourseEnrollmentUi40Test extends TestCase
         $this->actingAs($student);
         foreach ([$paid, $membership] as $course) {
             $url = route('account.enrollments.store', $course);
-            $this->get(route('courses.show', $course))->assertOk()->assertSee('Request enrollment');
+            // Submit the exact quote rendered from persisted data. MySQL JSON
+            // may reorder object keys compared with the newly created model.
+            $page = $this->get(route('courses.show', $course))->assertOk()->assertSee('Request enrollment');
+            $document = new \DOMDocument();
+            @$document->loadHTML($page->getContent(), LIBXML_NONET);
+            $fields = (new \DOMXPath($document))->query('//input[@name="pricing_quote"]');
+            $this->assertCount(1, $fields);
+            $quote = $fields->item(0)->getAttribute('value');
+            $this->assertSame(json_encode(CoursePricing::quote($course->fresh()->pricing), JSON_THROW_ON_ERROR), $quote);
             $this->post($url, ['pricing_quote' => '{}'])->assertConflict();
-            $this->post($url, ['pricing_quote' => json_encode(CoursePricing::quote($course->pricing))])->assertRedirect(route('account.enrollments.index'));
+            $this->post($url, ['pricing_quote' => $quote])->assertRedirect(route('account.enrollments.index'));
             $request = CourseEnrollment::where('course_id', $course->id)->sole();
             $this->assertSame('pending', $request->status);
             $this->get(route('account.enrollments.show', $request))->assertForbidden();
@@ -70,8 +78,9 @@ final class CourseEnrollmentUi40Test extends TestCase
         $other = User::factory()->create();
         $private = $this->course('Other learner only');
         $otherEnrollment = CourseEnrollment::create(['course_id' => $private->id, 'student_id' => $other->id, 'status' => 'approved']);
-        $this->actingAs($student)->post(route('account.enrollments.store', [$course, 'lang' => 'zh']))->assertRedirect();
+        $response = $this->actingAs($student)->post(route('account.enrollments.store', [$course, 'lang' => 'zh']));
         $enrollment = CourseEnrollment::where('student_id', $student->id)->sole();
+        $response->assertRedirect(route('account.enrollments.show', [$enrollment, 'lang' => 'zh']));
         $this->assertSame('approved', $enrollment->status);
         $this->assertNull($enrollment->pricing_quote);
         $this->get(route('account.enrollments.show', [$enrollment, 'lang' => 'zh']))
@@ -100,8 +109,9 @@ final class CourseEnrollmentUi40Test extends TestCase
         $unavailable->update(['status' => 'draft', 'published_at' => null]);
         $this->actingAs($student)->get(route('account.enrollments.index', ['lang' => 'en']))
             ->assertOk()->assertSee('Cancelled')->assertSee('Course content is currently unavailable.')
-            ->assertDontSee(route('account.enrollments.show', [$cancelled, 'lang' => 'en']))
-            ->assertDontSee(route('account.enrollments.show', [$blocked, 'lang' => 'en']));
+            ->assertDontSee('href="'.route('account.enrollments.show', $cancelled), false)
+            ->assertDontSee('href="'.route('account.enrollments.show', $blocked), false)
+            ->assertSee('action="'.e(route('account.enrollments.cancel', [$blocked, 'lang' => 'en'])).'"', false);
         $this->get(route('account.enrollments.show', $cancelled))->assertForbidden();
         $this->get(route('account.enrollments.show', $blocked))->assertNotFound();
     }

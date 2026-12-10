@@ -38,7 +38,7 @@
             @if($quote['model'] !== 'free')
                 <p class="mt-3 text-xs leading-6 text-[#d1e0ef]">{{ __('detail.enroll_review_note') }}</p>
             @endif
-            <form method="POST" action="{{ route('account.enrollments.store', [$course, 'lang' => app()->getLocale()]) }}">
+            <form method="POST" action="{{ route('account.enrollments.store', [$course] + (app()->getLocale() === 'en' ? [] : ['lang' => app()->getLocale()])) }}">
                 @csrf
                 @if($quote['model'] !== 'free')
                     <input type="hidden" name="pricing_quote" value="{{ json_encode($quote, JSON_THROW_ON_ERROR) }}">
@@ -50,7 +50,7 @@
             <a href="{{ route('account.enrollments.show', [$existingEnrollment, 'lang' => app()->getLocale()]) }}" class="{{ $primary }}">{{ $hasStarted ? __('learning_path.continue') : __('detail.start_course') }}</a>
             <a href="{{ route('account.enrollments.resources', [$existingEnrollment, 'lang' => app()->getLocale()]) }}" class="{{ $secondary }}">{{ __('focused_learning.course_resources') }}</a>
             @if($hasStarted)
-                <a href="{{ route('account.progress.index', ['enrollment' => $existingEnrollment->id, 'lang' => app()->getLocale()]) }}" class="{{ $secondary }}">{{ __('detail.learning_progress') }}</a>
+                <a href="{{ route('account.progress.index', ['enrollment' => $existingEnrollment->id] + (app()->getLocale() === 'en' ? [] : ['lang' => app()->getLocale()])) }}" class="{{ $secondary }}">{{ __('detail.learning_progress') }}</a>
             @endif
         @else
             <p class="mt-4 rounded-xl bg-white/10 p-3 text-xs font-semibold text-[#ffe4a1]" data-enrollment-status="{{ $existingEnrollment->status }}">
