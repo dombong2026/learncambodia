@@ -1,9 +1,10 @@
 @extends('layouts.focused-learning')
 @section('title', $lesson->title.' · '.$course->title)
 @section('focused-layout-class', 'fl-shell-watch')
+@section('focused-inline-reader-toolbar', '1')
 @push('focused-scripts')
-    <link rel="stylesheet" href="{{ asset('css/lesson-player-ui41.css') }}?v=1">
-    <script defer src="{{ asset('js/lesson-player-ui41.js') }}?v=1"></script>
+    <link rel="stylesheet" href="{{ asset('css/lesson-player-ui41.css') }}?v=2">
+    <script defer src="{{ asset('js/lesson-player-ui41.js') }}?v=2"></script>
 @endpush
 
 @if($viewer['type'] === 'video')
@@ -34,14 +35,16 @@
 @endphp
 
 <div class="fl-ui41" data-lesson-player>
-    <header class="fl-panel fl-ui41-header">
+    <header class="fl-panel fl-ui41-header" data-player-header>
         <div class="fl-ui41-context">
-            <a class="fl-back" href="{{ route('account.enrollments.show', [$enrollment, 'view' => 'curriculum'] + $locale) }}"><x-workspace-icon name="chevron-right" /><span>{{ $course->title }}</span></a>
-            <p class="fl-ui41-eyebrow">{{ __('focused_learning.lesson_position', ['current' => $position + 1, 'total' => $totalLessons]) }}
-                @if($lesson->duration_minutes > 0) · {{ __('focused_learning.duration', ['minutes' => $lesson->duration_minutes]) }} @endif
-            </p>
+            <div class="fl-ui41-meta">
+                <a class="fl-back" href="{{ route('account.enrollments.show', [$enrollment, 'view' => 'curriculum'] + $locale) }}"><x-workspace-icon name="chevron-right" /><span>{{ $course->title }}</span></a>
+                <p class="fl-ui41-eyebrow">{{ __('focused_learning.lesson_position', ['current' => $position + 1, 'total' => $totalLessons]) }}
+                    @if($lesson->duration_minutes > 0) · {{ __('focused_learning.duration', ['minutes' => $lesson->duration_minutes]) }} @endif
+                </p>
+                @if($done)<span class="fl-ui41-complete"><x-workspace-icon name="check" />{{ __('focused_learning.lesson_completed') }}</span>@endif
+            </div>
             <h1>{{ $lesson->title }}</h1>
-            @if($done)<span class="fl-ui41-complete"><x-workspace-icon name="check" />{{ __('focused_learning.lesson_completed') }}</span>@endif
         </div>
         <div class="fl-ui41-tools">
             <div class="fl-ui41-meter">
@@ -49,7 +52,9 @@
                 <progress aria-label="{{ __('focused_learning.course_completion') }}" max="{{ max(1, $totalLessons) }}" value="{{ $finished }}"></progress>
                 <small>{{ __('focused_learning.progress', ['done' => $finished, 'total' => $totalLessons]) }}</small>
             </div>
-            <div class="fl-ui41-controls" data-player-tools hidden>
+            <div class="fl-ui41-header-actions">
+                @include('partials.learning-reader-toolbar')
+                <div class="fl-ui41-controls" data-player-tools hidden>
                 <button type="button" class="fl-button" data-outline-toggle aria-controls="course-outline" aria-expanded="true"
                     data-show-label="{{ __('focused_learning.show_outline') }}" data-hide-label="{{ __('focused_learning.hide_outline') }}">
                     <x-workspace-icon name="layers" /><span data-outline-label>{{ __('focused_learning.hide_outline') }}</span>
@@ -57,6 +62,7 @@
                 <button type="button" class="fl-button" data-focus-toggle aria-pressed="false" aria-controls="course-outline lesson-information">
                     <x-workspace-icon name="eye" /><span>{{ __('focused_learning.focus_mode') }}</span>
                 </button>
+                </div>
             </div>
         </div>
     </header>

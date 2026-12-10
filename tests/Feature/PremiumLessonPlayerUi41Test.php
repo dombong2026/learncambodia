@@ -44,6 +44,9 @@ final class PremiumLessonPlayerUi41Test extends TestCase
         $document = new \DOMDocument();
         @$document->loadHTML($page->getContent(), LIBXML_NONET);
         $xpath = new \DOMXPath($document);
+        $this->assertSame(1, $xpath->query('//*[@data-reader-toolbar]')->length);
+        $this->assertSame(1, $xpath->query('//header[@data-player-header]//*[@data-reader-toolbar]')->length);
+        $this->assertSame(1, $xpath->query('//header[@data-player-header]//*[@data-reader-reset]')->length);
         $this->assertSame(route('account.lessons.watch', [$enrollment, $second, 'lang' => 'zh']),
             $xpath->evaluate('string(//div[contains(@class,"fl-lesson-actions")]//a[@rel="next"]/@href)'));
         $this->assertSame(0, $xpath->query('//div[contains(@class,"fl-lesson-actions")]//a[@rel="prev"]')->length);

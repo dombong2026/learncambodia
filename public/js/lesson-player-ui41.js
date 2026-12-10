@@ -32,4 +32,17 @@ document.querySelectorAll('[data-lesson-player]').forEach((player) => {
     // Without JavaScript the curriculum, tabs and native navigation stay visible.
     render();
     tools.hidden = false;
+
+    const header = player.querySelector('[data-player-header]');
+    if (header) {
+        const measureHeader = () => {
+            const height = Math.ceil(header.getBoundingClientRect().height);
+            const tall = height > window.innerHeight * .45;
+            player.dataset.headerTall = String(tall);
+            document.documentElement.style.setProperty('--fl-ui41-header-height', `${height}px`);
+        };
+        measureHeader();
+        if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header);
+        window.addEventListener('resize', measureHeader);
+    }
 });
