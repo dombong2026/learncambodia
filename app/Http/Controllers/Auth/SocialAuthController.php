@@ -194,8 +194,9 @@ final class SocialAuthController extends Controller
         );
 
         try {
-            $sent = Mail::raw("Open this link in the browser where you started creating your LearnCambodia account:\n\n".$link,
-                fn ($message) => $message->to($email)->subject('Confirm your LearnCambodia registration'));
+            $rendered = \App\Support\EmailTemplates::renderKey('social_confirmation', app()->getLocale(), $email, [], $link);
+            $sent = Mail::send(['html' => 'mail.branded', 'text' => 'mail.plain'], $rendered,
+                fn ($message) => $message->to($email)->subject($rendered['subject']));
         } catch (\Exception) {
             $sent = null;
         }
