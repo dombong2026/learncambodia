@@ -1,4 +1,4 @@
-@props(['number', 'record', 'category', 'level', 'measure', 'status', 'href' => null, 'secondary' => null])
+@props(['number', 'record', 'category', 'level', 'measure', 'status', 'href' => null, 'secondary' => null, 'primaryAction' => null, 'statusLabel' => null, 'statusNote' => null])
 @php
     $tone = match ($status) {
         'Published', 'Approved', 'Active', 'Available' => 'positive',
@@ -14,11 +14,12 @@
     <th scope="row" class="learning-manager-title">
         @if($href)<a href="{{ $href }}">{{ $record->title }}</a>@else{{ $record->title }}@endif
         @if($secondary)<small>{{ $secondary }}</small>@endif
+        @if($primaryAction)<div class="mt-2"><a class="learning-manager-control" href="{{ $primaryAction['url'] }}">{{ $primaryAction['label'] }}</a></div>@endif
     </th>
     <td class="learning-manager-category">{{ $category ?? '—' }}</td>
     <td class="learning-manager-level">{{ $level ?? '—' }}</td>
     <td class="learning-manager-number">{{ $measure }}</td>
-    <td><span class="learning-manager-status" data-tone="{{ $tone }}">{{ $status }}</span></td>
+    <td><span class="learning-manager-status" data-tone="{{ $tone }}">{{ $statusLabel ?? $status }}</span>@if($statusNote)<small class="mt-1 block text-xs text-slate-600 dark:text-slate-300">{{ $statusNote }}</small>@endif</td>
     <td class="learning-manager-actions">
         @if($slot->isNotEmpty())
             <button type="button" class="learning-manager-trigger" popovertarget="{{ $menu }}" aria-label="Actions for {{ $record->title }}">

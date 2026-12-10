@@ -27,7 +27,7 @@
         @endphp
         <x-course-price :course="$course" :quote="$quote" :localized="true" class="mt-3 text-sm font-bold text-[#f6cd7f]" />
         @if($quote['model'] !== 'free' && $existingEnrollment?->status !== 'approved')
-            <p class="mt-2 text-xs leading-6 text-[#d1e0ef]">The school verifies payment or membership before granting access.</p>
+            <p class="mt-2 text-xs leading-6 text-[#d1e0ef]">{{ __('enrollment.verification_note') }}</p>
         @endif
         @guest
             <a data-detail-auth-trigger aria-haspopup="dialog" href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="{{ $primary }}">{{ __($free ? 'detail.enroll_free' : 'detail.enroll') }}</a>
@@ -38,29 +38,37 @@
             @if($quote['model'] !== 'free')
                 <p class="mt-3 text-xs leading-6 text-[#d1e0ef]">{{ __('detail.enroll_review_note') }}</p>
             @endif
-            <form method="POST" action="{{ route('account.enrollments.store', $course) }}">
+            <form method="POST" action="{{ route('account.enrollments.store', [$course] + (app()->getLocale() === 'en' ? [] : ['lang' => app()->getLocale()])) }}">
                 @csrf
                 @if($quote['model'] !== 'free')
                     <input type="hidden" name="pricing_quote" value="{{ json_encode($quote, JSON_THROW_ON_ERROR) }}">
                 @endif
-                <button type="submit" class="{{ $primary }}">{{ __($free ? 'detail.enroll_free' : 'detail.enroll') }}</button>
+                <button type="submit" class="{{ $primary }}">{{ __($free ? 'detail.enroll_free' : 'frontend.request_enrollment') }}</button>
             </form>
         @elseif($existingEnrollment->status === 'approved')
-            <a href="{{ route('account.enrollments.show', [$existingEnrollment, 'lang' => app()->getLocale()]) }}" class="{{ $primary }}">{{ __('detail.start_course') }}</a>
-            <a href="{{ route('account.enrollments.resources', $existingEnrollment) }}" class="{{ $secondary }}">{{ __('focused_learning.course_resources') }}</a>
+            <p class="mt-3 text-xs font-semibold text-[#ffe4a1]" data-enrollment-status="approved">{{ __('enrollment.status_approved') }}</p>
+            <a href="{{ route('account.enrollments.show', [$existingEnrollment, 'lang' => app()->getLocale()]) }}" class="{{ $primary }}">{{ $hasStarted ? __('learning_path.continue') : __('detail.start_course') }}</a>
+            <a href="{{ route('account.enrollments.resources', [$existingEnrollment, 'lang' => app()->getLocale()]) }}" class="{{ $secondary }}">{{ __('focused_learning.course_resources') }}</a>
             @if($hasStarted)
-                <a href="{{ route('account.progress.index', ['enrollment' => $existingEnrollment->id]) }}" class="{{ $secondary }}">{{ __('detail.learning_progress') }}</a>
+                <a href="{{ route('account.progress.index', ['enrollment' => $existingEnrollment->id] + (app()->getLocale() === 'en' ? [] : ['lang' => app()->getLocale()])) }}" class="{{ $secondary }}">{{ __('detail.learning_progress') }}</a>
             @endif
         @else
-            <p class="mt-4 rounded-xl bg-white/10 p-3 text-xs font-semibold text-[#ffe4a1]">
+            <p class="mt-4 rounded-xl bg-white/10 p-3 text-xs font-semibold text-[#ffe4a1]" data-enrollment-status="{{ $existingEnrollment->status }}">
                 {{ match ($existingEnrollment->status) {
                     'pending' => __('detail.enrollment_pending'),
                     'cancelled' => __('detail.enrollment_cancelled'),
-                    'rejected' => __('detail.enrollment_rejected'),
+                    'declined', 'rejected' => __('detail.enrollment_rejected'),
                     default => __('frontend.enrollment_requested'),
                 } }}
             </p>
-            <a href="{{ route('account.enrollments.index') }}" class="{{ $secondary }}">{{ __('frontend.view_my_enrollments') }}</a>
+            @if($existingEnrollment->status === 'pending')
+                <p class="mt-2 text-xs leading-6 text-[#d1e0ef]">{{ __('enrollment.pending_note') }}</p>
+                @if($existingEnrollment->pricing_quote)
+                    <p class="mt-2 text-xs text-[#d1e0ef]">{{ __('enrollment.recorded_terms') }}</p>
+                    <x-course-price :course="$course" :quote="$existingEnrollment->pricing_quote" :localized="true" class="text-xs font-bold text-[#f6cd7f]" />
+                @endif
+            @endif
+            <a href="{{ route('account.enrollments.index', ['q' => $course->public_id, 'lang' => app()->getLocale()]) }}" class="{{ $secondary }}">{{ __('frontend.view_my_enrollments') }}</a>
         @endguest
         <section class="lc-store-includes" aria-labelledby="learning-includes-title">
             <h3 id="learning-includes-title">{{ __('detail.course_includes') }}</h3>

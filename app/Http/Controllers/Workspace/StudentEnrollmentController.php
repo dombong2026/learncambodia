@@ -21,12 +21,18 @@ class StudentEnrollmentController extends Controller
 {
     public function index(Request $request): View
     {
+        $owned = CourseEnrollment::query()->where('student_id', $request->user()->id)
+            ->whereHas('course');
+        $enrollmentCounts = (clone $owned)->selectRaw('status, count(*) as total')
+            ->groupBy('status')->pluck('total', 'status');
+
         return view('workspace.student.enrollments', [
             'role' => 'student',
+            'enrollmentCounts' => $enrollmentCounts,
             'enrollments' => LearningTable::paginate(
-                CourseEnrollment::where('student_id', $request->user()->id)
-                    ->whereHas('course', fn ($query) => LearningTable::courses($query, LearningTable::search($request)))
-                    ->with(['course' => fn ($query) => $query->with('category')->withCount('modules')])->latest('id'),
+                (clone $owned)->whereHas('course', fn ($query) => LearningTable::courses($query, LearningTable::search($request)))
+                    ->with(['course' => fn ($query) => $query->with('category')->withCount('modules')])
+                    ->withExists(['lessonProgress', 'attempts', 'examAttempts', 'homeworkSubmissions'])->latest('id'),
                 $request
             ),
         ]);
@@ -133,12 +139,14 @@ class StudentEnrollmentController extends Controller
             return $enrollment;
         });
 
+        $locale = $request->query('lang') === app()->getLocale() ? ['lang' => app()->getLocale()] : [];
+
         if ($enrollment->status === 'approved') {
-            return redirect()->route('account.enrollments.show', $enrollment);
+            return redirect()->route('account.enrollments.show', [$enrollment] + $locale);
         }
 
-        return redirect()->route('account.enrollments.index')
-            ->with('status', 'Enrollment request submitted for administrator review.');
+        return redirect()->route('account.enrollments.index', $locale)
+            ->with('status', __('enrollment.request_submitted'));
     }
 
     public function cancel(Request $request, CourseEnrollment $enrollment): RedirectResponse
