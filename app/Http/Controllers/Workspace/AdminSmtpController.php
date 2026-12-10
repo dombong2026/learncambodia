@@ -119,7 +119,7 @@ final class AdminSmtpController extends Controller
             }
 
             $locale = $data['template_locale'] ?? 'en';
-            $rendered = EmailTemplates::render(EmailTemplates::get('smtp_test', $locale), $locale, $data['recipient']);
+            $rendered = EmailTemplates::render(EmailTemplates::effective('smtp_test', $locale), $locale, $data['recipient']);
             $sent = Mail::send(['html' => 'mail.branded', 'text' => 'mail.plain'], $rendered, function ($message) use ($data, $rendered): void {
                 $message->to($data['recipient'])->subject($rendered['subject']);
             });
