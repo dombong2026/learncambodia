@@ -39,7 +39,8 @@ final class EmailTemplateManagerTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $this->postJson($save, $this->payload())->assertStatus(423);
         $this->withSession(['auth.password_confirmed_at' => time()]);
-        $this->get($edit)->assertOk()->assertSee('Desktop preview')->assertSee('Mobile preview');
+        $this->get($edit)->assertOk()->assertSee('Template library')->assertSee('Configure SMTP test')->assertSee('Password reset');
+        $this->get(route('admin.system-settings.email-templates', ['template_key'=>'smtp_test']))->assertOk()->assertSee('Desktop preview')->assertSee('Mobile preview');
         $this->post(route('admin.system-settings.email-templates.preview'), $this->payload())
             ->assertOk()->assertSee('Unsaved preview');
         $this->assertDatabaseCount('email_templates', 0);

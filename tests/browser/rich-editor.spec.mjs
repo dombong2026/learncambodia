@@ -87,7 +87,7 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
       ['Security', '.system-settings-row:first-of-type'],
       ['Social Auth', '#social-providers'],
       ['SMTP', '#smtp-unlock-heading, #smtp-heading'],
-      ['Email Templates', '#email-subject'],
+      ['Email Templates', '#email-template-library'],
       ['MCP Management', '[data-mcp-manager]'],
       ['OpenAI API', '#openai-settings-heading'],
       ['Player Settings', '#audio-settings-heading'],
@@ -188,6 +188,9 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
         .toBeVisible();
 
       if (label === 'Email Templates') {
+        await expect(page.getByRole('table', {name: 'Email template library'})).toBeVisible();
+        await expect(page.getByRole('link', {name: 'Configure SMTP test', exact:true})).toBeVisible();
+        await page.getByRole('link', {name: 'Configure SMTP test', exact:true}).click();
         await expect(page.locator('#email-subject')).toHaveValue('[[platform_name]] SMTP test');
         await expect(page.locator('[data-rich-editor][data-editor-context="email"]')).toHaveCount(3);
         await expect(page.getByTitle('Desktop email preview', { exact: true })).toBeVisible();
