@@ -193,6 +193,7 @@ final class WorkspaceMenu
             'system-settings/security' => 'shield-check',
             'system-settings/social-auth' => 'log-in',
             'system-settings/mcp' => 'terminal',
+            'system-settings/openai' => 'braces',
             'system-settings/smtp' => 'smtp-envelope',
             'system-settings/email-templates' => 'email-template',
             'system-settings/cloud-storage' => 'cloud-storage',
