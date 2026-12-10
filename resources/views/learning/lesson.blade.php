@@ -1,6 +1,10 @@
 @extends('layouts.focused-learning')
 @section('title', $lesson->title.' · '.$course->title)
 @section('focused-layout-class', 'fl-shell-watch')
+@push('focused-scripts')
+    <link rel="stylesheet" href="{{ asset('css/lesson-player-ui41.css') }}?v=1">
+    <script defer src="{{ asset('js/lesson-player-ui41.js') }}?v=1"></script>
+@endpush
 
 @if($viewer['type'] === 'video')
     @push('focused-scripts')
@@ -19,12 +23,43 @@
         'exam' => ['clipboard-check', __('focused_learning.assessment')],
     ];
     $scrolls = in_array($viewer['type'], ['reading', 'audio', 'document', 'quiz', 'exam'], true);
-    $lessonUrl = fn (array $query = []) => route('account.lessons.watch', [$enrollment, $lesson] + $query);
+    $locale = request()->query('lang') === app()->getLocale() ? ['lang' => app()->getLocale()] : [];
+    $lessonUrl = fn (array $query = []) => route('account.lessons.watch', [$enrollment, $lesson] + $query + $locale);
+    $totalLessons = $course->modules->sum(fn ($module) => $module->lessons->count());
+    $finished = count($completedIds);
+    $percent = $totalLessons ? (int) round(100 * $finished / $totalLessons) : 0;
     $hasQuiz = isset($materials['viewers']['quiz']);
     $onQuiz = $viewerKey === 'quiz';
     $quizChecked = $onQuiz && $quizAttempt !== null;
 @endphp
 
+<div class="fl-ui41" data-lesson-player>
+    <header class="fl-panel fl-ui41-header">
+        <div class="fl-ui41-context">
+            <a class="fl-back" href="{{ route('account.enrollments.show', [$enrollment, 'view' => 'curriculum'] + $locale) }}"><x-workspace-icon name="chevron-right" /><span>{{ $course->title }}</span></a>
+            <p class="fl-ui41-eyebrow">{{ __('focused_learning.lesson_position', ['current' => $position + 1, 'total' => $totalLessons]) }}
+                @if($lesson->duration_minutes > 0) · {{ __('focused_learning.duration', ['minutes' => $lesson->duration_minutes]) }} @endif
+            </p>
+            <h1>{{ $lesson->title }}</h1>
+            @if($done)<span class="fl-ui41-complete"><x-workspace-icon name="check" />{{ __('focused_learning.lesson_completed') }}</span>@endif
+        </div>
+        <div class="fl-ui41-tools">
+            <div class="fl-ui41-meter">
+                <div><span>{{ __('focused_learning.learning_progress') }}</span><strong>{{ $percent }}%</strong></div>
+                <progress aria-label="{{ __('focused_learning.course_completion') }}" max="{{ max(1, $totalLessons) }}" value="{{ $finished }}"></progress>
+                <small>{{ __('focused_learning.progress', ['done' => $finished, 'total' => $totalLessons]) }}</small>
+            </div>
+            <div class="fl-ui41-controls" data-player-tools hidden>
+                <button type="button" class="fl-button" data-outline-toggle aria-controls="course-outline" aria-expanded="true"
+                    data-show-label="{{ __('focused_learning.show_outline') }}" data-hide-label="{{ __('focused_learning.hide_outline') }}">
+                    <x-workspace-icon name="layers" /><span data-outline-label>{{ __('focused_learning.hide_outline') }}</span>
+                </button>
+                <button type="button" class="fl-button" data-focus-toggle aria-pressed="false" aria-controls="course-outline lesson-information">
+                    <x-workspace-icon name="eye" /><span>{{ __('focused_learning.focus_mode') }}</span>
+                </button>
+            </div>
+        </div>
+    </header>
 <div class="fl-grid">
     <div class="fl-main">
         <section id="lesson-viewer" class="fl-panel fl-viewer" aria-label="{{ __('focused_learning.viewer') }}">
@@ -35,7 +70,6 @@
         </section>
 
         <div class="fl-lesson-heading">
-            <h1>{{ $lesson->title }}</h1>
             <div class="fl-viewer-bar">
                 <span><x-workspace-icon :name="$types[$viewer['type']][0]" />{{ $types[$viewer['type']][1] }}</span>
                 <div class="fl-viewer-actions">
@@ -47,7 +81,7 @@
                             {{ __('focused_learning.pause_exit') }}
                         </a>
                     @endif
-                    <a class="fl-mobile-outline fl-button" href="#course-outline"><x-workspace-icon name="layers" /> {{ __('focused_learning.outline') }}</a>
+                    <a class="fl-mobile-outline fl-button" data-outline-jump href="#course-outline"><x-workspace-icon name="layers" /> {{ __('focused_learning.outline') }}</a>
                     @if(count($materials['viewers']) > 1)
                         <details class="fl-choose">
                             <summary>{{ __('focused_learning.choose') }} <x-workspace-icon name="chevron-down" /></summary>
@@ -65,20 +99,6 @@
         </div>
         @if(session('status'))<p class="fl-notice" role="status">{{ session('status') }}</p>@endif
 
-        <section class="fl-panel fl-tabs" aria-label="Lesson information">
-            <nav aria-label="Lesson sections">
-                @foreach(['details' => ['file',__('focused_learning.details')], 'comment' => ['messages-square',__('focused_learning.comment')], 'resources' => ['paperclip',__('focused_learning.resources')], 'support' => ['life-buoy',__('focused_learning.support')]] as $key => [$icon, $label])
-                    <a href="{{ $lessonUrl(['viewer' => $viewerKey, 'tab' => $key]) }}#lesson-section"
-                        @if($tab === $key) aria-current="page" @endif>
-                        <x-workspace-icon :name="$icon" />{{ $label }}
-                    </a>
-                @endforeach
-            </nav>
-            <div id="lesson-section" class="fl-tab-content">
-                @include('learning.partials.lesson-'.$tab)
-            </div>
-        </section>
-
         <div class="fl-lesson-actions">
             @unless($onQuiz)
                 <form action="{{ route('account.progress.update', [$enrollment, $lesson] + request()->only('lang')) }}" method="POST">
@@ -92,20 +112,35 @@
                     </button>
                 </form>
             @endunless
-            <nav aria-label="Previous and next lesson">
+            <nav aria-label="{{ __('focused_learning.lesson_navigation') }}">
                 @if($onQuiz)
-                    <a rel="prev" class="fl-button" href="{{ $lessonUrl() }}">← {{ __('focused_learning.back_to_lesson') }}</a>
+                    <a rel="prev" class="fl-button" href="{{ $lessonUrl() }}"><x-workspace-icon name="chevron-right" class="fl-ui41-prev" /> {{ __('focused_learning.back_to_lesson') }}</a>
                 @elseif($previous)
-                    <a rel="prev" class="fl-button" href="{{ route('account.lessons.watch', [$enrollment, $previous]) }}">← {{ __('focused_learning.previous') }}</a>
+                    <a rel="prev" class="fl-button" href="{{ route('account.lessons.watch', [$enrollment, $previous] + $locale) }}"><x-workspace-icon name="chevron-right" class="fl-ui41-prev" /> {{ __('focused_learning.previous') }}</a>
                 @endif
                 @if($hasQuiz && !$onQuiz && $done)
-                    <a rel="next" class="fl-button fl-primary" href="{{ $lessonUrl(['viewer' => 'quiz']) }}">{{ __(in_array($lesson->id, $quizCompletedIds, true) ? 'focused_learning.review_quiz' : 'focused_learning.start_quiz') }} →</a>
+                    <a rel="next" class="fl-button fl-primary" href="{{ $lessonUrl(['viewer' => 'quiz']) }}">{{ __(in_array($lesson->id, $quizCompletedIds, true) ? 'focused_learning.review_quiz' : 'focused_learning.start_quiz') }} <x-workspace-icon name="chevron-right" /></a>
                 @elseif($next && (!$hasQuiz || $quizChecked))
-                    <a rel="next" class="fl-button" href="{{ route('account.lessons.watch', [$enrollment, $next]) }}">{{ __('focused_learning.next') }} →</a>
+                    <a rel="next" class="fl-button" href="{{ route('account.lessons.watch', [$enrollment, $next] + $locale) }}">{{ __('focused_learning.next') }} <x-workspace-icon name="chevron-right" /></a>
                 @endif
             </nav>
         </div>
+
+        <section id="lesson-information" class="fl-panel fl-tabs" aria-label="{{ __('focused_learning.lesson_information') }}">
+            <nav aria-label="{{ __('focused_learning.lesson_sections') }}">
+                @foreach(['details' => ['file',__('focused_learning.details')], 'comment' => ['messages-square',__('focused_learning.comment')], 'resources' => ['paperclip',__('focused_learning.resources')], 'support' => ['life-buoy',__('focused_learning.support')]] as $key => [$icon, $label])
+                    <a href="{{ $lessonUrl(['viewer' => $viewerKey, 'tab' => $key]) }}#lesson-section"
+                        @if($tab === $key) aria-current="page" @endif>
+                        <x-workspace-icon :name="$icon" />{{ $label }}
+                    </a>
+                @endforeach
+            </nav>
+            <div id="lesson-section" class="fl-tab-content">
+                @include('learning.partials.lesson-'.$tab)
+            </div>
+        </section>
     </div>
     @include('learning.partials.outline', ['showCurriculumLink' => true])
+</div>
 </div>
 @endsection

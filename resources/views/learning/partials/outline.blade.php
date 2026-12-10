@@ -2,15 +2,16 @@
     @php
         $total = $course->modules->sum(fn ($module) => $module->lessons->count());
         $numberDone = count($completedIds);
+        $outlineLocale = request()->query('lang') === app()->getLocale() ? ['lang' => app()->getLocale()] : [];
     @endphp
     <div class="fl-outline-heading">
         <span class="fl-section-icon"><x-workspace-icon name="layers" /></span>
         <div>
-            <h2 id="outline-title">{{ __("focused_learning.outline") }}</h2>
+            <h2 id="outline-title" tabindex="-1">{{ __("focused_learning.outline") }}</h2>
             <p>{{ __('focused_learning.progress', ['done' => $numberDone, 'total' => $total]) }}</p>
         </div>
     </div>
-    <progress class="fl-progress" aria-label="Course completion" max="{{ max(1, $total) }}" value="{{ $numberDone }}"></progress>
+    <progress class="fl-progress" aria-label="{{ __('focused_learning.course_completion') }}" max="{{ max(1, $total) }}" value="{{ $numberDone }}"></progress>
     <nav aria-label="Modules and lessons">
         @foreach($course->modules as $module)
             @php($quizCount = $module->lessons->filter(fn ($item) => filled($item->quiz_questions))->count())
@@ -25,7 +26,7 @@
                         @php($current = $item->id === $lesson->id)
                         <li>
                             <a @if($current && ($viewerKey ?? null) !== 'quiz') aria-current="page" @endif
-                                href="{{ route('account.lessons.watch', [$enrollment, $item]) }}">
+                                href="{{ route('account.lessons.watch', [$enrollment, $item] + $outlineLocale) }}">
                                 <span class="fl-lesson-dot">
                                     <x-workspace-icon :name="in_array($item->id, $completedIds, true) ? 'check' : 'book-open'" />
                                 </span>
@@ -36,7 +37,7 @@
                         @if(filled($item->quiz_questions))
                             <li>
                                 <a @if($current && ($viewerKey ?? null) === 'quiz') aria-current="page" @endif
-                                    href="{{ route('account.lessons.watch', [$enrollment, $item, 'viewer' => 'quiz']) }}"
+                                    href="{{ route('account.lessons.watch', [$enrollment, $item, 'viewer' => 'quiz'] + $outlineLocale) }}"
                                     aria-label="{{ __('focused_learning.quiz_for_lesson', ['lesson' => $item->title]) }}">
                                     <span class="fl-lesson-dot"><x-workspace-icon name="list-check" /></span>
                                     <span>{{ __('focused_learning.quiz') }}</span>
@@ -53,7 +54,7 @@
     </nav>
     @if($showCurriculumLink ?? false)
         <div class="fl-outline-return">
-            <a class="fl-link" href="{{ route('account.enrollments.show', [$enrollment, 'view' => 'curriculum']) }}">{{ __('focused_learning.curriculum') }}</a>
+            <a class="fl-link" href="{{ route('account.enrollments.show', [$enrollment, 'view' => 'curriculum'] + $outlineLocale) }}">{{ __('focused_learning.curriculum') }}</a>
         </div>
     @endif
 </aside>

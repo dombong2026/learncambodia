@@ -1,0 +1,37 @@
+/* UI.41: scoped lesson player. Existing media sizing and skin tokens remain authoritative. */
+.fl-ui41 { min-width: 0; }
+.fl-shell-watch .fl-ui41-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem 1.5rem; padding:clamp(.9rem,2vw,1.6rem); margin:0 auto 1rem; max-width:2282px; border-radius:16px; }
+.fl-ui41-context { flex:1 1 24rem; min-width:0; }
+.fl-ui41-eyebrow { margin:.45rem 0 .3rem; color:var(--fl-muted); font-size:.8rem; font-weight:650; }
+.fl-shell .fl-ui41-context h1 { font-size:clamp(1.35rem,2.2vw,2.15rem); overflow-wrap:anywhere; }
+.fl-ui41-complete { display:inline-flex; align-items:center; gap:.35rem; margin-top:.55rem; padding:.25rem .6rem; border-radius:99px; background:var(--fl-active); color:var(--fl-accent); font-weight:700; font-size:.78rem; }
+.fl-ui41-complete svg { width:15px; height:15px; }
+.fl-ui41-tools { display:grid; gap:.7rem; flex:0 1 23rem; min-width:0; max-width:100%; }
+.fl-ui41-meter { display:grid; gap:.3rem; color:var(--fl-muted); font-size:.8rem; }
+.fl-ui41-meter > div { display:flex; gap:.6rem; justify-content:space-between; align-items:center; }
+.fl-ui41-meter strong { color:var(--fl-accent); font-size:1rem; font-variant-numeric:tabular-nums; }
+.fl-ui41-meter progress { appearance:none; display:block; width:100%; height:7px; border:0; border-radius:99px; background:var(--fl-line); color:var(--fl-gold); overflow:hidden; }
+.fl-ui41-meter progress::-webkit-progress-bar { background:var(--fl-line); border-radius:99px; }
+.fl-ui41-meter progress::-webkit-progress-value { background:var(--fl-gold); border-radius:99px; }
+.fl-ui41-meter progress::-moz-progress-bar { background:var(--fl-gold); border-radius:99px; }
+.fl-ui41-controls { display:flex; flex-wrap:wrap; gap:.45rem; }
+.fl-ui41 [hidden] { display:none !important; }
+.fl-ui41-controls .fl-button { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.fl-ui41-controls [aria-pressed="true"] { background:var(--fl-active); color:var(--fl-accent); border-color:var(--fl-accent); }
+.fl-shell-watch .fl-ui41[data-outline-hidden="true"] > .fl-grid { grid-template-columns:minmax(0,1fr); max-width:var(--fl-frame-max); }
+.fl-ui41 .fl-lesson-heading { margin:.65rem 0; }
+.fl-ui41 .fl-lesson-actions { margin:0 0 1rem; padding:.85rem; border:1px solid var(--fl-line); border-radius:12px; background:var(--fl-panel); }
+.fl-ui41 .fl-lesson-actions nav { margin-inline-start:auto; }
+.fl-ui41-prev { transform:rotate(180deg); }
+.fl-ui41 .fl-outline { scrollbar-width:thin; scrollbar-color:var(--fl-line) transparent; }
+.fl-ui41 .fl-module li a[aria-current="page"] { box-shadow:inset 3px 0 var(--fl-gold); }
+@media (max-width:900px) {
+    .fl-ui41-tools { flex-basis:100%; }
+    .fl-ui41 .fl-lesson-actions nav { margin-inline-start:0; }
+    .fl-ui41 .fl-lesson-actions .fl-button { min-height:44px; white-space:normal; text-align:center; }
+}
+@media (max-width:500px) {
+    .fl-ui41 .fl-lesson-actions form,.fl-ui41 .fl-lesson-actions nav { width:100%; }
+    .fl-ui41 .fl-lesson-actions form .fl-button { width:100%; }
+    .fl-ui41 .fl-lesson-actions nav a { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+}

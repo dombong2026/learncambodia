@@ -90,4 +90,12 @@ return [
     'retry_full' => '重做完整测验',
     'quiz_history' => '测验记录',
     'missed_questions_retry' => '错题重做',
+    'lesson_position' => '第 :current / :total 课',
+    'lesson_completed' => '本课已完成',
+    'show_outline' => '显示课程目录',
+    'hide_outline' => '隐藏课程目录',
+    'focus_mode' => '专注模式',
+    'lesson_information' => '课时信息',
+    'lesson_sections' => '课时栏目',
+    'lesson_navigation' => '上一课与下一课',
 ];
