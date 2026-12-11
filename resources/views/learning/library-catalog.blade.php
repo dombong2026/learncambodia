@@ -3,17 +3,24 @@
 @section('title', 'Digital Library')
 @push('public_styles')
     <link rel="stylesheet" href="{{ asset('css/student-library.css?v=1') }}">
-    <link rel="stylesheet" href="{{ asset('css/library-catalog.css?v=6') }}">
+    <link rel="stylesheet" href="{{ asset('css/library-catalog.css?v=7') }}">
 @endpush
 
 @section('content')
 @php
-    $hasFilters = $search !== '' || !empty($filters['kind']) || !empty($filters['access']) || ($filters['sort'] ?? '') === 'title';
+    $hasFilters = $search !== '' || !empty($filters['kind']) || !empty($filters['access']) || !empty($filters['topic']) || !empty($filters['format']) || ($filters['sort'] ?? '') === 'title';
 @endphp
 <div class="lc-library lc-library-catalog">
     <div class="lc-lib-frame lc-lib-section">
-        <header class="lc-lib-head lc-catalog-header">
-            <h1 id="library-title">Digital Library</h1>
+        <header class="lc-lib-head lc-catalog-header lc-library-intro">
+            <div>
+                <p class="lc-library-eyebrow">Books · Documents · Study resources</p>
+                <h1 id="library-title">Digital Library</h1>
+                <p class="lc-library-summary">Discover eBooks and learning resources. Read online, download permitted files, or borrow available digital copies.</p>
+            </div>
+            @if(\App\Models\LibraryItem::isStudent(auth()->user()))
+                <a class="lc-lib-button" href="{{ route('account.library.index', ['lang' => app()->getLocale()]) }}"><x-workspace-icon name="library"/> My Library</a>
+            @endif
         </header>
         <div class="lc-catalog-layout">
             <aside class="lc-catalog-sidebar" aria-labelledby="library-filters-title">
@@ -49,6 +56,24 @@
                             </select>
                         </div>
                         <div>
+                            <label for="library-topic">Topic</label>
+                            <select id="library-topic" name="topic">
+                                <option value="">All topics</option>
+                                @foreach($topics as $topic)
+                                    <option value="{{ $topic }}" @selected(($filters['topic'] ?? '') === $topic)>{{ $topic }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="library-format">Format</label>
+                            <select id="library-format" name="format">
+                                <option value="">All formats</option>
+                                @foreach(\App\Models\LibraryItem::FORMATS as $format)
+                                    <option value="{{ $format }}" @selected(($filters['format'] ?? '') === $format)>{{ $format }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
                             <label for="library-sort">Sort by</label>
                             <select id="library-sort" name="sort">
                                 <option value="latest">Recently added</option>
@@ -60,16 +85,20 @@
                 </div>
             </aside>
             <section class="lc-catalog-results" id="collection" aria-label="Library results">
+                <div class="lc-lib-head lc-library-result-head">
+                    <h2>Published resources</h2>
+                    <p role="status">{{ number_format($items->total()) }} {{ Str::plural('item', $items->total()) }}</p>
+                </div>
                 @if($items->isNotEmpty())
                     <div class="lc-lib-grid ui17-grid">
                         @foreach($items as $item)
-                            <x-student-library-card :item="$item" :show-open-access="false" :show-author-avatar="true"/>
+                            <x-student-library-card :item="$item" :show-open-access="true" :show-author-avatar="true" :show-book-details="true"/>
                         @endforeach
                     </div>
                 @else
                     <div class="lc-lib-empty">
                         <x-workspace-icon name="library"/>
-                        <p>{{ $search !== '' || !empty($filters['kind']) || !empty($filters['access'])
+                        <p>{{ $hasFilters
                             ? 'No library items match your search.' : 'Books and files will appear as they are published.' }}</p>
                     </div>
                 @endif

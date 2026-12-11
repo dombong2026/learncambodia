@@ -175,3 +175,14 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+/* UI.42 catalog only. */
+.lc-library-catalog .lc-library-intro { padding:clamp(.85rem,2vw,1.45rem);border:1px solid var(--lc-lib-border);border-radius:.85rem;background:var(--lc-lib-surface); }
+.lc-library-intro > div { min-width:0;flex:1 1 22rem; }
+.lc-library-eyebrow { color:var(--lc-lib-accent);font-size:.75rem;font-weight:750;letter-spacing:.035em;margin-bottom:.3rem; }
+.lc-library-summary { color:var(--lc-lib-muted);margin-top:.45rem;font-size:.9rem;line-height:1.5;max-width:65ch; }
+.lc-library-result-head { margin-bottom:.85rem; }
+.lc-library-result-head h2 { font-size:1.2rem; }
+.lc-library-result-head p { color:var(--lc-lib-accent);font-size:.8rem;font-weight:700; }
+.lc-library-card-info { line-height:1.45;overflow-wrap:anywhere; }
+@media(max-width:30rem) { .lc-library-intro .lc-lib-button { width:100%; } }

@@ -1,6 +1,7 @@
 @php($groups = ($tracks ?? collect())->groupBy('lesson'))
 <section class="lc-library lc-book-reader" data-book-reader data-source="{{ $source }}"
-    data-pdf-root="{{ asset('library-pdf/6.5.438') }}/" data-expires="{{ $accessUntil ?? '' }}">
+    data-pdf-root="{{ asset('library-pdf/6.5.438') }}/" data-expires="{{ $accessUntil ?? '' }}"
+    @if(!empty($readingKey)) data-reading-key="{{ $readingKey }}" data-initial-page="{{ $initialPage ?? '' }}" @endif>
     <header class="lc-book-toolbar">
         <a href="{{ $back }}" class="lc-book-back" aria-label="Back to item">←</a>
         <h1>{{ $item->title }}</h1>
@@ -12,6 +13,11 @@
             <button type="button" data-plus aria-label="Zoom in" disabled>+</button>
             <button type="button" data-fit="width" disabled>Fit width</button><button type="button" data-fit="page" disabled>Fit page</button>
             <button type="button" data-full aria-pressed="false">Full screen</button>
+            @if(!empty($readingKey))
+                <button type="button" data-bookmark aria-pressed="false" aria-label="Bookmark current page" title="Bookmark current page" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+                </button>
+            @endif
             <button type="button" data-contents aria-expanded="true" aria-controls="book-contents">Hide contents</button>
             @if($download)<a href="{{ $download }}" data-download>Download PDF</a>@endif
         </div>
@@ -24,6 +30,13 @@
                     <button type="button" data-jump="{{ $section['page'] }}">{{ $section['title'] }} <small>{{ $section['page'] }}</small></button>
                 @endforeach
             </nav>
+            @if(!empty($readingKey))
+                <section class="lc-book-personal" aria-label="Personal page bookmarks">
+                    <h2>My bookmarks</h2>
+                    <p data-bookmark-note role="status">Saved on this browser only.</p>
+                    <nav aria-label="Personal page bookmarks" data-personal-bookmarks></nav>
+                </section>
+            @endif
             @foreach($groups as $lesson => $lessonTracks)
                 <details class="lc-book-lesson" @if($loop->first) open @endif>
                     <summary><span>Lesson {{ str_pad($lesson, 2, '0', STR_PAD_LEFT) }}</span><small>{{ $lessonTracks->count() }} {{ Str::plural('track', $lessonTracks->count()) }}</small></summary>
@@ -51,4 +64,4 @@
     @endif
     <noscript><p>Enable JavaScript to read this document online.</p></noscript>
 </section>
-<script type="module" src="{{ asset('js/library-premium-reader.js') }}?v=1"></script>
+<script type="module" src="{{ asset('js/library-premium-reader.js') }}?v=2"></script>

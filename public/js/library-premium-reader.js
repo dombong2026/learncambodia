@@ -6,6 +6,59 @@ const expires=Date.parse(reader.dataset.expires);
 let pdf,task,closed=false,zoom=100,fit='width',current=1,slots=[],version=0,baseRatio=1.414,firstWidth=595,firstHeight=842;
 let scrollFrame=0,resizeTimer,deadline;
 const jobs=new Map();
+const bookmarkButton=by('bookmark'), personal=by('personal-bookmarks'), bookmarkNote=by('bookmark-note');
+const readingKey=/^[a-f0-9]{64}$/.test(reader.dataset.readingKey||'')?'learncambodia.library.ui42.'+reader.dataset.readingKey:null;
+let place={page:1,bookmarks:[]}, placeReady=false, lastWritten='';
+const validPage=n=>Number.isInteger(n)&&n>=1&&n<=10000;
+function loadPlace(){
+    if(!readingKey)return;
+    try{
+        const saved=JSON.parse(localStorage.getItem(readingKey)||'null');
+        if(saved&&typeof saved==='object'){
+            place.page=validPage(saved.page)?saved.page:1;
+            place.bookmarks=Array.isArray(saved.bookmarks)?[...new Set(saved.bookmarks.filter(validPage))].slice(0,50):[];
+        }
+    }catch{/* Corrupt or unavailable storage must not block reading. */}
+}
+function remember(){
+    if(!placeReady||closed||!readingKey||!pdf)return;
+    place.page=current;
+    const data=JSON.stringify(place);
+    if(data===lastWritten)return;
+    lastWritten=data;
+    let persistent=true;
+    try{localStorage.setItem(readingKey,data);}
+    catch{persistent=false;}
+    if(bookmarkNote)bookmarkNote.textContent=persistent?'Saved on this browser only.':'Browser storage unavailable; changes last until you close the reader.';
+}
+function syncPersonal(){
+    if(!bookmarkButton)return;
+    const marked=place.bookmarks.includes(current);
+    bookmarkButton.disabled=closed||!pdf||!placeReady;
+    bookmarkButton.setAttribute('aria-pressed',String(marked));
+    const label=marked?'Remove bookmark from current page':'Bookmark current page';
+    bookmarkButton.setAttribute('aria-label',label);bookmarkButton.title=label;
+    personal?.querySelectorAll('[data-personal-page]').forEach(el=>el.setAttribute('aria-current',String(Number(el.dataset.personalPage)===current)));
+}
+function renderPersonal(){
+    if(!personal)return;
+    personal.replaceChildren();
+    if(!place.bookmarks.length){const note=document.createElement('p');note.textContent='No page bookmarks yet.';personal.append(note);}
+    for(const page of [...place.bookmarks].sort((a,b)=>a-b)){
+        const button=document.createElement('button');button.type='button';button.dataset.personalPage=String(page);button.textContent='Page '+page;
+        button.addEventListener('click',()=>jump(page));personal.append(button);
+    }
+    syncPersonal();
+}
+bookmarkButton?.addEventListener('click',()=>{
+    if(check()||!placeReady||!pdf)return;
+    const index=place.bookmarks.indexOf(current);
+    if(index>=0)place.bookmarks.splice(index,1);
+    else if(place.bookmarks.length<50)place.bookmarks.push(current);
+    else{bookmarkNote.textContent='Maximum 50 bookmarks. Remove one before adding another.';return;}
+    remember();renderPersonal();
+});
+loadPlace();
 const controls=['prev','next','page','minus','plus'];
 const sameOrigin=url=>{const value=new URL(url,location.href);if(value.origin!==location.origin||!['http:','https:'].includes(value.protocol))throw Error('Invalid document source');return value.href;};
 function message(text){status.textContent=text;status.hidden=!text;}
@@ -16,6 +69,7 @@ function sync(){
     by('page').disabled=closed||!pdf;
     reader.querySelectorAll('[data-fit]').forEach(el=>{el.disabled=closed||!pdf;el.setAttribute('aria-pressed',String(el.dataset.fit===fit));});
     reader.querySelectorAll('[data-jump]').forEach(el=>el.setAttribute('aria-current',String(Number(el.dataset.jump)===current)));
+    syncPersonal();
 }
 const audio=by('audio'), tracks=[...reader.querySelectorAll('[data-track]')];let trackIndex=-1,repeat=false;
 function selectTrack(index,play=false){
@@ -41,7 +95,7 @@ function release(text){
     if(closed)return;closed=true;++version;clearInterval(deadline);clearTimeout(resizeTimer);cancelAnimationFrame(scrollFrame);
     jobs.forEach(job=>job.render?.cancel());jobs.clear();task?.destroy().catch(()=>{});pages.replaceChildren();slots=[];
     if(audio){audio.pause();audio.removeAttribute('src');audio.load();by('player').hidden=true;}
-    by('download')?.remove();reader.querySelectorAll('[data-jump],[data-track]').forEach(el=>el.disabled=true);sync();message(text);
+    by('download')?.remove();reader.querySelectorAll('[data-jump],[data-track],[data-personal-page]').forEach(el=>el.disabled=true);sync();message(text);
 }
 function check(){if(!closed&&Number.isFinite(expires)&&Date.now()>=expires)release('Your loan has expired. Return to the item to borrow it again.');return closed;}
 function width(){
@@ -54,7 +108,7 @@ function jump(number){
     if(check()||!pdf||!Number.isFinite(number))return;
     current=Math.max(1,Math.min(pdf.numPages,Math.trunc(number)));
     stage.scrollTop=pages.offsetTop+slots[current-1].offsetTop;
-    sync();schedule();
+    sync();remember();schedule();
 }
 function reflow(){
     if(check()||!pdf)return;
@@ -94,7 +148,7 @@ function visible(){
     const top=Math.max(0,stage.scrollTop-pages.offsetTop),mid=top+Math.min(stage.clientHeight/3,150);
     let lo=0,hi=slots.length-1;
     while(lo<hi){const m=Math.floor((lo+hi)/2);if(slots[m].offsetTop+slots[m].offsetHeight<mid)lo=m+1;else hi=m;}
-    current=lo+1;sync();
+    current=lo+1;sync();remember();
     const keep=new Set();for(let i=Math.max(0,lo-2);i<=Math.min(slots.length-1,lo+3);i++)keep.add(i);
     jobs.forEach((job,i)=>{if(!keep.has(i)){job.render?.cancel();jobs.delete(i);}});
     slots.forEach((el,i)=>{if(!keep.has(i)&&el.childElementCount)el.replaceChildren();});
@@ -139,7 +193,15 @@ async function open(){
         const base=first.getViewport({scale:1});firstWidth=base.width;firstHeight=base.height;baseRatio=firstHeight/firstWidth;
         const fragment=document.createDocumentFragment();
         for(let i=0;i<pdf.numPages;i++){const el=document.createElement('div');el.className='lc-book-page';sizeSlot(el);slots.push(el);fragment.append(el);}
-        pages.append(fragment);by('page').max=pdf.numPages;message('');sync();schedule();bookmarks().catch(()=>{});
+        pages.append(fragment);by('page').max=pdf.numPages;
+        if(readingKey){
+            place.bookmarks=place.bookmarks.filter(n=>n<=pdf.numPages);
+            const explicit=Number(reader.dataset.initialPage);
+            placeReady=true;
+            current=validPage(explicit)?Math.min(explicit,pdf.numPages):Math.min(place.page,pdf.numPages);
+            renderPersonal();
+        }
+        message('');jump(current);bookmarks().catch(()=>{});
     }catch{if(!closed)message('The PDF could not be opened. Check your access or reload the reader.');}
 }
 if(Number.isFinite(expires))deadline=setInterval(check,1000);

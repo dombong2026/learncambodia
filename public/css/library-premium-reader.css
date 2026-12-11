@@ -72,3 +72,14 @@ body:has(.lc-book-reader) #main-content {padding:0!important;min-height:0}
     .lc-book-player strong {flex-basis:100%;max-width:none}
 }
 @media(min-width:48rem) {.lc-book-details {grid-template-columns:minmax(14rem,19rem) minmax(0,1fr)}}
+
+/* UI.42: personal page navigation uses established reader and skin variables. */
+.lc-book-topic { color:var(--book-primary);text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere; }
+.lc-book-reading-note { display:flex;align-items:flex-start;gap:.45rem;margin-block:.9rem;color:var(--book-muted);font-size:.86rem;line-height:1.5; }
+.lc-book-reading-note svg { width:1.1rem;height:1.1rem;flex:none;margin-top:.15rem;color:var(--book-primary); }
+.lc-book-personal { margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--book-line); }
+.lc-book-personal [data-bookmark-note] { font-size:.78rem;color:var(--book-muted);margin-bottom:.45rem;overflow-wrap:anywhere; }
+#main-content .lc-book-controls [data-bookmark] { padding-inline:.55rem; }
+.lc-book-controls [data-bookmark] svg { width:1.2rem;height:1.2rem; }
+#main-content .lc-book-controls [data-bookmark][aria-pressed=true] { background:var(--book-soft);color:var(--book-primary);border-color:var(--book-primary); }
+.lc-book-controls [data-bookmark][aria-pressed=true] svg { fill:currentColor; }
