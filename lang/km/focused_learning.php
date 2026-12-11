@@ -90,4 +90,12 @@ return [
     'retry_full' => 'ធ្វើកម្រងសំណួរទាំងមូលម្តងទៀត',
     'quiz_history' => 'ប្រវត្តិកម្រងសំណួរ',
     'missed_questions_retry' => 'សាកល្បងសំណួរដែលឆ្លើយខុសម្តងទៀត',
+    'lesson_position' => 'មេរៀនទី :current នៃ :total',
+    'lesson_completed' => 'បានបញ្ចប់មេរៀន',
+    'show_outline' => 'បង្ហាញមាតិកាវគ្គសិក្សា',
+    'hide_outline' => 'លាក់មាតិកាវគ្គសិក្សា',
+    'focus_mode' => 'របៀបផ្តោតអារម្មណ៍',
+    'lesson_information' => 'ព័ត៌មានមេរៀន',
+    'lesson_sections' => 'ផ្នែកមេរៀន',
+    'lesson_navigation' => 'មេរៀនមុន និងមេរៀនបន្ទាប់',
 ];

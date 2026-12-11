@@ -90,4 +90,12 @@ return [
     'retry_full' => 'Retake full quiz',
     'quiz_history' => 'Quiz history',
     'missed_questions_retry' => 'Missed questions retry',
+    'lesson_position' => 'Lesson :current of :total',
+    'lesson_completed' => 'Lesson completed',
+    'show_outline' => 'Show outline',
+    'hide_outline' => 'Hide outline',
+    'focus_mode' => 'Focus mode',
+    'lesson_information' => 'Lesson information',
+    'lesson_sections' => 'Lesson sections',
+    'lesson_navigation' => 'Previous and next lesson',
 ];
