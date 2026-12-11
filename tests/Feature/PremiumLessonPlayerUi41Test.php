@@ -44,6 +44,14 @@ final class PremiumLessonPlayerUi41Test extends TestCase
         $document = new \DOMDocument();
         @$document->loadHTML($page->getContent(), LIBXML_NONET);
         $xpath = new \DOMXPath($document);
+        $this->assertSame(1, $xpath->query('//*[@data-reader-toolbar]')->length);
+        $this->assertSame(1, $xpath->query('//header[@data-player-header]//*[@data-reader-toolbar]')->length);
+        $this->assertSame(1, $xpath->query('//header[@data-player-header]//*[@data-reader-reset]')->length);
+        $this->assertSame(1, $xpath->query('//header[@data-player-header]//*[@role="progressbar" and @aria-valuenow="50"]')->length);
+        $this->assertSame(1, $xpath->query('//header[@data-player-header]//*[@role="progressbar"]//*[local-name()="circle" and @stroke-dasharray="50 100"]')->length);
+        $this->assertSame(0, $xpath->query('//header[@data-player-header]//progress')->length);
+        $this->assertSame(2, $xpath->query('//header[@data-player-header]//button[contains(@class,"fl-ui41-icon") and @aria-label and @title]')->length);
+        $this->assertSame(2, $xpath->query('//header[@data-player-header]//button[contains(@class,"fl-ui41-icon")]/*[local-name()="svg"]')->length);
         $this->assertSame(route('account.lessons.watch', [$enrollment, $second, 'lang' => 'zh']),
             $xpath->evaluate('string(//div[contains(@class,"fl-lesson-actions")]//a[@rel="next"]/@href)'));
         $this->assertSame(0, $xpath->query('//div[contains(@class,"fl-lesson-actions")]//a[@rel="prev"]')->length);

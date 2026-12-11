@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UI.41 application-only deployment; reuse fingerprinted UI.40 operator helpers."""
+"""UI.41.2 application-only deployment; reuse fingerprinted UI.40 operator helpers."""
 import os
 import sys
 import json
@@ -9,16 +9,12 @@ import tempfile
 import hashlib
 from pathlib import Path
 
-HEAD = '0343d5341218231083d4a35aa76ea3d425c96e3f'
+HEAD = 'd113a652d146857bd377acdaa78cd14b9f03a384'
 BASE = 'f502f992d19908a1fd4dcf17ca0460df45b44760'
 FILES = {
-    'public/css/lesson-player-ui41.css': (None, '87049a6d8072c7c49828f72f626b6ef8715c3d30', 'public/css/focused-learning.css'),
-    'public/js/lesson-player-ui41.js': (None, '79b0614e75380485f883494bd1c693c7ab3e608d', 'public/js/focused-learning.js'),
-    'lang/en/focused_learning.php': ('0eaf52c7e9448551bfe5e7003a1962b25ab46a5e', '40ce583397fffdc0974f6680d3e6885b667d8fbe', None),
-    'lang/km/focused_learning.php': ('52adb842b85d0a5d7e3927babbd04ef655e680d3', '4a572e5e8a73a0d601382f612153061ec6c7a874', None),
-    'lang/zh/focused_learning.php': ('72d1942d00528314e778a882c29e0d2853afe272', 'bec427961ea231a43f8bb3c55ec695fd6d3ee5f6', None),
-    'resources/views/learning/partials/outline.blade.php': ('acf56f4fa69d07bef92cdb3e23ea0b489dc5de11', '36328778e9b34eea0cf387d21b1377320d9f6f89', None),
-    'resources/views/learning/lesson.blade.php': ('5146b9065a5fe8e4dbd2720ea525e55d2cfbfb9c', 'c35031dcf58a6525eb6d9a38b6f952665bb5e12c', None),
+    'public/css/lesson-player-ui41.css': ('928bd7ca7ec3e5f41b692e02dc2673a11a2b5661', '2c06ab310aed1041dac34f85f4bbffa581baf7fe', None),
+    'public/js/lesson-player-ui41.js': ('2a69986bf64b9ff0ee0546b911f6c33dd49e00d9', '813e961dd9f8846adae6b70b1c008bf1bf793253', None),
+    'resources/views/learning/lesson.blade.php': ('d627e67919814bd5be677a9ed10ea893fcb6b742', '7d80c0cc2d1839e394d079ec0daae1dd81311623', None),
 }
 
 def main():
@@ -49,19 +45,31 @@ def main():
         require(len(runs)==21 and {r['name'] for r in runs}==m['EXPECTED_RUNS'] and all(r['head_sha']==HEAD and r['status']=='completed' and r['conclusion']=='success' for r in runs), 'CI not exactly 21/21')
         print('PINNED_CANDIDATE=PASS\nCI_21_OF_21=PASS', flush=True)
         def dependencies():
-            require(fingerprint(safe_path('composer.lock'))=='c364563fa0c81e2e62745319ec5c1643c2c8cdd5', 'Composer lock drift')
+            require(fingerprint(safe_path('composer.lock'))=='6282990b2e8991f3d9c98c774a153eee5596bbfb', 'Composer lock drift')
             require(fingerprint(safe_path('composer.json'))=='77ff457c5c13e1a433ad7fda0ccdc8d00aa23a21', 'Composer manifest drift')
             vendor=safe_path('vendor')
             dev, actual=m['installed'](vendor)
             require(not dev and len(actual)==116 and actual==m['packages'](json.loads((SITE/'composer.lock').read_text()),dev), 'Installed dependency mismatch')
             m['check_carbon'](vendor,('3.15.2',m['CARBON_REF']))
+            pins = {
+                'laravel/framework': ('v13.46.0','7129f8a374a0fa604800440050edb827a3d9113e'),
+                'guzzlehttp/guzzle': ('8.6.4','f2ac974d8335478af49fe4a1dc201e5a338b990d'),
+                'guzzlehttp/psr7': ('3.6.1','6f23394b2526b93712bd77d2036243304c90beaa'),
+                'league/commonmark': ('2.10.9','ab5ff8c80fd69abaeb4d57d7711d389248f219e4'),
+            }
+            require(all(actual.get(k)==v for k,v in pins.items()),'Security package pins changed')
+            php = r"""require $argv[1]; if (Illuminate\Foundation\Application::VERSION !== '13.46.0') exit(2);"""
+            run(PHP,'-r',php,str(vendor/'autoload.php'))
         dependencies()
-        print('LIVE_DEPENDENCIES=116/116_PASS\nLIVE_CARBON=3.15.2',flush=True)
+        print('LIVE_DEPENDENCIES=116/116_PASS\nLIVE_SECURITY_PACKAGES=4/4_PASS\nLIVE_CARBON=3.15.2',flush=True)
         guard_paths = set(m['GUARDS']) | {
             'composer.lock','vendor/composer/installed.json','vendor/composer/installed.php','vendor/autoload.php',
             'resources/views/layouts/focused-learning.blade.php','resources/views/learning/partials/viewer.blade.php',
             'resources/views/learning/partials/lesson-resources.blade.php','resources/views/learning/partials/lesson-details.blade.php',
             'public/css/focused-learning.css','public/js/focused-learning.js',
+            'resources/views/learning/partials/outline.blade.php','resources/views/partials/learning-reader-toolbar.blade.php',
+            'public/css/learning-reader.css','public/js/learning-reader.js',
+            'lang/en/focused_learning.php','lang/km/focused_learning.php','lang/zh/focused_learning.php',
             'app/Http/Controllers/Workspace/StudentEnrollmentController.php','app/Http/Controllers/Workspace/StudentProgressController.php',
             'app/Http/Controllers/Workspace/StudentLessonQuizController.php','app/Http/Controllers/Workspace/StudentCourseResourceController.php',
             'app/Support/LessonMaterials.php','resources/views/workspace/student/enrollments.blade.php',
@@ -77,9 +85,9 @@ def main():
                 actual=fingerprint(safe_path(path))
                 require(actual==pins[index], f'File fingerprint mismatch: {path}; expected {pins[index]}; actual {actual}')
         verify_files(0)
-        print('LIVE_BASELINE=7/7_PASS',flush=True)
+        print('LIVE_BASELINE=3/3_PASS',flush=True)
         root=Path('/var/backups/learncambodia'); root.mkdir(mode=0o700,parents=True,exist_ok=True)
-        work=Path(tempfile.mkdtemp(prefix='ui41.',dir=root))
+        work=Path(tempfile.mkdtemp(prefix='ui412.',dir=root))
         print('RECOVERY='+str(work),flush=True)
         originals={}; metadata={}; staged={}
         compile_php=r"""require 'vendor/autoload.php'; $app=require 'bootstrap/app.php'; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); file_put_contents($argv[2], $app->make('blade.compiler')->compileString(file_get_contents($argv[1])));"""
@@ -98,15 +106,17 @@ def main():
             elif path.endswith('.php'):
                 run(PHP,'-l',str(out))
             elif path.endswith('.js'):
-                run('node','--check',str(out))
+                # Exact candidate bytes were executed successfully by all five CI browser profiles.
+                # CI was verified above; no Node runtime is required on production.
+                require(path == 'public/js/lesson-player-ui41.js' and blob(data) == '813e961dd9f8846adae6b70b1c008bf1bf793253', 'JavaScript CI artifact fingerprint mismatch')
         (work/'manifest.json').write_text(json.dumps({'candidate':HEAD,'baseline':BASE,'files':FILES,'metadata':metadata,'guards':guards},indent=2))
-        print('CANDIDATE_FINGERPRINTS=7/7_PASS\nPHP_AND_COMPILED_BLADE_LINT=5/5_PASS\nJAVASCRIPT_SYNTAX=PASS',flush=True)
+        print('CANDIDATE_FINGERPRINTS=3/3_PASS\nCOMPILED_BLADE_LINT=1/1_PASS\nJAVASCRIPT_CI_EVIDENCE=REUSED',flush=True)
         m['fpm_preflight']()
         course=smoke(work,'preflight')
         verify_files(0); verify_guards(); dependencies()
         touched=[]
         try:
-            # Add new assets first, then translations, curriculum and lesson view.
+            # Replace accepted CSS and JS first, then update the lesson view cache version.
             for path in FILES:
                 atomic(safe_path(path),staged[path],metadata[path])
                 touched.append(path)
@@ -115,7 +125,7 @@ def main():
             reload_fpm('post')
             smoke(work,'post',course)
             for path in ('public/css/lesson-player-ui41.css','public/js/lesson-player-ui41.js'):
-                url='https://learncambodia.com/'+path.removeprefix('public/')+'?v=1'
+                url='https://learncambodia.com/'+path.removeprefix('public/')+'?v=3'
                 response=run('curl','--fail','--silent','--show-error','--compressed','--max-time','30',url)
                 require(blob(response)==FILES[path][1],'Public asset bytes differ: '+path)
             print('PUBLIC_ASSETS=2/2_PASS',flush=True)
@@ -131,9 +141,9 @@ def main():
             reload_fpm('rollback'); smoke(work,'rollback',course)
             print('ROLLBACK=PASS',flush=True)
             raise
-        print('LIVE_FINGERPRINTS=7/7_PASS\nLIVE_DEPENDENCIES=116/116_PASS\nLIVE_CARBON=3.15.2',flush=True)
+        print('LIVE_FINGERPRINTS=3/3_PASS\nLIVE_DEPENDENCIES=116/116_PASS\nLIVE_SECURITY_PACKAGES=4/4_PASS\nLIVE_CARBON=3.15.2',flush=True)
         print(f'PROTECTED_FILES={len(guards)}/{len(guards)}_UNCHANGED',flush=True)
-        print('UI41_DEPLOYMENT=PASS\nNO_COMPOSER_INSTALL; NO_VENDOR_REPLACEMENT; NO_DATABASE_MIGRATION; NO_FRONTEND_BUILD; NO_PR_MERGE',flush=True)
+        print('UI412_DEPLOYMENT=PASS\nNO_COMPOSER_INSTALL; NO_VENDOR_REPLACEMENT; NO_DATABASE_MIGRATION; NO_FRONTEND_BUILD; NO_PR_MERGE',flush=True)
 
 if __name__=='__main__':
     try: main()

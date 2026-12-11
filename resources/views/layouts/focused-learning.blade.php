@@ -20,7 +20,9 @@
 <body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif class="focused-learning antialiased">
     <a class="fl-skip" href="#lesson-main">{{ __('ui.skip_content') }}</a>
     <main data-learning-reader id="lesson-main" class="fl-shell max-w-[1600px] @yield('focused-layout-class')">
-@include('partials.learning-reader-toolbar')
+@unless($__env->hasSection('focused-inline-reader-toolbar'))
+    @include('partials.learning-reader-toolbar')
+@endunless
 @yield('content')</main>
 </body>
 </html>

@@ -3,10 +3,9 @@ document.querySelectorAll('[data-lesson-player]').forEach((player) => {
     const tools = player.querySelector('[data-player-tools]');
     const outlineButton = player.querySelector('[data-outline-toggle]');
     const focusButton = player.querySelector('[data-focus-toggle]');
-    const label = player.querySelector('[data-outline-label]');
     const outline = player.querySelector('#course-outline');
     const information = player.querySelector('#lesson-information');
-    if (!tools || !outlineButton || !focusButton || !label || !outline || !information) return;
+    if (!tools || !outlineButton || !focusButton || !outline || !information) return;
     let collapsed = false;
     let focused = false;
     const render = () => {
@@ -15,7 +14,9 @@ document.querySelectorAll('[data-lesson-player]').forEach((player) => {
         information.hidden = focused;
         player.dataset.outlineHidden = String(hidden);
         outlineButton.setAttribute('aria-expanded', String(!hidden));
-        label.textContent = hidden ? outlineButton.dataset.showLabel : outlineButton.dataset.hideLabel;
+        const label = hidden ? outlineButton.dataset.showLabel : outlineButton.dataset.hideLabel;
+        outlineButton.setAttribute('aria-label', label);
+        outlineButton.title = label;
         focusButton.setAttribute('aria-pressed', String(focused));
     };
     outlineButton.addEventListener('click', () => {
@@ -32,4 +33,17 @@ document.querySelectorAll('[data-lesson-player]').forEach((player) => {
     // Without JavaScript the curriculum, tabs and native navigation stay visible.
     render();
     tools.hidden = false;
+
+    const header = player.querySelector('[data-player-header]');
+    if (header) {
+        const measureHeader = () => {
+            const height = Math.ceil(header.getBoundingClientRect().height);
+            const tall = height > window.innerHeight * .45;
+            player.dataset.headerTall = String(tall);
+            document.documentElement.style.setProperty('--fl-ui41-header-height', `${height}px`);
+        };
+        measureHeader();
+        if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header);
+        window.addEventListener('resize', measureHeader);
+    }
 });
