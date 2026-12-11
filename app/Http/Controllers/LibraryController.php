@@ -21,12 +21,22 @@ final class LibraryController extends Controller
             'kind' => ['nullable', Rule::in(array_keys(LibraryItem::KINDS))],
             'access' => ['nullable', Rule::in(array_keys(LibraryItem::ACCESS))],
             'sort' => ['nullable', Rule::in(['latest', 'title'])],
+            'topic' => ['nullable', 'string', 'max:100'],
+            'format' => ['nullable', Rule::in(array_values(LibraryItem::FORMATS))],
         ]);
         $search = trim($filters['q'] ?? '');
+        $topic = trim($filters['topic'] ?? '');
+        $topics = LibraryItem::published()->whereNotNull('topic')->where('topic', '!=', '')
+            ->distinct()->orderBy('topic')->limit(100)->pluck('topic');
+        if ($topic !== '' && !$topics->contains($topic)) $topics->push($topic);
+        $filters['topic'] = $topic;
+        $mime = array_search($filters['format'] ?? '', LibraryItem::FORMATS, true);
         $items = LibraryItem::published()->matching($search)->with('file')
             ->withCount(['loans as active_loans_count' => fn ($loans) => $loans->active()])
             ->when($filters['kind'] ?? null, fn ($items, $kind) => $items->where('kind', $kind))
             ->when($filters['access'] ?? null, fn ($items, $access) => $items->where('access', $access))
+            ->when($topic !== '', fn ($items) => $items->where('topic', $topic))
+            ->when($mime !== false, fn ($items) => $items->whereHas('file', fn ($files) => $files->where('mime', $mime)))
             ->when(($filters['sort'] ?? '') === 'title', fn ($items) => $items->orderBy('title'))
             ->latest('id')->paginate(12)->withQueryString()->fragment('collection');
 
@@ -34,7 +44,7 @@ final class LibraryController extends Controller
             return redirect()->to($items->url($items->lastPage()));
         }
 
-        return view('learning.library-catalog', compact('items', 'search', 'filters'));
+        return view('learning.library-catalog', compact('items', 'search', 'filters', 'topics'));
     }
 
     public function show(Request $request, LibraryItem $item): View
@@ -50,21 +60,29 @@ final class LibraryController extends Controller
         return view('learning.library-item', compact('item', 'student', 'loan', 'canAccess', 'saved', 'available'));
     }
 
-    public function reader(Request $request, LibraryItem $item): View
+    public function reader(Request $request, LibraryItem $item): Response
     {
         abort_unless($this->published($item)->readable(), 404);
         $loan = $this->currentLoan($request, $item);
         abort_unless($item->hasAccess($request->user(), $loan), 403);
 
-        return view('learning.library-reader', [
+        // Browser-only state: authorized viewer and immutable file version, no account ID in the key.
+        $readingKey = $item->format() === 'PDF' ? hash_hmac('sha256',
+            'library-ui42:'.($request->user()?->id ?? 'guest').':'.$item->public_id.':'.$item->file_id,
+            (string) config('app.key')) : null;
+        $initialPage = filter_var($request->query('page'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10000]]) ?: null;
+
+        return response()->view('learning.library-reader', [
             'item' => $item,
             'source' => route('library.content', $item),
-            'back' => route('library.show', $item),
+            'back' => route('library.show', [$item, 'lang' => app()->getLocale()]),
+            'readingKey' => $readingKey,
+            'initialPage' => $initialPage,
             'download' => $item->canDownload() ? route('library.download', $item) : null,
             'accessUntil' => $loan?->due_at->toIso8601String(),
             'tracks' => $item->audioTracks()->get(),
             'trackRoute' => 'library.audio',
-        ]);
+        ])->header('Cache-Control', 'private, no-store, max-age=0');
     }
 
     public function content(Request $request, LibraryItem $item): Response

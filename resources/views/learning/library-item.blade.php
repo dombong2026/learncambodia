@@ -2,22 +2,23 @@
 @section('title', $item->title.' · Digital Library')
 @push('public_styles')
     <link rel="stylesheet" href="{{ asset('css/student-library.css?v=1') }}">
-    <link rel="stylesheet" href="{{ asset('css/library-premium-reader.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/library-premium-reader.css') }}?v=2">
 @endpush
 
 @section('content')
+@php($locale = ['lang' => app()->getLocale()])
 <div class="lc-library">
     <div class="lc-lib-frame lc-lib-section">
         <nav class="lc-lib-actions lc-lib-detail-nav" aria-label="Library navigation">
-            <a class="lc-lib-button" href="{{ route('learning.library') }}">Back to Library</a>
-            @if($student)<a class="lc-lib-button" href="{{ route('account.library.index') }}">My Library</a>@endif
+            <a class="lc-lib-button" href="{{ route('learning.library', $locale) }}">Back to Library</a>
+            @if($student)<a class="lc-lib-button" href="{{ route('account.library.index', $locale) }}">My Library</a>@endif
         </nav>
         @if(session('status')) <p class="lc-lib-message" role="status">{{ session('status') }}</p> @endif
         @foreach($errors->all() as $message) <p class="lc-lib-message lc-lib-error" role="alert">{{ $message }}</p> @endforeach
         <article class="lc-lib-details lc-book-details">
             <aside class="lc-book-side">
                 <x-student-library-cover :item="$item"/>
-                @if($canAccess && $item->readable())<a class="lc-lib-button lc-lib-button--primary lc-book-read" href="{{ route('library.reader', $item) }}">Read now</a>@endif
+                @if($canAccess && $item->readable())<a class="lc-lib-button lc-lib-button--primary lc-book-read" href="{{ route('library.reader', [$item] + $locale) }}">Read now</a>@endif
                 <dl class="lc-book-meta">
                     @if($item->page_count)<div><dt>Pages</dt><dd>{{ $item->page_count }}</dd></div>@endif
                     @if($item->audioTracks->isNotEmpty())<div><dt>Audio lessons</dt><dd>{{ $item->audioTracks->pluck('lesson')->unique()->count() }}</dd></div>@endif
@@ -34,7 +35,7 @@
                 </div>
                 <h1>{{ $item->title }}</h1>
                 @if($item->author)<p class="lc-lib-by">{{ $item->author }}</p>@endif
-                @if($item->topic)<p class="lc-lib-by">{{ $item->topic }}</p>@endif
+                @if($item->topic)<p class="lc-lib-by"><a class="lc-book-topic" href="{{ route('learning.library', ['topic' => $item->topic] + $locale) }}#collection">{{ $item->topic }}</a></p>@endif
                 @if($item->description)<h2 class="lc-book-heading">About this document</h2><p class="lc-lib-description">{{ $item->description }}</p>@endif
                 @if($loan)
                     <p class="lc-lib-message">Due <time datetime="{{ $loan->due_at->toIso8601String() }}">{{ $loan->due_at->format('j M Y, H:i T') }}</time></p>
@@ -69,11 +70,21 @@
                         <p class="lc-lib-by">Available to active student accounts.</p>
                     @endif
                 </div>
+                @if($canAccess && $item->format() === 'PDF')
+                    <p class="lc-book-reading-note"><x-workspace-icon name="book-open"/> Your last page and personal page bookmarks can be saved in this browser. Reopen the reader to continue.</p>
+                @endif
                 @if($item->format() === 'PDF')
                     <h2 class="lc-book-heading">What's inside</h2>
                     <div class="lc-book-contents">
                         @forelse($item->reader_sections ?? [] as $section)
-                            <div><span>{{ $section['title'] }}</span><small>Page {{ $section['page'] }}</small></div>
+                            <div>
+                                @if($canAccess)
+                                    <a class="lc-book-topic" href="{{ route('library.reader', [$item, 'page' => $section['page']] + $locale) }}">{{ $section['title'] }}</a>
+                                @else
+                                    <span>{{ $section['title'] }}</span>
+                                @endif
+                                <small>Page {{ $section['page'] }}</small>
+                            </div>
                         @empty
                             @if($item->audioTracks->isEmpty())<p>Read the document online and navigate using the page controls or available PDF bookmarks.</p>@endif
                         @endforelse

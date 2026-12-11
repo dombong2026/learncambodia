@@ -2,7 +2,7 @@
 @section('title', $item->title.' · Library Reader')
 @push('public_styles')
     <link rel="stylesheet" href="{{ asset('css/student-library.css?v=1') }}">
-    @if($item->format() === 'PDF')<link rel="stylesheet" href="{{ asset('css/library-premium-reader.css') }}?v=1">@endif
+    @if($item->format() === 'PDF')<link rel="stylesheet" href="{{ asset('css/library-premium-reader.css') }}?v=2">@endif
 @endpush
 @section('content')
 @if($item->format() === 'PDF')

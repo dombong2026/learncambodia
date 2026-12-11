@@ -1,11 +1,11 @@
-@props(['item', 'showOpenAccess' => true, 'showAuthorAvatar' => false])
+@props(['item', 'showOpenAccess' => true, 'showAuthorAvatar' => false, 'showBookDetails' => false])
 
 @php
     $author = $showAuthorAvatar ? str($item->author ?? '')->squish() : str('');
     $authorId = $author->isNotEmpty() ? 'library-author-'.$item->public_id : null;
 @endphp
 
-<a class="lc-lib-card" href="{{ route('library.show', $item) }}" aria-label="{{ $item->title }}" @if($authorId) aria-describedby="{{ $authorId }}" @endif>
+<a class="lc-lib-card" href="{{ route('library.show', [$item] + ($showBookDetails ? ['lang' => app()->getLocale()] : [])) }}" aria-label="{{ $item->title }}" @if($authorId) aria-describedby="{{ $authorId }}" @endif>
     <x-student-library-cover :item="$item"/>
     @if($authorId)
         <span class="lc-catalog-author">
@@ -25,7 +25,10 @@
             <span>{{ \App\Models\LibraryItem::KINDS[$item->kind] }}</span>
         </div>
         <h3>{{ $item->title }}</h3>
-        @if($item->author && !$showAuthorAvatar)<p>{{ $item->author }}</p>@endif
+        @if($item->author && (!$showAuthorAvatar || $showBookDetails))<p>{{ $item->author }}</p>@endif
+        @if($showBookDetails && ($item->topic || $item->language || $item->page_count))
+            <p class="lc-library-card-info">{{ collect([$item->topic, $item->language, $item->page_count ? $item->page_count.' pages' : null])->filter()->implode(' · ') }}</p>
+        @endif
         @if($showOpenAccess || $item->access !== 'open')
             <div class="lc-lib-card-foot">
                 <span>{{ match($item->access) {
