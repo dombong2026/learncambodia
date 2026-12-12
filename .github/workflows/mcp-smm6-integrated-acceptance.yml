@@ -1,0 +1,62 @@
+name: MCP.SMM.6 Integrated Acceptance (isolated fixtures)
+
+on:
+  pull_request:
+    paths:
+      - 'tests/Feature/McpOAuthSocialIntegratedAcceptanceTest.php'
+      - 'tests/acceptance/mcp-smm6-approval.spec.mjs'
+      - '.github/workflows/mcp-smm6-integrated-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrated-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        run: |
+          composer install --prefer-dist --no-progress --no-interaction
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.55.0
+          git diff --exit-code -- composer.lock package-lock.json
+      - name: Signed end-to-end acceptance and export disposable Blade fixtures
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MCP_SMM6_BROWSER_FIXTURES: '1'
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan test --filter=McpOAuthSocialIntegratedAcceptanceTest
+          test -s storage/framework/testing/mcp-smm6-browser/start.html
+          test -s storage/framework/testing/mcp-smm6-browser/review.html
+          test -s storage/framework/testing/mcp-smm6-browser/approved.html
+      - name: Dedicated Chromium visual acceptance
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test tests/acceptance/mcp-smm6-approval.spec.mjs --workers=1 --reporter=list
+          test "$(find storage/framework/testing/mcp-smm6-evidence -name '*.png' | wc -l)" -eq 12
+      - name: Upload disposable screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-smm6-approval-visual-evidence
+          path: storage/framework/testing/mcp-smm6-evidence/
+          if-no-files-found: error
+          retention-days: 7
