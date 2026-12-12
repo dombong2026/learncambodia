@@ -76,6 +76,11 @@ return [
     'oauth_social_media_production_accepted' => (bool) env('MCP_OAUTH_SOCIAL_MEDIA_PRODUCTION_ACCEPTED', false),
     'oauth_social_media_production_enabled' => (bool) env('MCP_OAUTH_SOCIAL_MEDIA_PRODUCTION_ENABLED', false),
     'oauth_social_media_production_admin_id' => (string) env('MCP_OAUTH_SOCIAL_MEDIA_PRODUCTION_ADMIN_ID', ''),
+    // Scheduling additionally requires explicit password-confirmed browser approval.
+    'oauth_social_schedule_rehearsal' => (bool) env('MCP_OAUTH_SOCIAL_SCHEDULE_REHEARSAL', false),
+    'oauth_social_schedule_production_accepted' => (bool) env('MCP_OAUTH_SOCIAL_SCHEDULE_PRODUCTION_ACCEPTED', false),
+    'oauth_social_schedule_production_enabled' => (bool) env('MCP_OAUTH_SOCIAL_SCHEDULE_PRODUCTION_ENABLED', false),
+    'oauth_social_schedule_production_admin_id' => (string) env('MCP_OAUTH_SOCIAL_SCHEDULE_PRODUCTION_ADMIN_ID', ''),
     'oauth_ready' => false,
     'transport_ready' => false,
 ];
