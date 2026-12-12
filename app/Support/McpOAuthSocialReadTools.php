@@ -48,8 +48,19 @@ final class McpOAuthSocialReadTools
         return McpOAuthSocialReadAuthorization::eligible($actor) ? self::catalog() : [];
     }
 
+    public static function discoverForRequest(Request $request): array
+    {
+        if (!McpOAuthSocialReadAuthorization::enabled()) {
+            return [];
+        }
+        return self::discover(User::query()->find($request->user()?->getAuthIdentifier()));
+    }
+
     public static function call(Request $request, mixed $id, string $name, mixed $args): JsonResponse
     {
+        if (!McpOAuthSocialReadAuthorization::enabled()) {
+            return self::result($id, ['status' => 'rejected', 'http_status' => 403], true);
+        }
         // The attribute is set only inside the dedicated authenticated
         // middleware's locked authorization callback, never from JSON input.
         $actor = $request->attributes->get(McpOAuthSocialReadAuthorization::ACTOR_ATTRIBUTE);
@@ -74,6 +85,10 @@ final class McpOAuthSocialReadTools
         } catch (ModelNotFoundException) {
             $status = 404;
             $data = ['message' => 'Post not available.'];
+        } catch (\Throwable) {
+            // Never return database exceptions, private paths or credentials.
+            $status = 500;
+            $data = ['message' => 'Social READ failed. Contact the administrator with the receipt ID.'];
         }
 
         $receipt = (string) Str::uuid();
@@ -83,7 +98,8 @@ final class McpOAuthSocialReadTools
             'resource_id' => null, 'result' => $status === 200 ? 'success' : 'failed',
             'http_status' => $status, 'summary' => 'Scoped social publishing metadata READ.',
         ]);
-        return self::result($id, $data + ['status' => $status === 200 ? 'read' : 'rejected',
+        return self::result($id, $data + ['operation_status' => $status === 200 ? 'read' : 'rejected',
+            'status' => $status === 200 ? 'read' : 'rejected',
             'http_status' => $status, 'receipt_id' => $receipt], $status !== 200);
     }
 
