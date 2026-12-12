@@ -394,6 +394,10 @@ final class McpOAuthDraftScopePolicy
             $scopes[self::ASSESSMENT_GUEST_SCOPE] = 'Enable or disable guest participation on your own unpublished free standalone assessment; no publication or access to learner responses';
         }
 
+        if (McpOAuthSocialReadAuthorization::enabled()) {
+            $scopes[McpOAuthSocialReadAuthorization::SCOPE] = 'Read manageable social destinations, post metadata and local publication status; no credentials or publishing';
+        }
+
         return $scopes;
     }
 
@@ -418,6 +422,10 @@ final class McpOAuthDraftScopePolicy
             return true;
         }
 
+        if (is_string($scope) && McpOAuthSocialReadAuthorization::permits(explode(' ', $scope), $actor)) {
+            return true;
+        }
+
         return is_string($scope)
             && self::issuanceEnabled()
             && self::permittedWriteScopes(explode(' ', $scope))
@@ -427,6 +435,7 @@ final class McpOAuthDraftScopePolicy
     public static function permitsIssuedScopes(array $scopes, ?User $actor): bool
     {
         return $scopes === ['mcp:read']
+            || McpOAuthSocialReadAuthorization::permits($scopes, $actor)
             || (self::issuanceEnabled() && self::permittedWriteScopes($scopes) && self::eligible($actor));
     }
 }
