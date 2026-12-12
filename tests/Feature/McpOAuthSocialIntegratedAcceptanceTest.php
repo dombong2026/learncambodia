@@ -254,7 +254,10 @@ final class McpOAuthSocialIntegratedAcceptanceTest extends TestCase
         $review->assertSee('Reviewed fixture <script>window.fixtureInjected=true</script>');
         $review->assertDontSee('<script>window.fixtureInjected=true</script>', false);
         $review->assertSee('Approve reviewed batch');
-        $review->assertHeader('Cache-Control', 'no-store, private');
+        // The global SecurityHeaders middleware also imposes max-age=0.
+        $this->assertTrue($review->headers->hasCacheControlDirective('no-store'));
+        $this->assertTrue($review->headers->hasCacheControlDirective('private'));
+        $this->assertSame('0', (string) $review->headers->getCacheControlDirective('max-age'));
         $review->assertHeader('X-Frame-Options', 'DENY');
         $approvalResponse = $web('approve', ['preview_code' => $preview['preview_code'], 'confirm' => 'yes'])->assertOk();
         $approval = $approvalResponse->viewData('approval');
