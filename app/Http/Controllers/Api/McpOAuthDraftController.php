@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use App\Support\McpOAuthDraftAuthorization;
 use App\Support\McpOAuthDraftScopePolicy;
 use App\Support\McpOAuthSocialReadTools;
+use App\Support\McpOAuthSocialDraftTools;
 use App\Support\McpOAuthDraftWriter;
 use App\Support\McpOAuthNativeCourseBuilder;
 use App\Support\McpOAuthDraftCoverUpload;
@@ -119,7 +120,7 @@ final class McpOAuthDraftController
             }
             $catalog = self::catalog();
             if ($method === 'tools/list') {
-                return $this->success($id, ['tools' => [...McpOAuthReadOnlyController::publicCatalog(), ...$catalog, ...McpOAuthSocialReadTools::discover($actor)]]);
+                return $this->success($id, ['tools' => [...McpOAuthReadOnlyController::publicCatalog(), ...$catalog, ...McpOAuthSocialReadTools::discover($actor), ...McpOAuthSocialDraftTools::discover($actor)]]);
             }
             if ($method !== 'tools/call') {
                 return $this->error($id, -32601, 'Method unavailable.');
@@ -132,6 +133,9 @@ final class McpOAuthDraftController
             // legacy write engine, even when its tool name is supplied.
             if (is_string($name) && in_array($name, array_column(McpOAuthReadOnlyController::publicCatalog(), 'name'), true)) {
                 return app(McpOAuthReadOnlyController::class)->handlePublicRead($request);
+            }
+            if (McpOAuthSocialDraftTools::supports($name)) {
+                return McpOAuthSocialDraftTools::call($request, $id, $name, $args);
             }
             if (McpOAuthSocialReadTools::supports($name)) {
                 return McpOAuthSocialReadTools::call($request, $id, $name, $args ?? []);
