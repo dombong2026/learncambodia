@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\McpOAuthDraftScopePolicy;
 use App\Support\McpOAuthReadCatalog;
 use App\Support\McpOAuthSocialReadTools;
+use App\Support\McpOAuthSocialDraftTools;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -73,7 +74,7 @@ final class McpOAuthReadOnlyController extends Controller
                 // Discover descriptions only. A READ token cannot execute these tools.
                 $tools = [...$tools, ...McpOAuthDraftController::catalog()];
             }
-            $tools = [...$tools, ...McpOAuthSocialReadTools::discoverForRequest($request)];
+            $tools = [...$tools, ...McpOAuthSocialReadTools::discoverForRequest($request), ...McpOAuthSocialDraftTools::discoverForRequest($request)];
             return $this->success($id, ['tools' => $tools]);
         }
         if ($method !== 'tools/call') {
@@ -83,6 +84,9 @@ final class McpOAuthReadOnlyController extends Controller
         $params = $rpc['params'] ?? null;
         $args = is_array($params) ? ($params['arguments'] ?? null) : null;
         $name = is_array($params) ? ($params['name'] ?? null) : null;
+        if (McpOAuthSocialDraftTools::supports($name)) {
+            return McpOAuthSocialDraftTools::call($request, $id, $name, $args);
+        }
         if (McpOAuthSocialReadTools::supports($name)) {
             return McpOAuthSocialReadTools::call($request, $id, $name, $args ?? []);
         }
