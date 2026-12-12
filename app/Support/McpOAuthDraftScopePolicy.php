@@ -398,6 +398,10 @@ final class McpOAuthDraftScopePolicy
             $scopes[McpOAuthSocialReadAuthorization::SCOPE] = 'Read manageable social destinations, post metadata and local publication status; no credentials or publishing';
         }
 
+        if (McpOAuthSocialDraftAuthorization::enabled()) {
+            $scopes[McpOAuthSocialDraftAuthorization::SCOPE] = 'Read, create and update your own unpublished social drafts; no scheduling, media uploads, publishing or deletion';
+        }
+
         return $scopes;
     }
 
@@ -422,7 +426,8 @@ final class McpOAuthDraftScopePolicy
             return true;
         }
 
-        if (is_string($scope) && McpOAuthSocialReadAuthorization::permits(explode(' ', $scope), $actor)) {
+        if (is_string($scope) && (McpOAuthSocialReadAuthorization::permits(explode(' ', $scope), $actor)
+            || McpOAuthSocialDraftAuthorization::permits(explode(' ', $scope), $actor))) {
             return true;
         }
 
@@ -436,6 +441,7 @@ final class McpOAuthDraftScopePolicy
     {
         return $scopes === ['mcp:read']
             || McpOAuthSocialReadAuthorization::permits($scopes, $actor)
+            || McpOAuthSocialDraftAuthorization::permits($scopes, $actor)
             || (self::issuanceEnabled() && self::permittedWriteScopes($scopes) && self::eligible($actor));
     }
 }
