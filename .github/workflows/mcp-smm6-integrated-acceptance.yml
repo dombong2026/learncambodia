@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   integrated-acceptance:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 supports the accepted Ubuntu 24.04 browser runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
