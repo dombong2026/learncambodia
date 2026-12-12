@@ -10,6 +10,9 @@ Route::prefix('social-media')->name('social-media.')->controller(AdminSocialPubl
     Route::post('/facebook/discover', [AdminSocialPageOAuthController::class,'discoverFacebook'])->middleware('throttle:6,1,social-facebook-discover')->name('facebook.discover');
     Route::get('/oauth/choose', [AdminSocialPageOAuthController::class,'choose'])->name('oauth.choose');
     Route::post('/oauth/choose', [AdminSocialPageOAuthController::class,'save'])->middleware('throttle:6,1,social-oauth-save')->name('oauth.save');
+    Route::get('/mcp-schedule-approval', [\App\Http\Controllers\Workspace\AdminMcpSocialScheduleApprovalController::class,'show'])->middleware(['password.confirm','throttle:10,1,mcp-social-schedule-page'])->name('mcp-schedule-approval');
+    Route::post('/mcp-schedule-approval/review', [\App\Http\Controllers\Workspace\AdminMcpSocialScheduleApprovalController::class,'review'])->middleware(['password.confirm','throttle:10,1,mcp-social-schedule-review'])->name('mcp-schedule-review');
+    Route::post('/mcp-schedule-approval/approve', [\App\Http\Controllers\Workspace\AdminMcpSocialScheduleApprovalController::class,'approve'])->middleware(['password.confirm','throttle:6,1,mcp-social-schedule-approve'])->name('mcp-schedule-approve');
     Route::get('/', 'index')->name('index');
     Route::get('/create', 'index')->name('create');
     Route::get('/posts', 'index')->name('posts.index');

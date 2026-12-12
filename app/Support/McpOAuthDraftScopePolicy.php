@@ -394,6 +394,22 @@ final class McpOAuthDraftScopePolicy
             $scopes[self::ASSESSMENT_GUEST_SCOPE] = 'Enable or disable guest participation on your own unpublished free standalone assessment; no publication or access to learner responses';
         }
 
+        if (McpOAuthSocialReadAuthorization::enabled()) {
+            $scopes[McpOAuthSocialReadAuthorization::SCOPE] = 'Read manageable social destinations, post metadata and local publication status; no credentials or publishing';
+        }
+
+        if (McpOAuthSocialDraftAuthorization::enabled()) {
+            $scopes[McpOAuthSocialDraftAuthorization::SCOPE] = 'Read, create and update your own unpublished social drafts; no scheduling, media uploads, publishing or deletion';
+        }
+
+        if (McpOAuthSocialMediaAuthorization::enabled()) {
+            $scopes[McpOAuthSocialMediaAuthorization::SCOPE] = 'List eligible featured images and library videos and append them to your own unpublished social drafts; no publishing or deletion';
+        }
+
+        if (McpOAuthSocialScheduleAuthorization::enabled()) {
+            $scopes[McpOAuthSocialScheduleAuthorization::SCOPE] = 'Preview and schedule your own unpublished social drafts after explicit password-confirmed browser approval; no direct publication';
+        }
+
         return $scopes;
     }
 
@@ -418,6 +434,13 @@ final class McpOAuthDraftScopePolicy
             return true;
         }
 
+        if (is_string($scope) && (McpOAuthSocialReadAuthorization::permits(explode(' ', $scope), $actor)
+            || McpOAuthSocialDraftAuthorization::permits(explode(' ', $scope), $actor)
+            || McpOAuthSocialMediaAuthorization::permits(explode(' ', $scope), $actor)
+            || McpOAuthSocialScheduleAuthorization::permits(explode(' ', $scope), $actor))) {
+            return true;
+        }
+
         return is_string($scope)
             && self::issuanceEnabled()
             && self::permittedWriteScopes(explode(' ', $scope))
@@ -427,6 +450,10 @@ final class McpOAuthDraftScopePolicy
     public static function permitsIssuedScopes(array $scopes, ?User $actor): bool
     {
         return $scopes === ['mcp:read']
+            || McpOAuthSocialReadAuthorization::permits($scopes, $actor)
+            || McpOAuthSocialDraftAuthorization::permits($scopes, $actor)
+            || McpOAuthSocialMediaAuthorization::permits($scopes, $actor)
+            || McpOAuthSocialScheduleAuthorization::permits($scopes, $actor)
             || (self::issuanceEnabled() && self::permittedWriteScopes($scopes) && self::eligible($actor));
     }
 }

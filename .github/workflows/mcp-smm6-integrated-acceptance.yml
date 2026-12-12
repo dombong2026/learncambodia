@@ -1,0 +1,113 @@
+name: MCP.SMM.6 Integrated Acceptance (isolated fixtures)
+
+on:
+  pull_request:
+    paths:
+      - 'tests/Feature/McpOAuthSocialIntegratedAcceptanceTest.php'
+      - 'tests/acceptance/mcp-smm6-approval.spec.mjs'
+      - 'tests/acceptance/mcp-smm6-concurrency.php'
+      - '.github/workflows/mcp-smm6-integrated-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrated-acceptance:
+    # Playwright 1.55 supports the accepted Ubuntu 24.04 browser runner.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        run: |
+          composer install --prefer-dist --no-progress --no-interaction
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.55.0
+          git diff --exit-code -- composer.lock package-lock.json
+      - name: Signed end-to-end acceptance and export disposable Blade fixtures
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MCP_SMM6_BROWSER_FIXTURES: '1'
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan test --filter=McpOAuthSocialIntegratedAcceptanceTest
+          test -s storage/framework/testing/mcp-smm6-browser/start.html
+          test -s storage/framework/testing/mcp-smm6-browser/review.html
+          test -s storage/framework/testing/mcp-smm6-browser/approved.html
+      - name: Dedicated Chromium visual acceptance
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test tests/acceptance/mcp-smm6-approval.spec.mjs --workers=1 --reporter=list
+          test "$(find storage/framework/testing/mcp-smm6-evidence -name '*.png' | wc -l)" -eq 12
+      - name: Upload disposable screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-smm6-approval-visual-evidence
+          path: storage/framework/testing/mcp-smm6-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  mysql-contention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: isolated-smm6-root
+          MYSQL_DATABASE: mcp_smm6_qa
+          MYSQL_USER: smm6_qa
+          MYSQL_PASSWORD: isolated-smm6-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: mcp_smm6_qa
+      DB_USERNAME: smm6_qa
+      DB_PASSWORD: isolated-smm6-password
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      MCP_SMM6_CONCURRENCY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_mysql, dom, gd
+          coverage: none
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Prepare disposable MySQL schema
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan migrate --force --no-interaction
+      - name: Real concurrent scheduling service contention
+        run: php tests/acceptance/mcp-smm6-concurrency.php
