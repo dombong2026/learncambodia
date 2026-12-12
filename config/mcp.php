@@ -66,6 +66,11 @@ return [
     'oauth_social_read_production_accepted' => (bool) env('MCP_OAUTH_SOCIAL_READ_PRODUCTION_ACCEPTED', false),
     'oauth_social_read_production_enabled' => (bool) env('MCP_OAUTH_SOCIAL_READ_PRODUCTION_ENABLED', false),
     'oauth_social_read_production_admin_id' => (string) env('MCP_OAUTH_SOCIAL_READ_PRODUCTION_ADMIN_ID', ''),
+    // Separate social draft consent; all new gates remain closed.
+    'oauth_social_draft_rehearsal' => (bool) env('MCP_OAUTH_SOCIAL_DRAFT_REHEARSAL', false),
+    'oauth_social_draft_production_accepted' => (bool) env('MCP_OAUTH_SOCIAL_DRAFT_PRODUCTION_ACCEPTED', false),
+    'oauth_social_draft_production_enabled' => (bool) env('MCP_OAUTH_SOCIAL_DRAFT_PRODUCTION_ENABLED', false),
+    'oauth_social_draft_production_admin_id' => (string) env('MCP_OAUTH_SOCIAL_DRAFT_PRODUCTION_ADMIN_ID', ''),
     'oauth_ready' => false,
     'transport_ready' => false,
 ];
