@@ -199,6 +199,12 @@ final class McpOAuthSocialDraftIntegrationTest extends TestCase
         $this->assertDatabaseHas('mcp_action_audits', ['id' => $readDraft['receipt_id'], 'operation' => 'READ']);
         $native = \App\Models\SocialPublishingPost::where('public_id', $created['post_id'])->firstOrFail();
         $native->update(['photos' => [['path' => 'private/fixture.jpg', 'mime' => 'image/jpeg']]]);
+        // MySQL normalizes JSON object key order on storage. Compare the actual
+        // persisted snapshot before and after the body-only update, not the
+        // unsynchronized in-memory fixture serialization.
+        $native->refresh();
+        $persistedPhotos = $native->photos;
+        $persistedRawPhotos = $native->getRawOriginal('photos');
         $update = ['request_id' => (string) \Illuminate\Support\Str::uuid(), 'post_id' => $created['post_id'],
             'expected_revision' => $readDraft['revision'], 'body' => 'Updated text'];
         $call('update_social_post_draft', $update)->assertJsonPath('result.structuredContent.http_status', 409);
@@ -208,7 +214,9 @@ final class McpOAuthSocialDraftIntegrationTest extends TestCase
         $changed = $call('update_social_post_draft', $update)->assertJsonPath('result.isError', false)->json('result.structuredContent');
         $this->assertNotSame($fresh['revision'], $changed['revision']);
         $this->assertSame('Updated text', $native->fresh()->body);
-        $this->assertSame($native->photos, $native->fresh()->photos);
+        $afterUpdate = $native->fresh();
+        $this->assertSame($persistedPhotos, $afterUpdate->photos);
+        $this->assertSame($persistedRawPhotos, $afterUpdate->getRawOriginal('photos'));
         $call('update_social_post_draft', $update)->assertJsonPath('result.structuredContent.replayed', true);
         $native->update(['status' => 'scheduled', 'scheduled_at' => now()->addDay(), 'published_by' => $admin->id]);
         $call('update_social_post_draft', $update)->assertJsonPath('result.structuredContent.http_status', 409);
