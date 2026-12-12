@@ -278,10 +278,19 @@ final class McpOAuthSocialMediaIntegrationTest extends TestCase
         $this->assertTrue($disk->exists($a->path));
         $this->assertTrue($disk->exists($clip->path));
         \Illuminate\Support\Facades\Http::assertNothingSent();
-        $admin->update(['admin_permissions' => ['social-publishing']]);
-        $this->assertFalse($mediaAuth::eligible($admin->fresh()));
+        // User intentionally guards administrator permissions against mass
+        // assignment. Explicitly persist the isolated fixture's permission change.
+        $admin->forceFill(['admin_permissions' => ['social-publishing']])->save();
+        $restricted = $admin->fresh();
+        $this->assertSame(['social-publishing'], $restricted->admin_permissions);
+        $this->assertTrue(\App\Support\AdminAccess::can($restricted, 'social-publishing'));
+        $this->assertFalse(\App\Support\AdminAccess::can($restricted, 'media'));
+        $this->assertFalse($mediaAuth::eligible($restricted));
         $call('list_social_featured_media', ['kind' => 'article'])->assertForbidden();
-        $admin->update(['admin_permissions' => null]);
+        $rpc($draftToken, 'tools/list')->assertOk()->assertJsonCount(50, 'result.tools');
+        $admin->forceFill(['admin_permissions' => null])->save();
+        $this->assertNull($admin->fresh()->admin_permissions);
+        $this->assertTrue($mediaAuth::eligible($admin->fresh()));
         config()->set('mcp.oauth_social_media_rehearsal', false);
         $call('list_social_featured_media', ['kind' => 'article'])->assertForbidden();
         $rpc($draftToken, 'tools/list')->assertOk()->assertJsonCount(50, 'result.tools');
