@@ -21,6 +21,22 @@ final class RequireMcpOAuthRead
         $user = $request->user();
         $token = $user?->currentAccessToken();
 
+        // A dedicated social grant is independently authorized. Never pass a
+        // combined social/WRITE token through either legacy authorization path.
+        if ($user instanceof McpOAuthUser && $token instanceof AccessToken
+            && $user->tokenCan(\App\Support\McpOAuthSocialReadAuthorization::SCOPE)
+            && !$user->tokenCan('*')) {
+            return \App\Support\McpOAuthSocialReadAuthorization::authorized($request, function (\App\Models\User $actor) use ($request, $next): Response {
+                $key = \App\Support\McpOAuthSocialReadAuthorization::ACTOR_ATTRIBUTE;
+                $request->attributes->set($key, $actor);
+                try {
+                    return $next($request);
+                } finally {
+                    $request->attributes->remove($key);
+                }
+            });
+        }
+
         // Only the explicitly enabled nonproduction rehearsal may dispatch
         // a WRITE-scoped request to its own controller. The original READ
         // authorization below remains unchanged, including its exact scope.
