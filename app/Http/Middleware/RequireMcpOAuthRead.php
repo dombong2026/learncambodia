@@ -26,14 +26,20 @@ final class RequireMcpOAuthRead
         if ($user instanceof McpOAuthUser && $token instanceof AccessToken
             && ($user->tokenCan(\App\Support\McpOAuthSocialReadAuthorization::SCOPE)
                 || $user->tokenCan(\App\Support\McpOAuthSocialDraftAuthorization::SCOPE)
-                || $user->tokenCan(\App\Support\McpOAuthSocialMediaAuthorization::SCOPE))
+                || $user->tokenCan(\App\Support\McpOAuthSocialMediaAuthorization::SCOPE)
+                || $user->tokenCan(\App\Support\McpOAuthSocialScheduleAuthorization::SCOPE))
             && !$user->tokenCan('*')) {
             return \App\Support\McpOAuthSocialReadAuthorization::authorized($request, function (\App\Models\User $actor, array $scopes) use ($request, $next): Response {
                 $key = \App\Support\McpOAuthSocialReadAuthorization::ACTOR_ATTRIBUTE;
                 $request->attributes->set($key, $actor);
                 $draftKey = \App\Support\McpOAuthSocialDraftAuthorization::ACTOR_ATTRIBUTE;
                 $mediaKey = \App\Support\McpOAuthSocialMediaAuthorization::ACTOR_ATTRIBUTE;
-                $media = \App\Support\McpOAuthSocialMediaAuthorization::exactScopes($scopes);
+                $scheduleKey = \App\Support\McpOAuthSocialScheduleAuthorization::ACTOR_ATTRIBUTE;
+                $schedule = \App\Support\McpOAuthSocialScheduleAuthorization::exactScopes($scopes);
+                if ($schedule) {
+                    $request->attributes->set($scheduleKey, $actor);
+                }
+                $media = $schedule || \App\Support\McpOAuthSocialMediaAuthorization::exactScopes($scopes);
                 if ($media) {
                     $request->attributes->set($mediaKey, $actor);
                 }
@@ -43,6 +49,7 @@ final class RequireMcpOAuthRead
                 try {
                     return $next($request);
                 } finally {
+                    $request->attributes->remove($scheduleKey);
                     $request->attributes->remove($mediaKey);
                     $request->attributes->remove($draftKey);
                     $request->attributes->remove($key);
