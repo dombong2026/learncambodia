@@ -73,7 +73,7 @@ final class McpOAuthReadOnlyController extends Controller
                 // Discover descriptions only. A READ token cannot execute these tools.
                 $tools = [...$tools, ...McpOAuthDraftController::catalog()];
             }
-            $tools = [...$tools, ...McpOAuthSocialReadTools::discover(User::query()->find($request->user()?->getAuthIdentifier()))];
+            $tools = [...$tools, ...McpOAuthSocialReadTools::discoverForRequest($request)];
             return $this->success($id, ['tools' => $tools]);
         }
         if ($method !== 'tools/call') {
