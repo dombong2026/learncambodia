@@ -24,14 +24,20 @@ final class RequireMcpOAuthRead
         // A dedicated social grant is independently authorized. Never pass a
         // combined social/WRITE token through either legacy authorization path.
         if ($user instanceof McpOAuthUser && $token instanceof AccessToken
-            && $user->tokenCan(\App\Support\McpOAuthSocialReadAuthorization::SCOPE)
+            && ($user->tokenCan(\App\Support\McpOAuthSocialReadAuthorization::SCOPE)
+                || $user->tokenCan(\App\Support\McpOAuthSocialDraftAuthorization::SCOPE))
             && !$user->tokenCan('*')) {
-            return \App\Support\McpOAuthSocialReadAuthorization::authorized($request, function (\App\Models\User $actor) use ($request, $next): Response {
+            return \App\Support\McpOAuthSocialReadAuthorization::authorized($request, function (\App\Models\User $actor, array $scopes) use ($request, $next): Response {
                 $key = \App\Support\McpOAuthSocialReadAuthorization::ACTOR_ATTRIBUTE;
                 $request->attributes->set($key, $actor);
+                $draftKey = \App\Support\McpOAuthSocialDraftAuthorization::ACTOR_ATTRIBUTE;
+                if (\App\Support\McpOAuthSocialDraftAuthorization::exactScopes($scopes)) {
+                    $request->attributes->set($draftKey, $actor);
+                }
                 try {
                     return $next($request);
                 } finally {
+                    $request->attributes->remove($draftKey);
                     $request->attributes->remove($key);
                 }
             });
