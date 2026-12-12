@@ -54,8 +54,9 @@ final class McpOAuthSocialScheduleWriter
             $payload = ['purpose' => 'social-schedule-preview-v1', 'id' => $id,
                 'actor' => (string) $actor->id, 'token' => $tokenId, 'expires' => now()->timestamp + self::TTL,
                 'posts' => $data['posts'], 'fingerprint' => self::fingerprint($rows)];
-            self::audit($actor, 'preview_social_post_schedule', 'READ', (string) Str::uuid());
-            return ['status' => 'approval_required', 'preview_id' => $id, 'timezone' => self::TIMEZONE,
+            $receipt = (string) Str::uuid();
+            self::audit($actor, 'preview_social_post_schedule', 'READ', $receipt);
+            return ['status' => 'approval_required', 'preview_id' => $id, 'receipt_id' => $receipt, 'timezone' => self::TIMEZONE,
                 'expires_at' => Carbon::createFromTimestamp($payload['expires'], self::TIMEZONE)->toIso8601String(),
                 'posts' => self::publicRows($rows), 'preview_code' => self::seal($payload),
                 'approval_url' => 'https://learncambodia.com/dashboard/social-media/mcp-schedule-approval',
