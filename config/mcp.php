@@ -71,6 +71,11 @@ return [
     'oauth_social_draft_production_accepted' => (bool) env('MCP_OAUTH_SOCIAL_DRAFT_PRODUCTION_ACCEPTED', false),
     'oauth_social_draft_production_enabled' => (bool) env('MCP_OAUTH_SOCIAL_DRAFT_PRODUCTION_ENABLED', false),
     'oauth_social_draft_production_admin_id' => (string) env('MCP_OAUTH_SOCIAL_DRAFT_PRODUCTION_ADMIN_ID', ''),
+    // Independently gated social media attachment consent.
+    'oauth_social_media_rehearsal' => (bool) env('MCP_OAUTH_SOCIAL_MEDIA_REHEARSAL', false),
+    'oauth_social_media_production_accepted' => (bool) env('MCP_OAUTH_SOCIAL_MEDIA_PRODUCTION_ACCEPTED', false),
+    'oauth_social_media_production_enabled' => (bool) env('MCP_OAUTH_SOCIAL_MEDIA_PRODUCTION_ENABLED', false),
+    'oauth_social_media_production_admin_id' => (string) env('MCP_OAUTH_SOCIAL_MEDIA_PRODUCTION_ADMIN_ID', ''),
     'oauth_ready' => false,
     'transport_ready' => false,
 ];
