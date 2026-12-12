@@ -11,6 +11,7 @@ use App\Support\McpOAuthReadCatalog;
 use App\Support\McpOAuthSocialReadTools;
 use App\Support\McpOAuthSocialDraftTools;
 use App\Support\McpOAuthSocialMediaTools;
+use App\Support\McpOAuthSocialScheduleTools;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -75,7 +76,7 @@ final class McpOAuthReadOnlyController extends Controller
                 // Discover descriptions only. A READ token cannot execute these tools.
                 $tools = [...$tools, ...McpOAuthDraftController::catalog()];
             }
-            $tools = [...$tools, ...McpOAuthSocialReadTools::discoverForRequest($request), ...McpOAuthSocialDraftTools::discoverForRequest($request), ...McpOAuthSocialMediaTools::discoverForRequest($request)];
+            $tools = [...$tools, ...McpOAuthSocialReadTools::discoverForRequest($request), ...McpOAuthSocialDraftTools::discoverForRequest($request), ...McpOAuthSocialMediaTools::discoverForRequest($request), ...McpOAuthSocialScheduleTools::discoverForRequest($request)];
             return $this->success($id, ['tools' => $tools]);
         }
         if ($method !== 'tools/call') {
@@ -85,6 +86,9 @@ final class McpOAuthReadOnlyController extends Controller
         $params = $rpc['params'] ?? null;
         $args = is_array($params) ? ($params['arguments'] ?? null) : null;
         $name = is_array($params) ? ($params['name'] ?? null) : null;
+        if (McpOAuthSocialScheduleTools::supports($name)) {
+            return McpOAuthSocialScheduleTools::call($request, $id, $name, $args);
+        }
         if (McpOAuthSocialMediaTools::supports($name)) {
             return McpOAuthSocialMediaTools::call($request, $id, $name, $args);
         }
