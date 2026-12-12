@@ -70,6 +70,8 @@ final class McpOAuthSocialReadAuthorization
         abort_if($draft && !McpOAuthSocialDraftAuthorization::enabled(), 403);
         $media = $identity->tokenCan(McpOAuthSocialMediaAuthorization::SCOPE);
         abort_if($media && (!$draft || !McpOAuthSocialMediaAuthorization::enabled()), 403);
+        $schedule = $identity->tokenCan(McpOAuthSocialScheduleAuthorization::SCOPE);
+        abort_if($schedule && (!$media || !McpOAuthSocialScheduleAuthorization::enabled()), 403);
         $id = $token->oauth_access_token_id;
         $client = $token->oauth_client_id;
         $configured = config('mcp.oauth_client_id');
@@ -78,7 +80,7 @@ final class McpOAuthSocialReadAuthorization
             && is_string($configured) && $configured !== '' && hash_equals($configured, $client)
             && $resource === 'https://learncambodia.com/api/mcp/oauth', 403);
 
-        return DB::transaction(function () use ($identity, $id, $client, $resource, $action, $draft, $media): mixed {
+        return DB::transaction(function () use ($identity, $id, $client, $resource, $action, $draft, $media, $schedule): mixed {
             $registered = Passport::client()->newQuery()->lockForUpdate()->find($client);
             abort_unless($registered !== null && !$registered->revoked && !$registered->firstParty()
                 && $registered->getRawOriginal('secret') === null
@@ -92,8 +94,9 @@ final class McpOAuthSocialReadAuthorization
                 ->lockForUpdate()->first(['id', 'scopes']);
             abort_unless($record !== null, 403);
             $scopes = json_decode($record->scopes ?? '[]', true);
-            abort_unless(is_array($scopes) && ($media ? McpOAuthSocialMediaAuthorization::exactScopes($scopes)
-                : ($draft ? McpOAuthSocialDraftAuthorization::exactScopes($scopes) : self::exactScopes($scopes))), 403);
+            abort_unless(is_array($scopes) && ($schedule ? McpOAuthSocialScheduleAuthorization::exactScopes($scopes)
+                : ($media ? McpOAuthSocialMediaAuthorization::exactScopes($scopes)
+                    : ($draft ? McpOAuthSocialDraftAuthorization::exactScopes($scopes) : self::exactScopes($scopes)))), 403);
             $binding = DB::table('mcp_oauth_token_audiences')->where('access_token_id', $id)
                 ->where('client_id', $client)->where('user_id', $identity->getAuthIdentifier())
                 ->where('resource', $resource)->lockForUpdate()->first();
@@ -102,6 +105,7 @@ final class McpOAuthSocialReadAuthorization
             abort_unless(self::eligible($actor), 403);
             abort_if($draft && !McpOAuthSocialDraftAuthorization::eligible($actor), 403);
             abort_if($media && !McpOAuthSocialMediaAuthorization::eligible($actor), 403);
+            abort_if($schedule && !McpOAuthSocialScheduleAuthorization::eligible($actor), 403);
             return $action($actor, $scopes);
         });
     }
