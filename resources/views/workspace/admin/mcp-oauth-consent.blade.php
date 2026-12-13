@@ -38,7 +38,7 @@
         @endforeach
         </ul>
         @if($independentSocial)
-            <small>Independent social authorization only. No educational draft changes, deletion, arbitrary upload or direct publication. Scheduling requires a separate password-confirmed review of the exact batch. The foundation resource does not execute social tools until its dispatcher is independently accepted and enabled.</small>
+            <small>Independent social authorization only. No educational draft changes, deletion, arbitrary upload or direct publication. Scheduling requires a separate password-confirmed review of the exact batch. Social tool execution requires separately accepted and enabled dispatcher access.</small>
         @elseif($draftWrite)
             @if(collect($scopes)->contains(fn ($scope) => $scope->id === 'mcp:curriculum'))
                 <p><strong>Expanded curriculum access:</strong> Append native modules, lessons and knowledge checks to your own unpublished courses, and attach an existing image from your own Media Library. No replacement, publication or deletion. @if(!$mediaWrite) No direct upload. @endif</p>

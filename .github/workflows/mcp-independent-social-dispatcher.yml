@@ -1,0 +1,40 @@
+name: MCP.SMM.7D.5B Independent Social Dispatcher
+on:
+  pull_request:
+    paths:
+      - 'app/Support/McpOAuthIndependentSocialDispatcher.php'
+      - 'app/Http/Controllers/Api/McpOAuthIndependentSocialResourceController.php'
+      - 'config/mcp-social-oauth.php'
+      - 'resources/views/workspace/admin/mcp-oauth-consent.blade.php'
+      - 'tests/Feature/McpOAuthIndependentSocialDispatcherTest.php'
+      - '.github/workflows/mcp-independent-social-dispatcher.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signed-dispatcher-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom, gd
+          coverage: none
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Signed foundation and dispatcher acceptance
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php -l app/Support/McpOAuthIndependentSocialDispatcher.php
+          php -l app/Http/Controllers/Api/McpOAuthIndependentSocialResourceController.php
+          php artisan test --filter='McpOAuthIndependentSocial(Foundation|Dispatcher)Test'
+          git diff --exit-code -- composer.lock
