@@ -59,8 +59,12 @@ final class McpOAuthIndependentSocialClient
     public static function requested(Request $request): bool
     {
         $client = config('mcp-social-oauth.client_id');
+        // A disabled or misconfigured independent client must never shadow the
+        // original client. The explicit social resource still fails closed.
+        $legacy = config('mcp.oauth_client_id');
         return $request->input('resource') === self::RESOURCE
-            || (is_string($client) && $client !== '' && $request->input('client_id') === $client);
+            || (is_string($client) && $client !== '' && is_string($legacy)
+                && strcasecmp($client, $legacy) !== 0 && $request->input('client_id') === $client);
     }
 
     public static function binding(): array

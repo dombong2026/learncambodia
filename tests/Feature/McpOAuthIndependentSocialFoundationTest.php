@@ -113,11 +113,29 @@ final class McpOAuthIndependentSocialFoundationTest extends TestCase
             ])->assertOk()->json();
         };
         $this->assertFalse(Social::permits([...Social::SCOPES,'mcp:write'],$admin));
+        $this->assertFalse(Social::permits([...Social::SCOPES,'*'],$admin));
+        $this->assertFalse(Social::permits(Social::SCOPES,User::factory()->create()));
+        $this->assertFalse(Social::permits(Social::SCOPES,User::factory()->create(['role'=>User::ROLE_ADMIN,'email_verified_at'=>now()])));
         $consent($query($social,self::SOCIAL_CALLBACK,self::LEGACY_RESOURCE,Social::SCOPES))->assertStatus(400);
         $consent($query($legacy,self::LEGACY_CALLBACK,Social::RESOURCE,Social::SCOPES))->assertStatus(400);
         $consent($query($social,self::LEGACY_CALLBACK,Social::RESOURCE,Social::SCOPES))->assertStatus(400);
         $consent($query($social,self::SOCIAL_CALLBACK,Social::RESOURCE,$educational))->assertStatus(400);
         $consent($query($social,self::SOCIAL_CALLBACK,Social::RESOURCE,[...Social::SCOPES,'mcp:write']))->assertStatus(400);
+
+        // An authorization code issued to the social client cannot be exchanged
+        // with the original client, even when the latter's own pair is valid.
+        $cross = $query($social,self::SOCIAL_CALLBACK,Social::RESOURCE,Social::SCOPES);
+        $page = $consent($cross)->assertOk();
+        preg_match('/name="auth_token" value="([^"]+)"/', $page->getContent(), $matches);
+        preg_match('/name="_token" value="([^"]+)"/', $page->getContent(), $csrf);
+        $approved = $this->post('/mcp/oauth/authorize', ['state'=>$cross['state'],'client_id'=>$social,
+            'auth_token'=>$matches[1],'_token'=>$csrf[1]])->assertRedirect();
+        parse_str(parse_url($approved->headers->get('Location'), PHP_URL_QUERY) ?? '', $parameters);
+        $this->postJson('/api/mcp/oauth/token', [
+            'grant_type'=>'authorization_code','client_id'=>$legacy,'code'=>$parameters['code'],
+            'redirect_uri'=>self::LEGACY_CALLBACK,'code_verifier'=>str_repeat('E',48),'resource'=>self::LEGACY_RESOURCE,
+        ])->assertStatus(400);
+        $this->assertSame(0, DB::table('mcp_oauth_token_audiences')->count());
 
         $legacyGrant = $token($query($legacy,self::LEGACY_CALLBACK,self::LEGACY_RESOURCE,$educational));
         $socialGrant = $token($query($social,self::SOCIAL_CALLBACK,Social::RESOURCE,Social::SCOPES));
@@ -137,6 +155,12 @@ final class McpOAuthIndependentSocialFoundationTest extends TestCase
         $rpc($socialGrant,'/api/mcp/social-oauth','tools/call')->assertForbidden();
         $rpc($legacyGrant,'/api/mcp/social-oauth','ping')->assertForbidden();
         $rpc($socialGrant,'/api/mcp/oauth','tools/list')->assertForbidden();
+        DB::table('mcp_oauth_token_audiences')->where('client_id',$social)
+            ->update(['resource'=>self::LEGACY_RESOURCE]);
+        $rpc($socialGrant,'/api/mcp/social-oauth','ping')->assertForbidden();
+        $rpc($socialGrant,'/api/mcp/oauth','tools/list')->assertForbidden();
+        DB::table('mcp_oauth_token_audiences')->where('client_id',$social)
+            ->update(['resource'=>Social::RESOURCE]);
 
         $refresh = function (array $grant, string $client, string $resource, ?string $scope = null) {
             $this->app['auth']->forgetGuards();
@@ -158,6 +182,7 @@ final class McpOAuthIndependentSocialFoundationTest extends TestCase
 
         config()->set('mcp-social-oauth.client_id',$legacy);
         $this->assertFalse(Social::enabled());
+        $consent($query($legacy,self::LEGACY_CALLBACK,self::LEGACY_RESOURCE,$educational))->assertOk();
         config()->set('mcp-social-oauth.client_id',$social);
         config()->set('mcp-social-oauth.redirect_uri',self::LEGACY_CALLBACK);
         $this->assertFalse(Social::enabled());
