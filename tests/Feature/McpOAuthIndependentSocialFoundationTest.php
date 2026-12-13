@@ -53,6 +53,8 @@ final class McpOAuthIndependentSocialFoundationTest extends TestCase
         config()->set([
             'mcp.gateway_enabled'=>true,'mcp.oauth_provider_staging_enabled'=>true,
             'mcp.oauth_ready'=>true,'mcp.oauth_provider_accepted'=>true,
+            // Public discovery has its own explicit nonproduction acceptance switch.
+            'mcp.oauth_discovery_enabled'=>true,
             'mcp.oauth_resource'=>self::LEGACY_RESOURCE,'mcp.oauth_client_id'=>$legacy,
             'mcp.oauth_redirect_uri'=>self::LEGACY_CALLBACK,'mcp.remote_writes_enabled'=>false,
             'mcp.oauth_draft_writes_accepted'=>true,'mcp.oauth_draft_writes_enabled'=>true,
