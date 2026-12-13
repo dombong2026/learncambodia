@@ -182,6 +182,10 @@ final class McpOAuthIndependentSocialFoundationTest extends TestCase
         $rpc($renewed,'/api/mcp/social-oauth','ping')->assertOk();
         $rpc($legacyGrant,'/api/mcp/oauth','tools/list')->assertOk()->assertJsonPath('result.tools',$legacyCatalog);
 
+        // Simulate the next request window after the rapid isolation probes.
+        // Keep the real throttling middleware and token lifetimes in effect.
+        $this->travel(61)->seconds();
+
         config()->set('mcp-social-oauth.client_id',$legacy);
         $this->assertFalse(Social::enabled());
         $consent($query($legacy,self::LEGACY_CALLBACK,self::LEGACY_RESOURCE,$educational))->assertOk();
