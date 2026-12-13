@@ -96,7 +96,7 @@ final class IndependentSocialContentionTest extends TestCase
         $rows=$this->selection($actor,$page,2);
         $first=$this->approve($actor,$a,$rows);
         $second=$this->approve($actor,$b,[$rows[0]]);
-        $this->call($b,'schedule_social_posts',['approval_code'=>$first['code']])
+        $this->socialCall($b,'schedule_social_posts',['approval_code'=>$first['code']])
             ->assertJsonPath('result.structuredContent.http_status',403);
         $this->assertDatabaseMissing('mcp_oauth_draft_receipts',['id'=>$first['id']]);
         $r=$this->race($actor,$context,[[$a,$first['code']],[$b,$second['code']],[$foreign,$first['code']]]);
@@ -124,7 +124,7 @@ final class IndependentSocialContentionTest extends TestCase
         $this->assertDatabaseHas('mcp_oauth_draft_receipts',['id'=>$won['id']]);
         $this->assertDatabaseMissing('mcp_oauth_draft_receipts',['id'=>$lost['id']]);
         $this->assertSame(1,$this->successCount());
-        $this->call($tokens[$winner],'schedule_social_posts',['approval_code'=>$won['code']])
+        $this->socialCall($tokens[$winner],'schedule_social_posts',['approval_code'=>$won['code']])
             ->assertOk()->assertJsonPath('result.structuredContent.replayed',true)
             ->assertJsonPath('result.structuredContent.receipt_id',$won['id']);
         $this->assertSame(1,$this->successCount());
@@ -156,7 +156,7 @@ final class IndependentSocialContentionTest extends TestCase
         return $this->withToken($bearer)->postJson($path,['jsonrpc'=>'2.0','id'=>1,'method'=>$method,'params'=>$params]);
     }
 
-    private function call(string $bearer,string $name,array $args)
+    private function socialCall(string $bearer,string $name,array $args)
     {
         return $this->rpc($bearer,'tools/call',['name'=>$name,'arguments'=>$args]);
     }
@@ -175,7 +175,7 @@ final class IndependentSocialContentionTest extends TestCase
 
     private function approve(User $actor,string $bearer,array $rows): array
     {
-        $preview=$this->call($bearer,'preview_social_post_schedule',['posts'=>$rows])
+        $preview=$this->socialCall($bearer,'preview_social_post_schedule',['posts'=>$rows])
             ->assertOk()->assertJsonPath('result.isError',false)->json('result.structuredContent');
         $this->assertSame('approval_required',$preview['status']);
         $this->app['auth']->forgetGuards();
