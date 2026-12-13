@@ -114,6 +114,9 @@ Route::get('/.well-known/oauth-protected-resource/api/mcp/oauth', [McpOAuthDisco
     ->middleware('throttle:30,1')->name('mcp.oauth.metadata.resource.path');
 Route::get('/.well-known/oauth-authorization-server', [McpOAuthDiscoveryController::class, 'authorizationServer'])
     ->middleware('throttle:30,1')->name('mcp.oauth.metadata.authorization-server');
+Route::get('/.well-known/oauth-protected-resource/api/mcp/social-oauth',
+    [\App\Http\Controllers\Api\McpOAuthIndependentSocialResourceController::class, 'metadata'])
+    ->middleware('throttle:30,1')->name('mcp.social-oauth.metadata');
 
 
 Route::get('/install', [InstallController::class, 'index'])->name('install.index');

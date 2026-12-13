@@ -14,6 +14,11 @@ Route::post('/mcp/oauth', [\App\Http\Controllers\Api\McpOAuthReadOnlyController:
     ->middleware([\App\Http\Middleware\EnsureMcpOAuthApiEnabled::class, 'auth:mcp_oauth', 'mcp.oauth.read', 'throttle:60,1'])
     ->name('mcp.oauth.rpc');
 
+// Independent social OAuth foundation: closed by default, no business operations.
+Route::post('/mcp/social-oauth', [\App\Http\Controllers\Api\McpOAuthIndependentSocialResourceController::class, 'handle'])
+    ->middleware([\App\Http\Middleware\EnsureMcpOAuthApiEnabled::class, 'throttle:60,1'])
+    ->name('mcp.social-oauth.rpc');
+
 // Streamable HTTP without a standalone SSE stream. No data is returned.
 Route::get('/mcp/oauth', static fn () => response()->json(
     ['error' => 'method_not_allowed'], 405, ['Allow' => 'POST', 'Cache-Control' => 'no-store']

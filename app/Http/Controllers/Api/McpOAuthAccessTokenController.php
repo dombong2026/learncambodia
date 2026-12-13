@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\McpOAuthIndependentSocialClient as IndependentSocial;
 use Illuminate\Support\Facades\DB;
 use Laravel\Passport\Http\Controllers\AccessTokenController;
 use Psr\Http\Message\ResponseInterface;
@@ -18,6 +19,11 @@ final class McpOAuthAccessTokenController extends AccessTokenController
 {
     public function issueToken(ServerRequestInterface $psrRequest, ResponseInterface $psrResponse): Response
     {
+        $binding = app('request')->attributes->get(IndependentSocial::ATTRIBUTE);
+        $independent = is_array($binding);
+        if ($independent) {
+            abort_unless(IndependentSocial::binding() === $binding, 403);
+        }
         $response = parent::issueToken($psrRequest, $psrResponse);
         $response->headers->set('Cache-Control', 'no-store');
         $response->headers->set('Pragma', 'no-cache');
@@ -45,12 +51,15 @@ final class McpOAuthAccessTokenController extends AccessTokenController
             abort(500, 'Unable to bind OAuth token audience.');
         }
 
-        $client = (string) config('mcp.oauth_client_id');
-        $resource = (string) config('mcp.oauth_resource');
+        $client = $independent ? $binding['client'] : (string) config('mcp.oauth_client_id');
+        $resource = $independent ? $binding['resource'] : (string) config('mcp.oauth_resource');
         // Re-evaluate policy at token issuance, including refresh. A gate
         // may have closed or the administrator may have lost eligibility
         // since consent. Never return an unacceptable token to the client.
-        $accepted = DB::transaction(function () use ($id, $client, $resource): bool {
+        $accepted = DB::transaction(function () use ($id, $client, $resource, $independent, $binding): bool {
+            // Lock independent registration before the token/actor records, as in resource authorization.
+            $registrationValid = !$independent || (IndependentSocial::enabled()
+                && IndependentSocial::binding() === $binding && IndependentSocial::registered($binding, true));
             $record = DB::table('oauth_access_tokens')->where('id', $id)
                 ->where('client_id', $client)->where('revoked', false)
                 ->lockForUpdate()->first(['user_id', 'scopes']);
@@ -59,7 +68,9 @@ final class McpOAuthAccessTokenController extends AccessTokenController
             }
             $scopes = json_decode($record->scopes ?? '[]', true);
             $actor = \App\Models\User::query()->lockForUpdate()->find($record->user_id);
-            if (! is_array($scopes) || ! \App\Support\McpOAuthDraftScopePolicy::permitsIssuedScopes($scopes, $actor)) {
+            if (!$registrationValid || !is_array($scopes) || !($independent
+                ? IndependentSocial::permits($scopes, $actor)
+                : \App\Support\McpOAuthDraftScopePolicy::permitsIssuedScopes($scopes, $actor))) {
                 DB::table('oauth_access_tokens')->where('id', $id)->update(['revoked' => true]);
                 DB::table('oauth_refresh_tokens')->where('access_token_id', $id)->update(['revoked' => true]);
                 return false;

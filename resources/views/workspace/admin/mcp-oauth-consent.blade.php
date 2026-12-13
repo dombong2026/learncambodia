@@ -28,7 +28,8 @@
     @php($editWrite = collect($scopes)->contains(fn ($scope) => $scope->id === 'mcp:curriculum-edit'))
     @php($assessmentWrite = collect($scopes)->contains(fn ($scope) => $scope->id === 'mcp:assessment'))
     @php($assessmentMediaWrite = collect($scopes)->contains(fn ($scope) => $scope->id === 'mcp:assessment-media'))
-    <p><strong>{{ $client->name }}</strong> requests permission to {{ $draftWrite ? 'read and manage your own unpublished drafts' : 'read limited LearnCambodia information' }} through ChatGPT.</p>
+    @php($independentSocial = is_array(request()->attributes->get(\App\Support\McpOAuthIndependentSocialClient::ATTRIBUTE)))
+    <p><strong>{{ $client->name }}</strong> requests permission to {{ $independentSocial ? 'read social information, manage your own unpublished social drafts and media, and schedule explicitly approved posts' : ($draftWrite ? 'read and manage your own unpublished drafts' : 'read limited LearnCambodia information') }} through ChatGPT.</p>
     <div class="permissions">
         <strong>Requested permissions</strong>
         <ul>
@@ -36,7 +37,9 @@
             <li>{{ $scope->description }}</li>
         @endforeach
         </ul>
-        @if($draftWrite)
+        @if($independentSocial)
+            <small>Independent social authorization only. No educational draft changes, deletion, arbitrary upload or direct publication. Scheduling requires a separate password-confirmed review of the exact batch. The foundation resource does not execute social tools until its dispatcher is independently accepted and enabled.</small>
+        @elseif($draftWrite)
             @if(collect($scopes)->contains(fn ($scope) => $scope->id === 'mcp:curriculum'))
                 <p><strong>Expanded curriculum access:</strong> Append native modules, lessons and knowledge checks to your own unpublished courses, and attach an existing image from your own Media Library. No replacement, publication or deletion. @if(!$mediaWrite) No direct upload. @endif</p>
             @endif
@@ -81,7 +84,7 @@
             <input type="hidden" name="state" value="{{ $request->state }}">
             <input type="hidden" name="client_id" value="{{ $client->getKey() }}">
             <input type="hidden" name="auth_token" value="{{ $authToken }}">
-            <button class="approve" type="submit">{{ $draftWrite ? 'Authorize draft WRITE access' : 'Authorize READ access' }}</button>
+            <button class="approve" type="submit">{{ $independentSocial ? 'Authorize social access' : ($draftWrite ? 'Authorize draft WRITE access' : 'Authorize READ access') }}</button>
         </form>
     </div>
 </main>
