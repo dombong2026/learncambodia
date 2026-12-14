@@ -1,0 +1,64 @@
+name: MCP.SMM.7D.5C Independent Resource MySQL Concurrency
+on:
+  pull_request:
+    paths:
+      - 'tests/acceptance/IndependentSocialContention*.php'
+      - 'tests/acceptance/mcp-independent-social-worker.php'
+      - '.github/workflows/mcp-independent-social-concurrency.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signed-mysql-contention:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: isolated-smm7d5c-root
+          MYSQL_DATABASE: mcp_smm7d5c_qa
+          MYSQL_USER: smm7d5c_qa
+          MYSQL_PASSWORD: isolated-smm7d5c-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: mcp_smm7d5c_qa
+      DB_USERNAME: smm7d5c_qa
+      DB_PASSWORD: isolated-smm7d5c-password
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      MCP_SMM7D5C_CONCURRENCY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_mysql, dom, gd
+          coverage: none
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Prepare disposable MySQL schema
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan migrate --force --no-interaction
+      - name: Signed HTTP kernel contention
+        run: |
+          php -l tests/acceptance/IndependentSocialContentionFixture.php
+          php -l tests/acceptance/IndependentSocialContentionTest.php
+          php -l tests/acceptance/mcp-independent-social-worker.php
+          vendor/bin/phpunit tests/acceptance/IndependentSocialContentionTest.php
+          git diff --exit-code -- composer.lock

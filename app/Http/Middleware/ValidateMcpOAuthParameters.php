@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\McpOAuthIndependentSocialClient as IndependentSocial;
 use Closure;
 use Illuminate\Http\Request;
 use Laravel\Passport\Passport;
@@ -20,7 +21,16 @@ final class ValidateMcpOAuthParameters
         $resource = config('mcp.oauth_resource');
         $client = config('mcp.oauth_client_id');
         $redirect = config('mcp.oauth_redirect_uri');
-        abort_unless(is_string($resource) && $resource === 'https://learncambodia.com/api/mcp/oauth', 503);
+        $independent = IndependentSocial::requested($request);
+        if ($independent) {
+            $binding = IndependentSocial::binding();
+            $client = $binding['client'];
+            $redirect = $binding['redirect'];
+            $resource = $binding['resource'];
+            abort_unless(IndependentSocial::registered($binding), 400, 'Unregistered social OAuth client.');
+        }
+        abort_unless(is_string($resource) && $resource === ($independent
+            ? IndependentSocial::RESOURCE : 'https://learncambodia.com/api/mcp/oauth'), 503);
         abort_unless(is_string($client) && $client !== '' && strlen($client) <= 128, 503);
         abort_unless(is_string($redirect) && str_starts_with($redirect, 'https://chatgpt.com/'), 503);
         abort_unless(hash_equals($resource, (string) $request->input('resource', ''))
@@ -46,10 +56,15 @@ final class ValidateMcpOAuthParameters
         if ($phase === 'authorize') {
             abort_unless($request->isMethod('GET')
                 && $request->query('response_type') === 'code'
-                && \App\Support\McpOAuthDraftScopePolicy::permitsAuthorization(
-                    $request->query('scope'),
-                    $request->user('web') instanceof \App\Models\User ? $request->user('web') : null
-                )
+                && ($independent
+                    ? (is_string($request->query('scope')) && IndependentSocial::permits(
+                        explode(' ', $request->query('scope')),
+                        $request->user('web') instanceof \App\Models\User ? $request->user('web') : null
+                    ))
+                    : \App\Support\McpOAuthDraftScopePolicy::permitsAuthorization(
+                        $request->query('scope'),
+                        $request->user('web') instanceof \App\Models\User ? $request->user('web') : null
+                    ))
                 && $request->query('code_challenge_method') === 'S256'
                 && hash_equals($redirect, (string) $request->query('redirect_uri', '')), 400,
                 'Authorization code, permitted scope, approved redirect URI and S256 required.');
@@ -64,6 +79,12 @@ final class ValidateMcpOAuthParameters
             $grant = $request->input('grant_type');
             abort_unless(in_array($grant, ['authorization_code', 'refresh_token'], true), 400,
                 'Unsupported OAuth grant.');
+            if ($independent && $request->input('scope') !== null) {
+                $scope = $request->input('scope');
+                abort_unless(is_string($scope)
+                    && \App\Support\McpOAuthSocialScheduleAuthorization::exactScopes(explode(' ', $scope)), 400,
+                    'Exact independent social scopes required.');
+            }
             if ($grant === 'authorization_code') {
                 abort_unless(hash_equals($redirect, (string) $request->input('redirect_uri', ''))
                     && is_string($request->input('code'))
@@ -80,6 +101,10 @@ final class ValidateMcpOAuthParameters
             abort(500, 'Invalid OAuth policy phase.');
         }
 
+        // This server-owned marker is never derived from a caller-supplied attribute.
+        if ($independent) {
+            $request->attributes->set(IndependentSocial::ATTRIBUTE, $binding);
+        }
         return $next($request);
     }
 }
