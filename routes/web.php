@@ -88,14 +88,14 @@ use App\Http\Controllers\Api\McpOAuthDiscoveryController;
 // remains behind hard-disabled Phase 2B acceptance gates.
 Route::middleware(['mcp.oauth.stage', 'throttle:20,1'])->prefix('mcp/oauth')->group(function (): void {
     Route::get('/authorize', [\App\Http\Controllers\Api\McpOAuthAuthorizationController::class, 'authorize'])
-        ->middleware(['auth', 'password.confirm', 'mcp.oauth.admin', 'mcp.oauth.params:authorize'])
-        ->name('mcp.oauth.authorize');
+        ->middleware(['auth', 'password.confirm', 'mcp.oauth.admin', 'mcp.oauth.params:authorize', \App\Http\Middleware\RequireMcpOAuthConsentBinding::class])
+        ->block(15, 15)->name('mcp.oauth.authorize');
     Route::post('/authorize', [\Laravel\Passport\Http\Controllers\ApproveAuthorizationController::class, 'approve'])
-        ->middleware(['auth', 'password.confirm', 'mcp.oauth.admin'])
-        ->name('passport.authorizations.approve');
+        ->middleware(['auth', 'password.confirm', 'mcp.oauth.admin', \App\Http\Middleware\RequireMcpOAuthConsentBinding::class])
+        ->block(15, 15)->name('passport.authorizations.approve');
     Route::delete('/authorize', [\Laravel\Passport\Http\Controllers\DenyAuthorizationController::class, 'deny'])
-        ->middleware(['auth', 'password.confirm', 'mcp.oauth.admin'])
-        ->name('passport.authorizations.deny');
+        ->middleware(['auth', 'password.confirm', 'mcp.oauth.admin', \App\Http\Middleware\RequireMcpOAuthConsentBinding::class])
+        ->block(15, 15)->name('passport.authorizations.deny');
 });
 
 Route::middleware(['auth', 'password.confirm', 'mcp.oauth.stage', 'mcp.oauth.admin'])

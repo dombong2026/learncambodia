@@ -1,0 +1,43 @@
+name: MCP.SMM.7D.5E.A Shared Callback Security
+on:
+  pull_request:
+    paths:
+      - 'app/Support/McpOAuthIndependentSocialClient.php'
+      - 'app/Http/Controllers/Api/McpOAuthIndependentSocialResourceController.php'
+      - 'app/Http/Controllers/Api/McpOAuthAccessTokenController.php'
+      - 'app/Http/Middleware/ValidateMcpOAuthParameters.php'
+      - 'config/mcp-social-oauth.php'
+      - 'routes/api.php'
+      - 'routes/web.php'
+      - 'app/Http/Middleware/RequireMcpOAuthConsentBinding.php'
+      - 'resources/views/workspace/admin/mcp-oauth-consent.blade.php'
+      - 'tests/Feature/McpOAuthSharedCallbackTest.php'
+      - '.github/workflows/mcp-shared-callback-security.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shared-callback-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom, gd
+          coverage: none
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Targeted isolated signed OAuth tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan test --filter=McpOAuthSharedCallbackTest
+          git diff --exit-code -- composer.lock

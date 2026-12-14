@@ -32,7 +32,7 @@ final class McpOAuthIndependentSocialClient
             || !is_string(config('mcp.oauth_client_id')) || config('mcp.oauth_client_id') === ''
             || strcasecmp($client, config('mcp.oauth_client_id')) === 0
             || !is_string($redirect) || !EnsureMcpOAuthStagingEnabled::productionRedirectIsValid($redirect)
-            || $redirect === config('mcp.oauth_redirect_uri')) {
+            || ($redirect === config('mcp.oauth_redirect_uri') && !self::sharedCallbackAccepted())) {
             return false;
         }
 
@@ -53,6 +53,17 @@ final class McpOAuthIndependentSocialClient
 
         return app()->environment(['local', 'testing', 'staging'])
             && config('mcp-social-oauth.rehearsal', false) === true;
+    }
+
+    /** The compatibility exception is explicit, separately gated, and never enables OAuth. */
+    public static function sharedCallbackAccepted(): bool
+    {
+        if (app()->environment('production')) {
+            return config('mcp-social-oauth.shared_callback_production_accepted', false) === true
+                && config('mcp-social-oauth.shared_callback_rehearsal', false) === false;
+        }
+        return app()->environment(['local', 'testing', 'staging'])
+            && config('mcp-social-oauth.shared_callback_rehearsal', false) === true;
     }
 
     /** Select only by explicit requested resource or configured client; mismatch fails closed. */
