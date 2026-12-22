@@ -71,15 +71,15 @@ final class FrontendExperienceRefinementTest extends TestCase
         $response = $this->get('/categories?lang=en')->assertOk();
         $response->assertSee('premium-corner-icon', false);
         $response->assertSee(
-            'href="'.e(route('categories.index', ['q' => 'TOEFL'])).'"',
+            'href="'.e(route('categories.index', ['lang' => 'en', 'q' => 'TOEFL'])).'"',
             false
         );
         $response->assertSee(
-            'href="'.e(route('categories.index', ['q' => 'TOEIC'])).'"',
+            'href="'.e(route('categories.index', ['lang' => 'en', 'q' => 'TOEIC'])).'"',
             false
         );
         $response->assertSee(
-            'href="'.e(route('categories.index', ['q' => 'DET'])).'"',
+            'href="'.e(route('categories.index', ['lang' => 'en', 'q' => 'DET'])).'"',
             false
         );
         $response->assertDontSee(

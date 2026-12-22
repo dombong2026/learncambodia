@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'published_articles' => 'អត្ថបទដែលបានបោះពុម្ពផ្សាយ',
     'home' => 'ទំព័រដើម',
     'category_one' => 'ប្រភេទ',
     'category_many' => 'ប្រភេទ',

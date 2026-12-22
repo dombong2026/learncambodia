@@ -14,7 +14,7 @@
                 <p class="mt-6 max-w-3xl text-base leading-9 text-[#d9e6f4]">{{ $appearance['intro'] }}</p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="#about-mission" class="rounded-xl bg-[#f1c36a] px-6 py-3 text-sm font-black text-[#0e315c] hover:bg-[#ffdd99]">{{ __('longpage.our_mission') }}</a>
-                    <a href="{{ route('information.show','contact') }}" class="rounded-xl border border-white/30 px-6 py-3 text-sm font-bold hover:bg-white/10">{{ __('longpage.contact_us') }}</a>
+                    <a href="{{ route('information.direct', ['page' => 'contact', 'lang' => app()->getLocale()]) }}" class="rounded-xl border border-white/30 px-6 py-3 text-sm font-bold hover:bg-white/10">{{ __('longpage.contact_us') }}</a>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -128,7 +128,7 @@
 <section class="bg-gradient-to-r from-[#0c2d56] to-[#174576] py-14 text-white">
     <div class="mx-auto flex max-w-[1600px] flex-col justify-between gap-6 px-4 sm:px-8 lg:flex-row lg:items-center lg:px-12">
         <div><h2 class="text-3xl font-black">{{ $appearance['join_heading'] }}</h2><p class="mt-3 max-w-3xl text-sm leading-8 text-[#d6e5f4]">{{ __('longpage.about_cta_note') }}</p></div>
-        <div class="flex flex-wrap gap-3"><a href="{{ route('courses.index') }}" class="rounded-xl bg-[#eec46d] px-6 py-3 text-sm font-black text-[#12345e]">{{ __('longpage.browse_course_catalog') }}</a><a href="{{ route('information.show','contact') }}" class="rounded-xl border border-white/30 px-6 py-3 text-sm font-black text-white">{{ __('longpage.contact_us') }}</a></div>
+        <div class="flex flex-wrap gap-3"><a href="{{ route('courses.index') }}" class="rounded-xl bg-[#eec46d] px-6 py-3 text-sm font-black text-[#12345e]">{{ __('longpage.browse_course_catalog') }}</a><a href="{{ route('information.direct', ['page' => 'contact', 'lang' => app()->getLocale()]) }}" class="rounded-xl border border-white/30 px-6 py-3 text-sm font-black text-white">{{ __('longpage.contact_us') }}</a></div>
     </div>
 </section>
 @endsection

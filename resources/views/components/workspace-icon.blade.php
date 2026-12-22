@@ -1,6 +1,9 @@
 @props(['name' => 'layout'])
 @php
     $paths = [
+        'bug-report' => 'M12 3 2 21h20L12 3ZM12 10v4m0 3h.01',
+        'bug-mine' => 'M5 4h14v17H5zM9 2h6v4H9zM8 11h8m-8 5h5',
+        'bug-center' => 'M8 8h8a2 2 0 0 1 2 2v5a6 6 0 0 1-12 0v-5a2 2 0 0 1 2-2ZM9 8V6a3 3 0 0 1 6 0v2M3 6l3 4m15-4-3 4M2 14h4m12 0h4M3 21l4-4m14 4-4-4m-5-5v9',
         'layout' => 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
         'home' => 'm3 10 9-7 9 7v11H3V10ZM9 21v-8h6v8',
         'search' => 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm6-2 4 4',

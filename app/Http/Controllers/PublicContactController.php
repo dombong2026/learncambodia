@@ -20,7 +20,7 @@ ContactInquiry::create([
 'name'=>$data['name'],'email'=>$data['email'],'topic'=>$data['topic'],
 'subject'=>$data['subject'],'message'=>$data['message'],'consented_at'=>now(),
 ]);}
-return redirect()->route('information.show','contact')
+return redirect()->route('information.direct', ['page' => 'contact'] + $request->only('lang'))
 ->with('contact_status',__('longpage.contact_confirmation'));
 }
 }

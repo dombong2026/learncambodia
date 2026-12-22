@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'published_articles' => '已发布的文章',
     'home' => '首页',
     'category_one' => '个类别',
     'category_many' => '个类别',

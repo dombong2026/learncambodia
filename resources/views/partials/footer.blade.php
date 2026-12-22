@@ -5,34 +5,35 @@
                 <p class="mb-5 text-sm leading-relaxed text-slate-300">{{ $tagline }}</p>
             @endif
             <ul class="space-y-3 text-sm text-slate-400">
-            <li><a class="hover:text-white" href="{{ route('information.show','about') }}">About Us <span lang="km"> (អំពីយើង)</span></a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','instructors') }}">Our Instructors</a></li>
-            <li><a class="hover:text-white" href="{{ route('articles.index') }}">{{ __('frontend.articles') }}</a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','careers') }}">Careers / Teach With Us</a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','partners') }}">Partners &amp; Schools</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['about'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.about') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('instructors.index', ['lang' => app()->getLocale()]) }}">{{ __('site_footer.instructors') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('articles.index', ['lang' => app()->getLocale()]) }}">{{ __('frontend.articles') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['careers'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.careers') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['partners'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.partners') }}</a></li>
         </ul></div>
-        <div><h2 class="mb-5 text-base font-bold text-white">English Courses</h2><ul class="space-y-3 text-sm text-slate-400">
-            <li><a class="hover:text-white" href="{{ route('cefr.index') }}#A1">Beginner (A1–A2)</a></li>
-            <li><a class="hover:text-white" href="{{ route('cefr.index') }}#B1">Intermediate (B1–B2)</a></li>
-            <li><a class="hover:text-white" href="{{ route('cefr.index') }}#C1">Advanced (C1–C2)</a></li>
-            <li><a class="hover:text-white" href="{{ route('categories.index',['q'=>'Business English']) }}">Business English</a></li>
-            <li><a class="hover:text-white" href="{{ route('categories.index',['q'=>'EAP']) }}">Academic English (EAP)</a></li>
+        <div><h2 class="mb-5 text-base font-bold text-white">{{ __('site_footer.english') }}</h2><ul class="space-y-3 text-sm text-slate-400">
+            <li><a class="hover:text-white" href="{{ route('cefr.index', ['lang' => app()->getLocale()]) }}#A1">{{ __('site_footer.beginner') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('cefr.index', ['lang' => app()->getLocale()]) }}#B1">{{ __('site_footer.intermediate') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('cefr.index', ['lang' => app()->getLocale()]) }}#C1">{{ __('site_footer.advanced') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'Business English']) }}">{{ __('site_footer.business') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'EAP']) }}">{{ __('site_footer.academic') }}</a></li>
         </ul></div>
-        <div><h2 class="mb-5 text-base font-bold text-white">Exams &amp; Teaching</h2><ul class="space-y-3 text-sm text-slate-400">
-            <li><a class="hover:text-white" href="{{ route('categories.index',['q'=>'IELTS']) }}">IELTS Preparation</a></li>
-            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'TOEFL']) }}">TOEFL</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'TOEIC']) }}">TOEIC</a></li>
-            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'PTE']) }}">PTE</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'DET']) }}">Duolingo (DET)</a></li>
-            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'TEFL']) }}">TEFL</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'TESOL']) }}">TESOL</a></li>
-            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'CELTA']) }}">CELTA</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['q'=>'TKT']) }}">TKT</a></li>
+        <div><h2 class="mb-5 text-base font-bold text-white">{{ __('site_footer.exams') }}</h2><ul class="space-y-3 text-sm text-slate-400">
+            <li><a class="hover:text-white" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'IELTS']) }}">{{ __('site_footer.ielts') }}</a></li>
+            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'TOEFL']) }}">TOEFL</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'TOEIC']) }}">TOEIC</a></li>
+            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'PTE']) }}">PTE</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'DET']) }}">Duolingo (DET)</a></li>
+            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'TEFL']) }}">TEFL</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'TESOL']) }}">TESOL</a></li>
+            <li><a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'CELTA']) }}">CELTA</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white hover:underline focus-visible:rounded-sm" href="{{ route('categories.index',['lang' => app()->getLocale(), 'q'=>'TKT']) }}">TKT</a></li>
         </ul></div>
-        <div><h2 class="mb-5 text-base font-bold text-white">Student Support</h2><ul class="space-y-3 text-sm text-slate-400">
-            <li><a class="hover:text-white" href="{{ route('information.show','placement') }}">Placement Test Information</a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','scores') }}">Exam Score Guide</a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','faq') }}">FAQs</a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','contact') }}">Contact Us</a></li>
+        <div><h2 class="mb-5 text-base font-bold text-white">{{ __('site_footer.support') }}</h2><ul class="space-y-3 text-sm text-slate-400">
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['placement'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.placement') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['scores'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.scores') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['faq'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.faq') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['contact'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.contact') }}</a></li>
             <li><a class="hover:text-white" href="{{ route('certificates.verify', ['lang' => app()->getLocale()]) }}">{{ __('certificate_verification.title') }}</a></li>
-            <li><a class="hover:text-white" href="{{ route('policies.index') }}">Policy Center</a></li>
-            <li><a class="hover:text-white" href="{{ route('information.show','privacy') }}">Privacy</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white" href="{{ route('information.show','terms') }}">Terms</a></li>
+            <li><a class="hover:text-white" href="{{ route('policies.index', ['lang' => app()->getLocale()]) }}">{{ __('site_footer.policies') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['privacy'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.privacy') }}</a> <span aria-hidden="true">&amp;</span> <a class="hover:text-white" href="{{ route('information.direct', ['page' => \App\Http\Controllers\InformationController::DIRECT['terms'], 'lang' => app()->getLocale()]) }}">{{ __('site_footer.terms') }}</a></li>
+            <li><a class="hover:text-white" href="{{ route('information.direct', ['page' => 'report-an-issue', 'lang' => app()->getLocale()]) }}">{{ __('bugs.report') }}</a></li>
         </ul></div>
     </div>
     @php

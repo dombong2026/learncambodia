@@ -13,6 +13,29 @@ use App\Models\PublicProfile;
 
 class InformationController extends Controller
 {
+    public const DIRECT = [
+        'about' => 'about', 'contact' => 'contact', 'faq' => 'faq',
+        'careers' => 'teach-with-us', 'partners' => 'partners',
+        'placement' => 'placement-test', 'scores' => 'exam-score-guide',
+        'privacy' => 'privacy', 'terms' => 'terms', 'report-issue' => 'report-an-issue',
+    ];
+
+    public function legacy(string $page = 'about'): RedirectResponse
+    {
+        $paths = self::DIRECT + ['blog' => 'articles', 'instructors' => 'instructors'];
+        abort_unless(isset($paths[$page]), 404);
+
+        return redirect(url()->query('/'.$paths[$page], request()->query()), 301);
+    }
+
+    public function direct(string $page): View|RedirectResponse
+    {
+        $key = array_search($page, self::DIRECT, true);
+        abort_if($key === false, 404);
+
+        return $key === 'report-issue' ? view('bugs.form') : $this->show($key);
+    }
+
     private const PAGES = [
         'about' => ['About Learn Cambodia', 'Learn Cambodia is developing accessible English-language pathways for students and educators worldwide.', 'The curriculum directory organizes English study, professional communication, language assessments and teacher development around internationally recognizable terminology.'],
         'instructors' => ['Our Instructors', 'Qualified educators and transparent instructor profiles.', 'Instructor profiles are published only after identity, teaching experience and qualification checks. No instructor profiles have been approved for publication yet.'],
@@ -34,7 +57,7 @@ class InformationController extends Controller
         if (in_array($page, ['terms', 'privacy'], true)) {
             $policy = ContentEntry::where('type', 'policy')->where('status', 'published')->where('slug', $page)->first();
             if ($policy) {
-                return redirect($policy->publicUrl());
+                return redirect(url()->query($policy->publicUrl(), ['lang' => app()->getLocale()]));
             }
         }
 
@@ -61,6 +84,11 @@ class InformationController extends Controller
             $publishedPolicies = ContentEntry::publishedLegalPolicies();
 
             return view('information.contact', compact('title', 'lede', 'body', 'page', 'publishedPolicies'));
+        }
+
+        $translated = __('information_pages.'.$page);
+        if (is_array($translated)) {
+            [$title, $lede, $body] = $translated;
         }
 
         return view('information.show', compact('title', 'lede', 'body', 'page'));

@@ -112,7 +112,7 @@ final class LongFormPublicPagesTest extends TestCase
     public function test_about_and_contact_use_wide_stack_not_split_layout(): void
     {
         $this->seed(CategorySeeder::class);
-        $this->get('/information/about')->assertOk()
+        $this->get('/about')->assertOk()
             ->assertSee('Building accessible learning journeys')
             ->assertSee('id="about-mission"',false)
             ->assertSee('max-w-[1600px]',false)
@@ -120,7 +120,7 @@ final class LongFormPublicPagesTest extends TestCase
             ->assertSee('Learn Cambodia home')
             ->assertDontSee('Accredited by MoEYS');
 
-        $this->get('/information/contact')->assertOk()
+        $this->get('/contact')->assertOk()
             ->assertSee('Contact Learn Cambodia')
             ->assertSee('id="contact-form"',false)
             ->assertSee('action="'.route('contact.store').'"',false)
@@ -156,13 +156,13 @@ final class LongFormPublicPagesTest extends TestCase
             'message'=>'Please clarify how school approval works for course enrollment.',
             'consent'=>'1',
         ];
-        $this->post('/contact',$input)->assertRedirect('/information/contact');
+        $this->post('/contact',$input)->assertRedirect('/contact');
         $this->assertDatabaseCount('contact_inquiries',1);
         $this->assertDatabaseHas('contact_inquiries',[
             'topic'=>'enrollment','status'=>'new',
             'email'=>'private-learner@example.test',
         ]);
-        $this->get('/information/contact')->assertOk()
+        $this->get('/contact')->assertOk()
             ->assertDontSee('Learner Who Needs Help')
             ->assertDontSee('private-learner@example.test');
 
@@ -189,7 +189,7 @@ final class LongFormPublicPagesTest extends TestCase
             'subject'=>'Request information',
             'message'=>'Automated crawler message body for testing.',
             'consent'=>'1','company_website'=>'https://spam.example',
-        ])->assertRedirect('/information/contact');
+        ])->assertRedirect('/contact');
 
         $this->assertDatabaseCount('contact_inquiries',0);
     }
@@ -286,14 +286,14 @@ final class LongFormPublicPagesTest extends TestCase
 
         $this->post('/language',['locale'=>'zh'])->assertRedirect('/?lang=zh');
         $this->get('/categories')->assertOk()->assertSee('课程类别');
-        $this->get('/information/about')->assertOk()->assertSee('我们的使命');
-        $this->get('/information/contact')->assertOk()->assertSee('提交咨询');
+        $this->get('/about')->assertOk()->assertSee('我们的使命');
+        $this->get('/contact')->assertOk()->assertSee('提交咨询');
         $this->get('/authors')->assertOk()->assertSee('教育作者');
 
         $this->post('/language',['locale'=>'km'])->assertRedirect('/?lang=km');
         $this->get('/categories')->assertOk()->assertSee('ប្រភេទវគ្គសិក្សា');
-        $this->get('/information/about')->assertOk()->assertSee('បេសកកម្មរបស់យើង');
-        $this->get('/information/contact')->assertOk()->assertSee('ផ្ញើសំណួរ');
+        $this->get('/about')->assertOk()->assertSee('បេសកកម្មរបស់យើង');
+        $this->get('/contact')->assertOk()->assertSee('ផ្ញើសំណួរ');
         $this->get('/authors')->assertOk()->assertSee('អ្នកនិពន្ធ');
     }
 }

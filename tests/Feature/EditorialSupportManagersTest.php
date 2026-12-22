@@ -32,7 +32,7 @@ final class EditorialSupportManagersTest extends TestCase
         }
         $this->assertSame(['all','create','category','tag'],
             array_column($sections->firstWhere('key','post-manager')['items'],'key'));
-        $this->assertSame(['contact','faqs','help-articles','live-chat','ticketing'],
+        $this->assertSame(['contact','faqs','help-articles','live-chat','ticketing','bug-report','bug-mine','bug-center'],
             array_column($sections->firstWhere('key','support-center')['items'],'key'));
         $this->assertSame(0,collect($sections->firstWhere('key','content')['items'])
             ->where('route','admin.editorial.index')->count());
