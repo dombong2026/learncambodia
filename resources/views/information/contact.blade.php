@@ -30,7 +30,7 @@
             @foreach([
                 ['book-open','longpage.contact_course_title','longpage.contact_course_desc',route('courses.index')],
                 ['user-check','longpage.contact_enroll_title','longpage.contact_enroll_desc',route('login')],
-                ['life-buoy','longpage.contact_help_title','longpage.contact_help_desc',route('information.show','faq')],
+                ['life-buoy','longpage.contact_help_title','longpage.contact_help_desc',route('information.direct', ['page' => 'faq', 'lang' => app()->getLocale()])],
             ] as [$icon,$key,$note,$url])
                 <a href="{{ $url }}" class="group rounded-3xl border border-slate-200 bg-[#f7f9fc] p-7 transition hover:border-[#d7aa59] hover:shadow-lg dark:border-slate-700 dark:bg-[#173657]">
                     <span class="grid h-14 w-14 place-items-center rounded-xl bg-[#f6e7c4] text-[#ac7626] dark:bg-[#423a27]"><x-workspace-icon :name="$icon" class="h-8 w-8"/></span>
@@ -62,7 +62,7 @@
                 <div><label for="contact-subject" class="mb-2 block text-sm font-bold">{{ __('longpage.contact_subject') }}</label><input id="contact-subject" name="subject" required minlength="3" maxlength="160" value="{{ old('subject') }}" class="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm dark:border-slate-700 dark:bg-[#0a2645]"></div>
             </div>
             <div class="mt-6"><label for="contact-message" class="mb-2 block text-sm font-bold">{{ __('longpage.contact_message') }}</label><textarea id="contact-message" name="message" rows="7" minlength="10" maxlength="4000" required class="w-full rounded-xl border border-slate-300 bg-white p-4 text-sm leading-8 dark:border-slate-700 dark:bg-[#0a2645]">{{ old('message') }}</textarea></div>
-            <label class="mt-5 flex items-start gap-3 rounded-2xl border border-[#f0d6a3] bg-[#fffaef] p-5 text-xs leading-7 text-[#654c22] dark:border-[#665537] dark:bg-[#3b3325] dark:text-[#f9dba4]"><input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1.5"><span>{{ __('longpage.contact_consent') }} <a href="{{ route('information.show','privacy') }}" target="_blank" rel="noopener" class="font-black underline">{{ $publishedPolicies['privacy'] ?? __('longpage.privacy_draft') }}</a>.</span></label>
+            <label class="mt-5 flex items-start gap-3 rounded-2xl border border-[#f0d6a3] bg-[#fffaef] p-5 text-xs leading-7 text-[#654c22] dark:border-[#665537] dark:bg-[#3b3325] dark:text-[#f9dba4]"><input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1.5"><span>{{ __('longpage.contact_consent') }} <a href="{{ route('information.direct', ['page' => 'privacy', 'lang' => app()->getLocale()]) }}" target="_blank" rel="noopener" class="font-black underline">{{ $publishedPolicies['privacy'] ?? __('longpage.privacy_draft') }}</a>.</span></label>
             <div class="mt-6 flex justify-end"><button type="submit" class="rounded-xl bg-[#123765] px-8 py-3.5 text-sm font-black text-white hover:bg-[#235083]">{{ __('longpage.send_an_inquiry') }}</button></div>
         </form>
         <p class="mt-5 max-w-5xl text-xs leading-8 text-slate-500 dark:text-slate-300">{{ $appearance['privacy_note'] }}</p>

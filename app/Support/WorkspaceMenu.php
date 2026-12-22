@@ -50,6 +50,9 @@ final class WorkspaceMenu
             default => [],
         };
 
+        if (in_array($role, ['instructor', 'developer'], true)) {
+            $definitions[] = ['support', 'Support', 'headphones', []];
+        }
         $groups = [];
         foreach ($definitions as [$key, $title, $icon, $sectionKeys]) {
             $items = [];
@@ -75,6 +78,19 @@ final class WorkspaceMenu
                     'route'=>'admin.public-profiles.index',
                     'icon'=>'id-card','section_title'=>'People & Accounts',
                 ];
+            }
+            if (in_array($key, ['support', 'support-center'], true)) {
+                $links = ['bugs.form' => 'report', 'bugs.mine' => 'mine'];
+                if ($role === 'admin') {
+                    $links['admin.bugs.index'] = 'center';
+                }
+                foreach ($links as $route => $label) {
+                    $items[] = [
+                        'key' => 'bug-'.$label, 'label' => __('bugs.'.$label),
+                        'route' => $route, 'parameters' => ['lang' => app()->getLocale()],
+                        'icon' => 'life-buoy', 'section_title' => $title,
+                    ];
+                }
             }
             if ($items !== []) {
                 $groups[] = compact('key', 'title', 'icon', 'items');

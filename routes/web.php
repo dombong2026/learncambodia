@@ -115,7 +115,12 @@ Route::get('/cefr', [CefrController::class, 'index'])->name('cefr.index');
 Route::get('/pages/{slug}', [PublicDocumentController::class, 'page'])->name('pages.show');
 Route::get('/policies', [PublicDocumentController::class, 'policies'])->name('policies.index');
 Route::get('/policies/{slug}', [PublicDocumentController::class, 'policy'])->name('policies.show');
-Route::get('/information/{page}', [InformationController::class, 'show'])->name('information.show');
+Route::get('/information/{page?}', [InformationController::class, 'legacy'])->name('information.show');
+Route::get('/report-issue', [InformationController::class, 'legacy'])->defaults('page', 'report-issue');
+Route::get('/{page}', [InformationController::class, 'direct'])
+    ->whereIn('page', array_values(InformationController::DIRECT))->name('information.direct');
+Route::post('/report-an-issue', [\App\Http\Controllers\BugReportController::class, 'store'])
+    ->middleware('throttle:5,10')->name('bugs.store');
 Route::post('/contact', [PublicContactController::class, 'store'])
     ->middleware('throttle:5,1')->name('contact.store');
 Route::post('/language', [LocaleController::class, 'update'])->name('language.update');
@@ -184,6 +189,9 @@ Route::middleware('auth')->group(function (): void {
         ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
         ->middleware('throttle:3,1')->name('verification.send');
+
+    Route::get('/support/report-bug', [\App\Http\Controllers\BugReportController::class, 'form'])->name('bugs.form');
+    Route::get('/support/bug-reports', [\App\Http\Controllers\BugReportController::class, 'mine'])->name('bugs.mine');
 
     Route::prefix('support')->name('support.')->group(function (): void {
         Route::get('/tickets', [SupportTicketController::class,'index'])->name('tickets.index');
@@ -266,6 +274,8 @@ Route::middleware('auth')->group(function (): void {
             ->name('policy-history.show');
         Route::get('/users', [AdminRecordsController::class, 'users'])->name('users.index');
         Route::get('/users/{user}', [AdminRecordsController::class, 'user'])->where('user', '[1-9][0-9]{7}')->name('users.show');
+        Route::get('/support/bugs', [\App\Http\Controllers\BugReportController::class, 'index'])->name('bugs.index');
+        Route::patch('/support/bugs/{report}', [\App\Http\Controllers\BugReportController::class, 'update'])->name('bugs.update');
         Route::get('/support/{kind}', [SupportTicketController::class,'adminIndex'])->name('support.index');
         Route::patch('/support/{kind}/{ticket}', [SupportTicketController::class,'adminUpdate'])->name('support.update');
         Route::delete('/support/{kind}/{ticket}', [SupportTicketController::class,'adminDestroy'])->name('support.destroy');

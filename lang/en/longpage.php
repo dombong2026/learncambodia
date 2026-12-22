@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'published_articles' => 'Published articles',
     'home' => 'Home',
     'category_one' => 'Category',
     'category_many' => 'Categories',

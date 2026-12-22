@@ -64,7 +64,8 @@ class PublicCourseController extends Controller
 
         $course->load([
             'category:id,slug,name,code', 'featuredMedia',
-            'modules.lessons:id,course_module_id,title,duration_minutes',
+            'modules.lessons' => fn ($lessons) => $lessons->where('is_preview', true)
+                ->select('id', 'course_module_id', 'title', 'duration_minutes'),
         ])->loadCount('lessons');
 
         $student = $request->user();

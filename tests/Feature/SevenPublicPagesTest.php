@@ -142,14 +142,18 @@ final class SevenPublicPagesTest extends TestCase
         $course->modules()->create(['title' => 'Second Module', 'position' => 30]);
         $module = $course->modules()->create(['title' => 'Public Module Title', 'position' => 10]);
         $module->lessons()->create([
-            'title' => 'Follow-up Lesson',
+            'title' => 'Follow-up Lesson', 'is_preview' => true,
             'content' => 'Highly private lesson content and protected assessment',
             'position' => 30, 'duration_minutes' => 25,
         ]);
         $module->lessons()->create([
-            'title' => 'Introductory Lesson',
+            'title' => 'Introductory Lesson', 'is_preview' => true,
             'content' => 'A different private lesson',
             'position' => 10, 'duration_minutes' => 15,
+        ]);
+        $module->lessons()->create([
+            'title' => 'Members only title', 'position' => 40, 'is_preview' => false,
+            'content' => 'Members only lesson body', 'duration_minutes' => 10,
         ]);
         $instructor=$this->approvedPerson('instructor','Consenting Course Instructor');
         $admin=User::factory()->create();
@@ -159,6 +163,7 @@ final class SevenPublicPagesTest extends TestCase
         ]);
 
         $this->get('/courses/'.$course->slug)->assertOk()
+            ->assertDontSee('Members only title')->assertDontSee('Members only lesson body')
             ->assertSee('<ul><li>First &lt;outcome&gt;</li><li>Second outcome</li></ul>', false)
             ->assertSeeInOrder(['What you will learn', 'Requirement', 'Course Language', 'Course outline'])
             ->assertSee('Language not specified.')
