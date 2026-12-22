@@ -408,6 +408,7 @@ return json_decode(<<<'JSON'
         {"key": "security", "label": "Security", "route": "admin.system-settings.security"},
         {"key": "social-auth", "label": "Social Auth", "route": "admin.system-settings.social-auth"},
         {"key": "smtp", "label": "SMTP", "route": "admin.system-settings.smtp"},
+        {"key": "email-templates", "label": "Email Templates", "route": "admin.system-settings.email-templates"},
         {"key": "cloud-storage", "label": "Cloud Storage", "route": "admin.system-settings.cloud-storage"},
         {"key": "mcp", "label": "MCP Management", "route": "admin.system-settings.mcp"},
         {"key": "openai", "label": "OpenAI API", "route": "admin.system-settings.openai.edit"},

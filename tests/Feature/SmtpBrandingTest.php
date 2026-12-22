@@ -37,7 +37,11 @@ final class SmtpBrandingTest extends TestCase
         $this->assertCount(1, $transport->messages());
         $message = $transport->messages()->first()->getOriginalMessage();
         $this->assertSame('Learn Cambodia SMTP test', $message->getSubject());
-        $this->assertSame('This is a test email from Learn Cambodia System Settings.', $message->getTextBody());
+        $this->assertStringContainsString('This is a test email from Learn Cambodia System Settings.', $message->getTextBody());
+        $this->assertStringContainsString('This is a test email from Learn Cambodia System Settings.', $message->getHtmlBody());
+        $this->assertStringContainsString('Email connection successful', $message->getHtmlBody());
+        $this->assertStringContainsString('Learn Cambodia', $message->getTextBody());
+        $this->assertStringNotContainsString('LearnCambodia', $message->getHtmlBody());
         $this->assertSame($recipient, $message->getTo()[0]->getAddress());
 
         $this->get(route('admin.system-settings.smtp'))->assertOk()

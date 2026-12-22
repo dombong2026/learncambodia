@@ -1,0 +1,4 @@
+.email-template-grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.email-template-grid .rich-editor-canvas{min-height:9rem}
+.email-template-grid .rich-editor-source{min-height:9rem}
+@media(min-width:1200px){.email-template-grid{grid-template-columns:minmax(0,1fr) minmax(15rem,19rem);align-items:start}.email-template-tools{position:sticky;top:6rem;max-height:calc(100vh - 7rem);overflow-y:auto}}
