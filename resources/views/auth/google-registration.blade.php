@@ -8,9 +8,9 @@
         <label class="flex gap-3 text-sm">
             <input name="terms" type="checkbox" value="1" required>
             <span>{{ __('auth.accept_terms') }}
-                <a class="underline" target="_blank" rel="noopener" href="{{ route('information.show','terms') }}">{{ $publishedPolicies['terms'] ?? __('auth.terms') }}</a>
+                <a class="underline" target="_blank" rel="noopener" href="{{ route('information.direct', ['page' => 'terms', 'lang' => app()->getLocale()]) }}">{{ $publishedPolicies['terms'] ?? __('auth.terms') }}</a>
                 {{ __('auth.and') }}
-                <a class="underline" target="_blank" rel="noopener" href="{{ route('information.show','privacy') }}">{{ $publishedPolicies['privacy'] ?? __('auth.privacy') }}</a>.
+                <a class="underline" target="_blank" rel="noopener" href="{{ route('information.direct', ['page' => 'privacy', 'lang' => app()->getLocale()]) }}">{{ $publishedPolicies['privacy'] ?? __('auth.privacy') }}</a>.
             </span>
         </label>
         @error('terms')<p role="alert" class="text-sm">{{ $message }}</p>@enderror

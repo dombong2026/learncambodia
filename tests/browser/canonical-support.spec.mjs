@@ -15,6 +15,7 @@ async function checkPage(page, path, lang) {
 for (const [lang, label] of Object.entries(labels)) {
   test('Direct footer navigation in ' + lang, async ({page}) => {
     await checkPage(page, '/about', lang);
+    await expect(page.locator('main')).toContainText({en:'Published articles', km:'អត្ថបទដែលបានបោះពុម្ពផ្សាយ', zh:'已发布的文章'}[lang]);
     const footer = page.locator('footer');
     await expect(footer.locator('a[href*="/information/"]')).toHaveCount(0);
     await footer.getByRole('link', {name: label, exact: true}).click();
@@ -42,6 +43,8 @@ for (const [role, path] of Object.entries({admin:'/dashboard', instructor:'/inst
       if (!(await group.evaluate(el => el.open))) await group.locator('summary').click();
       await group.getByRole('link', {name: label, exact: true}).click();
       await expect(page).toHaveURL(new RegExp('/support/report-bug\\?lang=' + lang + '$'));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
+      await expect(page.locator('#workspace-notifications h2')).toHaveText({en:'Notifications',km:'ការជូនដំណឹង',zh:'通知'}[lang]);
       await page.locator('textarea[name=description]').fill('Checking the form layout.');
       await expect(page.locator('form[action*="/report-an-issue"] button[type=submit]')).toBeVisible();
       await checkPage(page, '/support/bug-reports', lang);

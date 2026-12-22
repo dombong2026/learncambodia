@@ -101,7 +101,7 @@ final class PremiumHeaderCardMotionTest extends TestCase
         $this->assertStringContainsString('.premium-card { translate: none !important; }', $css);
 
         $this->get('/cefr?lang=en')->assertOk();
-        $this->get('/information/about?lang=en')->assertOk();
+        $this->get('/about?lang=en')->assertOk();
     }
 
 }

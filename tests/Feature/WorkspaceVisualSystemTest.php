@@ -50,7 +50,7 @@ final class WorkspaceVisualSystemTest extends TestCase
     public function test_public_information_pages_share_chrome_and_keep_unapproved_claims_out(): void
     {
         foreach (['faq', 'partners', 'placement', 'scores', 'careers', 'terms', 'privacy'] as $page) {
-            $this->get(route('information.show', $page))->assertOk()
+            $this->get(route('information.direct', ['placement' => 'placement-test', 'scores' => 'exam-score-guide', 'careers' => 'teach-with-us'][$page] ?? $page))->assertOk()
                 ->assertSee('data-information-page="'.$page.'"', false)
                 ->assertSee('class="information-page', false)
                 ->assertSee('Explore categories')
@@ -58,11 +58,11 @@ final class WorkspaceVisualSystemTest extends TestCase
                 ->assertSee('Learn Cambodia');
         }
 
-        $this->get(route('information.show','terms'))->assertOk()
+        $this->get(route('information.direct','terms'))->assertOk()
             ->assertSee('preliminary draft and requires legal review');
-        $this->get(route('information.show','privacy'))->assertOk()
+        $this->get(route('information.direct','privacy'))->assertOk()
             ->assertSee('preliminary draft and requires legal review');
-        $this->get(route('information.show','faq'))->assertDontSee('preliminary draft and requires legal review');
+        $this->get(route('information.direct','faq'))->assertDontSee('preliminary draft and requires legal review');
         $this->get(route('information.show','invalid-page'))->assertNotFound();
     }
 
@@ -87,7 +87,7 @@ final class WorkspaceVisualSystemTest extends TestCase
     {
         foreach (['en', 'km', 'zh'] as $locale) {
             // The SetLocale middleware honors explicit URL language per request.
-            $this->get(route('information.show','privacy').'?lang='.$locale)->assertOk()
+            $this->get(route('information.direct','privacy').'?lang='.$locale)->assertOk()
                 ->assertSee(__('ui.information'))
                 ->assertSee(__('ui.draft_legal_notice'))
                 ->assertSee(__('ui.page_overview'));

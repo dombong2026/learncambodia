@@ -88,7 +88,7 @@ final class WorkspaceMenu
                     $items[] = [
                         'key' => 'bug-'.$label, 'label' => __('bugs.'.$label),
                         'route' => $route, 'parameters' => ['lang' => app()->getLocale()],
-                        'icon' => 'life-buoy', 'section_title' => $title,
+                        'icon' => 'bug-'.$label, 'section_title' => $title,
                     ];
                 }
             }

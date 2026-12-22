@@ -52,7 +52,7 @@ final class PlatformBrandingTest extends TestCase
             ->assertSee('<title>រៀនភាសាអង់គ្លេស</title>', false)
             ->assertDontSee('Learn with purpose');
 
-        $this->get(route('information.show', ['page' => 'about', 'lang' => 'en']))->assertOk()
+        $this->get(route('information.direct', ['page' => 'about', 'lang' => 'en']))->assertOk()
             ->assertDontSee('<title>English &amp; Exam Preparation</title>', false)
             ->assertDontSee('<meta name="description" content="Explore our English courses.">', false);
 
