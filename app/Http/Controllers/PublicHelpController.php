@@ -17,8 +17,31 @@ final class PublicHelpController extends Controller
                     ->orWhere('summary','like','%'.$query.'%');
             }))->orderBy('title');
         $faqs=$content('faq')->limit(20)->get();
-        $articles=$content('help_article')->paginate(10)->withQueryString();
-        return view('support.public-help',compact('faqs','articles','query'));
+        $topicOf = static fn (string $title): string => match (true) {
+            preg_match('/membership|premium/i', $title) === 1 => 'membership',
+            preg_match('/invoice|payment|discount|billing/i', $title) === 1 => 'billing',
+            preg_match('/quiz|exam|assessment|score|placement test/i', $title) === 1 => 'practice',
+            preg_match('/course|lesson|enroll|subject|CEFR/i', $title) === 1 => 'courses',
+            preg_match('/account|troubleshoot|sound|error|support/i', $title) === 1 => 'support',
+            default => 'tools',
+        };
+        $topic = $request->query('topic');
+        $topic = in_array($topic, ['membership','billing','practice','courses','support','tools'], true) ? $topic : '';
+        $sort = $request->query('sort');
+        $sort = in_array($sort, ['newest','za'], true) ? $sort : 'az';
+        $guides = $content('help_article');
+        if ($topic !== '') {
+            $ids = (clone $guides)->pluck('title', 'id')->filter(fn ($title) => $topicOf($title) === $topic)->keys();
+            $guides->whereIn('id', $ids);
+        }
+        if ($sort === 'newest') {
+            $guides->reorder('published_at', 'desc')->orderByDesc('id');
+        } else {
+            $guides->reorder('title', $sort === 'za' ? 'desc' : 'asc')->orderBy('id');
+        }
+        $articles = $guides->paginate(10)->withQueryString();
+
+        return view('support.public-help',compact('faqs','articles','query','topic','sort','topicOf'));
     }
 
     public function show(string $kind, string $entry): View
