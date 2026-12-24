@@ -58,6 +58,16 @@ requireQa(
 
 requireQa(GuestAssessment::enabled(), 'guest_rehearsal_enabled');
 
+// Render the real three-provider popup in the guarded disposable QA DB.
+// No OAuth redirects or external provider requests are made by these tests.
+foreach (['google', 'facebook', 'linkedin', 'github'] as $provider) {
+    \App\Support\ManagedSocialAuth::save($provider, [
+        'enabled' => $provider !== 'github',
+        'client_id' => 'qa-fixture-'.$provider,
+        'client_secret' => 'qa-disposable-not-a-provider-secret',
+    ]);
+}
+
 $type = ExamType::firstOrCreate([
     'kind' => 'quiz',
     'name' => 'Browser Assessment QA',

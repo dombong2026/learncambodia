@@ -649,10 +649,28 @@ body[data-website-skin] #main-content .lc-detail-related .premium-card { backgro
 .lc-auth-form a,.lc-auth-fallback { color:var(--lc-store-accent); text-decoration:underline; }
 .lc-auth-submit { background:var(--lc-store-action); color:var(--lc-action-ink); min-height:44px; padding:.65rem; border-radius:.45rem; font-weight:700; }
 .lc-auth-errors { color:var(--lc-detail-ink); background:var(--lc-store-panel); border:1px solid var(--lc-detail-border); border-radius:.5rem; padding:.65rem; font-size:.8125rem; }
-.lc-auth-social { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
-.lc-auth-social > a { margin:0; padding:.55rem; border-color:var(--lc-detail-border); color:var(--lc-detail-ink); font-size:.75rem; min-height:44px; overflow-wrap:anywhere; }
+/* The shared auth partial is one section, not a provider link. Keep it
+   full-width in the dialog and lay out its actual provider links only. */
+.lc-learning-auth-dialog .lc-auth-social { min-width:0; }
+.lc-learning-auth-dialog .lc-auth-social > section { width:100%; min-width:0; }
+.lc-learning-auth-dialog .lc-auth-social [data-auth-social-providers] {
+    display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr)); gap:.25rem !important;
+}
+.lc-learning-auth-dialog .lc-auth-social [data-auth-social-providers]:has(> a:nth-child(3):last-child) {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.lc-learning-auth-dialog .lc-auth-social [data-auth-social-providers] > a {
+    min-width:0; min-height:44px; margin:0; padding:.375rem .125rem !important; gap:.25rem !important;
+    color:var(--lc-detail-ink); font-size:clamp(.6875rem,2.8vw,.875rem);
+}
+.lc-learning-auth-dialog .lc-auth-social [data-auth-social-providers] > a svg {
+    flex:none; width:clamp(16px,4vw,20px); height:clamp(16px,4vw,20px);
+}
+.lc-learning-auth-dialog .lc-auth-social [data-auth-social-providers] > a:focus-visible {
+    outline:2px solid var(--lc-store-accent); outline-offset:-2px;
+}
 .lc-auth-fallback { text-align:center; font-size:.8125rem; }
-@media(max-width:420px) { .lc-auth-inner { padding:1rem; } .lc-auth-social { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:420px) { .lc-auth-inner { padding:1rem; } }
 
 /* UI.10.7: full media collapse without altering the sticky card height. */
 #main-content .lc-detail-page--learning[data-lc-media-collapsed] .lc-detail-card > :is(.detail-cover,.detail-cover-placeholder) {
