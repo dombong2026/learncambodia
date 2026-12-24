@@ -165,12 +165,16 @@ async function assertGlass(dock, expectedAlpha) {
             blur: style.backdropFilter || style.webkitBackdropFilter,
             ink: getComputedStyle(el.querySelector('a:not([aria-current])')).color,
             activeInk: getComputedStyle(el.querySelector('a[aria-current]')).color,
+            inkTransitionDuration: getComputedStyle(el.querySelector('a:not([aria-current])')).transitionDuration,
         };
     });
     const surface = rgba(appearance.surface), ink = rgba(appearance.ink);
     expect(surface[3]).toBeCloseTo(expectedAlpha, 2);
     expect(appearance.blur).toContain('blur(24px)');
     expect(appearance.activeInk).not.toBe(appearance.ink);
+    // The new palette must be applied immediately on a theme switch, not after a fade.
+    expect(appearance.inkTransitionDuration).toBe('0s');
+    expect(ink).toEqual(expectedAlpha === .68 ? [37, 60, 48, 1] : [223, 237, 229, 1]);
     // Contrast must survive both ends of the possible blurred backdrop range.
     for (const backdrop of [0, 255]) {
         const composite = surface.slice(0, 3).map(channel => channel * surface[3] + backdrop * (1 - surface[3]));

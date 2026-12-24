@@ -424,7 +424,8 @@ body.public-layout > .public-mobile-nav { display: none; }
         text-decoration: none;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
-        transition: color 180ms ease;
+        /* Theme ink must change with the glass surface, never fade through low contrast. */
+        transition: none;
     }
 
     .public-mobile-nav-label {
