@@ -89,7 +89,9 @@ jobs:
 
   browser-emulation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    # The complete five-profile suite plus public-detail and guest acceptance
+    # can exceed the original 35-minute budget after branch reconciliation.
+    timeout-minutes: 60
     env:
       CI: "true"
       APP_ENV: testing
