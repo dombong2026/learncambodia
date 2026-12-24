@@ -1,0 +1,47 @@
+name: Mobile dock - temporary dependency resolution
+on:
+  pull_request:
+    branches: [release/mcp-phase5c1-deployed]
+    paths: ['.github/workflows/mobile-dock-dependency-resolution.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, curl, fileinfo, dom, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+      - name: Resolve only audited PHP dependencies and necessary transitive constraints
+        run: composer update guzzlehttp/guzzle laravel/fortify league/commonmark mtdowling/jmespath.php phpseclib/phpseclib spomky-labs/pki-framework symfony/error-handler symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/psr-http-message-bridge symfony/routing symfony/serializer --with-all-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --no-progress
+      - name: Validate candidate lock
+        run: |
+          composer validate --no-check-publish
+          composer audit --locked --no-dev
+          git diff --stat -- composer.lock
+          sha256sum composer.lock
+      - name: NPM independent audit
+        if: always()
+        run: npm audit --audit-level=high
+      - name: Upload candidate lock, not a deployment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-dock-resolved-lock
+          path: composer.lock
+          retention-days: 3
+      - name: Reviewed patch output
+        if: always()
+        run: |
+          echo "LOCK_PATCH_BEGIN"
+          git diff --no-color -- composer.lock
+          echo "LOCK_PATCH_END"
