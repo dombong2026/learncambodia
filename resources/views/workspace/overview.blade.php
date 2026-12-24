@@ -5,7 +5,7 @@
 
 @if($role === 'admin')
     @push('workspace_styles')
-        <link rel="stylesheet" href="{{ asset('css/admin-dashboard-insights.css') }}?v=1">
+        <link rel="stylesheet" href="{{ asset('css/admin-dashboard-insights.css') }}?v=3">
     @endpush
 @endif
 

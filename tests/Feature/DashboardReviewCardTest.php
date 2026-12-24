@@ -106,7 +106,7 @@ final class DashboardReviewCardTest extends TestCase
         $html = $this->actingAs($admin)->get('/dashboard?lang=en')
             ->assertOk()->assertSee('Assessment activity')->assertSee('Learning activity')
             ->assertSee('data-dashboard-admin-performance',false)
-            ->assertSee('css/admin-dashboard-insights.css?v=1',false)
+            ->assertSee('css/admin-dashboard-insights.css?v=3',false)
             ->assertSee('data-dashboard-ring-value',false)->assertDontSee('fixture-guest')->getContent();
         $document = new \DOMDocument();
         $document->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);

@@ -107,3 +107,76 @@
 .dark [data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] a:focus-visible {
     outline-color: #a7cafa;
 }
+
+/* Live overview compatibility: preserve the legacy named container and scope
+   overrides to the admin-only additions. */
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] {
+    container: lc-dashboard lc-admin-overview / inline-size;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > section {
+    grid-area: auto !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] {
+    grid-column: 1 / -1 !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] > div:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+@container lc-admin-overview (min-width: 620px) {
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-summary="assessments"] {
+        grid-column: 1 / -1 !important;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] > div:nth-child(2) {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+@container lc-admin-overview (min-width: 900px) {
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] {
+        grid-template-columns: minmax(0, 1.08fr) repeat(2, minmax(0, 1fr)) !important;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-summary="assessments"] {
+        grid-column: auto !important;
+    }
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-detail-grid] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)) !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] [data-dashboard-admin-stat] > span[aria-hidden="true"] {
+    background-color: #dceaff !important;
+    color: #1d4d94 !important;
+}
+.dark [data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] [data-dashboard-admin-stat] > span[aria-hidden="true"] {
+    background-color: #25466d !important;
+    color: #c4ddff !important;
+}
+
+/* Keep the new learning card header consistent with the assessment card. */
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] > div:first-child > .premium-corner-icon {
+    position: static !important;
+    inset: auto !important;
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 6px !important;
+    border-radius: 8px !important;
+    transform: none !important;
+    opacity: 1 !important;
+    background: rgba(47,132,241,.12) !important;
+    color: #1769d8 !important;
+}
+.dark [data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] > div:first-child > .premium-corner-icon {
+    color: #a7cafa !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] > div:first-child > .premium-corner-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+}

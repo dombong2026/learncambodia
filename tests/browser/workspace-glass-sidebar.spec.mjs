@@ -89,7 +89,7 @@ test('workspace glass preserves real navigation in expanded, rail and mobile mod
   const cards=page.locator('[data-dashboard-card-grid] > section');
   const reviews=page.locator('[data-dashboard-review-row]');
   await expect(cards).toHaveCount(4);
-  await expect(page.locator('link[href*="admin-dashboard-insights.css?v=1"]')).toHaveCount(1);
+  await expect(page.locator('link[href*="admin-dashboard-insights.css?v=3"]')).toHaveCount(1);
   const assessmentCard=cards.locator('[data-dashboard-admin-stat]');
   await expect(assessmentCard).toHaveCount(4);
   await expect(page.locator('[data-dashboard-admin-summary="learning"] [data-dashboard-admin-stat]')).toHaveCount(3);
@@ -139,6 +139,17 @@ test('workspace glass preserves real navigation in expanded, rail and mobile mod
       expect(bounds[3].top).toBeGreaterThan(bounds[2].bottom);
     } else {
       for (let i=1;i<bounds.length;i++) expect(bounds[i].top).toBeGreaterThan(bounds[i-1].bottom);
+    }
+    // Keep both the legacy and admin container names for live compatibility.
+    const containerNames=await page.locator('[data-dashboard-admin-showcase]').evaluate(el=>getComputedStyle(el).containerName.split(/\s+/));
+    expect(containerNames).toContain('lc-dashboard');
+    expect(containerNames).toContain('lc-admin-overview');
+    const cornerIcons=page.locator('[data-dashboard-admin-summary] > div:first-child > .premium-corner-icon');
+    await expect(cornerIcons).toHaveCount(2);
+    for (const icon of await cornerIcons.all()) {
+      await expect(icon).toHaveCSS('position','static');
+      await expect(icon).toHaveCSS('width','32px');
+      await expect(icon).toHaveCSS('height','32px');
     }
     const rings=cards.nth(0).locator('[data-dashboard-ring-value]');
     await expect(rings).toHaveCount(2);
