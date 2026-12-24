@@ -298,7 +298,7 @@ test('course detail: sticky card and stable FAQ geometry', async ({page}, info) 
     await expect(layout.locator('.lc-detail-scrollbar')).toHaveCount(0);
 });
 
-test('course detail: guest auth dialog and Telegram action', async ({page}) => {
+test('course detail: guest auth dialog and Telegram action', async ({page}, info) => {
     await openPublishedDetail(page,'course');
     const url=page.url();
     const dialog=page.locator('[data-learning-auth-dialog]');
@@ -306,8 +306,33 @@ test('course detail: guest auth dialog and Telegram action', async ({page}) => {
     await save.click();
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('[data-auth-form="login"]')).toBeVisible();
+    const providers = dialog.locator('[data-auth-social-providers] > a');
+    await expect(providers).toHaveCount(3);
+    for (const [index, name] of ['Google', 'Facebook', 'LinkedIn'].entries()) {
+        await expect(providers.nth(index)).toHaveAccessibleName('Continue with '+name);
+        await expect(providers.nth(index)).toHaveAttribute('href', /[?&]next=/);
+    }
+    const viewport = page.viewportSize();
+    const widths = info.project.name === 'desktop-chromium' ? [320, 390, viewport.width] : [viewport.width];
+    for (const width of widths) {
+        await page.setViewportSize({width, height:viewport.height});
+        for (const dark of [false, true]) {
+            await page.evaluate(dark => document.documentElement.classList.toggle('dark',dark),dark);
+            const positions = await providers.evaluateAll(links => links.map(link => {
+                const rect=link.getBoundingClientRect();
+                return {x:rect.x, y:rect.y, width:rect.width, height:rect.height, overflow:link.scrollWidth-link.clientWidth};
+            }));
+            expect(positions.map(p=>Math.round(p.y))).toEqual(Array(3).fill(Math.round(positions[0].y)));
+            expect(positions.every((p,i)=>i===0 || p.x>=positions[i-1].x+positions[i-1].width-1)).toBe(true);
+            expect(positions.every(p=>p.height>=44 && p.overflow<=1)).toBe(true);
+            expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+        }
+    }
+    await page.setViewportSize(viewport);
+    await page.evaluate(()=>document.documentElement.classList.remove('dark'));
     await dialog.locator('[data-auth-mode="register"]').click();
     await expect(dialog.locator('[data-auth-form="register"]')).toBeVisible();
+    await expect(providers).toHaveCount(3);
     await expect(dialog.locator('[data-auth-form="register"] input[name="terms"]')).toHaveAttribute('required','');
     await dialog.locator('[data-auth-close]').click();
     await expect(dialog).toBeHidden();
