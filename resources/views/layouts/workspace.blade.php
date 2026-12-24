@@ -23,7 +23,7 @@
     @if($websiteSkin)<link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">@endif
     <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('css/workspace-glass-sidebar.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('css/workspace-unified-glass.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/workspace-unified-glass.css') }}?v=4">
     <script defer src="{{ asset('js/workspace-glass-sidebar.js') }}?v=2"></script>
 </head>
 @php $role = auth()->user()->isAdministrator() ? 'admin' : auth()->user()->role; @endphp

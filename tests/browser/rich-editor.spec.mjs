@@ -15,8 +15,18 @@ async function verifySunrisePremiumCards(page,info) {
     expect(artwork.every(a=>a.includes('data:image/svg+xml'))).toBe(true);
     const courses=home.locator('[data-home-card-grid="courses"] .sr-course-card');
     expect(await courses.count(),'fixture must contain at least four featured courses').toBeGreaterThanOrEqual(4);
-    for (const number of [1,2,3,4]) await expect(courses.getByRole('heading',{name:'UI16 Browser Home Course '+number,exact:true})).toBeVisible();
-    await expect(courses.locator('.sr-course-placeholder')).toHaveCount(3);
+    // Other acceptance suites also seed discoverable courses. Verify the exact
+    // media contract on the four named homepage fixtures, not their global count.
+    for (const number of [1,2,3,4]) {
+        const card = courses.filter({has: page.getByRole('heading',{name:'UI16 Browser Home Course '+number,exact:true})});
+        await expect(card).toHaveCount(1);
+        await expect(card.getByRole('heading')).toBeVisible();
+        await expect(card.locator('.sr-course-placeholder')).toHaveCount(number === 4 ? 0 : 1);
+        if (number === 4) {
+            const media = card.locator('.sr-course-media');
+            await expect(media).toHaveCSS('background-color','rgb(82, 123, 146)');
+        }
+    }
     await expect(courses.locator('.premium-corner-icon')).toHaveCount(0);
     for(const card of await courses.all()) {
         await expect(card.locator('.sr-course-media')).toHaveCount(1);

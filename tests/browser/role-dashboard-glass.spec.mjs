@@ -16,7 +16,7 @@ for (const [role,landing] of [['student','/account'],['instructor','/instructor'
     await expect(grid.locator('[data-dashboard-review-row]')).toHaveCount(0);
     await expect(rows.first()).toBeVisible();
     await expect(actions).toHaveCount(3);
-    await expect(page.locator('link[href*="workspace-unified-glass.css?v=3"]')).toHaveCount(1);
+    await expect(page.locator('link[href*="workspace-unified-glass.css?v=4"]')).toHaveCount(1);
     if (role==='student') await expect(rows.filter({hasText:'Dashboard fixture deadline'})).toHaveCount(1);
     if (role==='instructor') await expect(rows.filter({hasText:'Dashboard fixture grading'})).toHaveCount(1);
     if (role==='developer') await expect(rows).toHaveCount(3);

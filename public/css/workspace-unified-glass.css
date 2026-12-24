@@ -122,6 +122,18 @@
 [data-workspace-body] [data-dashboard-role-meta][data-dashboard-role-urgency="soon"] { color: #916018; }
 .dark [data-workspace-body] [data-dashboard-role-meta][data-dashboard-role-urgency="urgent"] { color: #fca5a5; }
 .dark [data-workspace-body] [data-dashboard-role-meta][data-dashboard-role-urgency="soon"] { color: #ffd37b; }
+/* Preserve the approved role-card palette without overriding the shared
+   platform hover/focus surface on Admin or unrelated components. */
+[data-workspace-body] [data-dashboard-card-grid]:has([data-dashboard-role-rows]) > section:nth-child(3) .platform-hover-surface {
+    --platform-hover-surface: #fff7e5;
+    --platform-hover-border: #f5c45c;
+    --platform-hover-focus: #986310;
+}
+.dark [data-workspace-body] [data-dashboard-card-grid]:has([data-dashboard-role-rows]) > section:nth-child(3) .platform-hover-surface {
+    --platform-hover-surface: #254669;
+    --platform-hover-border: #628dbf;
+    --platform-hover-focus: #a7cafa;
+}
 @media (hover: hover) {
     .dark [data-workspace-body] [data-dashboard-role-row]:hover,
     .dark [data-workspace-body] [data-dashboard-card-grid]:has([data-dashboard-role-rows]) > section:nth-child(3) a:hover {
