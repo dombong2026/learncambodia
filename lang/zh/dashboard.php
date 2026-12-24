@@ -119,4 +119,13 @@ return [
     'unavailable' => '暂无已审核数据',
     'next_step' => '打开工作区',
     'status_label' => '基于真实记录',
+    'assessment_activity' => '测评活动',
+    'published_exams' => '已发布考试',
+    'published_quizzes' => '已发布测验',
+    'registered_submissions_week' => '注册用户提交 · 近7天',
+    'guest_submissions_week' => '访客提交 · 近7天',
+    'learning_activity' => '学习活动',
+    'student_accounts' => '学生账户',
+    'completed_lesson_records' => '已完成课程记录',
+    'practice_submissions' => '练习提交',
 ];

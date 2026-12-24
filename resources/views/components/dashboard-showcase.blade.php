@@ -9,7 +9,7 @@
         default => 'layout',
     };
 @endphp
-<section data-dashboard-showcase aria-label="{{ __('dashboard.feature_overview') }}" class="space-y-5">
+<section data-dashboard-showcase @if($role === 'admin') data-dashboard-admin-showcase @endif aria-label="{{ __('dashboard.feature_overview') }}" class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
             <p class="mb-1 text-[11px] font-extrabold uppercase tracking-[.16em] text-[#b07918] dark:text-[#f5cd71]">{{ __('dashboard.feature_overview') }}</p>
@@ -25,8 +25,8 @@
         </a>
         </div>
     </div>
-    <div data-dashboard-card-grid class="grid items-stretch gap-5 xl:grid-cols-[1.26fr_1fr_1fr]">
-        <section class="premium-card premium-card-on-navy learning-dashboard-panel learning-dashboard-navy flex min-w-0 flex-col p-6 sm:p-7" aria-label="{{ $showcase['feature_title'] }}">
+    <div data-dashboard-card-grid @if($role === 'admin') data-dashboard-admin-grid @endif class="grid items-stretch gap-5 xl:grid-cols-[1.26fr_1fr_1fr]">
+        <section @if($role === 'admin') data-dashboard-admin-performance @endif class="premium-card premium-card-on-navy learning-dashboard-panel learning-dashboard-navy flex min-w-0 flex-col p-6 sm:p-7" aria-label="{{ $showcase['feature_title'] }}">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-[11px] font-extrabold uppercase tracking-[.12em] text-[#ffd476]">{{ __('dashboard.feature_overview') }}</p>
@@ -39,7 +39,7 @@
                 <div class="my-7 grid flex-1 {{ count($showcase['rings']) > 1 ? 'grid-cols-2' : 'grid-cols-1' }} items-start justify-items-center gap-4">
                     @foreach($showcase['rings'] as $ring)
                         <a href="{{ $ring['url'] }}" class="group flex min-w-0 w-full flex-col items-center rounded-2xl px-1 text-center transition hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#ffca65]">
-                            <p class="mb-3 min-h-[38px] w-full break-words text-xs font-bold leading-[1.55] text-[#e7eef9]">{{ $ring['label'] }}</p>
+                            <p data-dashboard-ring-label class="mb-3 min-h-[38px] w-full break-words text-xs font-bold leading-[1.55] text-[#e7eef9]">{{ $ring['label'] }}</p>
                             <div class="relative grid h-24 w-24 shrink-0 place-items-center sm:h-[116px] sm:w-[116px]">
                                 <svg viewBox="0 0 100 100" class="learning-progress-ring absolute inset-0 h-full w-full -rotate-90" role="img" aria-label="{{ $ring['label'] }}: {{ $ring['percent'] === null ? __('dashboard.unavailable') : $ring['percent'].'%' }}">
                                     <circle cx="50" cy="50" r="40" fill="none" stroke="#4c678b" stroke-width="10" />
@@ -47,9 +47,9 @@
                                         <circle cx="50" cy="50" r="40" fill="none" stroke="#f7bb42" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $ring['percent'] }} 100" />
                                     @endif
                                 </svg>
-                                <strong class="text-[1.55rem] font-black tabular-nums tracking-tight text-white sm:text-[1.75rem]">{{ $ring['percent'] === null ? '—' : $ring['percent'].'%' }}</strong>
+                                <strong data-dashboard-ring-value class="text-[1.55rem] font-black tabular-nums tracking-tight text-white sm:text-[1.75rem]">{{ $ring['percent'] === null ? '—' : $ring['percent'].'%' }}</strong>
                             </div>
-                            <span class="mt-3 min-h-[30px] text-xs font-semibold tabular-nums leading-5 text-[#b8cfe8]">{{ $ring['caption'] }}</span>
+                            <span data-dashboard-ring-caption class="mt-3 min-h-[30px] text-xs font-semibold tabular-nums leading-5 text-[#b8cfe8]">{{ $ring['caption'] }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -132,7 +132,11 @@
             @endif
         </section>
 
-        <section class="learning-dashboard-panel flex min-w-0 flex-col p-6 sm:p-7" aria-label="{{ $showcase['actions_title'] }}">
+        @if($role === 'admin')
+            <x-dashboard-admin-summary panel="assessments" :title="__('dashboard.assessment_activity')" :items="$showcase['assessment_activity']" icon="chart-column" />
+        @endif
+
+        <section @if($role === 'admin') data-dashboard-admin-actions @endif class="learning-dashboard-panel flex min-w-0 flex-col p-6 sm:p-7" aria-label="{{ $showcase['actions_title'] }}">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-[.1em] text-slate-500 dark:text-slate-400">{{ __('dashboard.feature_detail') }}</p>

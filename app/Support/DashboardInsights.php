@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AcademicEvidenceReview;
 use App\Models\AppearanceRevision;
 use App\Models\Course;
+use App\Models\CourseExam;
 use App\Models\CourseEnrollment;
 use App\Models\CourseBookmark;
 use App\Models\ExamAttempt;
@@ -55,6 +56,17 @@ final class DashboardInsights
             $daily[] = ['date'=>$day,'count'=>(int) ($series[$day] ?? 0)];
         }
 
+        // Aggregate existing assessment records; no learner identity or estimated activity.
+        $publishedAssessments = CourseExam::query()->where('published', true)
+            ->whereIn('kind', ['exam', 'quiz'])->selectRaw('kind, COUNT(*) as total')
+            ->groupBy('kind')->pluck('total', 'kind');
+        $recentAssessments = ExamAttempt::query()
+            ->whereBetween('submitted_at', [now()->subDays(6)->startOfDay(), now()]);
+        $registeredSubmissions = (clone $recentAssessments)
+            ->where(fn ($query) => $query->whereNotNull('student_id')->orWhereNotNull('course_enrollment_id'))->count();
+        $guestSubmissions = (clone $recentAssessments)
+            ->whereNull('student_id')->whereNull('course_enrollment_id')->count();
+
         return [
             'role'=>'admin','heading'=>__('dashboard.admin_heading'),
             'description'=>__('dashboard.admin_description'),
@@ -77,6 +89,24 @@ final class DashboardInsights
             ],
             'reviewQueue'=>$queue,
             'enrollmentTrend'=>$daily,
+            'assessmentActivity'=>[
+                ['label'=>__('dashboard.published_exams'), 'value'=>(int) ($publishedAssessments['exam'] ?? 0),
+                    'icon'=>'exam-sheet', 'url'=>route('admin.exams.index')],
+                ['label'=>__('dashboard.published_quizzes'), 'value'=>(int) ($publishedAssessments['quiz'] ?? 0),
+                    'icon'=>'quiz-bank', 'url'=>route('admin.quizzes-manager.index')],
+                ['label'=>__('dashboard.registered_submissions_week'), 'value'=>$registeredSubmissions,
+                    'icon'=>'user-check', 'url'=>null],
+                ['label'=>__('dashboard.guest_submissions_week'), 'value'=>$guestSubmissions,
+                    'icon'=>'users', 'url'=>null],
+            ],
+            'learningActivity'=>[
+                ['label'=>__('dashboard.student_accounts'), 'value'=>User::where('role',User::ROLE_STUDENT)->count(),
+                    'icon'=>'users', 'url'=>route('admin.users.index')],
+                ['label'=>__('dashboard.completed_lesson_records'), 'value'=>LessonProgress::whereNotNull('completed_at')->count(),
+                    'icon'=>'book-open', 'url'=>route('admin.learning.report')],
+                ['label'=>__('dashboard.practice_submissions'), 'value'=>PracticeAttempt::whereNotNull('submitted_at')->count(),
+                    'icon'=>'clipboard-check', 'url'=>route('admin.learning.report')],
+            ],
         ];
     }
 

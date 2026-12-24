@@ -80,6 +80,7 @@ final class DashboardShowcase
             'timeline_title' => __('dashboard.review_queue'),
             'timeline' => $items,
             'timeline_empty' => __('dashboard.queue_empty'),
+            'assessment_activity' => $data['assessmentActivity'],
             'actions_title' => __('dashboard.queue_title'),
             'actions' => [
                 self::action(__('dashboard.course_reviews'),
