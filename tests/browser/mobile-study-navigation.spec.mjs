@@ -165,6 +165,7 @@ async function assertGlass(dock, expectedAlpha) {
             blur: style.backdropFilter || style.webkitBackdropFilter,
             ink: getComputedStyle(el.querySelector('a:not([aria-current])')).color,
             activeInk: getComputedStyle(el.querySelector('a[aria-current]')).color,
+            activeSurface: getComputedStyle(el.querySelector('[data-mobile-study-indicator]'), '::before').backgroundImage,
             inkTransitionDuration: getComputedStyle(el.querySelector('a:not([aria-current])')).transitionDuration,
         };
     });
@@ -174,11 +175,20 @@ async function assertGlass(dock, expectedAlpha) {
     expect(appearance.activeInk).not.toBe(appearance.ink);
     // The new palette must be applied immediately on a theme switch, not after a fade.
     expect(appearance.inkTransitionDuration).toBe('0s');
-    expect(ink).toEqual(expectedAlpha === .68 ? [37, 60, 48, 1] : [223, 237, 229, 1]);
-    // Contrast must survive both ends of the possible blurred backdrop range.
+    expect(ink).toEqual(expectedAlpha === .55 ? [12, 35, 23, 1] : [246, 255, 249, 1]);
+    const activeInk = rgba(appearance.activeInk);
+    const stops = (appearance.activeSurface.match(/rgba?\([^)]+\)/g) || []).map(rgba);
+    expect(stops).toHaveLength(2);
+    // Contrast must survive both extremes of the blurred backdrop, including
+    // the hover ink on the base and both translucent active gradient stops.
     for (const backdrop of [0, 255]) {
         const composite = surface.slice(0, 3).map(channel => channel * surface[3] + backdrop * (1 - surface[3]));
         expect(contrast(composite, ink)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(composite, activeInk)).toBeGreaterThanOrEqual(4.5);
+        for (const stop of stops) {
+            const pill = stop.slice(0, 3).map((channel, index) => channel * stop[3] + composite[index] * (1 - stop[3]));
+            expect(contrast(pill, activeInk)).toBeGreaterThanOrEqual(4.5);
+        }
     }
 }
 
@@ -188,14 +198,14 @@ test('light and dark glass follow the existing manual theme', async ({ page }) =
     await page.goto('/courses?lang=en');
     const dock = page.locator(dockSelector);
     const light = await dock.evaluate(el => getComputedStyle(el).backgroundColor);
-    await assertGlass(dock, .68);
+    await assertGlass(dock, .55);
     await checkGeometry(page);
     await page.locator('[aria-controls="profile-menu"]').click();
     await page.locator('#profile-menu [data-theme-toggle]').click();
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
     const dark = await dock.evaluate(el => getComputedStyle(el).backgroundColor);
     expect(dark).not.toBe(light);
-    await assertGlass(dock, .72);
+    await assertGlass(dock, .60);
     const blur = await dock.evaluate(el => {
         const style = getComputedStyle(el);
         return style.backdropFilter || style.webkitBackdropFilter;

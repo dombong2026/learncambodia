@@ -40,7 +40,7 @@
     @include('partials.theme-boot')
     @include('partials.audio-player-head')
     @vite(['resources/css/app.css', 'resources/js/app.ts'])
-    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=18">
     @stack('public_styles')
     @php
         $usePublicFrame = $__env->hasSection('public_not_found') || request()->routeIs(
@@ -100,8 +100,11 @@
     $typography = \App\Support\Appearance::approved('typography');
     $fontClass = ['system'=>'font-sans','serif'=>'font-serif','mono'=>'font-mono'][$typography['font_style']];
     $scaleClass = ['compact'=>'text-sm','normal'=>'text-base','large'=>'text-lg'][$typography['text_scale']];
+    // Match the runner's active-attempt condition; results and expired attempts get normal navigation.
+    $assessmentFocus = request()->routeIs('guest-assessments.show', 'specialized-exams.attempts.show')
+        && isset($attempt) && !$attempt->submitted_at && $attempt->expires_at->isFuture();
 @endphp
-<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif @if($usePublicFrame) data-public-frame @endif @if($refinePublicFrame) data-public-editorial-frame @endif @if($catalogHero) data-public-catalog-hero @endif class="public-layout {{ $fontClass }} {{ $scaleClass }} min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body @if($assessmentFocus) data-assessment-focus @endif @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif @if($usePublicFrame) data-public-frame @endif @if($refinePublicFrame) data-public-editorial-frame @endif @if($catalogHero) data-public-catalog-hero @endif class="public-layout {{ $fontClass }} {{ $scaleClass }} min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-slate-900">{{ __('ui.skip_content') }}</a>
     @include('partials.header')
     @include('partials.account-preview')
@@ -109,6 +112,8 @@
 @hasSection('learning-reading') @include('partials.learning-reader-toolbar', ['hideReaderControls' => $assessmentPreview]) @endif
 @yield('content')</main>
     @include('partials.footer')
-    @include('partials.mobile-study-navigation')
+    @unless($assessmentFocus)
+        @include('partials.mobile-study-navigation')
+    @endunless
 </body>
 </html>

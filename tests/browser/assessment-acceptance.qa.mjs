@@ -8,7 +8,26 @@ function fixtures() {
   ));
 }
 
+async function verifyDockRestored(page) {
+  const dock = page.locator('[data-mobile-study-navigation]');
+  await expect(page.locator('body')).not.toHaveAttribute('data-assessment-focus', '');
+  await expect(dock).toHaveCount(1);
+  if (page.viewportSize().width < 1024) {
+    await expect(dock).toBeVisible();
+    await expect(dock.locator('a')).toHaveCount(5);
+  } else {
+    await expect(dock).toBeHidden();
+  }
+}
+
 async function verifyCountdown(page) {
+  // No global dock in the accessibility tree, no phantom reserved bottom space.
+  await expect(page.locator('body')).toHaveAttribute('data-assessment-focus', '');
+  await expect(page.locator('[data-mobile-study-navigation]')).toHaveCount(0);
+  if (page.viewportSize().width < 1024) {
+    expect(await page.locator('body').evaluate(el => parseFloat(getComputedStyle(el).paddingBottom))).toBeLessThan(104);
+    expect(await page.locator('html').evaluate(el => parseFloat(getComputedStyle(el).scrollPaddingBottom))).toBeLessThan(104);
+  }
   const timer = page.locator('[data-exam-countdown]');
 
   await expect(timer).toBeVisible();
@@ -55,6 +74,7 @@ test('specialized assessment preserves participation and result ownership', asyn
   expect(response.status()).toBe(200);
   await expect(page).toHaveURL(/\/specialized-exams\//);
   await expect(page.locator('.specialized-exam-shell')).toBeVisible();
+  await verifyDockRestored(page);
 
   const start = page.locator('form[action$="/start"]');
 
@@ -70,6 +90,7 @@ test('specialized assessment preserves participation and result ownership', asyn
 
   await expect(page.locator('[data-exam-countdown]'))
     .toHaveAttribute('data-expires', expiration);
+  await expect(page.locator('[data-mobile-study-navigation]')).toHaveCount(0);
 
   await verifyForeignDenial(browser, baseURL, attempt);
 
@@ -80,11 +101,13 @@ test('specialized assessment preserves participation and result ownership', asyn
 
   await expect(page.locator('.assessment-result-score'))
     .toHaveText('100%');
+  await verifyDockRestored(page);
 
   await page.reload();
 
   await expect(page.locator('.assessment-result-score'))
     .toHaveText('100%');
+  await verifyDockRestored(page);
 
   await verifyForeignDenial(browser, baseURL, attempt);
 });
@@ -98,6 +121,7 @@ test('native guest assessment preserves countdown, audio authorization and scori
 
   const response = await page.goto(fixture.guest + '?lang=en');
   expect(response.status()).toBe(200);
+  await verifyDockRestored(page);
 
   await page.getByRole('button', {
     name: 'Start as guest',
@@ -113,6 +137,7 @@ test('native guest assessment preserves countdown, audio authorization and scori
 
   await expect(page.locator('[data-exam-countdown]'))
     .toHaveAttribute('data-expires', expiration);
+  await expect(page.locator('[data-mobile-study-navigation]')).toHaveCount(0);
 
   // The premium player intentionally hides native controls.
   // Keep the native element for media and URL verification.
@@ -211,6 +236,7 @@ test('native guest assessment preserves countdown, audio authorization and scori
 
   await expect(page.locator('#main-content'))
     .toContainText('100% scored');
+  await verifyDockRestored(page);
 
   const duplicate = await page.request.post(attempt, {
     form: {
@@ -228,6 +254,7 @@ test('native guest assessment preserves countdown, audio authorization and scori
 
   await expect(page.locator('#main-content'))
     .toContainText('100% scored');
+  await verifyDockRestored(page);
 
   await verifyForeignDenial(browser, baseURL, attempt, audioURL);
 });
