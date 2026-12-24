@@ -53,7 +53,7 @@ final class DashboardReviewCardTest extends TestCase
             $this->assertStringStartsWith(url('/dashboard'), $row->getAttribute('href'));
         }
 
-        $this->assertSame(route('admin.reviews.index', ['focus' => 'courses']), $rows->item(0)->getAttribute('href'));
+        $this->assertSame(route('admin.reviews.index', ['focus' => 'courses', 'lang' => 'en']), $rows->item(0)->getAttribute('href'));
     }
 
     public function test_other_roles_keep_their_existing_timeline_and_shared_card_grid(): void
