@@ -41,6 +41,8 @@ return [
     'nav_courses' => 'វគ្គសិក្សា',
     'nav_exams' => 'ការប្រឡង',
     'nav_quizzes' => 'កម្រងសំណួរ',
+    'nav_dictionary' => 'វចនានុក្រម',
+    'nav_library' => 'បណ្ណាល័យ',
     'study_navigation' => 'ម៉ឺនុយសិក្សា',
     'nav_articles' => 'អត្ថបទ',
     'nav_cefr' => 'មគ្គុទ្ទេសក៍ CEFR',

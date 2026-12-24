@@ -41,6 +41,8 @@ return [
     'nav_courses' => 'Courses',
     'nav_exams' => 'Exams',
     'nav_quizzes' => 'Quizzes',
+    'nav_dictionary' => 'Dictionary',
+    'nav_library' => 'Library',
     'study_navigation' => 'Study navigation',
     'nav_articles' => 'Articles',
     'nav_cefr' => 'CEFR guide',
