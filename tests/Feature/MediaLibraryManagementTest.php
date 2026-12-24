@@ -70,6 +70,53 @@ final class MediaLibraryManagementTest extends TestCase
         Storage::disk('local')->assertMissing($current->path);
     }
 
+    public function test_sequential_library_uploads_preserve_successful_files_and_reject_invalid_files(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        $first = $this->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->image('batch-first.png'),
+        ])->assertCreated()->json('id');
+        $this->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->create('invalid.txt', 1, 'text/plain'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('file');
+        $second = $this->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->image('batch-second.jpg'),
+        ])->assertCreated()->json('id');
+
+        $this->assertNotSame($first, $second);
+        $this->assertDatabaseCount('editor_media', 2);
+        foreach ([$first, $second] as $id) {
+            $media = EditorMedia::findOrFail($id);
+            $this->assertSame('library', $media->context);
+            $this->assertEquals($admin->id, $media->uploaded_by);
+            Storage::disk('local')->assertExists($media->path);
+        }
+        $this->actingAs(User::factory()->create(['role' => 'student']))
+            ->postJson('/dashboard/media-library', ['file' => UploadedFile::fake()->image('denied.png')])
+            ->assertForbidden();
+        $this->assertDatabaseCount('editor_media', 2);
+    }
+
+    public function test_library_pdf_is_private_filterable_and_previewable_without_changing_featured_mimes(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $pdf = $this->actingAs($admin)->postJson('/dashboard/media-library', [
+            'file' => UploadedFile::fake()->createWithContent('reference.pdf', "%PDF-1.4\n%%EOF"),
+        ])->assertCreated()->json();
+        $this->assertSame('application/pdf', $pdf['mime']);
+        $this->get('/dashboard/media-library?kind=pdf')->assertOk()->assertSee('reference.pdf')->assertSee('lc-pdf-reader', false);
+        $this->getJson('/dashboard/media-library?kind=image')->assertOk()->assertJsonCount(0, 'items');
+        $this->get($pdf['url'].'?preview=1')->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->get($pdf['url'])->assertOk()->assertDownload('reference.pdf');
+        $this->assertNotContains('application/pdf', \App\Support\FeaturedMedia::MIMES);
+        $this->actingAs(User::factory()->create(['role' => 'student']))
+            ->get($pdf['url'].'?preview=1')->assertForbidden();
+    }
+
     public function test_delete_protects_live_entries_and_historical_policy_files(): void
     {
         Storage::fake('local');

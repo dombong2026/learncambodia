@@ -2,13 +2,39 @@
 @section('title', __('pages.home_title'))
 @section('meta_description', __('pages.home_intro'))
 @push('public_styles')
-<link rel="stylesheet" href="{{ asset('css/home-sunrise.css') }}">
+<link rel="stylesheet" href="{{ asset('css/home-sunrise.css') }}?v=4">
 @endpush
 @section('content')
 @php
     $homeCopy = \App\Support\Appearance::approved('home');
-    $heroTitle = $homeCopy['hero_title'] === \App\Support\Appearance::DEFAULTS['home']['hero_title'] ? __('sunrise.hero_title') : $homeCopy['hero_title'];
-    $heroIntro = $homeCopy['hero_intro'] === \App\Support\Appearance::DEFAULTS['home']['hero_intro'] ? __('sunrise.hero_intro') : $homeCopy['hero_intro'];
+
+    $legacyHomeDefaults = [
+        'hero_title' => 'Explore English learning for every ambition.',
+        'hero_intro' => 'Discover clear learning pathways from CEFR A1 to C2, international English examination preparation, and professional teaching development.',
+    ];
+
+    $sunriseCopy = function (string $field) use ($homeCopy, $legacyHomeDefaults): string {
+        $defaultKey = \App\Support\Appearance::DEFAULTS['home'][$field];
+        $stored = (string) ($homeCopy[$field] ?? '');
+
+        $defaults = [
+            '',
+            $defaultKey,
+            $legacyHomeDefaults[$field],
+            __($defaultKey),
+        ];
+
+        foreach (['en', 'km', 'zh'] as $locale) {
+            $defaults[] = trans($defaultKey, [], $locale);
+        }
+
+        return in_array($stored, $defaults, true)
+            ? __('sunrise.'.$field)
+            : $stored;
+    };
+
+    $heroTitle = $sunriseCopy('hero_title');
+    $heroIntro = $sunriseCopy('hero_intro');
 @endphp
 <div class="sunrise" data-home-layout="sunrise">
     <section class="sr-hero">
@@ -18,12 +44,13 @@
                 <h1>{{ $heroTitle }}</h1>
                 <p class="sr-intro">{{ $heroIntro }}</p>
                 <div class="sr-actions">
-                    <a class="sr-button sr-primary" href="{{ auth()->check() ? route(auth()->user()->homeRouteName()) : route('courses.index') }}">{{ auth()->check() ? __('sunrise.workspace') : __('pages.browse_courses') }} <span aria-hidden="true">↗</span></a>
+                    <a class="sr-button sr-primary" href="{{ auth()->check() ? route(auth()->user()->homeRouteName()) : route('courses.index') }}">{{ auth()->check() ? __('sunrise.workspace') : __('pages.browse_courses') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
                     <a class="sr-button sr-outline" href="{{ route('cefr.index') }}">{{ __('pages.find_your_level') }}</a>
                 </div>
-                <form class="sr-search" action="{{ route('courses.index') }}" method="GET" role="search">
-                    <label for="sunrise-search" class="sr-only">{{ __('frontend.search_courses') }}</label>
-                    <input id="sunrise-search" name="q" type="search" maxlength="80" placeholder="{{ __('pages.hero_search') }}">
+                <form class="sr-search" action="{{ route('public.search') }}" method="GET" role="search">
+                    <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
+                    <label for="sunrise-search" class="sr-only">{{ __('frontend.global_search_label') }}</label>
+                    <input id="sunrise-search" name="q" type="search" maxlength="200" placeholder="{{ __('frontend.global_search_placeholder') }}">
                     <button type="submit">{{ __('pages.search') }}</button>
                 </form>
             </div>
@@ -56,15 +83,18 @@
     </div>
     <section class="sr-wrap sr-section">
         <div class="sr-heading"><div><p class="sr-kicker">{{ __('sunrise.explore') }}</p><h2>{{ __('sunrise.choose_path') }}</h2></div></div>
-        <div class="sr-grid sr-four">
-            @foreach([['book-open','pages.courses','pages.flexible_learning_desc','courses.index'],['clipboard-check','sunrise.quizzes','sunrise.quiz_intro','assessments.quizzes'],['award','sunrise.exams','sunrise.exam_intro','assessments.exams'],['newspaper','pages.study_resources','sunrise.read_intro','articles.index']] as [$icon,$title,$description,$route])
-                <a class="sr-tile" href="{{ route($route) }}"><span class="sr-icon"><x-workspace-icon :name="$icon" class="h-6 w-6"/></span><h3>{{ __($title) }}</h3><p>{{ __($description) }}</p><span class="sr-arrow" aria-hidden="true">↗</span></a>
+        <div class="sr-grid sr-card-grid" data-home-card-grid="paths">
+            @foreach([['courses','pages.courses','pages.flexible_learning_desc','courses.index'],['quizzes','sunrise.quizzes','sunrise.quiz_intro','assessments.quizzes'],['exams','sunrise.exams','sunrise.exam_intro','assessments.exams'],['articles','pages.study_resources','sunrise.read_intro','articles.index']] as [$art,$title,$description,$route])
+                <a class="sr-tile sr-path-card" data-learning-path="{{ $art }}" href="{{ route($route) }}">
+                    <h3>{{ __($title) }}</h3>
+                    <p>{{ __($description) }}</p>
+                </a>
             @endforeach
         </div>
     </section>
     <section class="sr-band">
         <div class="sr-wrap sr-section">
-            <div class="sr-heading"><div><p class="sr-kicker">CEFR · A1–C2</p><h2>{{ __('pages.find_your_level') }}</h2><p>{{ __('pages.level_guidance_desc') }}</p></div><a class="sr-text-link" href="{{ route('cefr.index') }}">{{ __('pages.read_cefr') }} ↗</a></div>
+            <div class="sr-heading"><div><p class="sr-kicker">CEFR · A1–C2</p><h2>{{ __('pages.find_your_level') }}</h2><p>{{ __('pages.level_guidance_desc') }}</p></div><a class="sr-text-link" href="{{ route('cefr.index') }}">{{ __('pages.read_cefr') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
             <div class="sr-levels">
                 @foreach(['A1','A2','B1','B2','C1','C2'] as $index => $level)
                     <a class="sr-level" href="{{ route('cefr.index') }}#{{ $level }}"><strong>{{ $level }}</strong><span>{{ __('sunrise.level_'.$level) }}</span><span class="sr-level-track" aria-hidden="true"><i style="width:{{ ($index+1)*100/6 }}%"></i></span></a>
@@ -73,12 +103,12 @@
         </div>
     </section>
     <section class="sr-wrap sr-section">
-        <div class="sr-heading"><div><p class="sr-kicker">{{ __('pages.approved_courses') }}</p><h2>{{ __('pages.start_a_course') }}</h2></div><a class="sr-text-link" href="{{ route('courses.index') }}">{{ __('pages.view_all') }} ↗</a></div>
+        <div class="sr-heading"><div><p class="sr-kicker">{{ __('pages.approved_courses') }}</p><h2>{{ __('pages.start_a_course') }}</h2></div><a class="sr-text-link" href="{{ route('courses.index') }}">{{ __('pages.view_all') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
         @if($featuredCategories->isNotEmpty())
-            <div class="sr-chips">@foreach($featuredCategories as $category)<a href="{{ route('categories.show',$category) }}">{{ $category->name }}</a>@endforeach <a href="{{ route('categories.index') }}">{{ __('pages.view_all') }} ↗</a></div>
+            <div class="sr-chips">@foreach($featuredCategories as $category)<a href="{{ route('categories.show',$category) }}">{{ $category->name }}</a>@endforeach <a href="{{ route('categories.index') }}">{{ __('pages.view_all') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
         @endif
-        <div class="sr-grid sr-three">
-            @forelse($featuredCourses as $course)<x-public-course-card :course="$course" />@empty<p>{{ __('frontend.no_courses') }}</p>@endforelse
+        <div class="sr-grid sr-card-grid" data-home-card-grid="courses">
+            @forelse($featuredCourses as $course)<x-public-course-card :course="$course" :show-corner-icon="false" :home-card="true" />@empty<p>{{ __('frontend.no_courses') }}</p>@endforelse
         </div>
     </section>
     <section class="sr-band">
@@ -86,9 +116,9 @@
             <div class="sr-heading"><div><p class="sr-kicker">{{ __('sunrise.practice') }}</p><h2>{{ __('sunrise.practice_title') }}</h2></div></div>
             <div class="sr-grid sr-two">
                 @foreach([[$latestQuizzes,'sunrise.quizzes','assessments.quizzes','quiz'],[$latestExams,'sunrise.exams','assessments.exams','exam']] as [$items,$title,$route,$kind])
-                    <section class="sr-assessment"><div class="sr-heading"><h3>{{ __($title) }}</h3><a class="sr-text-link" href="{{ route($route) }}">{{ __('pages.view_all') }} ↗</a></div>
+                    <section class="sr-assessment"><div class="sr-heading"><h3>{{ __($title) }}</h3><a class="sr-text-link" href="{{ route($route) }}">{{ __('pages.view_all') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
                         @forelse($items as $item)
-                            <a class="sr-assessment-row" href="{{ route('assessments.show',$item) }}"><span>{{ $item->title }}</span><span aria-hidden="true">↗</span></a>
+                            <a class="sr-assessment-row" href="{{ route('assessments.show',$item) }}"><span>{{ $item->title }}</span><x-workspace-icon name="external-link" class="lc-link-arrow" /></a>
                         @empty<p>{{ __('sunrise.no_assessments') }}</p>@endforelse
                     </section>
                 @endforeach
@@ -96,22 +126,22 @@
         </div>
     </section>
     @if($featuredInstructors->isNotEmpty())
-    <section class="sr-wrap sr-section"><div class="sr-heading"><div><p class="sr-kicker">{{ __('pages.verified_profiles') }}</p><h2>{{ __('pages.featured_instructors') }}</h2></div><a class="sr-text-link" href="{{ route('instructors.index') }}">{{ __('pages.meet_instructors') }} ↗</a></div>
-        <div class="sr-grid sr-four">@foreach($featuredInstructors as $profile)<x-public-person-card :profile="$profile" kind="instructor"/>@endforeach</div>
+    <section class="sr-wrap sr-section"><div class="sr-heading"><div><p class="sr-kicker">{{ __('pages.verified_profiles') }}</p><h2>{{ __('pages.featured_instructors') }}</h2></div><a class="sr-text-link" href="{{ route('instructors.index') }}">{{ __('pages.meet_instructors') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
+        <div class="sr-grid sr-card-grid" data-home-card-grid="instructors">@foreach($featuredInstructors as $profile)<x-public-person-card :profile="$profile" kind="instructor"/>@endforeach</div>
     </section>
     @endif
     <section class="sr-wrap sr-section"><div class="sr-heading"><div><p class="sr-kicker">{{ __('sunrise.small_steps') }}</p><h2>{{ __('pages.how_it_works') }}</h2></div></div>
-        <div class="sr-grid sr-four">
+        <div class="sr-grid sr-card-grid" data-home-card-grid="steps">
             @foreach([['pages.step_discover','pages.step_discover_desc','courses.index'],['pages.step_account','pages.step_account_desc','register'],['pages.step_approval','pages.step_approval_desc',auth()->check() ? auth()->user()->homeRouteName() : 'login'],['pages.step_study','pages.step_study_desc','cefr.index']] as $i=>[$title,$desc,$route])
                 <a class="sr-tile" href="{{ route($route) }}"><span class="sr-step">{{ str_pad((string)($i+1),2,'0',STR_PAD_LEFT) }}</span><h3>{{ __($title) }}</h3><p>{{ __($desc) }}</p></a>
             @endforeach
         </div>
     </section>
     @if($latestArticles->isNotEmpty())
-    <section class="sr-wrap sr-section"><div class="sr-heading"><h2>{{ __('pages.study_resources') }}</h2><a class="sr-text-link" href="{{ route('articles.index') }}">{{ __('pages.view_all') }} ↗</a></div>
-        <div class="sr-grid sr-three">@foreach($latestArticles as $article)<a class="sr-tile" href="{{ route('articles.show',$article->getRouteKey()) }}"><span class="sr-kicker">{{ __('frontend.study_resources') }}</span><h3>{{ $article->title }}</h3><p>{{ \Illuminate\Support\Str::limit(strip_tags($article->summary ?? ''), 150) }}</p><span class="sr-text-link">{{ __('frontend.read_article') }} ↗</span></a>@endforeach</div>
+    <section class="sr-wrap sr-section"><div class="sr-heading"><h2>{{ __('pages.study_resources') }}</h2><a class="sr-text-link" href="{{ route('articles.index') }}">{{ __('pages.view_all') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
+        <div class="sr-grid sr-card-grid" data-home-card-grid="articles">@foreach($latestArticles as $article)<a class="sr-tile" href="{{ route('articles.show',$article->getRouteKey()) }}"><span class="sr-kicker">{{ __('frontend.study_resources') }}</span><h3>{{ $article->title }}</h3><p>{{ \Illuminate\Support\Str::limit(strip_tags($article->summary ?? ''), 150) }}</p><span class="sr-text-link">{{ __('frontend.read_article') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></span></a>@endforeach</div>
     </section>
     @endif
-    <section class="sr-wrap sr-section"><div class="sr-cta"><div><p class="sr-kicker">{{ __('sunrise.eyebrow') }}</p><h2>{{ __('sunrise.cta') }}</h2><p>{{ __('sunrise.hero_intro') }}</p></div><a class="sr-button sr-primary" href="{{ auth()->check() ? route(auth()->user()->homeRouteName()) : route('register') }}">{{ auth()->check() ? __('sunrise.workspace') : __('pages.step_account') }} ↗</a></div></section>
+    <section class="sr-wrap sr-section"><div class="sr-cta"><div><p class="sr-kicker">{{ __('sunrise.eyebrow') }}</p><h2>{{ __('sunrise.cta') }}</h2><p>{{ __('sunrise.hero_intro') }}</p></div><a class="sr-button sr-primary" href="{{ auth()->check() ? route(auth()->user()->homeRouteName()) : route('register') }}">{{ auth()->check() ? __('sunrise.workspace') : __('pages.step_account') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div></section>
 </div>
 @endsection

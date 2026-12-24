@@ -17,6 +17,7 @@ if (builder) {
             const choice = ['choice', 'reading', 'listening'].includes(format);
             const manual = ['writing', 'speaking', 'likert'].includes(format);
             row.querySelectorAll<HTMLElement>('[data-exam-option]').forEach(option => { option.hidden = !choice && format !== 'order'; });
+            row.querySelectorAll<HTMLElement>('[data-exam-choice-feedback]').forEach(section => { section.hidden = !choice; });
             row.querySelector<HTMLElement>('[data-exam-key]')!.hidden = manual;
             row.querySelector<HTMLInputElement>('[data-exam-correct]')!.required = !manual;
             row.querySelector<HTMLElement>('[data-exam-reading]')!.hidden = format !== 'reading';
@@ -173,6 +174,44 @@ if (attempt && timer) {
                 });
                 row.querySelectorAll<HTMLElement>('[draggable]').forEach(item => { item.draggable = false; });
                 feedback.textContent = `${result.correct ? 'Correct.' : 'Incorrect.'} ${result.feedback ?? ''} Answer locked.`;
+                const review = row.querySelector<HTMLElement>('[data-exam-choice-review]');
+                const detail = result.choice_feedback;
+                if (review && detail) {
+                    const text = (selector: string, value: string | null) => {
+                        const node = review.querySelector<HTMLElement>(selector);
+                        if (node) node.textContent = value ?? '';
+                    };
+                    const show = (selector: string, value: unknown) => {
+                        const node = review.querySelector<HTMLElement>(selector);
+                        if (node) node.hidden = !value;
+                    };
+                    text('[data-exam-review-selected-answer]', detail.selected_answer ?? review.dataset.unansweredLabel ?? '');
+                    text('[data-exam-review-selected-feedback]', detail.selected_feedback);
+                    text('[data-exam-review-correct-answer]', detail.correct_answer);
+                    text('[data-exam-review-correct-feedback]', detail.correct_feedback);
+                    text('[data-exam-review-reference-value]', detail.reference);
+                    show('[data-exam-review-selected]', true);
+                    show('[data-exam-review-selected-feedback]', detail.selected_feedback);
+                    show('[data-exam-review-correct-feedback]', detail.correct_feedback);
+                    show('[data-exam-review-reference]', detail.reference);
+                    const selectedLine = review.querySelector<HTMLElement>('[data-exam-review-selected]');
+                    selectedLine?.classList.toggle('text-red-700', !!detail.selected_key && !result.correct);
+                    selectedLine?.classList.toggle('dark:text-red-300', !!detail.selected_key && !result.correct);
+                    row.querySelectorAll<HTMLElement>('[data-exam-choice]').forEach(option => {
+                        const correct = option.dataset.examChoice === detail.correct_key;
+                        const incorrect = !correct && option.dataset.examChoice === detail.selected_key;
+                        if (!correct && !incorrect) return;
+                        option.classList.remove('border-slate-300', 'dark:border-slate-700');
+                        option.classList.add('ring-1', correct ? 'border-green-600' : 'border-red-600',
+                            correct ? 'ring-green-600' : 'ring-red-600');
+                        const status = option.querySelector<HTMLElement>('[data-exam-choice-state]');
+                        if (status) {
+                            status.textContent = (correct ? review.dataset.correctLabel : review.dataset.incorrectStatus) ?? '';
+                            status.hidden = false;
+                        }
+                    });
+                    review.hidden = false;
+                }
             } catch {
                 check.disabled = false;
                 feedback.textContent = 'Unable to check the answer. Try again.';

@@ -15,7 +15,7 @@
                 <a href="{{ route('account.practice.show',[$enrollment,$quiz]) }}" class="rounded-2xl border border-slate-200 p-5 transition hover:border-blue-400 dark:border-slate-800">
                     <h3 class="text-base font-bold">{{ $quiz->title }}</h3>
                     <p class="mt-2 text-xs text-slate-500">{{ $quiz->questions_count }} questions · Pass threshold {{ $quiz->passing_percent }}%</p>
-                    <span class="mt-4 inline-block text-sm font-bold text-blue-700 dark:text-blue-400">Open practice →</span>
+                    <span class="mt-4 inline-block text-sm font-bold text-blue-700 dark:text-blue-400">Open practice <x-workspace-icon name="external-link" class="lc-link-arrow" /></span>
                 </a>
                 @endif
             @empty

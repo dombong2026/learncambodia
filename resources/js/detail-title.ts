@@ -1,4 +1,4 @@
-const heading = document.querySelector<HTMLElement>('[data-detail-heading]');
+const heading = document.querySelector<HTMLElement>('[data-detail-heading]:not([data-detail-wrap])');
 const title = heading?.querySelector<HTMLHeadingElement>('h1');
 const text = title?.querySelector<HTMLSpanElement>('span');
 const toggle = heading?.querySelector<HTMLButtonElement>('[data-detail-title-toggle]');

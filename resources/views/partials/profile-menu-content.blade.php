@@ -38,6 +38,17 @@
                 ['operations', 'usage'],
             ],
         } : [];
+        $availableShortcuts = [];
+        if ($roleIsKnown) {
+            foreach (\App\Support\WorkspaceMenu::groups($profileRole, auth()->user()) as $group) {
+                foreach ($group['items'] as $entry) {
+                    if (!isset($entry['route']) || !\Illuminate\Support\Facades\Route::has($entry['route'])) {
+                        continue;
+                    }
+                    $availableShortcuts[\App\Support\WorkspaceMenu::href($profileRole, $group, $entry)] = true;
+                }
+            }
+        }
         $shortcuts = [];
         foreach ($shortcutKeys as [$section, $key]) {
             $item = \App\Support\WorkspaceMenu::find($profileRole, $section, $key);
@@ -45,6 +56,9 @@
                 continue;
             }
             $href = route($item['route'], $item['parameters'] ?? []);
+            if (!isset($availableShortcuts[$href])) {
+                continue;
+            }
             $shortcuts[$href] = [
                 'href' => $href,
                 'label' => $item['label'],

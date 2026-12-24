@@ -36,7 +36,7 @@
                     <span class="grid h-14 w-14 place-items-center rounded-xl bg-[#f6e7c4] text-[#ac7626] dark:bg-[#423a27]"><x-workspace-icon :name="$icon" class="h-8 w-8"/></span>
                     <h3 class="mt-5 text-xl font-black text-[#10355f] dark:text-white">{{ __($key) }}</h3>
                     <p class="mt-3 text-sm leading-8 text-slate-600 dark:text-slate-300">{{ __($note) }}</p>
-                    <span class="mt-5 inline-block text-xs font-black text-[#ac7626]">{{ __('longpage.explore') }} →</span>
+                    <span class="mt-5 inline-block text-xs font-black text-[#ac7626]">{{ __('longpage.explore') }} <x-workspace-icon name="external-link" class="lc-link-arrow" /></span>
                 </a>
             @endforeach
         </div>

@@ -1,7 +1,12 @@
 @extends('layouts.workspace')
 @section('title', (\App\Support\Appearance::LABELS[$section] ?? ucfirst($section)) . ' Appearance')
 @section('heading', ucfirst($section) . ' Appearance')
-@section('description', 'Edit reviewed page headings and section copy. Public pages change only after independent approval; no unsafe scripts or third-party integrations.')
+@section('description', $section === 'footer' ? 'Edit your four footer columns, save your changes and go live.' : 'Edit reviewed page headings and section copy. Public pages change only after independent approval; no unsafe scripts or third-party integrations.')
+@if($section==='footer')
+    @push('workspace_styles')
+        <script defer src="{{ asset('js/footer-columns-editor.js') }}?v=1"></script>
+    @endpush
+@endif
 @section('content')
 <div class="w-full">
     <div class="mb-5 flex flex-wrap gap-3">
@@ -9,8 +14,19 @@
         @if($previewUrl = \App\Support\Appearance::preview($section))
             <a href="{{ $previewUrl }}" target="_blank" rel="noopener" class="rounded-full border border-[#d5a953] px-4 py-2.5 text-sm font-bold text-[#9b6d24] dark:text-[#f2ce8a]">View public page</a>
         @endif
-        @if($revision)<span class="rounded-full bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">Current draft #{{ $revision->id }}</span>@endif
+        @if($section==='footer')
+            <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold dark:border-slate-700">View public footer</a>
+        @endif
+        @if($revision)<span class="rounded-full bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">{{ $section==='footer' ? 'Unpublished changes' : 'Current draft #'.$revision->id }}</span>@endif
     </div>
+    @error('appearance')<p role="alert" class="mb-4 font-semibold">{{ $message }}</p>@enderror
+    @if($pendingRevision)
+        <section class="rounded-3xl border border-slate-200 p-6 dark:border-slate-800">
+            <h2 class="font-bold">Revision #{{ $pendingRevision->id }} is awaiting independent review</h2>
+            <p class="my-3">A different administrator must approve or reject this revision before you can save another draft.</p>
+            <a class="font-semibold underline" href="{{ url('/dashboard/reviews', []) . '?' . http_build_query(['focus' => 'appearance', 'lang' => app()->getLocale()]) }}">Open review queue</a>
+        </section>
+    @else
     <form method="POST" action="{{ route('admin.appearance.store', $section) }}" class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         @csrf
         @if($section === 'home')
@@ -34,13 +50,21 @@
                     <a class="underline" target="_blank" rel="noopener" href="{{ route('admin.appearance.home-preview','sunrise') }}">{{ __('sunrise.preview') }} Sunrise</a>
                 </div>
             </div>
+        @elseif($section==='footer')
+            @include('workspace.admin.footer-columns-editor')
         @endif
         <div class="grid gap-6 lg:grid-cols-2">
             @foreach($fields as $key => $type)
                 @continue($key === 'home_layout')
                 <div>
                     <label class="mb-2 block text-sm font-bold text-[#0e315e] dark:text-white" for="appearance-{{ $key }}">{{ ucwords(str_replace('_', ' ', $key)) }}</label>
-                    @if($type === 'bool')
+                    @if($type === 'hero_mode')
+                        <select id="appearance-{{ $key }}" name="{{ $key }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-950">
+                            <option value="default" @selected(old($key, $settings[$key] ?? 'default') === 'default')>Hero Default (current)</option>
+                            <option value="course_player" @selected(old($key, $settings[$key] ?? 'default') === 'course_player')>Course Player</option>
+                        </select>
+                        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Only one hero is displayed. The existing independent review and approval process is required to activate changes.</p>
+                    @elseif($type === 'bool')
                         <select id="appearance-{{ $key }}" name="{{ $key }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-950">
                             <option value="1" @selected((string) old($key, $settings[$key] ? '1' : '0') === '1')>Enabled</option>
                             <option value="0" @selected((string) old($key, $settings[$key] ? '1' : '0') === '0')>Disabled</option>
@@ -58,8 +82,19 @@
                 </div>
             @endforeach
         </div>
-        <div class="mt-7 flex justify-end"><button type="submit" class="rounded-xl bg-[#0e315e] px-6 py-3 text-sm font-bold text-white hover:bg-[#265184]">Save new draft</button></div>
+        @if($section === 'home')
+            @include('workspace.admin.home-campaign-builder')
+        @endif
+        <div class="mt-7 flex flex-wrap justify-end gap-3">
+            @if($section==='footer')
+                <button type="submit" name="footer_action" value="save" class="rounded-xl border border-slate-300 px-6 py-3 text-sm font-bold dark:border-slate-600">Save</button>
+                <button type="submit" name="footer_action" value="publish" class="rounded-xl bg-[#0e315e] px-6 py-3 text-sm font-bold text-white hover:bg-[#265184]">Go Live</button>
+            @else
+                <button type="submit" class="rounded-xl bg-[#0e315e] px-6 py-3 text-sm font-bold text-white hover:bg-[#265184]">Save new draft</button>
+            @endif
+        </div>
     </form>
+    @if($section!=='footer')
     <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <h2 class="text-base font-extrabold">Review & activation</h2>
         <p class="mt-2 text-sm leading-7 text-slate-500">Drafts do not affect public pages. Submit the latest draft, then a different administrator must approve it before activation.</p>
@@ -71,5 +106,7 @@
             <p class="mt-3 text-sm font-medium text-slate-500">Save an appearance draft to enable submission.</p>
         @endif
     </div>
+    @endif
+    @endif
 </div>
 @endsection

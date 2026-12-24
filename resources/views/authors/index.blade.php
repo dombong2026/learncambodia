@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('title',\App\Support\Appearance::value('author','heading'))
 @section('meta_description',\App\Support\Appearance::value('author','intro'))
 @section('content')
@@ -36,7 +37,7 @@
         <p class="text-xs font-extrabold uppercase tracking-widest text-[#b17b26]">{{ __('longpage.author_quality_label') }}</p>
         <h2 class="mt-2 text-3xl font-black text-[#10325e] dark:text-white">{{ $appearance['method_heading'] }}</h2>
         <p class="mt-4 max-w-4xl text-sm leading-8 text-slate-600 dark:text-slate-300">{{ __('longpage.author_quality_intro') }}</p>
-        <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <div class="mt-8 grid gap-5 md:grid-cols-3 ui17-grid">
             @foreach([
                 ['pen-square','longpage.author_step_write','longpage.author_step_write_note'],
                 ['shield-check','longpage.author_step_review','longpage.author_step_review_note'],
@@ -65,7 +66,7 @@
             <input id="author-post-search" type="search" name="q" value="{{ $search }}" maxlength="80" placeholder="{{ __('longpage.search_articles') }}" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white p-3 text-sm dark:border-slate-700 dark:bg-[#162d4e]">
             <button type="submit" class="rounded-xl bg-[#12365f] px-5 py-3 text-xs font-black text-white">{{ __('longpage.search') }}</button>
         </form>
-        <div class="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 ui17-grid">
             @forelse($articles as $article)
                 <a href="{{ route('articles.show',$article->getRouteKey()) }}" class="premium-card group flex flex-col rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition hover:border-[#e0b766] hover:shadow-lg dark:border-slate-700 dark:bg-[#193653]">
                     <span class="premium-corner-icon" aria-hidden="true"><x-workspace-icon name="newspaper" /></span><div class="premium-card-content flex items-center justify-between gap-4"><span class="rounded-full bg-[#f8ecd3] px-3 py-1 text-xs font-black text-[#946b22]">{{ __('longpage.approved_article') }}</span></div>
@@ -88,7 +89,7 @@
             <h2 class="mt-2 text-3xl font-black">{{ $appearance['people_heading'] }}</h2>
             <p class="mt-3 max-w-4xl text-sm leading-8 text-[#d2e2f1]">{{ __('longpage.author_consent_note') }}</p>
         </div><a href="{{ route('instructors.index') }}" class="rounded-xl bg-[#efc26c] px-5 py-3 text-sm font-black text-[#0e315d]">{{ __('longpage.view_instructors') }}</a></div>
-        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ui17-grid">
             @forelse($authors as $profile)
                 <a href="{{ route('authors.show',$profile) }}" class="premium-card group flex min-h-52 flex-col rounded-3xl border border-white/15 bg-white p-6 text-[#12335e] transition hover:border-[#edc774] hover:shadow-xl dark:bg-[#1b3b5e] dark:text-white">
                     <span class="premium-corner-icon" aria-hidden="true"><x-workspace-icon name="user-round" /></span><div class="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#154b82] to-[#0e2d57] text-2xl font-black text-[#f4c774]">{{ mb_strtoupper(mb_substr($profile->display_name,0,1)) }}</div>
@@ -107,7 +108,7 @@
     <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         <h2 class="text-3xl font-black text-[#11355e] dark:text-white">{{ __('longpage.author_learning_tools') }}</h2>
         <p class="mt-4 max-w-4xl text-sm leading-8 text-slate-600 dark:text-slate-300">{{ __('longpage.author_tools_note') }}</p>
-        <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <div class="mt-8 grid gap-5 md:grid-cols-3 ui17-grid">
             @foreach([
                 ['book-open','longpage.author_course_tool','longpage.author_course_tool_note',route('courses.index')],
                 ['award','longpage.author_cefr_tool','longpage.author_cefr_tool_note',route('cefr.index')],

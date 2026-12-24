@@ -52,7 +52,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          extensions: mbstring, xml, curl, fileinfo, pdo_mysql, dom
+          extensions: mbstring, xml, curl, fileinfo, pdo_mysql, dom, gd
           coverage: none
       - name: MySQL backup client
         run: |
@@ -89,7 +89,9 @@ jobs:
 
   browser-emulation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    # The complete five-profile suite plus public-detail and guest acceptance
+    # can exceed the original 35-minute budget after branch reconciliation.
+    timeout-minutes: 60
     env:
       CI: "true"
       APP_ENV: testing
@@ -109,12 +111,16 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom
+          extensions: mbstring, xml, curl, fileinfo, pdo_sqlite, sqlite3, dom, gd
           coverage: none
       - uses: actions/setup-node@v4
         with:
           node-version: "22.16.0"
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Validate social publishing JavaScript syntax
+        run: |
+          node --check public/js/social-publishing-editor.js
+          node --check public/js/social-publishing-composer.js
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Start isolated Laravel browser fixture
@@ -133,7 +139,8 @@ jobs:
       - name: Seed synthetic editor account in disposable browser database
         run: |
           test "$APP_ENV" = testing
-          php -r '
+          php <<'PHP'
+          <?php
             require "vendor/autoload.php";
             $app = require "bootstrap/app.php";
             $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -143,33 +150,173 @@ jobs:
                 "password" => \Illuminate\Support\Facades\Hash::make("Only-A-CI-Browser-Fixture-2026!"),
             ]);
             $user->forceFill(["role"=>"admin"])->save();
+            // Synthetic destination: draft composer browser tests never send a post.
+            \App\Models\SocialPublishingPage::create([
+                'provider'=>'facebook','page_id'=>'999999999','name'=>'CI Social Page',
+                'access_token'=>'ci-disposable-not-a-provider-token','verified_at'=>now(),'connected_by'=>$user->id,
+            ]);
             $app->make(\Database\Seeders\LearningCategoryArticleSeeder::class)->run($user->id);
+            // UI.16: exercise populated responsive course cards in the disposable browser DB.
+            $fixturePath = realpath(database_path("database.sqlite"));
+            $connection = \Illuminate\Support\Facades\DB::connection();
+            if (!$app->environment("testing") || $connection->getDriverName() !== "sqlite"
+                || $fixturePath === false || realpath($connection->getDatabaseName()) !== $fixturePath) {
+                throw new \RuntimeException("Refusing homepage fixture outside the isolated browser database.");
+            }
+            $category = \App\Models\Category::where("code", "GE")->firstOrFail();
+            foreach (range(1, 4) as $number) {
+                \App\Models\Course::create([
+                    "category_id" => $category->id,
+                    "slug" => "ui16-browser-home-course-".$number,
+                    "title" => "UI16 Browser Home Course ".$number,
+                    "summary" => "Synthetic course for responsive browser acceptance only.",
+                    "description" => "Synthetic public course description.",
+                    "cefr_level" => "A1",
+                    "delivery_mode" => "online",
+                    "status" => "published",
+                    "published_at" => now()->subSeconds($number),
+                    "created_by" => $user->id,
+                    "featured_kind" => $number === 4 ? "color" : null,
+                    "featured_value" => $number === 4 ? "#527b92" : null,
+                ]);
+            }
+            if (\App\Models\Course::discoverable()->where("slug", "like", "ui16-browser-home-course-%")->count() !== 4) {
+                throw new \RuntimeException("Homepage course fixtures are not discoverable.");
+            }
+            echo "UI16_HOME_COURSE_FIXTURES=4\n";
+            // Each rate-sensitive browser scenario has its own account.
+            // Never relax the application's production rate limits for CI.
             foreach (["desktop-chromium", "mobile-chromium", "tablet-chromium", "desktop-webkit", "mobile-webkit"] as $project) {
-                foreach (["settings", "ticket", "assessment-cover", "editorial-cover", "media-image", "media-video"] as $scenario) {
-                    $fixture = $user->replicate();
-                    $fixture->email = "editor-{$scenario}-{$project}@example.test";
-                    $fixture->save();
+                foreach (["settings", "homepage-preview", "ticket", "assessment-cover", "editorial-cover", "media-image", "media-video", "bulk-media", "reader", "pdf"] as $scenario) {
+                    \App\Models\User::factory()->create([
+                        "name" => "Browser QA ".$scenario." ".$project,
+                        "email" => "editor-".$scenario."-".$project."@example.test",
+                        "password" => \Illuminate\Support\Facades\Hash::make("Only-A-CI-Browser-Fixture-2026!"),
+                        "role" => "admin",
+                        "email_verified_at" => now(),
+                    ]);
                 }
             }
-          '
-      - name: Seed role dashboard records in disposable browser database
-        run: |
-          test "$APP_ENV" = testing
-          php -r '
-            require "vendor/autoload.php";
-            $app = require "bootstrap/app.php";
-            $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-            if (\Illuminate\Support\Facades\DB::connection()->getDriverName() !== "sqlite") {
-                throw new \RuntimeException("Browser fixtures require disposable SQLite");
-            }
             \Tests\Support\RoleDashboardFixture::create();
-          '
+          PHP
+      - name: Browser JavaScript syntax preflight
+        run: |
+          set -Eeuo pipefail
+          find tests/browser -type f -name '*.mjs' -print0 | sort -z | xargs -0 -r -n 1 node --check
+          node --check public/js/public-detail-layout.js
+          echo "BROWSER_SYNTAX_PREFLIGHT=PASS"
       - name: Install browser engines
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.55.0
           npx playwright install --with-deps chromium webkit
       - name: Chromium desktop/mobile/tablet and WebKit browser acceptance
+        id: full_browser_acceptance
         run: npx playwright test --config=tests/browser/playwright.config.mjs
+
+      - name: Repeat desktop WebKit video interaction acceptance
+        if: ${{ !cancelled() && (steps.full_browser_acceptance.outcome == 'success' || steps.full_browser_acceptance.outcome == 'failure') }}
+        run: |
+          npx playwright test --config=tests/browser/playwright.config.mjs \
+            --project=desktop-webkit \
+            --grep "media video preview uses transparent speed and hides controls when inactive" \
+            --repeat-each=3 --workers=1 \
+            --output=test-results/video-stability
+
+      - name: Specialized and native guest browser acceptance
+        if: ${{ !cancelled() && (steps.full_browser_acceptance.outcome == 'success' || steps.full_browser_acceptance.outcome == 'failure') }}
+        env:
+          APP_ENV: testing
+          APP_DEBUG: "false"
+          APP_URL: http://127.0.0.1:8001
+          BROWSER_BASE_URL: http://127.0.0.1:8001
+          DB_CONNECTION: sqlite
+          ASSESSMENT_GUEST_REHEARSAL: "true"
+          MANAGED_STORAGE_DISK: local
+          DB_URL: ""
+          FILESYSTEM_DISK: local
+          SESSION_DRIVER: file
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+        run: |
+          set -Eeuo pipefail
+
+          export DB_DATABASE="$PWD/database/browser-assessment-qa.sqlite"
+
+          test ! -e "$DB_DATABASE"
+          touch "$DB_DATABASE"
+
+          php artisan migrate --seed --force --no-interaction
+          php tests/browser/seed-assessment-fixtures.php
+
+          php artisan serve --host=127.0.0.1 --port=8001 \
+            > /tmp/lc-assessment-browser.log 2>&1 &
+
+          qa_pid=$!
+          trap 'kill "$qa_pid" 2>/dev/null || true' EXIT
+
+          ready=0
+
+          for attempt in $(seq 1 40); do
+            if curl -fsS --max-time 3 http://127.0.0.1:8001/up >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+
+          test "$ready" = 1
+
+          # The native guest route permits six submissions per minute.
+          # Each browser journey verifies one successful submission and
+          # one rejected duplicate, consuming two requests.
+          #
+          # Preserve the application limiter and all security assertions.
+          # Run three Chromium projects, allow the shared quota to expire,
+          # then execute both WebKit projects.
+
+          chromium_rc=0
+          webkit_rc=0
+
+          if npx playwright test \
+            --config=tests/browser/assessment-acceptance.config.mjs \
+            --project=desktop-chromium \
+            --project=mobile-chromium \
+            --project=tablet-chromium \
+            --output=test-results/assessment-acceptance-chromium; then
+            chromium_rc=0
+          else
+            chromium_rc=$?
+          fi
+
+          echo "CHROMIUM_ASSESSMENT_EXIT=$chromium_rc"
+          echo "GUEST_SUBMISSION_RATE_LIMIT_COOLDOWN=61_SECONDS"
+
+          # Deliberate quota-window boundary, not a test retry.
+          sleep 61
+
+          if npx playwright test \
+            --config=tests/browser/assessment-acceptance.config.mjs \
+            --project=desktop-webkit \
+            --project=mobile-webkit \
+            --output=test-results/assessment-acceptance-webkit; then
+            webkit_rc=0
+          else
+            webkit_rc=$?
+          fi
+
+          echo "WEBKIT_ASSESSMENT_EXIT=$webkit_rc"
+
+          # Run read-only public detail navigation in the guarded assessment QA database.
+          detail_rc=0
+          if npx playwright test --config=tests/browser/public-detail-acceptance.config.mjs --output=test-results/public-detail-acceptance; then
+            detail_rc=0
+          else
+            detail_rc=$?
+          fi
+          echo "PUBLIC_DETAIL_ACCEPTANCE_EXIT=$detail_rc"
+          test "$chromium_rc" = 0
+          test "$webkit_rc" = 0
+          test "$detail_rc" = 0
       - if: always()
         uses: actions/upload-artifact@v4
         with:

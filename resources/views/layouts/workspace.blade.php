@@ -1,3 +1,4 @@
+@php $websiteSkin = \App\Support\WebsiteSkinState::active(); @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -9,6 +10,7 @@
     <title>@yield('title', 'Overview') · {{ \App\Support\PlatformBranding::name() }}</title>
     @include('partials.brand-head')
     @include('partials.theme-boot')
+    @include('partials.audio-player-head')
     <script>
         try {
             if (localStorage.getItem('learncambodia.workspace.sidebar') === 'closed') {
@@ -18,12 +20,14 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.ts', 'resources/js/workspace.ts'])
     @stack('workspace_styles')
+    @if($websiteSkin)<link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">@endif
+    <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('css/workspace-glass-sidebar.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('css/workspace-unified-glass.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/workspace-unified-glass.css') }}?v=4">
     <script defer src="{{ asset('js/workspace-glass-sidebar.js') }}?v=2"></script>
 </head>
 @php $role = auth()->user()->isAdministrator() ? 'admin' : auth()->user()->role; @endphp
-<body data-workspace-body @if(session('category_navigation_changed')) data-category-navigation-changed @endif class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif data-workspace-body @if(session('category_navigation_changed')) data-category-navigation-changed @endif class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <a href="#workspace-main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-slate-900">Skip to main content</a>
     <div data-workspace class="workspace-shell min-h-screen">
         <div data-sidebar-overlay hidden class="fixed inset-0 z-40 bg-slate-950/60 lg:hidden"></div>
@@ -44,7 +48,7 @@
                 </div>
             </div>
             <nav data-workspace-nav class="workspace-nav scrollbar-hide min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Account navigation">
-                @foreach(\App\Support\WorkspaceMenu::groups($role) as $group)
+                @foreach(\App\Support\WorkspaceMenu::groups($role, auth()->user()) as $group)
                     <details data-nav-group class="mb-2 rounded-xl" {{ $loop->first ? 'open' : '' }}>
                         <summary class="group flex cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2.5 workspace-menu-type text-[#e9eef8] transition hover:bg-white/10">
                             <x-workspace-icon :name="$group['icon']" />
@@ -53,7 +57,18 @@
                         </summary>
                         <div class="mt-1 space-y-1 pb-2 pl-2">
                         @foreach($group['items'] as $navItem)
-                            @php $href = \App\Support\WorkspaceMenu::href($role, $group, $navItem); $active = request()->fullUrl() === $href || url()->current() === $href; @endphp
+                            @php $href = \App\Support\WorkspaceMenu::href($role, $group, $navItem); $active = request()->fullUrl() === $href || url()->current() === $href;
+                                if ($group['key'] === 'social-media' && request()->routeIs('admin.social-media.*')) {
+                                    $activeRoute = match (true) {
+                                        request()->routeIs('admin.social-media.connect', 'admin.social-media.oauth.*') => 'admin.social-media.destinations',
+                                        request()->routeIs('admin.social-media.posts.*', 'admin.social-media.batches.*') => 'admin.social-media.posts.index',
+                                        request()->routeIs('admin.social-media.index') && request()->filled('calendar') => 'admin.social-media.calendar',
+                                        request()->routeIs('admin.social-media.index') && request()->hasAny(['status','post_search','destination','page']) => 'admin.social-media.posts.index',
+                                        default => request()->route()->getName(),
+                                    };
+                                    $active = $navItem['route'] === $activeRoute;
+                                }
+                            @endphp
                             <a href="{{ $href }}" @if($active) aria-current="page" @endif data-workspace-link class="nav-item flex items-center gap-3 rounded-xl border-l-[3px] px-3 py-2.5 workspace-menu-type transition {{ $active ? 'border-[#f9bd4f] bg-[#244a79] font-extrabold text-[#ffd374] shadow-inner' : 'border-transparent text-[#c3d2e7] hover:bg-white/10 hover:text-white' }}">
                                 <x-workspace-icon :name="$navItem['icon'] ?? 'file'" class="h-[19px] w-[19px] shrink-0 {{ $active ? 'text-[#ffc65b]' : 'text-[#8fa9ca]' }}" />
                                 <span class="min-w-0 flex-1">{{ app()->getLocale()!=='en' && __('workspace.labels.'.$navItem['label'])!=='workspace.labels.'.$navItem['label'] ? __('workspace.labels.'.$navItem['label']) : $navItem['label'] }}</span>
@@ -99,7 +114,10 @@
                     </div>
                 </div>
             </header>
-            <main data-workspace-main id="workspace-main" class="mx-auto w-full max-w-[1500px] px-4 pb-28 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pb-10">
+            <main @hasSection('learning-reading') data-learning-reader @endif data-workspace-main id="workspace-main" class="mx-auto w-full max-w-[1500px] px-4 pb-28 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pb-10">
+@hasSection('learning-reading') @include('partials.learning-reader-toolbar') @endif
+
+                @include('partials.account-preview')
                 @php
                     $workspaceHeading = html_entity_decode(trim($__env->yieldContent('heading', __('workspace.overview'))), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                     $breadcrumbs = \App\Support\WorkspaceMenu::trail($role, $workspaceHeading);
@@ -129,11 +147,11 @@
                         <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">@yield('heading', 'Overview')</h1>
                         @hasSection('description')<p class="mt-2 max-w-3xl text-sm leading-7 text-slate-500 dark:text-slate-400">@yield('description')</p>@endif
                     </div>
-                    <div class="flex shrink-0 items-center gap-2">
+                    <div data-workspace-heading-actions class="flex shrink-0 items-center gap-2">
                         @hasSection('heading_action')
                             @yield('heading_action')
-                        @elseif(!request()->routeIs('admin.system-settings.*', 'admin.profile.edit', 'security.methods'))
-                            <a href="{{ $workspaceAction['url'] }}" class="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm">{{ $workspaceAction['label'] }}</a>
+                        @elseif($workspaceAction !== null && !request()->routeIs('security.methods'))
+                            <a data-workspace-primary-action href="{{ $workspaceAction['url'] }}" class="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm">{{ $workspaceAction['label'] }}</a>
                         @endif
                     </div>
                 </div>
@@ -146,10 +164,11 @@
             </main>
         </div>
         <nav data-workspace-mobile-nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,.08)] backdrop-blur-xl lg:hidden dark:border-slate-800 dark:bg-slate-900/95" aria-label="Mobile workspace navigation">
-            @foreach(\App\Support\WorkspaceMenu::mobileItems($role) as $mobileItem)
+            @foreach(\App\Support\WorkspaceMenu::mobileItems($role, auth()->user()) as $mobileItem)
                 <a href="{{ $mobileItem['url'] }}" @if($mobileItem['active']) aria-current="page" @endif class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[10px] font-semibold transition {{ $mobileItem['active'] ? 'text-blue-700 dark:text-blue-400' : 'text-slate-500 hover:text-blue-700 dark:text-slate-400' }}"><x-workspace-icon :name="$mobileItem['icon']" class="h-5 w-5" /><span class="max-w-full truncate">{{ $mobileItem['label'] }}</span></a>
             @endforeach
         </nav>
     </div>
+    @yield('workspace_feedback')
 </body>
 </html>

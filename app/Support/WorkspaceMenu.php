@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 final class WorkspaceMenu
@@ -11,7 +12,7 @@ final class WorkspaceMenu
      * retain their configuration for future releases but do not appear as
      * clickable promises in the production workspace.
      */
-    public static function groups(string $role): array
+    public static function groups(string $role, ?User $viewer = null): array
     {
         $sections = collect(config('workspaces.'.$role, []))->keyBy('key');
         $definitions = match ($role) {
@@ -21,6 +22,7 @@ final class WorkspaceMenu
                 ['appearance','Appearance','palette',['appearance']],
                 ['page-manager','Page Manager','files',['page-manager']],
                 ['post-manager','Post Manager','newspaper',['post-manager']],
+                ['social-media','Social Media Manager','megaphone',[]],
                 ['policy-center','Policy Center','shield',['policy-center']],
                 ['support-center','Support Center','headphones',['support-center']],
                 ['course-manager','Course Manager','book',['courses','category','course-appearance']],
@@ -74,6 +76,51 @@ final class WorkspaceMenu
                     'key'=>'public-profiles','label'=>'Public Profile Reviews',
                     'route'=>'admin.public-profiles.index',
                     'icon'=>'id-card','section_title'=>'People & Accounts',
+                ];
+            }
+            if ($role === 'admin' && $key === 'content' && Route::has('admin.library.index')) {
+                $items[] = [
+                    'key' => 'student-library', 'label' => 'Library Manager',
+                    'route' => 'admin.library.index', 'icon' => 'library-big', 'section_title' => 'Content',
+                ];
+            }
+            if ($role === 'admin' && $key === 'social-media' && Route::has('admin.social-media.index')) {
+                foreach ([
+                    ['overview','Overview','index','social-overview'],
+                    ['create','Create Post','create','social-compose'],
+                    ['posts','All Posts','posts.index','social-posts'],
+                    ['calendar','Content Calendar','calendar','social-calendar'],
+                    ['destinations','Connected Destinations','destinations','social-destinations'],
+                ] as [$itemKey,$label,$routeKey,$itemIcon]) {
+                    $routeName = 'admin.social-media.'.$routeKey;
+                    if (Route::has($routeName)) {
+                        $items[] = ['key'=>$itemKey,'label'=>$label,'route'=>$routeName,'icon'=>$itemIcon,'section_title'=>'Social Media Manager'];
+                    }
+                }
+            }
+            if ($role === 'student' && $key === 'learning' && Route::has('account.library.index')) {
+                $items[] = [
+                    'key' => 'my-library', 'label' => 'My Library',
+                    'route' => 'account.library.index', 'icon' => 'library', 'section_title' => 'My Learning',
+                ];
+            }
+            if ($role === 'admin' && $viewer !== null) {
+                $items = array_values(array_filter($items, fn (array $item) => AdminAccess::allowsRoute($viewer, $item['route'])));
+            }
+            // Preserve the MCP link when production caches an older workspaces config.
+            if ($role === 'admin' && $key === 'system-settings'
+                && Route::has('admin.system-settings.mcp')
+                && ($viewer === null || AdminAccess::allowsRoute(
+                    $viewer, 'admin.system-settings.mcp'
+                ))
+                && !collect($items)->contains(fn (array $item): bool =>
+                    ($item['route'] ?? null) === 'admin.system-settings.mcp')) {
+                $items[] = [
+                    'key' => 'mcp',
+                    'label' => 'MCP Management',
+                    'route' => 'admin.system-settings.mcp',
+                    'icon' => 'terminal',
+                    'section_title' => 'System Settings',
                 ];
             }
             if ($items !== []) {
@@ -145,12 +192,17 @@ final class WorkspaceMenu
             'system-settings/branding' => 'brand-identity',
             'system-settings/security' => 'shield-check',
             'system-settings/social-auth' => 'log-in',
+            'system-settings/mcp' => 'terminal',
+            'system-settings/openai' => 'braces',
+            'system-settings/smtp' => 'smtp-envelope',
             'system-settings/cloud-storage' => 'cloud-storage',
+            'system-settings/player' => 'headphones',
             'academic-quality/gradebook' => 'chart-line',
             'academic-quality/evidence' => 'badge-check',
             'learning/categories' => 'compass',
             'learning/courses' => 'library-big',
             'learning/progress' => 'chart-pie',
+            'learning/certificates' => 'certificate-issued',
             'learning/cefr' => 'award',
             'learning/course-catalog' => 'book-marked',
             'learning/saved-courses' => 'bookmark-check',
@@ -226,17 +278,28 @@ final class WorkspaceMenu
         };
     }
 
-    public static function topAction(string $role): array
+    public static function topAction(string $role): ?array
     {
+        if ($role === 'admin') {
+            $action = match (Route::currentRouteName()) {
+                'admin.users.index' => ['Add User', 'admin.users.create'],
+                'admin.courses.index' => [__('workspace.create_course'), 'admin.course-builder.create'],
+                'admin.categories.index' => ['Create Category', 'admin.categories.create'],
+                'admin.instructors.index' => ['Assign instructor', 'admin.instructors.index', '#assign-instructor'],
+                default => null,
+            };
+
+            return $action === null ? null : ['label' => $action[0], 'url' => route($action[1]).($action[2] ?? '')];
+        }
+
         return match ($role) {
-            'admin' => ['label' => __('workspace.create_course'), 'url' => route('admin.course-builder.create')],
             'instructor' => ['label' => __('workspace.my_courses'), 'url' => route('instructor.courses.index')],
             'developer' => ['label' => __('workspace.access_tokens'), 'url' => route('developer.tokens.index')],
             default => ['label' => __('workspace.my_learning'), 'url' => route('account.enrollments.index')],
         };
     }
 
-    public static function mobileItems(string $role): array
+    public static function mobileItems(string $role, ?User $viewer = null): array
     {
         $links = match ($role) {
             'admin' => [
@@ -274,7 +337,8 @@ final class WorkspaceMenu
             'url' => route($item[0]),
             'icon' => $item[2],
             'active' => Route::currentRouteName() === $item[0],
-        ], array_filter($links, fn ($item) => Route::has($item[0])));
+        ], array_filter($links, fn ($item) => Route::has($item[0])
+            && ($role !== 'admin' || $viewer === null || AdminAccess::allowsRoute($viewer, $item[0]))));
     }
 
     public static function trail(string $role, string $heading): array

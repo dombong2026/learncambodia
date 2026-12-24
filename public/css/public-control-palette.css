@@ -1,0 +1,175 @@
+/* UI.17D: public search, filter and pagination paint only.
+   Use the existing chrome palette, including the legacy Sunrise fallback.
+   No layout, geometry, type, hero decoration, navigation or business changes.
+   Scope to main-content: global chrome, auth, workspaces and runners are excluded. */
+body.public-layout {
+    --lc-control-surface:var(--ws-surface,#fff);
+    --lc-control-soft:var(--ws-soft,#eef1e8);
+    --lc-control-ink:var(--ws-ink,#263b32);
+    --lc-control-muted:var(--ws-muted,#53675b);
+    --lc-control-line:var(--ws-line,#dedfd3);
+    --lc-control-primary:var(--ws-primary,#315d48);
+    --lc-control-on-primary:var(--ws-button-ink,#fff);
+}
+.dark body.public-layout {
+    --lc-control-surface:var(--ws-surface,#22332b);
+    --lc-control-soft:var(--ws-soft,#293c31);
+    --lc-control-ink:var(--ws-ink,#f1f3e9);
+    --lc-control-muted:var(--ws-muted,#c4d0c5);
+    --lc-control-line:var(--ws-line,#405248);
+    --lc-control-primary:var(--ws-primary,#b5d6a8);
+    --lc-control-on-primary:var(--ws-button-ink,#213b2c);
+}
+/* Shared assessment palette (including the real null-skin mode). */
+body.public-layout #main-content form.assessment-catalog-filters[role="search"] {
+    --filter-surface:var(--lc-control-soft);
+    --filter-ink:var(--lc-control-ink);
+    --filter-border:var(--lc-control-line);
+    --filter-control:var(--lc-control-surface);
+}
+body.public-layout #main-content :is(.assessment-catalog-pagination,.quiz-catalog-pagination) {
+    --pager-bg:var(--lc-control-surface);
+    --pager-border:var(--lc-control-line);
+    --pager-ink:var(--lc-control-ink);
+    --pager-muted:var(--lc-control-muted);
+    --pager-active-bg:var(--lc-control-primary);
+    --pager-active-ink:var(--lc-control-on-primary);
+}
+body.public-layout #main-content :is(.assessment-catalog-pagination__button,.quiz-catalog-pagination__button) {
+    background-color:var(--lc-control-surface);
+    border-color:var(--lc-control-line);
+    color:var(--lc-control-ink);
+}
+body.public-layout #main-content :is(.assessment-catalog-pagination__button,.quiz-catalog-pagination__button)[aria-current="page"] {
+    background-color:var(--lc-control-primary);
+    border-color:transparent;
+    color:var(--lc-control-on-primary);
+}
+body.public-layout #main-content :is(.assessment-catalog-pagination__button,.quiz-catalog-pagination__button)[aria-disabled="true"] {
+    color:var(--lc-control-muted);
+}
+body.public-layout #main-content form.assessment-catalog-filters[role="search"] :is(.assessment-filter-search button[type="submit"],summary) {
+    background-color:var(--lc-control-surface);
+    border-color:var(--lc-control-line);
+    color:var(--lc-control-primary);
+}
+body.public-layout #main-content form.assessment-catalog-filters[role="search"] :is(.assessment-filter-search button[type="submit"],summary):hover,
+body.public-layout #main-content form.assessment-catalog-filters[role="search"] details[open] > summary {
+    background-color:var(--lc-control-soft);
+    border-color:var(--lc-control-primary);
+    color:var(--lc-control-primary);
+}
+body.public-layout #main-content .assessment-filter-count {
+    background-color:var(--lc-control-primary);
+    color:var(--lc-control-on-primary);
+}
+/* Existing GET search/filter forms only; do not recolor assessment answers,
+   enrollment, checkout, login, reader or other state-changing inputs. */
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) :is(input[type="search"],input[type="text"],select) {
+    background-color:var(--lc-control-surface);
+    border-color:var(--lc-control-line);
+    color:var(--lc-control-ink);
+}
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) input::placeholder {
+    color:var(--lc-control-muted);
+}
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) select option {
+    background-color:var(--lc-control-surface);
+    color:var(--lc-control-ink);
+}
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) :is(input[type="checkbox"],input[type="radio"]) {
+    accent-color:var(--lc-control-primary);
+}
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) button[type="submit"]:not(.assessment-filter-search button) {
+    background-color:var(--lc-control-primary);
+    border-color:var(--lc-control-primary);
+    color:var(--lc-control-on-primary);
+}
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) button[type="submit"]:not(.assessment-filter-search button):hover {
+    background-color:color-mix(in srgb,var(--lc-control-primary) 90%,var(--lc-control-ink));
+    border-color:var(--lc-control-primary);
+    color:var(--lc-control-on-primary);
+}
+body.public-layout #main-content form[method="get" i]:is([role="search"],:has(input[type="search"])) :is(input,select,button,summary):focus-visible {
+    outline-color:var(--lc-control-primary);
+    border-color:var(--lc-control-primary);
+    --tw-ring-color:var(--lc-control-primary);
+}
+/* Filter-specific labels, reset actions and the existing library panel.
+   Leave the surrounding course/library sidebar layout and other panels alone. */
+body.public-layout #main-content :is([data-course-filters] form,.lc-catalog-filter) label {
+    color:var(--lc-control-ink);
+}
+body.public-layout #main-content [data-course-filters] > div:first-child a,
+body.public-layout #main-content .lc-catalog-reset,
+body.public-layout #main-content .assessment-filter-feedback a {
+    color:var(--lc-control-primary);
+}
+body.public-layout #main-content .lc-catalog-filter-panel {
+    --lc-lib-surface:var(--lc-control-surface);
+    --lc-lib-page:var(--lc-control-surface);
+    --lc-lib-border:var(--lc-control-line);
+    --lc-lib-ink:var(--lc-control-ink);
+    --lc-lib-muted:var(--lc-control-muted);
+    --lc-lib-accent:var(--lc-control-primary);
+    --lc-lib-action:var(--lc-control-primary);
+    --lc-lib-on-action:var(--lc-control-on-primary);
+}
+body.public-layout #main-content .article-search a {
+    background-color:var(--lc-control-surface);
+    border-color:var(--lc-control-line);
+    color:var(--lc-control-primary);
+}
+body.public-layout #main-content .article-search a:hover {
+    background-color:var(--lc-control-soft);
+    color:var(--lc-control-primary)!important;
+}
+/* Pagination: native custom catalog controls, article/category wrappers,
+   library page jump and Laravel's rendered prev/next navigation.
+   No broad nav styling, so breadcrumbs and section links are unaffected. */
+body.public-layout #main-content .category-article-pagination {
+    --pagination-text:var(--lc-control-ink);
+    --pagination-bg:var(--lc-control-surface);
+    --pagination-border:var(--lc-control-line);
+    --pagination-hover:var(--lc-control-soft);
+    --pagination-muted:var(--lc-control-muted);
+    --pagination-disabled:var(--lc-control-soft);
+    --pagination-current:var(--lc-control-primary);
+}
+body.public-layout #main-content :is(.article-pagination nav,.category-article-pagination nav,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) :is(a,.cursor-not-allowed,[aria-current="page"] > span) {
+    background-color:var(--lc-control-surface);
+    border-color:var(--lc-control-line);
+    color:var(--lc-control-ink);
+}
+body.public-layout #main-content :is(.article-pagination nav,.category-article-pagination nav,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) p,
+body.public-layout #main-content .lc-library-pages {
+    color:var(--lc-control-muted);
+}
+/* Match the specificity of the ordinary-state :is() selector (which
+   includes a span type selector), so disabled paint wins in every engine. */
+body.public-layout #main-content :is(.article-pagination nav,.category-article-pagination nav,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) :is(.cursor-not-allowed,[aria-disabled="true"] > span) {
+    background-color:var(--lc-control-soft);
+    color:var(--lc-control-muted);
+}
+body.public-layout #main-content :is(.article-pagination nav,.category-article-pagination nav,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) [aria-current="page"] > span {
+    background-color:var(--lc-control-primary);
+    border-color:var(--lc-control-primary);
+    color:var(--lc-control-on-primary);
+}
+body.public-layout #main-content .lc-library-pages :is(.lc-lib-button,.lc-lib-page-field) {
+    background-color:var(--lc-control-surface);
+    border-color:var(--lc-control-line);
+    color:var(--lc-control-ink);
+}
+body.public-layout #main-content .lc-library-pages [aria-disabled="true"] {
+    color:var(--lc-control-muted);
+}
+body.public-layout #main-content :is(.assessment-catalog-pagination,.quiz-catalog-pagination,.article-pagination nav,.category-article-pagination nav,.lc-library-pages,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) a[href]:hover {
+    background-color:var(--lc-control-soft);
+    border-color:var(--lc-control-primary);
+    color:var(--lc-control-primary)!important;
+}
+body.public-layout #main-content :is(.assessment-catalog-pagination,.quiz-catalog-pagination,.article-pagination nav,.category-article-pagination nav,.lc-library-pages,nav[role="navigation"]:has(a[rel="next"],a[rel="prev"])) :is(a,button,input):focus-visible {
+    outline-color:var(--lc-control-primary);
+    --tw-ring-color:var(--lc-control-primary);
+}

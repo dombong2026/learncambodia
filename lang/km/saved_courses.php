@@ -13,4 +13,6 @@ return [
     'save_course' => 'រក្សាទុក :course ក្នុងបញ្ជីឯកជន',
     'remove_course' => 'ដក :course ចេញពីបញ្ជី',
     'all_levels' => 'គ្រប់កម្រិត',
+    'save_short' => 'រក្សាទុក',
+    'saved_short' => 'បានរក្សាទុក',
 ];

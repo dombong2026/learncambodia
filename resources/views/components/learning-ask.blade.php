@@ -1,0 +1,1 @@
+<a class="lc-store-ask" data-learning-ask href="https://t.me/samithdesign" target="_blank" rel="noopener noreferrer" aria-label="{{ __('detail.ask') }} — Telegram"><x-public-social-icon name="telegram" /><span>{{ __('detail.ask') }}</span></a>

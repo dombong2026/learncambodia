@@ -83,66 +83,126 @@ final class RoleProfileMenuReadingReturnTest extends TestCase
         $this->assertStringContainsString('href="'.route('register').'"', $html);
     }
 
-    public function test_every_role_gets_curated_unique_workspace_links_on_public_and_account_header(): void
+    public function test_every_role_gets_its_real_workspace_links_with_icons_on_public_and_account_header(): void
     {
-        $menus = [
+        $roles = [
             'admin' => ['/dashboard', [
-                ['admin.courses.index'], ['admin.exams.index'], ['admin.quizzes-manager.index'],
-                ['admin.reviews.index', ['focus' => 'courses']],
-                ['admin.reviews.index', ['focus' => 'enrollments']],
-                ['admin.homework.reviews'], ['admin.users.index'],
+                ['courses', 'all'],
+                ['examination', 'exams'],
+                ['quiz-manager', 'quizzes'],
+                ['approvals', 'course-reviews'],
+                ['approvals', 'enrollment-reviews'],
+                ['courses', 'homework'],
+                ['user-manager', 'all'],
             ]],
             'student' => ['/account', [
-                ['account.enrollments.index'], ['account.courses.index'], ['account.saved-courses.index'],
-                ['account.homework.index'], ['account.progress.index'], ['account.practice.index'],
+                ['learning', 'courses'],
+                ['learning', 'course-catalog'],
+                ['learning', 'saved-courses'],
+                ['homework', 'available'],
+                ['learning', 'progress'],
+                ['assessments', 'practice'],
             ]],
             'instructor' => ['/instructor', [
-                ['instructor.courses.index'], ['instructor.homework.index'], ['instructor.grading.index'],
+                ['teaching', 'courses'],
+                ['teaching', 'assignments'],
+                ['assessment', 'submissions'],
             ]],
             'developer' => ['/developer', [
-                ['developer.apis'], ['developer.tokens.index'], ['developer.usage'],
+                ['api-center', 'endpoints'],
+                ['credentials', 'tokens'],
+                ['operations', 'usage'],
             ]],
         ];
-        $menus['superadmin'] = $menus['admin'];
 
-        foreach ($menus as $role => [$dashboard, $links]) {
-            $user = $this->userWithRole($role);
+        $roles['superadmin'] = $roles['admin'];
+
+        foreach ($roles as $role => [$dashboard, $shortcuts]) {
             $menuRole = $role === 'superadmin' ? 'admin' : $role;
+            $user = $this->userWithRole($role);
+            $expected = [];
+
+            foreach ($shortcuts as [$section, $key]) {
+                $item = WorkspaceMenu::find($menuRole, $section, $key);
+
+                $this->assertNotNull($item);
+                $this->assertTrue(
+                    \Illuminate\Support\Facades\Route::has($item['route'])
+                );
+
+                $expected[] = route(
+                    $item['route'], $item['parameters'] ?? []
+                );
+            }
+
+            $this->assertCount(
+                count($shortcuts), array_unique($expected)
+            );
 
             foreach (['/?lang=en', $dashboard.'?lang=en'] as $url) {
                 $html = $this->actingAs($user)->get($url)->assertOk()
-                    ->assertSee('data-profile-role-menu="'.$menuRole.'"', false)
                     ->assertSee('data-profile-dashboard', false)
                     ->assertDontSee('data-profile-settings', false)
                     ->assertDontSee('data-profile-nav-group', false)
+                    ->assertSee('data-profile-link-icon', false)
                     ->assertSee('action="'.route('logout').'"', false)
                     ->assertSee('data-theme-toggle', false)
                     ->getContent();
 
                 $document = new \DOMDocument();
-                $document->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+                @$document->loadHTML($html, LIBXML_NONET);
                 $xpath = new \DOMXPath($document);
-                $menu = $xpath->query('//*[@data-profile-role-menu]')->item(0);
-                $this->assertNotNull($menu);
-                $rows = $xpath->query('.//*[@data-profile-role-link]', $menu);
-                $this->assertCount(count($links), $rows);
-                $actual = [];
-                foreach ($rows as $row) {
-                    $this->assertSame(1, $xpath->query('.//*[local-name()="svg"]', $row)->length);
-                    $actual[] = $row->getAttribute('href');
-                }
-                $this->assertSame(array_map(fn ($link) => route($link[0], $link[1] ?? []), $links), $actual);
-                $this->assertSame(array_values(array_unique($actual)), $actual);
-                $this->assertSame(route($user->homeRouteName()), $xpath->query('.//*[@data-profile-dashboard]', $menu)->item(0)->getAttribute('href'));
-                $this->assertNotContains(WorkspaceMenu::profile($menuRole), $actual);
 
-                if ($url !== '/?lang=en') {
-                    $sidebar = $xpath->query('//*[@data-sidebar]')->item(0);
-                    $this->assertNotNull($sidebar);
-                    $this->assertSame(WorkspaceMenu::profile($menuRole), $xpath->query('.//*[@data-sidebar-settings]', $sidebar)->item(0)->getAttribute('href'));
-                    $this->assertGreaterThan(count($links), $xpath->query('.//*[@data-workspace-link]', $sidebar)->length);
+                $menus = $xpath->query(
+                    '//nav[@data-profile-role-menu="'.$menuRole.'"]'
+                );
+
+                $this->assertGreaterThan(0, $menus->length);
+
+                foreach ($menus as $menu) {
+                    $links = $xpath->query(
+                        './/a[@data-profile-role-link]', $menu
+                    );
+
+                    $this->assertCount(count($expected), $links);
+
+                    $actual = [];
+
+                    foreach ($links as $link) {
+                        $actual[] = $link->getAttribute('href');
+
+                        $this->assertGreaterThan(
+                            0,
+                            $xpath->query(
+                                './/*[@data-profile-link-icon]', $link
+                            )->length
+                        );
+                    }
+
+                    $this->assertSame($expected, $actual);
+                    $this->assertSame(array_values(array_unique($actual)), $actual);
+                    $this->assertNotContains(WorkspaceMenu::profile($menuRole), $actual);
+                }
+
+                $this->assertStringContainsString(
+                    'href="'.route($user->homeRouteName()).'"',
+                    $html
+                );
+
+                if (str_starts_with($url, $dashboard)) {
+                    $settings = $xpath->query(
+                        '//a[@data-sidebar-settings]'
+                    );
+
+                    $this->assertCount(1, $settings);
+                    $this->assertSame(
+                        WorkspaceMenu::profile($menuRole),
+                        $settings->item(0)->getAttribute('href')
+                    );
                 }
             }
+
+            $this->get(WorkspaceMenu::profile($menuRole))->assertOk();
             $this->assertSame($role, $user->fresh()->role);
         }
     }

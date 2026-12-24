@@ -14,6 +14,7 @@
     @include('partials.theme-boot')
     @vite(['resources/css/app.css','resources/js/app.ts'])
     @if($websiteSkin)<link rel="stylesheet" href="{{ asset('css/website-skins.css') }}">@endif
+    <link rel="stylesheet" href="{{ asset('css/platform-skin-consistency.css') }}?v=1">
 </head>
 <body @if($websiteSkin) data-website-skin="{{ $websiteSkin }}" @endif data-auth-body class="min-h-screen bg-gradient-to-br from-[#e9eef5] via-[#f7f9fc] to-[#dfe9f6] text-slate-900 antialiased dark:from-[#071d3b] dark:via-[#0e274a] dark:to-[#0b2446] dark:text-white">
     <a href="#auth-main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3 focus:text-slate-900">{{ __('ui.skip_content') }}</a>

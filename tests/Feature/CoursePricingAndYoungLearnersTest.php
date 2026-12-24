@@ -17,6 +17,32 @@ final class CoursePricingAndYoungLearnersTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_shared_course_price_renders_every_model_with_optional_localization(): void
+    {
+        $this->withoutExceptionHandling();
+        $free = ['model' => 'free'];
+        $membership = ['model' => 'membership', 'plan' => 'QA Gold'];
+        $paid = ['model' => 'paid', 'offer' => 'QA offer', 'currency' => 'USD',
+            'base_minor' => 1525, 'amount_minor' => 1250];
+        $render = static fn (array $quote, bool $localized) => (string) \Illuminate\Support\Facades\Blade::render(
+            '<x-course-price :course="$course" :quote="$quote" :localized="$localized" />',
+            ['course' => new Course, 'quote' => $quote, 'localized' => $localized]
+        );
+        foreach (['en', 'km', 'zh'] as $locale) {
+            app()->setLocale($locale);
+            $this->assertStringContainsString('Free', $render($free, false));
+            $this->assertStringContainsString(__('detail.free'), $render($free, true));
+            $this->assertStringContainsString('QA Gold</strong> membership', $render($membership, false));
+            $this->assertStringContainsString(__('detail.membership_plan', ['plan' => 'QA Gold']), $render($membership, true));
+            foreach ([false, true] as $localized) {
+                $html = $render($paid, $localized);
+                $this->assertStringContainsString('QA offer', $html);
+                $this->assertStringContainsString('USD 15.25', $html);
+                $this->assertStringContainsString('USD 12.50', $html);
+            }
+        }
+    }
+
     public function test_pricing_changes_at_the_configured_cambodia_times(): void
     {
         $pricing = [

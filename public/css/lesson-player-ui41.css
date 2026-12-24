@@ -1,0 +1,86 @@
+/* UI.41: scoped lesson player. Existing media sizing and skin tokens remain authoritative. */
+.fl-ui41 { min-width: 0; }
+/* UI.41.2: one compact toolbar, with no separate progress/text row. */
+.fl-shell.fl-shell-watch:has(.fl-ui41) { padding-block-start:.3rem; }
+.fl-shell-watch .fl-ui41-header {
+    --fl-ui41-control: 34px;
+    position:sticky; top:0; z-index:8; display:grid;
+    grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    gap:.35rem .8rem; padding:.3rem .65rem;
+    margin:0 auto .55rem; max-width:2282px; border-radius:9px;
+    background:var(--fl-panel); box-shadow:0 3px 12px color-mix(in srgb,var(--fl-ink) 8%,transparent);
+}
+.fl-ui41-context { min-width:0; }
+.fl-ui41-meta { display:flex; align-items:center; gap:.4rem; min-width:0; }
+.fl-ui41-meta .fl-back { min-width:0; flex:0 1 auto; gap:.2rem; font-size:.73rem; line-height:1.25; }
+.fl-ui41-meta .fl-back svg { width:14px; height:14px; }
+.fl-ui41-meta .fl-back span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fl-ui41-eyebrow { margin:0; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--fl-muted); font-size:.7rem; line-height:1.25; font-weight:600; }
+.fl-shell .fl-ui41-context h1 { margin:.12rem 0 0; font-size:clamp(1rem,1.45vw,1.35rem); line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fl-ui41-complete { display:inline-grid; place-items:center; flex:none; width:18px; height:18px; border-radius:50%; background:var(--fl-active); color:var(--fl-accent); }
+.fl-ui41-complete svg { width:12px; height:12px; }
+.fl-ui41-tools,.fl-ui41-header-actions,.fl-ui41-controls { display:flex; align-items:center; flex-wrap:nowrap; gap:.3rem; min-width:0; }
+.fl-ui41-tools { justify-content:flex-end; }
+.fl-ui41-ring { display:grid; place-items:center; flex:none; width:36px; height:36px; color:var(--fl-ink); }
+.fl-ui41-ring svg { display:block; width:100%; height:100%; }
+.fl-ui41-ring-track { stroke:var(--fl-line); }
+.fl-ui41-ring-value { stroke:var(--fl-gold); }
+.fl-ui41-ring text { fill:currentColor; font:700 10px system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.fl-ui41-header .learning-reader-toolbar { margin:0; justify-content:flex-start; flex:none; }
+.fl-ui41-header .learning-reader-toolbar__group { padding:0; border-radius:.45rem; }
+[data-learning-reader] .fl-ui41-header .learning-reader-toolbar button { min-width:var(--fl-ui41-control); min-height:var(--fl-ui41-control); padding-inline:.2rem; border-radius:.4rem; font-size:.75rem; }
+[data-learning-reader] .fl-ui41-header .learning-reader-toolbar [data-reader-reset] { min-width:40px; }
+.fl-ui41-header .fl-ui41-icon { flex:none; width:var(--fl-ui41-control); height:var(--fl-ui41-control); min-width:var(--fl-ui41-control); min-height:var(--fl-ui41-control); padding:0; border-radius:.45rem; color:var(--fl-ink); }
+.fl-ui41-header .fl-ui41-icon svg { width:18px; height:18px; }
+.fl-ui41 [hidden] { display:none !important; }
+.fl-ui41-controls [aria-pressed="true"],.fl-ui41-controls [aria-expanded="false"] { background:var(--fl-active); color:var(--fl-accent); border-color:var(--fl-accent); }
+.fl-ui41-icon [data-outline-closed-icon],.fl-ui41-icon [data-focus-exit-icon],
+.fl-ui41-icon[aria-expanded="false"] [data-outline-open-icon],.fl-ui41-icon[aria-pressed="true"] [data-focus-enter-icon] { display:none; }
+.fl-ui41-icon[aria-expanded="false"] [data-outline-closed-icon],.fl-ui41-icon[aria-pressed="true"] [data-focus-exit-icon] { display:inline; }
+.fl-ui41 .fl-outline { top:calc(var(--fl-ui41-header-height, 56px) + .45rem); max-height:calc(100vh - var(--fl-ui41-header-height, 56px) - .9rem); }
+html:has(.fl-ui41) { scroll-padding-top:calc(var(--fl-ui41-header-height, 56px) + .45rem); }
+.fl-shell-watch .fl-ui41[data-outline-hidden="true"] > .fl-grid { grid-template-columns:minmax(0,1fr); max-width:var(--fl-frame-max); }
+.fl-ui41 .fl-lesson-heading { margin:.65rem 0; }
+.fl-ui41 .fl-lesson-actions { margin:0 0 1rem; padding:.85rem; border:1px solid var(--fl-line); border-radius:12px; background:var(--fl-panel); }
+.fl-ui41 .fl-lesson-actions nav { margin-inline-start:auto; }
+.fl-ui41-prev { transform:rotate(180deg); }
+.fl-ui41 .fl-outline { scrollbar-width:thin; scrollbar-color:var(--fl-line) transparent; }
+.fl-ui41 .fl-module li a[aria-current="page"] { box-shadow:inset 3px 0 var(--fl-gold); }
+@media (max-width:900px) {
+    .fl-ui41 .fl-outline { top:auto; max-height:none; }
+    .fl-ui41 .fl-lesson-actions nav { margin-inline-start:0; }
+    .fl-ui41 .fl-lesson-actions .fl-button { min-height:44px; white-space:normal; text-align:center; }
+}
+@media (max-width:640px) {
+    .fl-shell-watch .fl-ui41-header { --fl-ui41-control:40px; grid-template-columns:minmax(0,1fr); gap:.25rem; padding:.3rem .45rem; }
+    .fl-ui41-tools { justify-content:space-between; }
+    .fl-ui41-header-actions { justify-content:flex-end; }
+    .fl-ui41-meta { gap:.25rem; }
+    .fl-ui41-meta .fl-back { flex:0 1 auto; }
+    .fl-ui41-eyebrow { flex:0 1 auto; }
+    .fl-ui41-ring { width:36px; height:36px; }
+}
+@media (max-width:500px) {
+    .fl-ui41 .fl-lesson-actions form,.fl-ui41 .fl-lesson-actions nav { width:100%; }
+    .fl-ui41 .fl-lesson-actions form .fl-button { width:100%; }
+    .fl-ui41 .fl-lesson-actions nav a { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+}
+@media (max-width:300px) {
+    .fl-ui41-tools { flex-wrap:wrap; }
+    .fl-ui41-header-actions { flex-wrap:wrap; }
+}
+@media (pointer:coarse) and (min-width:641px) {
+    .fl-shell-watch .fl-ui41-header { --fl-ui41-control:40px; }
+}
+/* Keep content reachable in short landscape windows and very large text settings. */
+@media (max-height:420px) {
+    .fl-shell-watch .fl-ui41-header { position:static; }
+    .fl-ui41 .fl-outline { top:1rem; max-height:calc(100vh - 2rem); }
+    html:has(.fl-ui41) { scroll-padding-top:0; }
+}
+.fl-ui41[data-header-tall="true"] .fl-ui41-header { position:static; }
+.fl-ui41[data-header-tall="true"] .fl-outline { top:1rem; max-height:calc(100vh - 2rem); }
+@media (max-width:900px) {
+    .fl-ui41[data-header-tall="true"] .fl-outline { top:auto; max-height:none; }
+}
+html:has(.fl-ui41[data-header-tall="true"]) { scroll-padding-top:0; }

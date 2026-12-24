@@ -1,0 +1,256 @@
+/* UI.18: shared frontend surface palette. Color only; no layout, type,
+   dimensions, visibility, behavior or component markup changes.
+   This sheet is intentionally not loaded on home, approved learning detail
+   or assessment runner routes. All selectors are scoped to main content.
+   Use UI.17C/D tokens, with the exact existing Sunrise fallback. */
+body.public-layout #main-content {
+    --lc-surface:var(--lc-control-surface,var(--ws-surface,#fff));
+    --lc-soft:var(--lc-control-soft,var(--ws-soft,#eef1e8));
+    --lc-ink:var(--lc-control-ink,var(--ws-ink,#263b32));
+    --lc-muted:var(--lc-control-muted,var(--ws-muted,#53675b));
+    --lc-line:var(--lc-control-line,var(--ws-line,#dedfd3));
+    --lc-primary:var(--lc-control-primary,var(--ws-primary,#315d48));
+    --lc-on-primary:var(--lc-control-on-primary,var(--ws-button-ink,#fff));
+    --lc-band:var(--lc-page-band);
+    --lc-band-ink:#f8faf5;
+    --lc-band-muted:#e0e8df;
+    --editorial-bg:var(--lc-page-bg);
+    --editorial-surface:var(--lc-surface);
+    --editorial-ink:var(--lc-ink);
+    --editorial-muted:var(--lc-muted);
+    --editorial-line:var(--lc-line);
+    --editorial-soft:var(--lc-soft);
+    --editorial-primary:var(--lc-primary);
+    --editorial-action:var(--lc-primary);
+    --editorial-action-ink:var(--lc-on-primary);
+    --editorial-hero:var(--lc-page-bg);
+    --editorial-glow:color-mix(in srgb,var(--lc-primary) 16%,transparent);
+    --editorial-wave:var(--ws-accent,var(--lc-primary));
+    color:var(--lc-ink);
+}
+/* Keep this adapter independently valid if the earlier control layer is
+   disabled (e.g. regression comparison). An unresolved color token would
+   invalidate legacy border shorthands and alter computed border widths.
+   Use the same dark Sunrise fallbacks, not new layout declarations. */
+.dark body.public-layout #main-content {
+    --lc-surface:var(--lc-control-surface,var(--ws-surface,#22332b));
+    --lc-soft:var(--lc-control-soft,var(--ws-soft,#293c31));
+    --lc-ink:var(--lc-control-ink,var(--ws-ink,#f1f3e9));
+    --lc-muted:var(--lc-control-muted,var(--ws-muted,#c4d0c5));
+    --lc-line:var(--lc-control-line,var(--ws-line,#405248));
+    --lc-primary:var(--lc-control-primary,var(--ws-primary,#b5d6a8));
+    --lc-on-primary:var(--lc-control-on-primary,var(--ws-button-ink,#213b2c));
+}
+/* Independent component token families. Keep semantic success/warning/error
+   colors, geometry, illustrations and authored content unchanged. */
+body.public-layout #main-content .course-catalog-body {
+    --course-panel:var(--lc-surface);
+    --course-inset:var(--lc-soft);
+    --course-border:var(--lc-line);
+    --course-heading:var(--lc-ink);
+    --course-muted:var(--lc-muted);
+    --course-accent:var(--lc-primary);
+    --course-marker:var(--lc-soft);
+}
+body.public-layout #main-content .article-landing {
+    --article-base:var(--lc-page-bg);
+    --article-section:var(--lc-soft);
+    --article-surface:var(--lc-surface);
+    --article-line:var(--lc-line);
+    --article-ink:var(--lc-ink);
+    --article-muted:var(--lc-muted);
+    --article-accent:var(--lc-primary);
+    --article-hover:var(--lc-soft);
+}
+body.public-layout #main-content .lc-library {
+    --lc-lib-page:var(--lc-page-bg);
+    --lc-lib-surface:var(--lc-surface);
+    --lc-lib-tint:var(--lc-soft);
+    --lc-lib-border:var(--lc-line);
+    --lc-lib-ink:var(--lc-ink);
+    --lc-lib-muted:var(--lc-muted);
+    --lc-lib-accent:var(--lc-primary);
+    --lc-lib-action:var(--lc-primary);
+    --lc-lib-on-action:var(--lc-on-primary);
+}
+body.public-layout #main-content .lc-placement {
+    --surface:var(--lc-surface);
+    --page:var(--lc-page-bg);
+    --line:var(--lc-line);
+    --ink:var(--lc-ink);
+    --muted:var(--lc-muted);
+    --link:var(--lc-primary);
+    --accent:var(--lc-primary);
+}
+body.public-layout #main-content :is(.policy-center,.policy-document-layout) {
+    --policy-border:var(--lc-line);
+    --policy-surface:var(--lc-surface);
+    --policy-muted:var(--lc-muted);
+    --policy-accent:var(--lc-primary);
+    --policy-accent-surface:var(--lc-soft);
+    --policy-number:var(--lc-muted);
+    --policy-icon:var(--lc-primary);
+    --policy-hover-border:var(--lc-primary);
+}
+body.public-layout #main-content .cv-page {
+    --cv-page-bg:var(--lc-page-bg);
+    --cv-glow:var(--lc-soft);
+    --cv-surface:var(--lc-surface);
+    --cv-inset:var(--lc-soft);
+    --cv-text:var(--lc-ink);
+    --cv-muted:var(--lc-muted);
+    --cv-border:var(--lc-line);
+    --cv-accent:var(--lc-primary);
+    --cv-accent-bg:var(--lc-soft);
+    --cv-shadow:0 18px 48px color-mix(in srgb,var(--lc-ink) 8%,transparent);
+}
+/* Known remaining solid utility-colored surface containers. Exact tokens
+   audited from public templates, not a global blue-to-green substitution.
+   Existing premium discovery cards and genuine image regions are excluded. */
+body.public-layout #main-content :is(article,aside,div,section,form,details,a,li):is([class~="dark:bg-[#183759]"],[class~="dark:bg-[#163758]"],[class~="dark:bg-[#163656]"],[class~="dark:bg-[#173657]"],[class~="dark:bg-[#153352]"],[class~="dark:bg-[#183657]"],[class~="dark:bg-[#163456]"],[class~="dark:bg-[#122a49]"],[class~="dark:bg-[#142f51]"],[class~="dark:bg-[#163453]"],[class~="dark:bg-[#173757]"],[class~="dark:bg-[#193759]"],[class~="dark:bg-[#163454]"],[class~="dark:bg-[#173655]"],[class~="dark:bg-[#18395a]"],[class~="dark:bg-[#142d4f]"],[class~="dark:bg-[#1c3b61]"],[class~="dark:bg-[#142b4b]"],[class~="dark:bg-[#142c4d]"],[class~="dark:bg-[#1d3b60]"],[class~="dark:bg-[#193b5e]"],[class~="dark:bg-[#193653]"],[class~="dark:bg-[#1b3b5e]"],[class~="dark:bg-[#193757]"],[class~="dark:bg-[#183754]"],[class~="dark:bg-[#132e52]"],[class~="dark:bg-[#173656]"],[class~="dark:bg-[#183656]"],[class~="dark:bg-[#36506c]"],[class~="dark:bg-slate-900"],[class~="dark:bg-slate-800"]):not(.ui17-grid > *):not(.rich-public-content *):not([data-learning-section-tone]):not([class*="hero"]):not([class*="bg-gradient-to-"]) {
+    background-color:var(--lc-surface);
+    border-color:var(--lc-line);
+    color:var(--lc-ink);
+}
+body.public-layout #main-content :is([data-course-filters],.information-surface,[data-cefr-level-card],.article-faq-grid details,details.group.rounded-2xl) {
+    background-color:var(--lc-surface);
+    border-color:var(--lc-line);
+    color:var(--lc-ink);
+}
+/* Non-hero editorial bands: preserve the current solid/gradient distinction.
+   Keep the existing section structure and all hero animations. */
+body.public-layout[data-public-editorial-frame] #main-content > section:not(:first-child):is([class~="bg-[#f0f3f8]"],[class~="bg-[#f1f4f8]"],[class~="bg-[#f1f4f9]"],[class~="bg-[#f5f7fa]"]) {
+    background-color:var(--lc-soft);
+    border-color:var(--lc-line);
+    color:var(--lc-ink);
+}
+body.public-layout[data-public-editorial-frame] #main-content > section:not(:first-child):is([class~="bg-[#10335e]"],[class~="bg-[#10345f]"],[class~="bg-[#103760]"],[class~="bg-[#0d315e]"]) {
+    background-color:var(--lc-band);
+    border-color:var(--lc-line);
+    color:var(--lc-band-ink);
+}
+body.public-layout[data-public-editorial-frame] #main-content > section:not(:first-child):is(.bg-gradient-to-r,.bg-gradient-to-br).text-white:not([data-skin-hero]) {
+    background-color:var(--lc-band);
+    background-image:linear-gradient(110deg,var(--lc-band),color-mix(in srgb,var(--lc-band) 85%,var(--lc-primary)));
+    color:var(--lc-band-ink);
+}
+body.public-layout[data-public-editorial-frame] #main-content > section:not(:first-child):is(.bg-gradient-to-r,.bg-gradient-to-br).text-white:not([data-skin-hero]) :is(h2,h3) {
+    color:var(--lc-band-ink);
+}
+body.public-layout[data-public-editorial-frame] #main-content > section:not(:first-child):is(.bg-gradient-to-r,.bg-gradient-to-br).text-white:not([data-skin-hero]) p {
+    color:var(--lc-band-muted);
+}
+/* Solid standard cards, descriptions, and labels. Do not change approved
+   UI17 cards, rich text, assessment responses or semantic notice colors. */
+body.public-layout #main-content :is(.information-surface,[data-course-filters],[data-cefr-level-card],details.group.rounded-2xl,.article-faq-grid details,article.premium-card:not(.ui17-grid > *),.course-catalog-panel) :is(h2,h3,h4,summary) {
+    color:var(--lc-ink);
+}
+body.public-layout #main-content :is(.information-surface,[data-cefr-level-card],details.group.rounded-2xl,.article-faq-grid details,article.premium-card:not(.ui17-grid > *)) p:not(.uppercase):not([class*="amber"]):not([class*="red-"]):not([class*="emerald-"]) {
+    color:var(--lc-muted);
+}
+body.public-layout #main-content :is(.information-quick-link,[data-cefr-level-card] a,#practice-quizzes ol a) {
+    color:var(--lc-primary);
+    border-color:var(--lc-line);
+}
+body.public-layout #main-content :is(.information-quick-link,[data-cefr-level-card] a,#practice-quizzes ol a):hover {
+    background-color:var(--lc-soft);
+    color:var(--lc-primary)!important;
+}
+body.public-layout #main-content [data-cefr-level-card] :is(.text-blue-700,.text-blue-600) {
+    color:var(--lc-primary);
+}
+body.public-layout #main-content [data-cefr-level-card] .rounded-full.bg-slate-100 {
+    background-color:var(--lc-soft);
+    color:var(--lc-muted);
+}
+body.public-layout #main-content #practice-quizzes ol a {
+    background-color:var(--lc-surface);
+}
+body.public-layout #main-content > section > div.bg-blue-50.rounded-3xl {
+    background-color:var(--lc-soft);
+    border-color:var(--lc-line);
+    color:var(--lc-ink);
+}
+/* Category group chips and generated code badges. */
+body.public-layout #main-content #category-directory nav a.rounded-full {
+    background-color:var(--lc-surface);
+    border-color:var(--lc-line);
+    color:var(--lc-primary);
+}
+body.public-layout #main-content #category-directory nav a.rounded-full[aria-current="page"] {
+    background-color:var(--lc-primary);
+    color:var(--lc-on-primary);
+}
+body.public-layout #main-content #category-directory nav a.rounded-full:not([aria-current="page"]):hover {
+    background-color:var(--lc-soft);
+    color:var(--lc-primary)!important;
+}
+body.public-layout #main-content #category-directory .premium-card-content > span.bg-gradient-to-br {
+    background-color:var(--lc-soft);
+    background-image:linear-gradient(130deg,var(--lc-soft),color-mix(in srgb,var(--lc-primary) 20%,var(--lc-surface)));
+    color:var(--lc-primary);
+}
+/* Contact form only. No submit, CSRF, validation or inquiry logic changes;
+   keep honeypot untouched and warning/validation semantic colors intact. */
+body.public-layout #main-content #contact-form form[method="POST" i] {
+    background-color:var(--lc-surface);
+    border-color:var(--lc-line);
+    color:var(--lc-ink);
+}
+body.public-layout #main-content #contact-form form :is(input:not([type="hidden"]):not([type="checkbox"]):not(#company_website),select,textarea) {
+    background-color:var(--lc-page-bg);
+    color:var(--lc-ink);
+    border-color:var(--lc-line);
+}
+body.public-layout #main-content #contact-form form select option {
+    background-color:var(--lc-surface);
+    color:var(--lc-ink);
+}
+body.public-layout #main-content #contact-form form input[type="checkbox"] {accent-color:var(--lc-primary);}
+body.public-layout #main-content #contact-form form :is(input,select,textarea,button):focus-visible {
+    border-color:var(--lc-primary);
+    outline-color:var(--lc-primary);
+    --tw-ring-color:var(--lc-primary);
+}
+body.public-layout #main-content #contact-form form button[type="submit"],
+body.public-layout #main-content > section:not(:first-child):is(.bg-gradient-to-r,.bg-gradient-to-br).text-white:not([data-skin-hero]) a[class*="bg-[#"] {
+    background-color:var(--lc-primary);
+    color:var(--lc-on-primary);
+    border-color:var(--lc-primary);
+}
+body.public-layout #main-content #contact-form form button[type="submit"]:hover {
+    background-color:color-mix(in srgb,var(--lc-primary) 90%,var(--lc-ink));
+}
+body.public-layout #main-content > section:not(:first-child):is(.bg-gradient-to-r,.bg-gradient-to-br).text-white:not([data-skin-hero]) a[class~="border-white/30"] {
+    color:var(--lc-band-ink);
+    border-color:color-mix(in srgb,var(--lc-band-ink) 40%,transparent);
+}
+/* Generated library covers: retain pattern, icon, size and category
+   distinction; never modify uploaded covers or their image pixels. */
+body.public-layout #main-content .lc-lib-cover:not(:has(img)) {
+    background-color:var(--lc-soft);
+    background-image:repeating-linear-gradient(-45deg,transparent 0 31px,color-mix(in srgb,var(--lc-primary) 13%,transparent) 32px,transparent 33px),linear-gradient(130deg,var(--lc-surface),color-mix(in srgb,var(--lc-primary) 20%,var(--lc-soft)));
+    color:var(--lc-primary);
+}
+body.public-layout #main-content .lc-lib-cover--resource:not(:has(img)) {
+    background-image:repeating-linear-gradient(-45deg,transparent 0 31px,color-mix(in srgb,var(--lc-primary) 13%,transparent) 32px,transparent 33px),linear-gradient(130deg,var(--lc-soft),color-mix(in srgb,var(--lc-primary) 30%,var(--lc-surface)));
+}
+body.public-layout #main-content .lc-lib-cover--book:not(:has(img)) {
+    background-image:repeating-linear-gradient(-45deg,transparent 0 31px,color-mix(in srgb,var(--lc-primary) 13%,transparent) 32px,transparent 33px),linear-gradient(130deg,var(--lc-surface),color-mix(in srgb,var(--ws-accent,var(--lc-primary)) 22%,var(--lc-soft)));
+}
+body.public-layout #main-content .lc-lib-meta span:first-child,
+body.public-layout #main-content .lc-catalog-author-avatar {
+    background-color:var(--lc-soft);
+    border-color:var(--lc-line);
+    color:var(--lc-primary);
+}
+/* Existing links with a known legacy blue utility foreground. Only native
+   controls outside authored content and existing approved card grids. */
+body.public-layout #main-content :is(a,button):is(.text-blue-700,.text-blue-600):not(.rich-public-content *):not(.ui17-grid *) {
+    color:var(--lc-primary);
+}
+body.public-layout #main-content :is(a,button).bg-blue-700:not(.rich-public-content *):not(.ui17-grid *) {
+    background-color:var(--lc-primary);
+    border-color:var(--lc-primary);
+    color:var(--lc-on-primary);
+}

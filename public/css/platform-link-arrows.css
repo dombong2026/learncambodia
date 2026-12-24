@@ -1,0 +1,12 @@
+/* Preserve the UI.12.1 open-frame geometry and the link's own skin color. */
+a .lc-link-arrow {
+    display:inline-block;
+    width:1.125rem;
+    height:1.125rem;
+    min-width:1rem;
+    min-height:1rem;
+    flex-shrink:0;
+    vertical-align:-.2em;
+    color:inherit;
+}
+a .lc-normalized-link-arrow { margin-inline-start:.2em; }

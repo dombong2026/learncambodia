@@ -40,7 +40,7 @@
     @if($instructor)
         <div class="mt-10 rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-700 dark:bg-[#193858]">
             <div class="flex flex-wrap items-end justify-between gap-4"><h3 class="text-xl font-black">Your recently authored assignments</h3>
-                <a href="{{ route('instructor.homework.index') }}" class="text-xs font-black text-[#af7b28]">View all →</a></div>
+                <a href="{{ route('instructor.homework.index') }}" class="text-xs font-black text-[#af7b28]">View all <x-workspace-icon name="external-link" class="lc-link-arrow" /></a></div>
             <div class="mt-6 space-y-3">
                 @forelse($homework as $item)
                     <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 p-5 dark:border-slate-700">

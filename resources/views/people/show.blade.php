@@ -1,4 +1,5 @@
 @extends('layouts.public')
+@section('ui17_cards', 'enabled')
 @section('canonical', e(route($kind === 'instructor' ? 'instructors.show' : 'students.show', $profile)))
 @section('title', $profile->display_name)
 @if($kind==='student')@section('robots','noindex,nofollow')@endif
@@ -36,9 +37,9 @@
             <section class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-700 dark:bg-[#142d4f]">
                 <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-xl font-black text-[#0b2d59] dark:text-white">{{ __('people.teaching_portfolio') }}</h2><span class="rounded-full bg-[#fff1d1] px-3 py-1 text-xs font-extrabold text-[#87561d]">{{ $courses->count() }} {{ __('frontend.courses_title') }}</span></div>
                 <p class="mt-2 text-xs leading-6 text-slate-500">{{ __('people.courses_note') }}</p>
-                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <div class="mt-5 grid gap-4 sm:grid-cols-2 ui17-grid ui17-grid--narrow">
                 @forelse($courses as $course)
-                    <x-public-course-card :course="$course" />
+                    <x-public-course-card :course="$course" :show-corner-icon="false" :home-card="true" />
                 @empty
                     <p class="col-span-full text-sm leading-7 text-slate-500">{{ __('people.no_teaching_courses') }}</p>
                 @endforelse

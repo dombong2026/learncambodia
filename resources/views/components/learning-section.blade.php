@@ -7,7 +7,7 @@
         default=>'bg-white dark:bg-[#0d2849]',
     };
 @endphp
-<section @if($id)id="{{ $id }}"@endif {{ $attributes->class(['scroll-mt-32 border-b border-slate-200/70 py-16 dark:border-slate-800',$toneClasses]) }}>
+<section data-learning-section-tone="{{ $tone }}" @if($id)id="{{ $id }}"@endif {{ $attributes->class(['scroll-mt-32 border-b border-slate-200/70 py-16 dark:border-slate-800',$toneClasses]) }}>
     <div class="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-12">
         <div class="flex flex-wrap items-end justify-between gap-5">
             <div class="min-w-0">
