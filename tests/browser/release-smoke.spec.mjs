@@ -747,7 +747,8 @@ test('compact public category nav retains full tooltip and accessible names on a
     const mobile = width < 768;
     const wide = width >= 1024;
 
-    if (mobile) await expect(mobileNav).toBeVisible();
+    // The study dock now stays available on compact tablets until the desktop header takes over.
+    if (!wide) await expect(mobileNav).toBeVisible();
     else await expect(mobileNav).toBeHidden();
 
     const headerNav = wide ? primary : compact;

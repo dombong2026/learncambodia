@@ -63,10 +63,17 @@ test('study dock is responsive and preserves the desktop header', async ({ page 
             await expect(page.locator('[data-header-primary-links]')).toBeVisible();
         } else {
             await checkGeometry(page);
-            await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+            // The public site uses smooth scrolling; wait for the actual scroll boundary before measuring.
+            await page.evaluate(() => window.scrollTo({ top: document.scrollingElement.scrollHeight, behavior: 'instant' }));
+            await expect.poll(() => page.evaluate(() => {
+                const scroller = document.scrollingElement;
+                return Math.abs(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop);
+            })).toBeLessThanOrEqual(2);
             const footer = page.locator('footer.public-site-footer');
-            const [footerRect, dockRect] = await Promise.all([footer.boundingBox(), dock.boundingBox()]);
-            expect(footerRect.y + footerRect.height).toBeLessThanOrEqual(dockRect.y + 2);
+            await expect.poll(async () => {
+                const [footerRect, dockRect] = await Promise.all([footer.boundingBox(), dock.boundingBox()]);
+                return footerRect.y + footerRect.height - dockRect.y;
+            }).toBeLessThanOrEqual(2);
         }
     }
 });
