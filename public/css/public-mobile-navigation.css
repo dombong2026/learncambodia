@@ -425,7 +425,7 @@ body.public-layout > .public-mobile-nav { display: none; }
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
         /* Theme ink must change with the glass surface, never fade through low contrast. */
-        transition: none;
+        transition: none !important;
     }
 
     .public-mobile-nav-label {
@@ -453,7 +453,7 @@ body.public-layout > .public-mobile-nav { display: none; }
     }
 
     @media (hover: hover) {
-        body.public-layout .public-mobile-nav-link:hover { color: var(--dock-active); }
+        body.public-layout .public-mobile-nav-link:hover { color: var(--dock-active) !important; }
     }
 
     .public-mobile-nav-icon {
