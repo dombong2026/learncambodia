@@ -130,7 +130,7 @@ final class EditorMediaController extends Controller
                 $inUse = $inUse || \App\Support\HomeHeroMedia::uses($current);
                 if ($inUse) {
                     throw ValidationException::withMessages([
-                        'media' => 'This file is used by a course, quiz, editorial entry or policy revision and cannot be deleted.',
+                        'media' => 'This file is used by published content, a policy revision or the homepage hero and cannot be deleted.',
                     ]);
                 }
 

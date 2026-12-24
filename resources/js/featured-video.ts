@@ -170,6 +170,7 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
             closeMenu(true);
             showControls();
         });
+        player.addEventListener('pointerenter', showControls);
         player.addEventListener('pointermove', event => {
             pointerOverControls = event.pointerType === 'mouse' && controls.contains(event.target as Node);
             showControls();
@@ -197,7 +198,16 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
             if (event.pointerType !== 'touch') dismissControls();
         });
         player.addEventListener('pointercancel', dismissControls);
-        window.addEventListener('blur', dismissControls);
+        document.addEventListener('pointerdown', event => {
+            if (openMenu && event.target instanceof Node && !player.contains(event.target)) {
+                closeMenu();
+                dismissControls();
+            }
+        });
+        window.addEventListener('blur', () => {
+            closeMenu();
+            dismissControls();
+        });
         for (const option of rateOptions) {
             option.addEventListener('click', () => {
                 video.playbackRate = Number(option.dataset.videoRate);
@@ -211,7 +221,15 @@ document.querySelectorAll<HTMLElement>('[data-featured-video]').forEach(player =
     }
 
     play.addEventListener('click', togglePlayback);
-    video.addEventListener('click', togglePlayback);
+    if (player.hasAttribute('data-compact-video')) {
+        // Native video hit-testing can obscure overlays on WebKit. The wrapper
+        // owns surface clicks while actual controls keep their own handlers.
+        player.addEventListener('click', event => {
+            if (event.target === player || event.target === video) togglePlayback();
+        });
+    } else {
+        video.addEventListener('click', togglePlayback);
+    }
     mute.addEventListener('click', () => {
         if (volume && video.volume === 0) {
             video.volume = previousVolume;

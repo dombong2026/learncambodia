@@ -54,12 +54,16 @@ async function verifySunrisePremiumCards(page,info) {
 
 test.describe('Authenticated rich editor against isolated Laravel fixture', () => {
   test.beforeEach(async ({ page }, info) => {
-    const scenario = [
-      'System Settings opens every administrator page below Analytics',
-      'Classic and Sunrise homepage previews retain independent responsive layouts',
-    ].includes(info.title)
-      ? 'settings'
-      : info.title === 'ticket rich content is saved to a private conversation' ? 'ticket' : null;
+    const scenario = info.title.startsWith('System Settings') ? 'settings'
+      : info.title.startsWith('Classic and Sunrise') ? 'homepage-preview'
+      : info.title.startsWith('ticket rich content') ? 'ticket'
+      : info.title.startsWith('assessment cover preview') ? 'assessment-cover'
+      : info.title.startsWith('publication sidebar can copy') ? 'editorial-cover'
+      : info.title.startsWith('media grid uploads') ? 'media-image'
+      : info.title.startsWith('media video preview') ? 'media-video'
+      : info.title.startsWith('media library bulk queue') ? 'bulk-media'
+      : info.title.startsWith('premium library reader') ? 'reader'
+      : info.title.startsWith('media library accepts PDF') ? 'pdf' : null;
     const email = scenario
       ? `editor-${scenario}-${info.project.name}@example.test`
       : 'editor-browser-qa@example.test';
@@ -130,6 +134,9 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
 
       if (!desktop) {
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('[data-workspace]')).toHaveAttribute('data-mobile-sidebar', 'open');
+        await expect(page.locator('[data-workspace-page]')).toHaveAttribute('inert', '');
+        await expect(page.locator('[data-sidebar-close]')).toBeVisible();
 
         // Scroll the existing navigation container, not the
         // document or an unrelated workspace element.
@@ -604,6 +611,53 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(page.locator('.rich-public-content script')).toHaveCount(0);
   });
 
+  test('assessment cover preview reserves space and updates from the media picker', async ({ page }, info) => {
+    test.slow();
+    for (const manager of ['exams', 'quiz-manager']) {
+      await page.goto('/dashboard/' + manager + '/create?lang=en');
+      const panel = page.locator('[data-assessment-media-panel]');
+      const preview = panel.locator('[data-assessment-media-preview]');
+      const limit = page.locator('input[name="time_limit"]');
+      const kind = panel.getByLabel('Media type');
+      await expect(preview).toBeVisible();
+      await expect(panel.getByText('No featured media selected')).toBeVisible();
+      const initial = await panel.boundingBox();
+      const relativeLimitTop = () => limit.evaluate(input => {
+        const mediaPanel = document.querySelector('[data-assessment-media-panel]');
+        return input.getBoundingClientRect().top - mediaPanel.getBoundingClientRect().top;
+      });
+      const initialLimit = await relativeLimitTop();
+      const assertStable = async () => {
+        await expect.poll(async () => Math.abs((await panel.boundingBox()).height - initial.height)).toBeLessThan(2);
+        await expect.poll(async () => Math.abs(await relativeLimitTop() - initialLimit)).toBeLessThan(2);
+      };
+      await panel.getByRole('button', { name: 'Upload / select media' }).click();
+      await expect(kind).toHaveValue('image');
+      const picker = page.getByRole('dialog', { name: 'Media Library' });
+      await expect(picker).toBeVisible();
+      const name = 'assessment-cover-' + manager + '-' + info.project.name + '-' + Date.now() + '.png';
+      await picker.locator('[data-media-upload]').setInputFiles({
+        name,
+        mimeType: 'image/png',
+        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQsisEAAEnAMIfy+WiAAAAAElFTkSuQmCC', 'base64'),
+      });
+      await expect(picker).toBeHidden();
+      await expect(panel.locator('[data-featured-name]')).toHaveText(name);
+      await expect(preview.locator('img')).toBeVisible();
+      await expect.poll(() => preview.locator('img').evaluate(image => image.naturalWidth)).toBe(1);
+      await assertStable();
+      await kind.selectOption('color');
+      await expect(preview.locator('[data-assessment-media-swatch]')).toBeVisible();
+      await assertStable();
+      await kind.selectOption('youtube');
+      await expect(panel.getByText('Enter a valid YouTube link to preview')).toBeVisible();
+      await assertStable();
+      await kind.selectOption('none');
+      await expect(panel.getByText('No featured media selected')).toBeVisible();
+      await assertStable();
+    }
+  });
+
   test('publication sidebar can copy the slug, upload and publish a reusable featured image', async ({ page }, info) => {
     await page.goto('/dashboard/editorial/pages/create?lang=en');
     const sidebar = page.getByRole('complementary', { name: 'Document settings' });
@@ -940,6 +994,8 @@ test.describe('Authenticated rich editor against isolated Laravel fixture', () =
     await expect(controls).toHaveCSS('opacity', '1');
     await expect(controls).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(speed).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(player.locator('video')).toHaveCSS('pointer-events', 'none');
+    await expect(controls).toHaveCSS('pointer-events', 'auto');
     // A synthetic pointermove does not move the browser's real mouse. The
     // auto-hide timer can expire during the CSS assertions on slower WebKit.
     // Wake controls with genuine pointer input immediately before interaction.

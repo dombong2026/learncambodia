@@ -115,12 +115,15 @@ final class RoleProfileMenuReadingReturnTest extends TestCase
             ]],
         ];
 
+        $roles['superadmin'] = $roles['admin'];
+
         foreach ($roles as $role => [$dashboard, $shortcuts]) {
+            $menuRole = $role === 'superadmin' ? 'admin' : $role;
             $user = $this->userWithRole($role);
             $expected = [];
 
             foreach ($shortcuts as [$section, $key]) {
-                $item = WorkspaceMenu::find($role, $section, $key);
+                $item = WorkspaceMenu::find($menuRole, $section, $key);
 
                 $this->assertNotNull($item);
                 $this->assertTrue(
@@ -139,6 +142,8 @@ final class RoleProfileMenuReadingReturnTest extends TestCase
             foreach (['/?lang=en', $dashboard.'?lang=en'] as $url) {
                 $html = $this->actingAs($user)->get($url)->assertOk()
                     ->assertSee('data-profile-dashboard', false)
+                    ->assertDontSee('data-profile-settings', false)
+                    ->assertDontSee('data-profile-nav-group', false)
                     ->assertSee('data-profile-link-icon', false)
                     ->assertSee('action="'.route('logout').'"', false)
                     ->assertSee('data-theme-toggle', false)
@@ -149,7 +154,7 @@ final class RoleProfileMenuReadingReturnTest extends TestCase
                 $xpath = new \DOMXPath($document);
 
                 $menus = $xpath->query(
-                    '//nav[@data-profile-role-menu="'.$role.'"]'
+                    '//nav[@data-profile-role-menu="'.$menuRole.'"]'
                 );
 
                 $this->assertGreaterThan(0, $menus->length);
@@ -175,6 +180,8 @@ final class RoleProfileMenuReadingReturnTest extends TestCase
                     }
 
                     $this->assertSame($expected, $actual);
+                    $this->assertSame(array_values(array_unique($actual)), $actual);
+                    $this->assertNotContains(WorkspaceMenu::profile($menuRole), $actual);
                 }
 
                 $this->assertStringContainsString(
@@ -189,15 +196,25 @@ final class RoleProfileMenuReadingReturnTest extends TestCase
 
                     $this->assertCount(1, $settings);
                     $this->assertSame(
-                        WorkspaceMenu::profile($role),
+                        WorkspaceMenu::profile($menuRole),
                         $settings->item(0)->getAttribute('href')
                     );
                 }
             }
 
-            $this->get(WorkspaceMenu::profile($role))->assertOk();
+            $this->get(WorkspaceMenu::profile($menuRole))->assertOk();
             $this->assertSame($role, $user->fresh()->role);
         }
+    }
+
+    public function test_unverified_member_keeps_required_email_verification_action(): void
+    {
+        $user = $this->userWithRole('student');
+        $user->forceFill(['email_verified_at' => null])->save();
+        $this->actingAs($user)->get('/?lang=en')->assertOk()
+            ->assertSee('href="'.route('verification.notice').'"', false)
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('action="'.route('logout').'"', false);
     }
 
     public function test_successful_login_defaults_to_the_correct_role_dashboard_without_reading_context(): void
