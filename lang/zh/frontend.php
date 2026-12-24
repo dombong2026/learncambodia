@@ -41,6 +41,8 @@ return [
     'nav_courses' => '课程',
     'nav_exams' => '考试',
     'nav_quizzes' => '测验',
+    'nav_dictionary' => '词典',
+    'nav_library' => '图书馆',
     'study_navigation' => '学习导航',
     'nav_articles' => '文章',
     'nav_cefr' => 'CEFR 指南',

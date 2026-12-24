@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
     @hasSection('public_robots')
         <meta name="robots" content="@yield('public_robots')">
@@ -40,7 +40,7 @@
     @include('partials.theme-boot')
     @include('partials.audio-player-head')
     @vite(['resources/css/app.css', 'resources/js/app.ts'])
-    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=14">
+    <link rel="stylesheet" href="{{ asset('css/public-mobile-navigation.css') }}?v=15">
     @stack('public_styles')
     @php
         $usePublicFrame = $__env->hasSection('public_not_found') || request()->routeIs(
