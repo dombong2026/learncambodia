@@ -106,7 +106,8 @@ final class GuestAssessmentTest extends TestCase
         $this->post($start)->assertRedirect($show);
         $this->assertDatabaseCount('exam_attempts', 1);
         $this->get($show)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
-            ->assertSee('Listen to the audio')->assertDontSee('Private answer explanation')->assertDontSee('Check answer');
+            ->assertSee('Listen to the audio')->assertDontSee('Private answer explanation')->assertDontSee('Check answer')
+            ->assertSee('data-assessment-focus', false)->assertDontSee('data-mobile-study-navigation', false);
         $this->get($audio)->assertOk()->assertHeader('Content-Type', 'audio/wav');
         $this->get(route('guest-assessments.audio', [$attempt, $unrelated]))->assertNotFound();
         $this->withSession(['guest_assessment_secret' => str_repeat('b', 64)]);
@@ -118,7 +119,8 @@ final class GuestAssessmentTest extends TestCase
         $this->post($submit, ['answers' => ['a', '5']])->assertRedirect($show);
         $this->assertSame(100, $attempt->fresh()->score);
         $this->assertTrue($attempt->fresh()->passed);
-        $this->get($show)->assertOk()->assertSee('100% scored')->assertDontSee('Private answer explanation');
+        $this->get($show)->assertOk()->assertSee('100% scored')->assertDontSee('Private answer explanation')
+            ->assertDontSee('data-assessment-focus', false)->assertSee('data-mobile-study-navigation', false);
         $this->get($audio)->assertNotFound();
         $this->post($submit, ['answers' => ['b', '1']])->assertConflict();
         $this->post($start)->assertConflict();
@@ -167,7 +169,8 @@ final class GuestAssessmentTest extends TestCase
         $this->post(route('guest-assessments.start', $exam))->assertRedirect();
         $attempt = ExamAttempt::sole();
         $this->travel(3)->minutes();
-        $this->get(route('guest-assessments.show', $attempt))->assertOk()->assertSee('time limit expired');
+        $this->get(route('guest-assessments.show', $attempt))->assertOk()->assertSee('time limit expired')
+            ->assertDontSee('data-assessment-focus', false)->assertSee('data-mobile-study-navigation', false);
         $this->post(route('guest-assessments.submit', $attempt), ['answers' => ['a']])->assertConflict();
         $this->post(route('guest-assessments.start', $exam))->assertConflict();
         $exam->update(['guest_enabled' => false]);
