@@ -15,7 +15,7 @@
                     @if($testError)
                         <p id="smtp-test-error" class="mt-1">{{ $testError }}</p>
                     @else
-                        <p class="mt-1">Check {{ $testRecipient }} for “Learn Cambodia SMTP test”, including the spam folder.</p>
+                        <p class="mt-1">Check {{ $testRecipient }} for “{{ session('smtp_test_subject', 'Learn Cambodia SMTP test') }}”, including the spam folder.</p>
                     @endif
                 </div>
                 <button id="smtp-test-feedback-close" type="button" aria-label="Dismiss test email result" class="rounded-lg p-1.5 focus-visible:outline-2">
@@ -116,6 +116,14 @@
                     <span class="block">Recipient email address</span>
                     <input id="smtp-test-recipient" name="recipient" type="email" required maxlength="255" value="{{ old('recipient', $email) }}" class="{{ $fieldClass }}">
                 </label>
+                <label class="block space-y-1 text-sm font-semibold">Template language
+                    <select name="template_locale" class="{{ $fieldClass }}">
+                        @foreach(['en'=>'English','km'=>'ភាសាខ្មែរ','zh'=>'简体中文'] as $locale => $label)
+                            <option value="{{ $locale }}" @selected(old('template_locale', 'en') === $locale)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <a class="text-sm font-semibold text-blue-700 dark:text-blue-300" href="{{ route('admin.system-settings.email-templates') }}">Edit email templates</a>
                 <button type="submit" class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">Send test email</button>
             </form>
         @else

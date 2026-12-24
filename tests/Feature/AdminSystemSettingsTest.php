@@ -28,14 +28,14 @@ final class AdminSystemSettingsTest extends TestCase
 
         $this->assertSame(['reporting', 'system-settings'], $groups->pluck('key')->slice(-2)->values()->all());
         $this->assertSame(
-            ['Branding', 'Security', 'Social Auth', 'SMTP', 'Cloud Storage', 'MCP Management', 'OpenAI API', 'Player Settings'],
+            ['Branding', 'Security', 'Social Auth', 'SMTP', 'Email Templates', 'Cloud Storage', 'MCP Management', 'OpenAI API', 'Player Settings'],
             array_column($groups->last()['items'], 'label')
         );
 
         $this->withSession(['auth.password_confirmed_at' => time()]);
 
         foreach ([
-            'branding', 'security', 'social-auth', 'smtp',
+            'branding', 'security', 'social-auth', 'smtp', 'email-templates',
             'cloud-storage', 'mcp', 'openai.edit', 'player.edit',
         ] as $section) {
             $url = route('admin.system-settings.'.$section);
@@ -54,7 +54,7 @@ final class AdminSystemSettingsTest extends TestCase
         $this->post($probe)->assertRedirect(route('login'));
 
         $this->actingAs(User::factory()->create(['role' => 'student']));
-        foreach (['branding', 'security', 'social-auth', 'cloud-storage', 'mcp'] as $section) {
+        foreach (['branding', 'security', 'social-auth', 'email-templates', 'cloud-storage', 'mcp'] as $section) {
             $this->get(route('admin.system-settings.'.$section))->assertForbidden();
         }
         $this->post($probe)->assertForbidden();

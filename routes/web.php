@@ -335,6 +335,13 @@ Route::middleware('auth')->group(function (): void {
                 ->middleware(['password.confirm', 'throttle:6,1'])->name('smtp.reset');
             Route::post('/smtp/test', [AdminSmtpController::class, 'test'])
                 ->middleware(['password.confirm', 'throttle:3,1'])->name('smtp.test');
+            Route::get('/email-templates', [\App\Http\Controllers\Workspace\AdminEmailTemplateController::class, 'edit'])->name('email-templates');
+            Route::post('/email-templates/save', [\App\Http\Controllers\Workspace\AdminEmailTemplateController::class, 'save'])
+                ->middleware(['password.confirm', 'throttle:10,1'])->name('email-templates.save');
+            Route::post('/email-templates/preview', [\App\Http\Controllers\Workspace\AdminEmailTemplateController::class, 'preview'])
+                ->middleware('throttle:30,1')->name('email-templates.preview');
+            Route::post('/email-templates/reset', [\App\Http\Controllers\Workspace\AdminEmailTemplateController::class, 'reset'])
+                ->middleware(['password.confirm', 'throttle:6,1'])->name('email-templates.reset');
             Route::get('/cloud-storage', 'cloudStorage')->name('cloud-storage');
             Route::get('/cloud-storage/configure', 'configureCloudStorage')
                 ->middleware('password.confirm')->name('cloud-storage.configure');

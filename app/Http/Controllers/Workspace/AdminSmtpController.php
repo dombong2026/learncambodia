@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
 use App\Support\ManagedSmtpSettings;
+use App\Support\EmailTemplates;
 use App\Support\OutboundMail;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
@@ -103,7 +104,7 @@ final class AdminSmtpController extends Controller
 
     public function test(Request $request): RedirectResponse
     {
-        $validator = Validator::make($request->only('recipient'), ['recipient' => ['required', 'email:rfc', 'max:255']]);
+        $validator = Validator::make($request->only('recipient', 'template_locale'), ['recipient' => ['required', 'email:rfc', 'max:255'], 'template_locale' => ['nullable', Rule::in(EmailTemplates::LOCALES)]]);
         $redirect = to_route('admin.system-settings.smtp');
         if ($validator->fails()) {
             return $redirect->with('smtp_test_error', $validator->errors()->first('recipient'));
@@ -117,8 +118,10 @@ final class AdminSmtpController extends Controller
                 return $redirect->with('smtp_test_error', 'Save an outbound mail configuration before sending a test email.');
             }
 
-            $sent = Mail::raw('This is a test email from Learn Cambodia System Settings.', function ($message) use ($data): void {
-                $message->to($data['recipient'])->subject('Learn Cambodia SMTP test');
+            $locale = $data['template_locale'] ?? 'en';
+            $rendered = EmailTemplates::render(EmailTemplates::get('smtp_test', $locale), $locale, $data['recipient']);
+            $sent = Mail::send(['html' => 'mail.branded', 'text' => 'mail.plain'], $rendered, function ($message) use ($data, $rendered): void {
+                $message->to($data['recipient'])->subject($rendered['subject']);
             });
             if ($sent === null) {
                 return $redirect->with('smtp_test_error', 'The mailer cancelled the test. Check the active transport and try again.');
@@ -135,7 +138,7 @@ final class AdminSmtpController extends Controller
 
         $this->audit($request, 'test accepted');
 
-        return $redirect->with('smtp_test_recipient', $data['recipient']);
+        return $redirect->with('smtp_test_recipient', $data['recipient'])->with('smtp_test_subject', $rendered['subject']);
     }
 
     private function serverSettings(): array
