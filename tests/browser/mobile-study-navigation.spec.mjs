@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const dockSelector = '[data-mobile-study-navigation]';
 const destinations = ['/courses', '/assessments/exams', '/assessments/quizzes', '/dictionary', '/library'];
+const iconNames = ['courses', 'exams', 'quizzes', 'dictionary', 'library'];
 const labels = {
     en: ['Courses', 'Exams', 'Quizzes', 'Dictionary', 'Library'],
     km: ['វគ្គសិក្សា', 'ការប្រឡង', 'កម្រងសំណួរ', 'វចនានុក្រម', 'បណ្ណាល័យ'],
@@ -85,6 +86,11 @@ test('five SVG links remain localized and fit at 320px, including Khmer', async 
         const dock = page.locator(dockSelector);
         await expect(dock.locator('a')).toHaveText(expected);
         await expect(dock.locator('svg[aria-hidden="true"]')).toHaveCount(5);
+        expect(await dock.locator('svg').evaluateAll(icons => icons.map(icon => icon.dataset.studyIcon))).toEqual(iconNames);
+        await expect(dock.locator('[data-study-icon="exams"] .public-mobile-nav-exam-check')).toHaveCount(1);
+        await expect(dock.locator('[data-study-icon="quizzes"] .public-mobile-nav-question')).toHaveCount(1);
+        await expect(dock.locator('[data-study-icon="dictionary"] .public-mobile-nav-dictionary-cover')).toHaveCount(1);
+        await expect(dock.locator('[data-study-icon="library"] .public-mobile-nav-book')).toHaveCount(3);
         await expect(dock.locator('[aria-current="page"]')).toHaveText(expected[0]);
         const hrefs = await dock.locator('a').evaluateAll(links => links.map(link => {
             const url = new URL(link.href);
@@ -101,6 +107,8 @@ test('navigation, active capsule, browser history and reduced motion remain corr
     await page.goto('/courses?lang=en');
     const dock = page.locator(dockSelector);
     const indicator = dock.locator('[data-mobile-study-indicator]');
+    await expect(dock.locator('a[aria-current] svg')).toHaveCSS('animation-name', 'study-dock-cap-lift');
+    const motion = {1: ['.public-mobile-nav-exam-check', 'study-dock-check-draw'], 2: ['.public-mobile-nav-question', 'study-dock-question-spring'], 4: ['.public-mobile-nav-book', 'study-dock-book-sway']};
     // Native navigation is never delayed or intercepted.
     for (const i of [1, 2, 4]) {
         await Promise.all([
@@ -110,6 +118,10 @@ test('navigation, active capsule, browser history and reduced motion remain corr
         await expect(dock.locator('a[aria-current]')).toHaveCount(1);
         await expect(dock.locator('a[aria-current]')).toHaveAttribute('data-mobile-study-link', String(i));
         await expect(dock).toHaveAttribute('data-active-index', String(i));
+        const [part, animation] = motion[i];
+        for (const element of await dock.locator('a[aria-current] ' + part).all()) {
+            await expect(element).toHaveCSS('animation-name', animation);
+        }
         await expect.poll(async () => {
             const selected = await dock.locator('a[aria-current]').boundingBox();
             const capsule = await indicator.boundingBox();
@@ -123,11 +135,48 @@ test('navigation, active capsule, browser history and reduced motion remain corr
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(indicator).toHaveCSS('transition-duration', '0s');
     await expect(dock.locator('a[aria-current] svg')).toHaveCSS('animation-name', 'none');
+    await expect(dock.locator('a[aria-current] .public-mobile-nav-question')).toHaveCSS('animation-name', 'none');
     await page.keyboard.press('Tab');
     await dock.locator('a[aria-current]').focus();
     await expect(dock.locator('a[aria-current]')).toBeFocused();
     await expect(dock.locator('a[aria-current]')).toHaveCSS('outline-style', 'solid');
 });
+
+function rgba(value) {
+    const parts = value.match(/\d*\.?\d+/g).map(Number);
+    return [...parts.slice(0, 3), parts[3] ?? 1];
+}
+
+function luminance(rgb) {
+    return rgb.slice(0, 3).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4)
+        .reduce((sum, n, i) => sum + n * [.2126, .7152, .0722][i], 0);
+}
+
+function contrast(a, b) {
+    const x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+}
+
+async function assertGlass(dock, expectedAlpha) {
+    const appearance = await dock.evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+            surface: style.backgroundColor,
+            blur: style.backdropFilter || style.webkitBackdropFilter,
+            ink: getComputedStyle(el.querySelector('a:not([aria-current])')).color,
+            activeInk: getComputedStyle(el.querySelector('a[aria-current]')).color,
+        };
+    });
+    const surface = rgba(appearance.surface), ink = rgba(appearance.ink);
+    expect(surface[3]).toBeCloseTo(expectedAlpha, 2);
+    expect(appearance.blur).toContain('blur(24px)');
+    expect(appearance.activeInk).not.toBe(appearance.ink);
+    // Contrast must survive both ends of the possible blurred backdrop range.
+    for (const backdrop of [0, 255]) {
+        const composite = surface.slice(0, 3).map(channel => channel * surface[3] + backdrop * (1 - surface[3]));
+        expect(contrast(composite, ink)).toBeGreaterThanOrEqual(4.5);
+    }
+}
 
 test('light and dark glass follow the existing manual theme', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -135,11 +184,14 @@ test('light and dark glass follow the existing manual theme', async ({ page }) =
     await page.goto('/courses?lang=en');
     const dock = page.locator(dockSelector);
     const light = await dock.evaluate(el => getComputedStyle(el).backgroundColor);
+    await assertGlass(dock, .68);
+    await checkGeometry(page);
     await page.locator('[aria-controls="profile-menu"]').click();
     await page.locator('#profile-menu [data-theme-toggle]').click();
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
     const dark = await dock.evaluate(el => getComputedStyle(el).backgroundColor);
     expect(dark).not.toBe(light);
+    await assertGlass(dock, .72);
     const blur = await dock.evaluate(el => {
         const style = getComputedStyle(el);
         return style.backdropFilter || style.webkitBackdropFilter;
