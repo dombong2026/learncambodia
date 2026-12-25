@@ -29,7 +29,7 @@
         </div>
     </div>
     @foreach($attempt->answers as $answer)
-        <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <article data-practice-review class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-bold uppercase tracking-widest {{ $answer->is_correct ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400' }}">{{ $answer->is_correct ? 'Correct' : 'Needs review' }}</p>
             <h2 class="mt-2 text-base font-bold">{{ $answer->question?->prompt }}</h2>
             @php $selectedField = 'option_'.strtolower($answer->selected_option); @endphp
