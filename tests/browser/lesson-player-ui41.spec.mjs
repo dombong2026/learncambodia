@@ -13,7 +13,7 @@ test('lesson player collapses and restores the same viewer and draft across them
     <div class="fl-ui41-controls" data-player-tools hidden>
     <button type="button" class="fl-button fl-ui41-icon" data-outline-toggle aria-expanded="true" aria-label="Hide outline" title="Hide outline" data-show-label="Show outline" data-hide-label="Hide outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16m3-11h1m-1 3h1m-1 3h1"/><path data-outline-open-icon d="m8 9 3 3-3 3"/><path data-outline-closed-icon d="m11 9-3 3 3 3"/></svg></button>
     <button type="button" class="fl-button fl-ui41-icon" data-focus-toggle aria-pressed="false" aria-label="Focus mode" title="Focus mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-focus-enter-icon d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m12-6v4a2 2 0 0 1-2 2h-4"/><path data-focus-exit-icon d="M3 9h4a2 2 0 0 0 2-2V3m12 6h-4a2 2 0 0 1-2-2V3M9 21v-4a2 2 0 0 0-2-2H3m12 6v-4a2 2 0 0 1 2-2h4"/></svg></button></div></div></div></header>
-    <div class="fl-grid"><div class="fl-main"><section class="fl-panel fl-viewer"><div class="fl-viewer-content"><video controls></video><p id="reading-sample">Sample reading text</p></div></section>
+    <div class="fl-grid"><div class="fl-main"><section class="fl-panel fl-viewer"><div class="fl-viewer-content"><video controls></video><article class="fl-reader"><p id="reading-sample" class="fl-reading-text">Sample reading text — អត្ថបទសិក្សា — 中文学习文本</p></article></div></section>
     <div class="fl-lesson-heading"><a href="#course-outline" data-outline-jump class="fl-mobile-outline fl-button">Course outline</a></div>
     <div class="fl-lesson-actions"><button class="fl-button">Mark complete</button><nav><a class="fl-button" href="#next">Next lesson</a></nav></div>
     <section id="lesson-information" class="fl-panel fl-tabs" style="min-height:1600px"><textarea>Keep my draft</textarea></section></div>
@@ -37,6 +37,7 @@ test('lesson player collapses and restores the same viewer and draft across them
     await expect(page.locator('[data-reader-toolbar]')).toHaveCount(1);
     await header.locator('[data-reader-reset]').click();
     const fontSize = await page.locator('#reading-sample').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(fontSize).toBeGreaterThanOrEqual(18);
     await header.locator('[data-reader-increase]').click();
     await expect(header.locator('[data-reader-reset]')).toHaveText('110%');
     expect(await page.locator('#reading-sample').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(fontSize);

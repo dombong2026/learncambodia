@@ -89,9 +89,9 @@ jobs:
 
   browser-emulation:
     runs-on: ubuntu-24.04
-    # The complete five-profile suite plus public-detail and guest acceptance
-    # can exceed the original 35-minute budget after branch reconciliation.
-    timeout-minutes: 60
+    # The complete five-profile suite, repeated WebKit checks and guest/public
+    # detail acceptance can exceed 60 minutes on slower GitHub-hosted runners.
+    timeout-minutes: 90
     env:
       CI: "true"
       APP_ENV: testing

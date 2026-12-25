@@ -2,10 +2,11 @@
 @section('title', 'Guest assessment')
 
 @push('public_styles')
+    <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=5">
     @vite('resources/js/workspace.ts')
 @endpush
 @section('content')
-<div class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+<div data-learning-typography class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
     <a class="text-sm font-semibold underline" href="{{ $exam->publicUrl() }}">Return to assessment</a>
     <div class="my-5 rounded-2xl border bg-white p-5 dark:bg-slate-900">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Guest assessment</p>
@@ -32,7 +33,7 @@
     @elseif(!$attempt->expires_at->isFuture())
         <p class="rounded-2xl border p-6">This attempt ended when the time limit expired.</p>
     @else
-        <section class="rounded-2xl border bg-white p-5 dark:bg-slate-900">
+        <section data-learning-instructions class="rounded-2xl border bg-white p-5 dark:bg-slate-900">
             <h2 class="font-bold">Instructions</h2>
             <p class="mt-2 whitespace-pre-wrap break-words">{{ html_entity_decode(strip_tags($attempt->snapshot['instructions_html'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</p>
             <x-assessment-pdf-resources :attempt="$attempt" />

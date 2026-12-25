@@ -1088,3 +1088,30 @@ test('UI18.2 dark detail cards sidebars and hero inherit the actual skin includi
     await page.goto('/?lang=en');
     await expect(page.locator('link[href*="public-dark-detail-palette.css"]')).toHaveCount(0);
 });
+
+test('learning detail reading copy is larger without resizing navigation', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const lang of ['en', 'km', 'zh']) {
+        for (const kind of ['course', 'quiz', 'exam']) {
+            await page.goto(fixtures[kind] + '?lang=' + lang);
+            await expect(page.locator('html')).toHaveAttribute('lang', lang);
+            const copy = page.locator(kind === 'course'
+                ? '#course-overview .course-learning-checklist'
+                : '#assessment-overview > p').first();
+            await expect(copy).toBeVisible();
+            await expect(page.locator('link[href*="learning-reader.css"]')).toHaveCount(1);
+            for (const dark of [false, true]) {
+                await page.evaluate(value => document.documentElement.classList.toggle('dark', value), dark);
+                const context = `${kind}, ${lang}, dark=${dark}`;
+                expect(await copy.evaluate(el => parseFloat(getComputedStyle(el).fontSize)), context).toBeGreaterThanOrEqual(18);
+                if (kind === 'course') {
+                    const paragraphs = copy.locator('p, li, blockquote').filter({ visible: true });
+                    for (const size of await paragraphs.evaluateAll(nodes => nodes.map(el => parseFloat(getComputedStyle(el).fontSize)))) {
+                        expect(size, `course text ${context}`).toBeGreaterThanOrEqual(18);
+                    }
+                }
+                expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+            }
+        }
+    }
+});

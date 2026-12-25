@@ -200,7 +200,7 @@
                 <noscript>{{ $attempt->expires_at->timezone('Asia/Phnom_Penh')->format('H:i T') }}</noscript>
             </div>
             @if($attempt->snapshot['instructions_html'])
-                <section class="specialized-exam-card">
+                <section data-learning-instructions class="specialized-exam-card">
                     <h2>{{ __('specialized_exam.instructions') }}</h2>
                     <x-lesson-content :lesson="(object) ['content_html' => $attempt->snapshot['instructions_html'], 'content' => '']" />
                     <x-assessment-pdf-resources :attempt="$attempt" />
