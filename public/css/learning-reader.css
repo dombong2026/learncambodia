@@ -132,3 +132,87 @@
 
 .learning-answer-review article :is(h3, p) { margin: 0 0 .3rem; overflow-wrap: anywhere; }
 .learning-answer-review article :last-child { margin-bottom: 0; }
+
+/* Learning content only: retain the surrounding site UI, weights, colours and
+   reader zoom. Use rem sizes so browser font preferences still apply. */
+:is([data-learning-reader], [data-learning-typography], .lc-detail-page--learning) {
+    --lc-study-text: max(1.125rem, 18px);
+    --lc-study-question: max(1.25rem, 20px);
+    --lc-study-secondary: max(1rem, 16px);
+}
+
+/* Shared guest, registered and specialized attempts, plus course practice. */
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) {
+    font-size: var(--lc-study-text);
+    line-height: 1.7;
+    min-inline-size: 0;
+}
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-lesson-quiz] fieldset) > legend,
+[data-learning-reader] [data-practice-question] > p:first-of-type,
+[data-learning-reader] .assessment-result-question p.assessment-result-prompt,
+[data-learning-reader] .learning-answer-review article h3:not([hidden]),
+[data-learning-reader] [data-practice-review] > h2:not([hidden]) {
+    font-size: var(--lc-study-question);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) :is(label, textarea, input:not([type]), input[type="text"], [data-order-list] li, [data-order-list] li > span, [data-exam-choice-review], [data-exam-choice-review] p, [data-exam-choice-review] span):not([hidden]),
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) label :is(span, strong):not([hidden]),
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-attempt-question] > p:not(:first-of-type),
+[data-learning-reader] [data-lesson-quiz] fieldset > p:not([hidden]),
+[data-learning-reader] .assessment-result-question :is(.assessment-result-response, .assessment-revision-options li, [data-exam-choice-review] p, [data-exam-choice-review] span):not([hidden]),
+[data-learning-reader] .learning-answer-review article p:not([hidden]),
+[data-learning-reader] [data-practice-review] > p:not(:first-child) {
+    font-size: var(--lc-study-text);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-attempt-question] > p:first-of-type,
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-attempt-question] :is([data-exam-check], [data-use-order], [data-move], [data-record-start], [data-record-stop], [data-order-status], [data-record-status]),
+[data-learning-reader] [data-practice-question] > legend:not([hidden]),
+[data-learning-reader] [data-practice-review] > p:first-child,
+[data-learning-reader] [data-lesson-quiz] > p:not([hidden]),
+[data-learning-reader] [data-lesson-quiz] form > button,
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-exam-attempt] > button[type="submit"],
+[data-learning-reader] [data-practice-form] button[type="submit"] {
+    font-size: var(--lc-study-secondary);
+    line-height: 1.5;
+}
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-attempt-question] input[type="radio"],
+[data-learning-reader] :is([data-practice-question], [data-lesson-quiz]) input[type="radio"] { flex-shrink: 0; }
+
+/* Instructions and focused lesson text, including nested rich-text paragraphs.
+   Do not override headings, media controls, authors' font styles, or navigation. */
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-learning-instructions],
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-learning-instructions] > p,
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-learning-instructions] > p output,
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-learning-instructions] .lesson-rich-content :is(p, li, dt, dd, blockquote, td, th):not([hidden]),
+[data-learning-reader] .fl-reader .fl-reading-text:not([hidden]),
+[data-learning-reader] .fl-reader .fl-reading-text :is(p, li, dt, dd, blockquote, td, th):not([hidden]),
+[data-learning-reader] p[data-practice-instructions]:not([hidden]) {
+    font-size: var(--lc-study-text);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-learning-instructions] > h2 {
+    font-size: var(--lc-study-question);
+    line-height: 1.55;
+}
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-learning-instructions] :is(p, li, blockquote, td, th) :is(span, a, strong, em):not([hidden]),
+[data-learning-reader] .fl-reader .fl-reading-text :is(p, li, blockquote, td, th) :is(span, a, strong, em):not([hidden]) {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* Public learning details: only the overview, instructional copy and lesson
+   names, not the surrounding header, price, numbering or navigation. */
+.lc-detail-page--learning[data-public-detail-layout] .lc-detail-intro p.lc-detail-summary,
+.lc-detail-page--learning #course-overview .course-learning-checklist,
+.lc-detail-page--learning .course-learning-checklist :is(p, li, blockquote),
+.lc-detail-page--learning #course-curriculum .lc-outline-lesson > span:first-child,
+.lc-detail-page--learning #course-curriculum .course-outline-module summary > span:first-child > span:last-child,
+.lc-detail-page--learning .lc-detail-body [data-main-section]:is([id="assessment-overview"], [id="assessment-faq"], [id="course-faq"]) :is(p, .lc-faq-question) {
+    font-size: var(--lc-study-text);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
