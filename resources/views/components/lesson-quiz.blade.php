@@ -9,7 +9,7 @@
         $quizUrl = fn (array $parameters = []) => route('account.lessons.watch',
             [$enrollment, $lesson, 'viewer' => 'quiz'] + $parameters + request()->only('lang')).'#lesson-quiz-'.$lesson->id;
     @endphp
-    <section id="lesson-quiz-{{ $lesson->id }}" aria-labelledby="lesson-quiz-heading-{{ $lesson->id }}"
+    <section data-lesson-quiz id="lesson-quiz-{{ $lesson->id }}" aria-labelledby="lesson-quiz-heading-{{ $lesson->id }}"
         class="mt-6 scroll-mt-28 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900 sm:p-5">
         <h3 id="lesson-quiz-heading-{{ $lesson->id }}" class="text-base font-bold">{{ __('focused_learning.lesson_quiz') }}</h3>
         @if($attempt)
