@@ -46,6 +46,41 @@ async function verifyCountdown(page) {
   return expiration;
 }
 
+
+// Existing isolated attempts only; no extra starts, submissions or live records.
+async function verifyReadingTypography(page) {
+  const original = page.url();
+  for (const lang of ['en', 'km', 'zh']) {
+    const url = new URL(original);
+    url.searchParams.set('lang', lang);
+    if (page.url() !== url.href) {
+      expect((await page.goto(url.href)).status()).toBe(200);
+    }
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const question = page.locator('[data-attempt-question]').first();
+    const prompt = question.locator('legend');
+    const label = question.locator('label').first();
+    const span = label.locator('span').first();
+    const instructions = page.locator('[data-learning-instructions] p').first();
+    const points = question.locator('p').first();
+    const size = locator => locator.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    for (const dark of [false, true]) {
+      await page.evaluate(value => document.documentElement.classList.toggle('dark', value), dark);
+      await expect(prompt).toBeVisible();
+      await expect(label).toBeVisible();
+      const body = await size(label);
+      expect(body).toBeGreaterThanOrEqual(18);
+      expect(await size(span)).toBeCloseTo(body, 2);
+      expect(await size(prompt)).toBeGreaterThan(body);
+      expect(await size(instructions)).toBeCloseTo(body, 2);
+      expect(await size(points)).toBeGreaterThanOrEqual(16);
+      expect(await label.evaluate(el => parseFloat(getComputedStyle(el).lineHeight) / parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(1.5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    }
+  }
+  await page.goto(original);
+}
+
 async function verifyForeignDenial(browser, baseURL, attempt, audio) {
   const foreign = await browser.newContext({ baseURL });
 
@@ -65,7 +100,7 @@ async function verifyForeignDenial(browser, baseURL, attempt, audio) {
 test('specialized assessment preserves participation and result ownership', async ({
   page, browser, baseURL,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
 
   const fixture = fixtures();
 
@@ -85,6 +120,7 @@ test('specialized assessment preserves participation and result ownership', asyn
 
   const attempt = page.url();
   const expiration = await verifyCountdown(page);
+  await verifyReadingTypography(page);
 
   await page.reload();
 
@@ -115,7 +151,7 @@ test('specialized assessment preserves participation and result ownership', asyn
 test('native guest assessment preserves countdown, audio authorization and scoring', async ({
   page, browser, baseURL,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
 
   const fixture = fixtures();
 
@@ -132,6 +168,7 @@ test('native guest assessment preserves countdown, audio authorization and scori
 
   const attempt = page.url();
   const expiration = await verifyCountdown(page);
+  await verifyReadingTypography(page);
 
   await page.reload();
 
