@@ -1088,3 +1088,22 @@ test('UI18.2 dark detail cards sidebars and hero inherit the actual skin includi
     await page.goto('/?lang=en');
     await expect(page.locator('link[href*="public-dark-detail-palette.css"]')).toHaveCount(0);
 });
+
+test('learning detail reading copy is larger without resizing navigation', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const lang of ['en', 'km', 'zh']) {
+        for (const kind of ['course', 'quiz', 'exam']) {
+            await page.goto(fixtures[kind] + '?lang=' + lang);
+            await expect(page.locator('html')).toHaveAttribute('lang', lang);
+            const copy = page.locator(kind === 'course'
+                ? '#course-overview .course-learning-checklist'
+                : '#assessment-overview > p').first();
+            await expect(copy).toBeVisible();
+            for (const dark of [false, true]) {
+                await page.evaluate(value => document.documentElement.classList.toggle('dark', value), dark);
+                expect(await copy.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(18);
+                expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+            }
+        }
+    }
+});
