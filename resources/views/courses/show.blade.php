@@ -5,6 +5,9 @@
 @if($course->featured_kind === 'image' && $course->featuredMedia)
     @section('og_image', route('editor-media.show', $course->featuredMedia))
 @endif
+@push('public_styles')
+    <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=4">
+@endpush
 @section('content')
 <x-public-detail-layout :catalog-url="route('courses.index')" :summary="$course->summary" :links="['course-overview' => __('pages.what_you_learn'), 'course-curriculum' => __('frontend.course_outline'), 'course-faq' => __('pages.faq')]" :title="$course->title" :entry="$course" :label="__('detail.course')">
     <x-slot:meta>
