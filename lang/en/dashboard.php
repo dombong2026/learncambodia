@@ -88,4 +88,13 @@ return [
     'unavailable' => 'No approved data available yet',
     'next_step' => 'Open workspace',
     'status_label' => 'Based on real records',
+    'assessment_activity' => 'Assessment activity',
+    'published_exams' => 'Published exams',
+    'published_quizzes' => 'Published quizzes',
+    'registered_submissions_week' => 'Registered submissions · 7 days',
+    'guest_submissions_week' => 'Guest submissions · 7 days',
+    'learning_activity' => 'Learning activity',
+    'student_accounts' => 'Student accounts',
+    'completed_lesson_records' => 'Completed lesson records',
+    'practice_submissions' => 'Practice submissions',
 ];

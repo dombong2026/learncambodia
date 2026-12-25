@@ -1,0 +1,182 @@
+/* Admin overview only. The shared workspace chrome and other dashboards retain
+   their own palettes, hover states, reflections and Data Saver behaviour. */
+[data-dashboard-admin-showcase] {
+    container: lc-admin-overview / inline-size;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] > section {
+    min-width: 0;
+    grid-column: auto;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] {
+    grid-column: 1 / -1;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] > div:nth-child(2) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+@container lc-admin-overview (min-width: 620px) {
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] > [data-dashboard-admin-summary="assessments"] {
+        grid-column: 1 / -1;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] > div:nth-child(2) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@container lc-admin-overview (min-width: 900px) {
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] {
+        grid-template-columns: minmax(0, 1.08fr) repeat(2, minmax(0, 1fr));
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-grid] > [data-dashboard-admin-summary="assessments"] {
+        grid-column: auto;
+    }
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-detail-grid] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+
+/* Keep the existing glass reflection, but give this admin card an adaptive
+   surface rather than white labels intended for the original navy hero. */
+[data-workspace-body] [data-workspace-main] [data-workspace-content] [data-dashboard-admin-grid] [data-dashboard-admin-performance].learning-dashboard-navy {
+    --unified-card-fill: rgba(255, 255, 255, .38);
+    --unified-card-edge: #b4c8e4;
+    --unified-card-shadow: 0 8px 22px #234d8414, inset 0 1px 0 #ffffffeb, inset 0 -1px 0 #b9d2f04d;
+    --unified-reflection: linear-gradient(121deg, transparent 31%, #ffffff8c 45%, #ffffffb3 49%, #e1efff36 54%, transparent 65%);
+    --unified-card-rim: radial-gradient(ellipse at 9% 0%, #ffffffb0, transparent 48%), radial-gradient(ellipse at 96% 100%, #b6c9f855, transparent 60%);
+    --unified-card-wash: linear-gradient(153deg, #ffffff48, #e7efff40 62%, #dce5fa52);
+    --admin-ring-ink: #142b4a;
+    --admin-ring-muted: #314963;
+    --admin-ring-disc: #f3f7ff;
+    color: var(--admin-ring-ink);
+}
+.dark [data-workspace-body] [data-workspace-main] [data-workspace-content] [data-dashboard-admin-grid] [data-dashboard-admin-performance].learning-dashboard-navy {
+    --unified-card-fill: rgba(19, 37, 72, .56);
+    --unified-card-edge: #5475ae9c;
+    --unified-card-shadow: 0 9px 24px #030b223e, inset 0 1px 0 #a9c9ff45, inset 0 -1px 0 #5f8cdf32;
+    --unified-reflection: linear-gradient(121deg, transparent 32%, #7698e321 44%, #a0b9ff42 49%, #6a7ce324 55%, transparent 66%);
+    --unified-card-rim: radial-gradient(ellipse at 9% 0%, #7499eb35, transparent 48%), radial-gradient(ellipse at 96% 100%, #7266d23a, transparent 60%);
+    --unified-card-wash: linear-gradient(153deg, #385b9a40, #10234620 62%, #304a9040);
+    --admin-ring-ink: #f3f7ff;
+    --admin-ring-muted: #c8d7f0;
+    --admin-ring-disc: #172b4a;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-performance] h3,
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-performance] [data-dashboard-ring-label] {
+    color: var(--admin-ring-ink);
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-performance] [data-dashboard-ring-caption],
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-performance] > div:first-child p {
+    color: var(--admin-ring-muted);
+}
+/* A solid, small center disc guarantees legibility even over a reflection or
+   a selected website skin. The surrounding ring and its exact data remain. */
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-performance] [data-dashboard-ring-value] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 64%;
+    block-size: 64%;
+    border-radius: 50%;
+    background-color: var(--admin-ring-disc);
+    color: var(--admin-ring-ink);
+    font-size: clamp(1rem, 1.8vw, 1.375rem);
+    line-height: 1;
+    white-space: nowrap;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-performance] [data-dashboard-ring-label] + div {
+    width: clamp(76px, 9vw, 116px);
+    height: clamp(76px, 9vw, 116px);
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] [data-dashboard-admin-stat] {
+    min-height: 52px;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-stat-label] {
+    overflow-wrap: anywhere;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] a:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+.dark [data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] a:focus-visible {
+    outline-color: #a7cafa;
+}
+
+/* Live overview compatibility: preserve the legacy named container and scope
+   overrides to the admin-only additions. */
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] {
+    container: lc-dashboard lc-admin-overview / inline-size;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > section {
+    grid-area: auto !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] {
+    grid-column: 1 / -1 !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] > div:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+@container lc-admin-overview (min-width: 620px) {
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-summary="assessments"] {
+        grid-column: 1 / -1 !important;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-actions] > div:nth-child(2) {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+@container lc-admin-overview (min-width: 900px) {
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] {
+        grid-template-columns: minmax(0, 1.08fr) repeat(2, minmax(0, 1fr)) !important;
+    }
+    [data-workspace-body] [data-workspace-main] [data-dashboard-admin-showcase] [data-dashboard-admin-grid] > [data-dashboard-admin-summary="assessments"] {
+        grid-column: auto !important;
+    }
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-detail-grid] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)) !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] [data-dashboard-admin-stat] > span[aria-hidden="true"] {
+    background-color: #dceaff !important;
+    color: #1d4d94 !important;
+}
+.dark [data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] [data-dashboard-admin-stat] > span[aria-hidden="true"] {
+    background-color: #25466d !important;
+    color: #c4ddff !important;
+}
+
+/* Keep the new learning card header consistent with the assessment card. */
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] > div:first-child > .premium-corner-icon {
+    position: static !important;
+    inset: auto !important;
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 6px !important;
+    border-radius: 8px !important;
+    transform: none !important;
+    opacity: 1 !important;
+    background: rgba(47,132,241,.12) !important;
+    color: #1769d8 !important;
+}
+.dark [data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] > div:first-child > .premium-corner-icon {
+    color: #a7cafa !important;
+}
+[data-workspace-body] [data-workspace-main] [data-dashboard-admin-summary] > div:first-child > .premium-corner-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+}

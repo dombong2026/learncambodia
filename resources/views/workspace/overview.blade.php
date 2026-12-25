@@ -3,6 +3,12 @@
 @section('heading', $heading)
 @section('description', $description)
 
+@if($role === 'admin')
+    @push('workspace_styles')
+        <link rel="stylesheet" href="{{ asset('css/admin-dashboard-insights.css') }}?v=3">
+    @endpush
+@endif
+
 @section('content')
 <x-dashboard-showcase :showcase="$showcase" :role="$role" />
 <div class="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -124,7 +130,7 @@
         @endif
     </section>
 @elseif($role === 'admin')
-    <div class="mt-7 grid gap-5 xl:grid-cols-2">
+    <div data-dashboard-admin-detail-grid class="mt-7 grid gap-5 xl:grid-cols-2">
         <section class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-lg font-extrabold">{{ __('dashboard.trend') }}</h2>
@@ -159,6 +165,7 @@
             </div>
             <p class="mt-5 text-xs text-slate-500">{{ __('dashboard.no_payments') }}</p>
         </section>
+        <x-dashboard-admin-summary panel="learning" :title="__('dashboard.learning_activity')" :items="$learningActivity" icon="activity" />
     </div>
 @elseif($role === 'instructor')
     <div class="mt-7 grid gap-5 xl:grid-cols-2">

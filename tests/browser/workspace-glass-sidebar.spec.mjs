@@ -88,7 +88,17 @@ test('workspace glass preserves real navigation in expanded, rail and mobile mod
   // Verify actual review links and responsive panel alignment in both themes.
   const cards=page.locator('[data-dashboard-card-grid] > section');
   const reviews=page.locator('[data-dashboard-review-row]');
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
+  await expect(page.locator('link[href*="admin-dashboard-insights.css?v=3"]')).toHaveCount(1);
+  const assessmentCard=cards.locator('[data-dashboard-admin-stat]');
+  await expect(assessmentCard).toHaveCount(4);
+  await expect(page.locator('[data-dashboard-admin-summary="learning"] [data-dashboard-admin-stat]')).toHaveCount(3);
+  await expect(cards.nth(2)).toHaveAttribute('data-dashboard-admin-summary','assessments');
+  await expect(cards.nth(3)).toHaveAttribute('data-dashboard-admin-actions','');
+  await expect(assessmentCard.nth(0)).toContainText('Published exams');
+  await expect(assessmentCard.nth(1)).toContainText('Published quizzes');
+  await expect(assessmentCard.nth(0)).toHaveAttribute('href',/\/dashboard\/exams(?:\?|$)/);
+  await expect(assessmentCard.nth(1)).toHaveAttribute('href',/\/dashboard\/quiz-manager(?:\?|$)/);
   await expect(reviews).toHaveCount(4);
   for (const [index,label] of ['Course reviews','Enrollment reviews','Homework reviews','Appearance reviews'].entries()) {
     const row=reviews.nth(index);
@@ -110,25 +120,54 @@ test('workspace glass preserves real navigation in expanded, rail and mobile mod
     const countBox=await row.locator('[data-dashboard-review-count]').boundingBox();
     expect(countBox.x).toBeGreaterThan(labelBox.x);
   }
-  await expect(cards.nth(2)).not.toContainText('Only verified records are shown.');
+  await expect(cards.nth(3)).not.toContainText('Only verified records are shown.');
   for (const dark of [false,true]) {
     await page.evaluate(value=>document.documentElement.classList.toggle('dark',value),dark);
     // Compare the panels at rest, not while an existing hover transform is active.
     await page.mouse.move(0,0);
     const readBounds=()=>cards.evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,height:el.getBoundingClientRect().height,bottom:el.getBoundingClientRect().bottom})));
-    if (await page.evaluate(()=>matchMedia('(min-width: 80rem)').matches)) {
-      await expect.poll(()=>page.locator('[data-dashboard-card-grid]').evaluate(el=>el.matches(':hover'))).toBe(false);
-      await expect.poll(async()=>{
-        const bounds=await readBounds();
-        return Math.max(...bounds.map(x=>x.top))-Math.min(...bounds.map(x=>x.top));
-      }).toBeLessThan(2);
-      const bounds=await readBounds();
-      expect(Math.max(...bounds.map(x=>x.height))-Math.min(...bounds.map(x=>x.height))).toBeLessThan(2);
-    } else {
-      const bounds=await readBounds();
-      expect(bounds[1].top).toBeGreaterThan(bounds[0].bottom);
+    await expect.poll(()=>page.locator('[data-dashboard-card-grid]').evaluate(el=>el.matches(':hover'))).toBe(false);
+    const width=await page.locator('[data-dashboard-admin-showcase]').evaluate(el=>el.getBoundingClientRect().width);
+    const bounds=await readBounds();
+    if (width>=900) {
+      expect(Math.max(...bounds.slice(0,3).map(x=>x.top))-Math.min(...bounds.slice(0,3).map(x=>x.top))).toBeLessThan(2);
+      expect(Math.max(...bounds.slice(0,3).map(x=>x.height))-Math.min(...bounds.slice(0,3).map(x=>x.height))).toBeLessThan(2);
+      expect(bounds[3].top).toBeGreaterThan(bounds[2].bottom);
+    } else if (width>=620) {
+      expect(Math.abs(bounds[1].top-bounds[0].top)).toBeLessThan(2);
       expect(bounds[2].top).toBeGreaterThan(bounds[1].bottom);
+      expect(bounds[3].top).toBeGreaterThan(bounds[2].bottom);
+    } else {
+      for (let i=1;i<bounds.length;i++) expect(bounds[i].top).toBeGreaterThan(bounds[i-1].bottom);
     }
+    // Keep both the legacy and admin container names for live compatibility.
+    const containerNames=await page.locator('[data-dashboard-admin-showcase]').evaluate(el=>getComputedStyle(el).containerName.split(/\s+/));
+    expect(containerNames).toContain('lc-dashboard');
+    expect(containerNames).toContain('lc-admin-overview');
+    const cornerIcons=page.locator('[data-dashboard-admin-summary] > div:first-child > .premium-corner-icon');
+    await expect(cornerIcons).toHaveCount(2);
+    for (const icon of await cornerIcons.all()) {
+      await expect(icon).toHaveCSS('position','static');
+      await expect(icon).toHaveCSS('width','32px');
+      await expect(icon).toHaveCSS('height','32px');
+    }
+    const rings=cards.nth(0).locator('[data-dashboard-ring-value]');
+    await expect(rings).toHaveCount(2);
+    for (const value of await rings.all()) {
+      await expect(value).toHaveCSS('color',dark?'rgb(243, 247, 255)':'rgb(20, 43, 74)');
+      await expect(value).toHaveCSS('background-color',dark?'rgb(23, 43, 74)':'rgb(243, 247, 255)');
+      await expect(value).toHaveText(/^(?:\d+%|—)$/);
+      const contrast=await value.evaluate(el=>{
+        const rgb=s=>s.match(/\d+/g).slice(0,3).map(Number).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+        const luminance=s=>rgb(s).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+        const style=getComputedStyle(el), a=luminance(style.color), b=luminance(style.backgroundColor);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+      expect(await value.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
   }
   // Touch-only devices do not have a persistent mouse hover state.
   // Test all four real review rows on hover-capable browser projects.

@@ -88,4 +88,13 @@ return [
     'unavailable' => 'មិនទាន់មានទិន្នន័យអនុម័ត',
     'next_step' => 'បើកផ្ទាំងការងារ',
     'status_label' => 'ផ្អែកលើទិន្នន័យពិត',
+    'assessment_activity' => 'សកម្មភាពវាយតម្លៃ',
+    'published_exams' => 'ការប្រឡងដែលបានផ្សព្វផ្សាយ',
+    'published_quizzes' => 'តេស្តខ្លីដែលបានផ្សព្វផ្សាយ',
+    'registered_submissions_week' => 'ការដាក់ស្នើរបស់សមាជិក · ៧ ថ្ងៃ',
+    'guest_submissions_week' => 'ការដាក់ស្នើរបស់ភ្ញៀវ · ៧ ថ្ងៃ',
+    'learning_activity' => 'សកម្មភាពសិក្សា',
+    'student_accounts' => 'គណនីសិស្ស',
+    'completed_lesson_records' => 'កំណត់ត្រាមេរៀនដែលបានបញ្ចប់',
+    'practice_submissions' => 'ការដាក់ស្នើលំហាត់',
 ];
