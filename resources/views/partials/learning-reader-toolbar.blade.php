@@ -1,5 +1,5 @@
 @once
-    <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=4">
     <script src="{{ asset('js/learning-reader.js') }}?v=2" defer></script>
 @endonce
 @if(!($hideReaderControls ?? false))
