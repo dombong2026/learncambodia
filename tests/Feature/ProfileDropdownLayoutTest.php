@@ -56,7 +56,7 @@ final class ProfileDropdownLayoutTest extends TestCase
         $theme = file_get_contents(resource_path('views/partials/theme-toggle.blade.php'));
         $this->assertIsString($profile);
         $this->assertIsString($theme);
-        $this->assertStringContainsString("@include('partials.theme-toggle', ['showDivider' => false])", $profile);
+        $this->assertStringContainsString("@include('partials.theme-toggle', ['showDivider' => false, 'profileMenu' => true])", $profile);
         $this->assertStringContainsString('($showDivider ?? true)', $theme);
         $this->assertStringNotContainsString('data-profile-nav-group="{{ $group[\'key\'] }}" class="mt-2 border-t', $profile);
     }
