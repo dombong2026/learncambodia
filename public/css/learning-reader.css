@@ -156,8 +156,8 @@
     line-height: 1.55;
     overflow-wrap: anywhere;
 }
-:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) :is(label, textarea, input:not([type]), input[type="text"], [data-order-list] li, [data-order-list] li > span, [data-exam-choice-review], [data-exam-choice-review] p, [data-exam-choice-review] span):not([hidden]),
-:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) label :is(span, strong):not([hidden]),
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) :is(label, textarea, input:not([type]), input[type="text"], [data-order-list] li, [data-order-list] li > span, [data-exam-choice-review], [data-exam-choice-review] p, [data-exam-choice-review] span):not([hidden]):not(.lc-audio *),
+:is([data-learning-reader], [data-learning-typography]):not([hidden]) :is([data-attempt-question], [data-practice-question], [data-lesson-quiz] fieldset) label :is(span, strong):not([hidden]):not(.lc-audio *),
 :is([data-learning-reader], [data-learning-typography]):not([hidden]) [data-attempt-question] > p:not(:first-of-type),
 [data-learning-reader] [data-lesson-quiz] fieldset > p:not([hidden]),
 [data-learning-reader] .assessment-result-question :is(.assessment-result-response, .assessment-revision-options li, [data-exam-choice-review] p, [data-exam-choice-review] span):not([hidden]),
@@ -206,12 +206,12 @@
 
 /* Public learning details: only the overview, instructional copy and lesson
    names, not the surrounding header, price, numbering or navigation. */
-.lc-detail-page--learning[data-public-detail-layout] .lc-detail-intro p.lc-detail-summary,
-.lc-detail-page--learning #course-overview .course-learning-checklist,
-.lc-detail-page--learning .course-learning-checklist :is(p, li, blockquote),
-.lc-detail-page--learning #course-curriculum .lc-outline-lesson > span:first-child,
-.lc-detail-page--learning #course-curriculum .course-outline-module summary > span:first-child > span:last-child,
-.lc-detail-page--learning .lc-detail-body [data-main-section]:is([id="assessment-overview"], [id="assessment-faq"], [id="course-faq"]) :is(p, .lc-faq-question) {
+#main-content .lc-detail-page--learning[data-public-detail-layout] .lc-detail-intro p.lc-detail-summary,
+#main-content .lc-detail-page--learning #course-overview .course-learning-checklist,
+#main-content .lc-detail-page--learning #course-overview .course-learning-checklist :is(p, li, blockquote),
+#main-content .lc-detail-page--learning #course-curriculum .lc-outline-lesson > span:first-child,
+#main-content .lc-detail-page--learning #course-curriculum .course-outline-module summary > span:first-child > span:last-child,
+#main-content .lc-detail-page--learning :is(#assessment-overview, #assessment-faq, #course-faq) :is(p, .lc-faq-question) {
     font-size: var(--lc-study-text);
     line-height: 1.7;
     overflow-wrap: anywhere;
