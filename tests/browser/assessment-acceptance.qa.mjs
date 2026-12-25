@@ -59,7 +59,8 @@ async function verifyReadingTypography(page) {
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     const question = page.locator('[data-attempt-question]').first();
     const prompt = question.locator('legend');
-    const label = question.locator('label').first();
+    // Audio speed settings also contain a label; measure the actual answer option.
+    const label = question.locator('label:has(input[data-exam-answer][type="radio"])').first();
     const span = label.locator('span').first();
     const instructions = page.locator('[data-learning-instructions] p').first();
     const points = question.locator('p').first();
@@ -69,7 +70,7 @@ async function verifyReadingTypography(page) {
       await expect(prompt).toBeVisible();
       await expect(label).toBeVisible();
       const body = await size(label);
-      expect(body).toBeGreaterThanOrEqual(18);
+      expect(body, `answer text ${lang}, dark=${dark}`).toBeGreaterThanOrEqual(18);
       expect(await size(span)).toBeCloseTo(body, 2);
       expect(await size(prompt)).toBeGreaterThan(body);
       expect(await size(instructions)).toBeCloseTo(body, 2);
