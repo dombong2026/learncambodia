@@ -49,7 +49,7 @@
     @elseif(!$attempt->expires_at->isFuture())
         <p class="workspace-panel p-6">This attempt ended when the time limit expired.</p>
     @else
-        <section class="workspace-panel mt-2 p-5">
+        <section data-learning-instructions class="workspace-panel mt-2 p-5">
             <h2 class="font-extrabold">Instructions & resources</h2>
             <p class="mt-3 text-sm">Time remaining
                 <output data-exam-countdown data-expires="{{ $attempt->expires_at->getTimestamp() }}" class="font-bold tabular-nums"></output>
