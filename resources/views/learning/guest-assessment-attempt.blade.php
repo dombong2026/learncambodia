@@ -2,7 +2,7 @@
 @section('title', 'Guest assessment')
 
 @push('public_styles')
-    <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/learning-reader.css') }}?v=5">
     @vite('resources/js/workspace.ts')
 @endpush
 @section('content')
