@@ -95,10 +95,10 @@
     @endif
 @else
     <nav aria-label="{{ __('ui.account') }}">
-        <a data-profile-sign-in href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="premium-menu-option flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-amber-500 dark:hover:bg-slate-800">
+        <a data-profile-sign-in href="{{ \App\Support\ReadingReturn::authUrl(request(), 'login') }}" class="premium-menu-option flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-amber-500 dark:hover:bg-slate-800">
             <x-workspace-icon data-profile-link-icon data-profile-sign-in-icon name="log-in" class="h-5 w-5 text-slate-500 dark:text-slate-300" /><span>{{ __('ui.sign_in') }}</span>
         </a>
-        <a data-profile-register href="{{ \App\Support\ReadingReturn::authUrl(request(), 'register') }}" class="premium-menu-option flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-amber-500 dark:text-blue-300 dark:hover:bg-slate-800">
+        <a data-profile-register href="{{ \App\Support\ReadingReturn::authUrl(request(), 'register') }}" class="premium-menu-option flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-amber-500 dark:text-blue-300 dark:hover:bg-slate-800">
             <x-workspace-icon data-profile-link-icon data-profile-register-icon name="user-plus" class="h-5 w-5" /><span>{{ __('ui.create_account') }}</span>
         </a>
     </nav>
@@ -109,7 +109,7 @@
             <x-workspace-icon data-profile-link-icon name="home" class="h-5 w-5 text-slate-500 dark:text-slate-300" /><span>{{ __('workspace.home') }}</span>
         </a>
     @endauth
-    @include('partials.theme-toggle', ['showDivider' => false])
+    @include('partials.theme-toggle', ['showDivider' => false, 'profileMenu' => true])
     @auth
         <form method="POST" action="{{ route('logout') }}">@csrf
             <button type="submit" class="premium-menu-option flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-amber-500 dark:text-red-400 dark:hover:bg-red-950">
